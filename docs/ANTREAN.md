@@ -13,6 +13,8 @@ Satu sesi berarti satu percakapan Codex baru, satu cabang, dan satu pull request
 - Jangan mengerjakan sesi berikutnya, walaupun kuota masih ada.
 - Bila pull request sesi sebelumnya belum digabung, berhenti dan beri tahu pemilik.
 
+S5 sampai S8 dikerjakan akun Salwa. Pembagian, pagar merge, dan prompt otomatisnya ada di [OTOMASI.md](OTOMASI.md).
+
 ## Urutan
 | Sesi | Hasil yang terlihat | Tugas | Perlu |
 |---|---|---|---|
