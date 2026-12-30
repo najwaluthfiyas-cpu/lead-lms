@@ -2,16 +2,16 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R2 selesai, R3 berjalan
+- **Tahap sekarang:** R2 selesai, R3 selesai
 - **Cabang:** `riset-s6`
-- **Baris katalog:** 180 dari 215
+- **Baris katalog:** 215 dari 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
 | R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
 | R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
-| R3 | Dikerjakan | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10 |
+| R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
 | R4a | Belum | | | |
 | R4b | Belum | | | |
 | R4c | Belum | | | |
@@ -99,9 +99,9 @@ Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal 
   - [ianstormtaylor/slate](https://api.github.com/repos/ianstormtaylor/slate): MIT, lulus.
 - Katalog ini penyaringan ringan; lisensi berkas individual, kerentanan, kompatibilitas nyata dan ukuran bundel masih perlu baca dalam/uji sebelum persetujuan. Tidak ada paket baru atau isi repo kandidat yang dijalankan. Tidak ada perubahan tampilan, server, konfigurasi, atau data karyawan. Lint dan build menunggu GitHub Actions pada PR.
 
-## S6 · R2 dan R3
+## S6 R2 dan R3
 
-Per 30 Desember 2026, API GitHub publik. Cocokkan kode awal catatan untuk menelusuri hasil lewat tautan di bawah. Urutan pencarian mencakup teknik, masalah dan contoh produk. Hanya repo asli berisi data, aktif dalam arti belum diarsipkan. Angka bintang bisa berubah. Nilai rawat memakai selisih tanggal UTC. Calon untuk dibaca lebih dalam perlu kecocokan 3, rawat minimal 2 dan lisensi hijau. Sisanya cadangan untuk perbandingan atau gugur bila rawat 0. Merah hanya pola, kuning perlu pemeriksaan berkas. Belum ada persetujuan pemasangan.
+Per 30 Desember 2026, API GitHub publik. Cocokkan kode awal catatan untuk menelusuri hasil lewat tautan di bawah. Urutan pencarian mencakup teknik, masalah dan contoh produk. Hanya repo asli berisi data, bukan fork, bukan cermin dan belum diarsipkan. Angka bintang bisa berubah. Nilai rawat memakai selisih tanggal UTC. Calon untuk dibaca lebih dalam perlu kecocokan 3, rawat minimal 2 dan lisensi hijau. Sisanya cadangan untuk perbandingan atau gugur bila rawat 0. Merah hanya pola, kuning perlu pemeriksaan berkas. Belum ada persetujuan pemasangan.
 
 ### C1 · 10/10
 
@@ -162,3 +162,32 @@ Mulai dengan catatan galat tanpa identitas dan pemeriksaan respons sederhana. Tu
 Rp0 dan larangan mengirim materi internal ke AI luar tetap berlaku. Tanpa paket, cari judul materi dan tampilkan tautan sumber. Tunda jawaban generatif sampai tersedia pemrosesan lokal yang terverifikasi, batas panjang jawaban dan uji dengan pertanyaan rekaan. Lisensi model, kebutuhan mesin dan koneksi keluar belum diuji.
 
 [F1a](https://api.github.com/search/repositories?q=local+rag+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1b](https://api.github.com/search/repositories?q=rag+evaluation+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1c](https://api.github.com/search/repositories?q=ollama+OR+llama.cpp+OR+localai+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1d](https://api.github.com/search/repositories?q=local+rag+citations+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### F2 · 35/35
+
+Kode sebelum titik koma menunjuk pencarian. Kode sesudahnya menunjukkan subkelas. Tanpa paket, gunakan kartu, panduan dan catatan serah terima yang sudah ada. Tunda otomatisasi rilis dan agen tambahan. Mengacu [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/), periksa asal, izin minimum, akses jaringan dan skrip sebelum mempercayai skill. Lisensi repo belum menjamin lisensi setiap skill.
+
+[F2a](https://api.github.com/search/repositories?q=planning+skills+agent+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2b](https://api.github.com/search/repositories?q=ui+design+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2c](https://api.github.com/search/repositories?q=react+skills+agent+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2d](https://api.github.com/search/repositories?q=browser+testing+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2e](https://api.github.com/search/repositories?q=code+review+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2f](https://api.github.com/search/repositories?q=database+skills+postgres+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2g](https://api.github.com/search/repositories?q=github+actions+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2h](https://api.github.com/search/repositories?q=documentation+skills+agent+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2i](https://api.github.com/search/repositories?q=spec-kit+OR+superpowers+OR+agent-skills+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2j](https://api.github.com/search/repositories?q=tailwind+skill+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2k](https://api.github.com/search/repositories?q=playwright+skill+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2l](https://api.github.com/search/repositories?q=release+skill+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2m](https://api.github.com/search/repositories?q=handoff+skill+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2n](https://api.github.com/search/repositories?q=release+skill+claude+code+in%3Adescription+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2o](https://api.github.com/search/repositories?q=code+review+skill+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+## Pemeriksaan S6
+
+- 51 pencarian publik, termasuk pencarian tambahan untuk mengisi bagian yang kurang terwakili. Contohnya F2g menghasilkan banyak latihan salinan. F2l juga memuat salinan sehingga F2n mempersempit pencarian ke deskripsi alur rilis. Tidak ada latihan salinan yang dihitung. Di tiap kelas lebih dari seperempat hasil terpilih berasal dari luar benih panduan.
+- R1 89 baris tetap identik. C menambah 30 menjadi 119, D menambah 26 menjadi 145, E menambah 25 menjadi 170, F1 menambah 10 menjadi 180 dan F2 menambah 35 menjadi 215. Tidak ada kuota yang dipindah. Dari 126 tambahan, 68 calon baca dalam, 56 cadangan dan 2 gugur.
+- F2a perencanaan 5, F2b desain 5, F2c React dan Tailwind 4 repo, F2d browser 5, F2e peninjauan 4, F2f basis data 4, F2g rilis 4 dan F2h serah terima 4.
+- Putaran 1 dengan Python `csv.reader` dan `Counter` memeriksa 215 nama unik tanpa membedakan huruf besar, 14 kolom terisi, batas 15 kata, URL, kode sumber dan kuota 18 kelas. Semua 126 tambahan cocok dengan data pencarian untuk bintang, SPDX, tanggal push, rawat, ukuran dan status repo. `git diff --check main` bersih.
+- `random.Random(6215).sample(rows, 10)` tanpa judul, dibaca ulang lewat API repo asli. Seluruhnya publik, berisi data, bukan fork, cermin atau arsip. Nama, SPDX, bintang dan tanggal push cocok 10/10. Angka API di kiri, nilai katalog di kanan.
+
+- [richwrd/postgres-audit-log](https://api.github.com/repos/richwrd/postgres-audit-log) · MIT · 2 ★ · 2026-04-08 · katalog 2 ★ / 2026-04-08
+- [sadmann7/tablecn](https://api.github.com/repos/sadmann7/tablecn) · MIT · 6412 ★ · 2026-12-30 · katalog 6412 ★ / 2026-12-30
+- [raineorshine/npm-check-updates](https://api.github.com/repos/raineorshine/npm-check-updates) · Apache-2.0 · 10334 ★ · 2026-12-30 · katalog 10334 ★ / 2026-12-30
+- [Simon-Initiative/oli-torus](https://api.github.com/repos/Simon-Initiative/oli-torus) · MIT · 119 ★ · 2026-12-30 · katalog 119 ★ / 2026-12-30
+- [testing-library/dom-testing-library](https://api.github.com/repos/testing-library/dom-testing-library) · MIT · 3350 ★ · 2026-09-15 · katalog 3350 ★ / 2026-09-15
+- [TanStack/db](https://api.github.com/repos/TanStack/db) · MIT · 4021 ★ · 2026-12-26 · katalog 4021 ★ / 2026-12-26
+- [express-rate-limit/express-rate-limit](https://api.github.com/repos/express-rate-limit/express-rate-limit) · MIT · 3323 ★ · 2026-12-24 · katalog 3323 ★ / 2026-12-24
+- [radix-ui/primitives](https://api.github.com/repos/radix-ui/primitives) · MIT · 19984 ★ · 2026-12-28 · katalog 19984 ★ / 2026-12-28
+- [ueberdosis/tiptap](https://api.github.com/repos/ueberdosis/tiptap) · MIT · 39424 ★ · 2026-12-30 · katalog 39424 ★ / 2026-12-30
+- [eakbulut/dolly](https://api.github.com/repos/eakbulut/dolly) · MIT · 34 ★ · 2026-12-26 · katalog 34 ★ / 2026-12-26
+
+Bun 1.5.0 sementara dengan `bun install --frozen-lockfile --ignore-scripts` untuk dependensi proyek. `bun run lint`, `bun run build` dan `bun run build --mode demo --base=/lead-lms/` lulus. Kedua build memperingatkan ukuran bundel. Pengujian layar, ukuran JavaScript tambahan dan perilaku aplikasi tidak berlaku untuk perubahan dokumentasi ini. Uji akun baru belum dilakukan. Kuota lima jam tidak terlihat sehingga hasil disimpan per kelompok.
+
+Belum menguji kompatibilitas, keamanan, biaya operasi atau isi skrip kandidat. Tidak ada kandidat yang dipasang atau dijalankan. Tidak ada materi internal dikirim ke AI luar. [S7](../sesi/A-tampilan.md#s7) baru dimulai setelah S6 digabung.
