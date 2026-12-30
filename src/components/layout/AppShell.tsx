@@ -1,4 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { NotificationPanel } from './NotificationPanel';
+import { MenuSearch } from './MenuSearch';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   Award,
   BarChart3,
@@ -22,11 +24,10 @@ import {
   Sparkles,
   User as UserIcon,
   Users,
-  X,
 } from 'lucide-react';
 import { LeadLogo } from '@/src/components/brand/LeadLogo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar';
-import { Badge } from '@/src/components/ui/badge';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '../ui/dialog';
 import { Button } from '@/src/components/ui/button';
 import {
   DropdownMenu,
@@ -73,7 +74,7 @@ export type AdminRoute =
 
 export type AppRoute = EmployeeRoute | AdminRoute;
 
-interface NavItem {
+export interface NavItem {
   id: AppRoute;
   label: string;
   icon: typeof Home;
@@ -121,12 +122,14 @@ interface AppShellProps {
   activeRoute: AppRoute;
   onWorkspaceChange: (mode: WorkspaceMode) => void;
   onRouteChange: (route: AppRoute) => void;
+  onOpenModule: (id: number) => void;
   onSignOut: () => void;
+  demoControls?: ReactNode;
   children: ReactNode;
 }
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
+  const parts = name.replace(/\s*\(Contoh\)$/, '').trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
@@ -137,7 +140,9 @@ export function AppShell({
   activeRoute,
   onWorkspaceChange,
   onRouteChange,
+  onOpenModule,
   onSignOut,
+  demoControls,
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -194,6 +199,19 @@ export function AppShell({
           ? ADMIN_NAV_ITEMS.filter((item) => !item.requiresSystemAdmin || isSystemAdmin)
           : EMPLOYEE_NAV_ITEMS.filter((item) => item.id === 'profile');
 
+  const employeeView = workspace === 'employee' && canAccessEmployee;
+  const bottomLabels = { home: 'Home', explore: 'Explore', 'knowledge-hub': 'Knowledge',
+    community: 'Community', 'my-learning': 'My Learning' } as const;
+  const bottomItems = navItems.filter((item): item is NavItem & { id: keyof typeof bottomLabels } =>
+    Object.hasOwn(bottomLabels, item.id));
+
+  useEffect(() => {
+    const desktop = matchMedia('(min-width: 64rem)');
+    const dismiss = () => setMobileMenuOpen(false);
+    desktop.addEventListener('change', dismiss);
+    return () => desktop.removeEventListener('change', dismiss);
+  }, []);
+
   const activeItemLabel =
     [...EMPLOYEE_NAV_ITEMS, ...ADMIN_NAV_ITEMS].find((i) => i.id === activeRoute)?.label ??
     'Home';
@@ -213,23 +231,13 @@ export function AppShell({
         )}
       >
         <LeadLogo compact={collapsed} />
-        {!collapsed && (
-          <button
-            type="button"
-            className="lg:hidden rounded-lg p-1.5 text-muted-foreground hover:bg-muted cursor-pointer"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close navigation menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        )}
       </div>
 
       {/* Workspace switcher shown only when user holds both Employee and staff roles */}
       {canSwitchWorkspace && !collapsed && (
         <div className="px-4 pt-4 space-y-1.5">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Active View · Same Account
+            Ruang kerja
           </p>
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
             <button
@@ -239,13 +247,13 @@ export function AppShell({
                 setMobileMenuOpen(false);
               }}
               className={cn(
-                'rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
+                'min-h-11 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
                 workspace === 'employee'
                   ? 'bg-card text-brand-blue-ink shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              Employee
+              Karyawan
             </button>
             <button
               type="button"
@@ -254,7 +262,7 @@ export function AppShell({
                 setMobileMenuOpen(false);
               }}
               className={cn(
-                'rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
+                'min-h-11 rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
                 workspace === 'admin'
                   ? 'bg-card text-accent shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
@@ -268,13 +276,13 @@ export function AppShell({
 
       <nav
         className={cn('flex-1 overflow-y-auto py-4 space-y-1', collapsed ? 'px-2.5' : 'px-3')}
-        aria-label="Primary"
+        aria-label="Menu utama"
       >
         {!collapsed && (
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {workspace === 'admin' && canAccessAdmin
               ? 'Academy & Admin'
-              : 'Learning Workspace'}
+              : 'Pembelajaran'}
           </p>
         )}
         {navItems.map((item) => {
@@ -282,46 +290,45 @@ export function AppShell({
           const isActive = activeRoute === item.id;
           const tooltipId = `sidebar-tooltip-${item.id}`;
           return (
-            <button
-              key={item.id}
-              type="button"
-              aria-label={collapsed ? item.label : undefined}
-              aria-describedby={
-                collapsed && collapsedTooltip?.id === tooltipId ? tooltipId : undefined
-              }
-              onClick={() => handleNavClick(item.id)}
-              onMouseEnter={(e) =>
-                showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
-              }
-              onFocus={(e) =>
-                showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
-              }
-              onMouseLeave={() => setCollapsedTooltip(null)}
-              onBlur={() => setCollapsedTooltip(null)}
-              className={cn(
-                'group relative flex w-full items-center rounded-xl text-left text-sm font-medium transition-all duration-150 cursor-pointer',
-                collapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5',
-                isActive
-                  ? 'bg-[#11468F]/[0.08] text-[#11468F] font-semibold'
-                  : 'text-slate-600 hover:bg-slate-100/80 hover:text-[#041562]',
+            <Fragment key={item.id}>
+              {item.id === 'notifications' && !collapsed && (
+                <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Akun</p>
               )}
-            >
-              {isActive && !collapsed && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#11468F]"
-                />
-              )}
-              <Icon
+              <button
+                aria-current={isActive ? 'page' : undefined}
+                type="button"
+                aria-label={collapsed ? item.label : undefined}
+                aria-describedby={
+                  collapsed && collapsedTooltip?.id === tooltipId ? tooltipId : undefined
+                }
+                onClick={() => handleNavClick(item.id)}
+                onMouseEnter={(e) =>
+                  showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
+                }
+                onFocus={(e) =>
+                  showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
+                }
+                onMouseLeave={() => setCollapsedTooltip(null)}
+                onBlur={() => setCollapsedTooltip(null)}
                 className={cn(
-                  'h-[18px] w-[18px] shrink-0 transition-colors',
+                  'group relative flex min-h-11 w-full focus-visible:ring-2 focus-visible:ring-ring items-center rounded-xl text-left text-sm font-medium transition-all duration-150 cursor-pointer',
+                  collapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5',
                   isActive
-                    ? 'text-[#11468F]'
-                    : 'text-slate-500 group-hover:text-[#041562]',
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted-foreground hover:bg-muted hover:text-primary',
                 )}
-              />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </button>
+              >
+                <Icon
+                  className={cn(
+                    'h-[18px] w-[18px] shrink-0 transition-colors',
+                    isActive
+                      ? 'text-primary-foreground'
+                      : 'text-muted-foreground group-hover:text-primary',
+                  )}
+                />
+                {!collapsed && <span className="leading-5">{item.label}</span>}
+              </button>
+            </Fragment>
           );
         })}
       </nav>
@@ -333,7 +340,7 @@ export function AppShell({
             setCollapsedTooltip(null);
             setSidebarCollapsed((prev) => !prev);
           }}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Perluas menu' : 'Ciutkan menu'}
           aria-describedby={
             collapsed && collapsedTooltip?.id === 'sidebar-tooltip-toggle'
               ? 'sidebar-tooltip-toggle'
@@ -343,7 +350,7 @@ export function AppShell({
             showCollapsedTooltip(
               collapsed,
               'sidebar-tooltip-toggle',
-              'Expand sidebar',
+              'Perluas menu',
               e.currentTarget,
             )
           }
@@ -351,14 +358,14 @@ export function AppShell({
             showCollapsedTooltip(
               collapsed,
               'sidebar-tooltip-toggle',
-              'Expand sidebar',
+              'Perluas menu',
               e.currentTarget,
             )
           }
           onMouseLeave={() => setCollapsedTooltip(null)}
           onBlur={() => setCollapsedTooltip(null)}
           className={cn(
-            'flex items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer h-8',
+            'flex items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer h-11 min-w-11',
             collapsed ? 'w-full' : 'px-2.5 gap-1.5 text-xs font-medium',
           )}
         >
@@ -367,7 +374,7 @@ export function AppShell({
           ) : (
             <>
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span>Collapse</span>
+              <span>Ciutkan</span>
             </>
           )}
         </button>
@@ -430,65 +437,43 @@ export function AppShell({
       <aside
         className={cn(
           'hidden lg:block shrink-0 border-r border-border sticky top-0 h-screen transition-[width] duration-200',
-          sidebarCollapsed ? 'w-[76px]' : 'w-[272px]',
+          sidebarCollapsed ? 'w-[72px]' : 'w-[256px]',
         )}
       >
         {renderSidebarContent(sidebarCollapsed)}
       </aside>
 
-      {/* Mobile Slide-Over Sidebar */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-[#263238]/40 backdrop-blur-[2px]"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <aside className="relative z-10 w-[280px] max-w-[85vw] h-full border-r border-border shadow-xl">
-            {renderSidebarContent(false)}
-          </aside>
-        </div>
-      )}
-
-      {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-card/90 backdrop-blur-md border-b border-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden -ml-2"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-            <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="hidden sm:inline text-muted-foreground whitespace-nowrap">
-                {workspace === 'admin' && canAccessAdmin ? 'Admin & Academy' : 'Workspace'}
-              </span>
-              <span className="hidden sm:inline text-muted-foreground/50" aria-hidden="true">
-                /
-              </span>
-              <h1 className="font-display text-[15px] font-semibold text-foreground truncate">
-                {activeItemLabel}
-              </h1>
-            </div>
+        <header className="sticky top-0 z-30 min-h-16 bg-card border-b px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {workspace === 'admin' && (
+              <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Buka menu admin">
+                    <Menu className="size-5" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent aria-describedby={undefined} className="block left-0 top-0 h-dvh w-80 max-w-[90vw] translate-x-0 translate-y-0 rounded-none p-0 [&>button]:size-11 [&>button]:grid [&>button]:place-items-center [&>button]:top-2">
+                  <DialogTitle className="sr-only">Menu admin</DialogTitle>
+                  {renderSidebarContent(false)}
+                </DialogContent>
+              </Dialog>
+            )}
+            {employeeView && <span className="sm:hidden"><LeadLogo compact /></span>}
+            <h1 className="py-2 font-display text-sm sm:text-lg font-bold text-primary leading-tight">
+              {activeItemLabel}
+            </h1>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <Badge
-              variant={workspace === 'admin' && canAccessAdmin ? 'orange' : 'blue'}
-              className="hidden sm:inline-flex"
-            >
-              {ROLE_LABELS[user.primaryRole]}
-            </Badge>
-
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+            <MenuSearch items={navItems} onSelect={handleNavClick} />
+            {employeeView && <NotificationPanel onOpenModule={onOpenModule} />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="flex items-center gap-2 rounded-full p-0.5 ring-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue cursor-pointer"
-                  aria-label="Account menu"
+                  className="flex size-11 items-center justify-center gap-2 rounded-full p-0.5 ring-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue cursor-pointer"
+                  aria-label="Menu profil"
                 >
                   <Avatar className="h-8 w-8">
                     {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.fullName} />}
@@ -496,7 +481,7 @@ export function AppShell({
                   </Avatar>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-64 max-h-[80dvh] overflow-y-auto [&_[role=menuitem]]:min-h-11">
                 <DropdownMenuLabel>
                   <p className="font-semibold text-foreground truncate">{user.fullName}</p>
                   <p className="text-xs font-normal text-muted-foreground truncate">
@@ -504,9 +489,14 @@ export function AppShell({
                   </p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onRouteChange('profile')}>
+                {employeeView && navItems.filter(item => item.id !== 'profile' && !(item.id in bottomLabels)).map(item => (
+                  <DropdownMenuItem className="lg:hidden" key={item.id} onClick={() => handleNavClick(item.id)}>
+                    <item.icon className="size-4" />{item.label}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuItem onClick={() => handleNavClick('profile')}>
                   <UserIcon className="h-4 w-4 text-muted-foreground" />
-                  <span>My Profile</span>
+                  <span>Profile</span>
                 </DropdownMenuItem>
                 {canSwitchWorkspace && (
                   <DropdownMenuItem
@@ -516,23 +506,38 @@ export function AppShell({
                   >
                     <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
                     <span>
-                      {workspace === 'admin' ? 'Switch to Employee View' : 'Switch to Admin View'}
+                      {workspace === 'admin' ? 'Beralih ke karyawan' : 'Beralih ke admin'}
                     </span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onSignOut} className="text-destructive focus:bg-[#fef2f2] focus:text-destructive">
                   <LogOut className="h-4 w-4" />
-                  <span>Sign out</span>
+                  <span>Keluar</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {demoControls}
+        <main className={cn('flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6',
+          employeeView && 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8')}>
           {children}
         </main>
+        {employeeView && (
+          <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] lg:hidden">
+            {bottomItems.map(({ id, icon: Icon }) => (
+              <button key={id} aria-current={activeRoute === id ? 'page' : undefined}
+                onClick={() => handleNavClick(id)}
+                className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 aria-[current=page]:text-primary aria-[current=page]:font-bold focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                <span className={cn('grid h-7 w-12 place-items-center rounded-full',
+                  activeRoute === id && 'bg-primary text-primary-foreground')}><Icon className="size-5" /></span>
+                {bottomLabels[id]}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
 
       {sidebarCollapsed && collapsedTooltip && (

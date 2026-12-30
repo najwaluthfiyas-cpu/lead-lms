@@ -27,7 +27,7 @@ import {
 import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { useToast } from '@/src/components/ui/toast';
 import { DEMO_ADMIN_COMPLETION_TREND } from '@/src/data/demoData';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   ROLE_LABELS,
   type AdminUserRow,
@@ -822,9 +822,12 @@ export function SystemSettingsView() {
     setError(null);
     try {
       const [healthRes, logsRes] = await Promise.all([
-        fetch('/api/health'),
+        isDemo ? authFetch('/api/health') : fetch('/api/health'),
         authFetch('/api/admin/audit-logs'),
       ]);
+      if (isDemo && !healthRes.ok) {
+        throw new Error((await healthRes.json()).error || 'Status sistem tidak tersedia.');
+      }
       const healthData = (await healthRes.json()) as HealthStatus;
       setHealth(healthData);
       if (logsRes.ok) {
@@ -913,7 +916,7 @@ export function SystemSettingsView() {
             </div>
           </div>
           <p className="mt-3 font-display text-xl font-bold text-foreground">
-            {health ? (health.database.connected ? 'Connected' : 'Unavailable') : 'Checking...'}
+            {health ? (health.database.connected ? 'Connected' : 'Unavailable') : checking ? 'Checking...' : 'Unavailable'}
           </p>
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">
             {health?.database.latencyMs !== undefined
