@@ -31,7 +31,7 @@ import { AiCompanionView } from '@/src/components/views/AiCompanionView';
 import { ProfileView } from '@/src/components/views/ProfileView';
 import { LeadLogo } from '@/src/components/brand/LeadLogo';
 import { ToastProvider } from '@/src/components/ui/toast';
-import { auth, authFetch, logOut } from '@/src/lib/firebase';
+import { auth, authFetch, isDemo, logOut } from '@/src/lib/firebase';
 import {
   ADMIN_WORKSPACE_ROUTES,
   canAccessEmployeeWorkspace,
@@ -206,7 +206,7 @@ export default function App() {
     }
 
     // Restore UI-only workspace view preference, ALWAYS re-validated against DB roles
-    const stored = readWorkspacePreference(loaded.id);
+    const stored = isDemo ? { workspace: 'employee', activeRoute: 'home' } as const : readWorkspacePreference(loaded.id);
     const resolved = resolveAllowedWorkspaceState(loaded, stored);
     setWorkspace(resolved.workspace);
     setActiveRoute(resolved.activeRoute);
@@ -214,6 +214,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!auth) {
+      fetchBackendProfile()
+        .catch(err => setAuthError(String(err)))
+        .finally(() => setAuthReady(true));
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser) {
         setProfile(null);
@@ -290,6 +296,7 @@ export default function App() {
     if (profile) {
       clearWorkspacePreference(profile.id);
     }
+    if (isDemo) return handleWorkspaceChange('employee');
     await logOut();
     setProfile(null);
     setSelectedModuleId(null);
@@ -311,7 +318,7 @@ export default function App() {
   if (!profile) {
     return (
       <ToastProvider>
-        <LoginPage externalError={authError} />
+        {isDemo ? <p role="alert">{authError}</p> : <LoginPage externalError={authError} />}
       </ToastProvider>
     );
   }
@@ -476,6 +483,16 @@ export default function App() {
 
   return (
     <ToastProvider>
+      {isDemo && (
+        <label className="fixed bottom-2 right-2 z-50 rounded-lg bg-[#041562] px-3 py-1 text-xs text-white shadow">
+          Mode contoh
+          <select className="ml-2 rounded bg-white p-1 text-[#041562]" value={workspace}
+            onChange={event => handleWorkspaceChange(event.target.value as WorkspaceMode)}>
+            <option value="employee">Karyawan</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+      )}
       <AppShell
         user={profile}
         workspace={workspace}
