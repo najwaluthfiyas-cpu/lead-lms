@@ -1,10 +1,10 @@
 # Status proyek
 
 ## Sekarang
-- **S3 aktif** — Codex di `t4-navigasi`. Uji 19 menu, riwayat, peran, pencarian dan empat keadaan notifikasi lulus. Permintaan langsung health di demo sudah diperbaiki. Lanjut dokumentasi.
-- **Terakhir selesai** — S2 digabung lewat PR #3 di `main` (`1b505e6`). [Kartu S3](tugas/T4-navigasi.md) memerlukan persetujuan tampilan sebelum S4.
-- **Masih terbatas** — Detail, diskusi, kotak notifikasi dan data admin masih 501. Bookmark hilang saat memuat ulang. Alamat tiap halaman masuk S3.
-- **Uji S2** — Lint dan build lulus, peringatan JS 784,98 kB. Chromium 390/768/1.440 px lulus untuk empat tab, pemulihan, progres 50 → 100 → 50, fokus, Esc, gerak terbatas dan lebar dialog. Kontras minimum terukur 5,29:1 (#5B667A pada #F1F5F9), termasuk pemeriksaan hover tombol utama. Home, kedua katalog dan pilihan peran diuji di desktop. Versi biasa menampilkan login tanpa galeri. Google Fonts tidak terjangkau sehingga uji memakai font cadangan.
+- **S3 menunggu pemeriksaan** — Codex di `t4-navigasi`, dari main setelah PR #3 (`1b505e6`). [Navigasi T4](tugas/T4-navigasi.md) selesai. Coba Home → Explore Learning → Knowledge Hub, Kembali, Maju dan muat ulang. Uji Ctrl+K atau ⌘+K dan lonceng.
+- **Berhenti untuk persetujuan tampilan.** Tunggu PR S3 digabung dan pemilik menyetujui arah tampilan. Sesudah itu [S4 · Pratinjau](tugas/S4-pratinjau.md), [S5 · Riset A–B](tugas/S5-riset.md), [S6 · Riset C–D](tugas/S6-riset.md). Ikuti [antrean](ANTREAN.md).
+- **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang. S4 belum dimulai.
+- **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
 ## Papan tugas
 | Tugas | Isi | Status | Pengerja | Pull request |
@@ -12,7 +12,7 @@
 | T0 | Menjalankan proyek dan mencatat kondisi awal | Selesai | Codex | #1 |
 | T1 | Mode contoh tanpa login | Selesai | Codex | #1 |
 | T2 | Huruf dan komponen | Selesai | Codex | #3 |
-| T4 (S3) | Kerangka menu | Dikerjakan | Codex | |
+| T4 (S3) | Kerangka menu | Menunggu diperiksa | Codex | |
 | S4 | Pratinjau GitHub Pages | Belum | | |
 | S5–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
@@ -28,7 +28,7 @@
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 
 ## Menjalankan contoh
-Dari folder yang berisi `package.json`, jalankan `bun install --frozen-lockfile --ignore-scripts` lalu `bun run demo`. Buka alamat Local dari Vite di lingkungan yang sama. Tidak perlu .env, server API atau login. Gunakan pilihan peran di kanan bawah.
+Dari folder yang berisi `package.json`, jalankan `bun install --frozen-lockfile --ignore-scripts` lalu `bun run demo`. Buka alamat Local dari Vite di lingkungan yang sama. Tidak perlu .env, server API atau login. Gunakan pilihan peran di bawah bilah atas.
 
 Home, Explore Learning (6 modul) dan Knowledge Hub (7 materi) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
 
@@ -38,6 +38,7 @@ Home, Explore Learning (6 modul) dan Knowledge Hub (7 materi) sudah terisi. Coco
 - Build demo lokal dengan basis `/lead-lms/` berhasil. Gambar utama Home tampil pada tiga lebar. S4 belum dikerjakan dan situs belum diterbitkan oleh sesi ini.
 
 ## Riwayat
+- **Uji S2** — Lint dan build lulus, peringatan JS 784,98 kB. Chromium 390/768/1.440 px lulus untuk empat tab, pemulihan, progres 50 → 100 → 50, fokus, Esc, gerak terbatas dan lebar dialog. Kontras minimum terukur 5,29:1 (#5B667A pada #F1F5F9), termasuk pemeriksaan hover tombol utama. Home, kedua katalog dan pilihan peran diuji di desktop. Versi biasa menampilkan login tanpa galeri. Google Fonts tidak terjangkau sehingga uji memakai font cadangan.
 - 30 Des 2026 | Codex | L0 Linux, Bun 1.5.0 sementara di cloud. `bun install --frozen-lockfile --ignore-scripts` (405 paket), `bun run lint` dan `bun run build` berhasil. Peringatan bundel >500 kB. | Demo belum diuji | L1
 - 30 Des 2026 | Codex | L1–L5. Lint setiap langkah lulus. Build L2 dan L5 berhasil dengan peringatan ukuran bundel. Uji Chromium lewat `bun run demo` lulus untuk Home, ganti peran, pencarian dan filter kedua katalog, simpan dan hapus bookmark tanpa permintaan API atau layanan Firebase. Mode biasa menampilkan login, masuk akun asli belum diuji. | Sisa T2 setelah PR #1 diperiksa.
 - 30 Des 2026 | perencana | rencana dan panduan ditulis, kode aplikasi tidak diubah | semua tugas T0 sampai T12 | mulai dari `docs/SESI-1.md`

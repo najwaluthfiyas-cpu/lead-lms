@@ -1,6 +1,6 @@
 # S3 · T4 — Pindah halaman, cari menu dan kembali tanpa kehilangan posisi
 
-- **Status:** siap setelah S2 (T2) digabung
+- **Status:** menunggu pemeriksaan pemilik
 - **Ukuran:** besar, pecah menjadi empat bagian di bawah, satu PR
 - **Bergantung pada:** S2 (T2). Pakai ringkasan Home yang sudah ada untuk notifikasi. T3 baru di S10.
 - **Cabang:** `t4-navigasi`
@@ -55,13 +55,16 @@ Commit dan push tiap bagian yang lulus bersama bagian Sekarang di status.
 - Jangan memasang pratinjau daring atau mulai T5 sebelum persetujuan pemilik.
 
 ## Lulus bila
-- [ ] Semua menu yang diizinkan bisa dibuka dengan tetikus dan keyboard. Sidebar 256/72 px, menu bawah tepat lima, profil dan admin tetap terjangkau.
-- [ ] Home → Explore → Knowledge → Kembali → Maju → muat ulang berakhir di Knowledge. Tempel `#/explore` di tab baru membuka Explore. Tautan lama, detail, ganti peran dan rute tidak sah sudah diuji.
-- [ ] Uji batas peran juga dengan profil uji lokal tanpa `system_admin`. Kedua rute khusus terlindungi lewat menu, pencarian dan alamat langsung. Pulihkan profil demo sesudah uji.
-- [ ] Kedua pintasan, hasil kosong, Esc, fokus dan empat keadaan panel bekerja. Jumlah belum dibaca sesuai data. Tidak ada galat konsol baru.
-- [ ] `bun run lint` dan `bun run build` berhasil.
-- [ ] Rapi pada lebar 390, 768, dan 1.440 px. Tidak ada isi tertutup atau geser horizontal.
-- [ ] Perbarui status dan lampirkan bukti di PR. Bila alat tersedia, tampilkan tiga tangkapan layar (390, 768 dan 1.440 px) di laporan tanpa menyimpannya di repo. Berhenti dan minta persetujuan tampilan sebelum S4 (pratinjau).
+- [x] Semua menu yang diizinkan bisa dibuka dengan tetikus dan keyboard. Sidebar 256/72 px, menu bawah tepat lima, profil dan admin tetap terjangkau.
+- [x] Home → Explore → Knowledge → Kembali → Maju → muat ulang berakhir di Knowledge. Tempel `#/explore` di tab baru membuka Explore. Tautan lama, detail, ganti peran dan rute tidak sah sudah diuji.
+- [x] Uji batas peran juga dengan profil uji lokal tanpa `system_admin`. Kedua rute khusus terlindungi lewat menu, pencarian dan alamat langsung. Pulihkan profil demo sesudah uji.
+- [x] Kedua pintasan, hasil kosong, Esc, fokus dan empat keadaan panel bekerja. Jumlah belum dibaca sesuai data. Tidak ada galat konsol baru.
+- [x] `bun run lint` dan `bun run build` berhasil.
+- [x] Rapi pada lebar 390, 768, dan 1.440 px. Tidak ada isi tertutup atau geser horizontal.
+- [x] Perbarui status dan lampirkan bukti di PR. Bila alat tersedia, tampilkan tiga tangkapan layar (390, 768 dan 1.440 px) di laporan tanpa menyimpannya di repo. Berhenti dan minta persetujuan tampilan sebelum S4 (pratinjau).
 
 ## Catatan pengerja
-Belum dimulai. Isi hasil per bagian, rute yang diuji dan alasan setiap perbedaan.
+- PR #3 sudah digabung. Empat bagian S3 selesai di `t4-navigasi`. Daftar uji dan batasannya ada di STATUS.md.
+- Detail Knowledge Hub dan Community mengikuti alamat dari App agar tombol browser memulihkan ID. Tombol kembali di ModulePlayerView kini netral karena asalnya bisa Home atau lonceng. System Settings melewati authFetch saat demo agar tidak membaca HTML Vite sebagai data kesehatan server.
+- Contoh uji meliputi `#/explore`, `#/knowledge-hub/1`, `#/community/3`, `#/explore/module/2`, `?knowledge=1`, `?community=3` dan rute tidak sah. Profil sementara employee + learning_academy tidak dapat mengakses user-management atau system-settings melalui alamat, menu dan pencarian.
+- Tangkapan layar dilampirkan di laporan di luar repo. Minta persetujuan tampilan sebelum S4.

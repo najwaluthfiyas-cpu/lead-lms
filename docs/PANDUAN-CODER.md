@@ -44,6 +44,14 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 
 `src/App.tsx` memuat `ComponentGalleryView` dari `src/components/views/ComponentGalleryView.tsx` saat dialog demo dibuka. Gunakan `ErrorState` di `src/components/ui/feedback.tsx` dengan `onRetry` untuk mencoba lagi. Untuk memeriksa tab, pertahankan `@radix-ui/react-tabs` di `optimizeDeps.include` pada `vite.config.ts`. Tanpa itu pembukaan pertama pernah memicu pemuatan ulang dan “Invalid hook call”.
 
+### Navigasi S3
+
+- Di bawah 1.024 px, lima menu karyawan ada di bawah dan sisanya lewat avatar. Admin memakai menu geser. Pemilih peran dan Komponen ada di bawah bilah atas. Di desktop, Ciutkan mengubah sidebar 256 menjadi 72 px.
+- Di `src/App.tsx`, `navigate` menulis satu entri dan `applyLocation` memeriksa izin melalui `resolveAllowedWorkspaceState`. Gunakan `handleRouteChange`, `openResource` dan `openModule`. Jangan menulis riwayat lagi ketika memulihkan alamat.
+- Uji `#/explore`, `#/knowledge-hub/1`, `#/community/3` dan `#/explore/module/2`. Tautan lama memakai parameter knowledge atau community yang dibersihkan setelah dibaca. `closeDetail` kembali ke asal atau ke halaman induk jika masuk langsung.
+- Di `src/components/layout/`, `MenuSearch.tsx` menerima menu yang sudah disaring oleh `AppShell`. Ctrl+K atau ⌘+K membuka pencarian, panah memilih, Enter membuka dan Esc menutup. `NotificationPanel.tsx` membaca `dashboard.notifications` melalui `authFetch` ketika panel dibuka. Daftar lengkap masih menunggu data demo.
+- Sesudah pemilik menyetujui tampilan dan PR S3 digabung, lanjut [S4](tugas/S4-pratinjau.md), [S5](tugas/S5-riset.md) dan [S6](tugas/S6-riset.md).
+
 ## Peta kode
 
 | Buka | Untuk apa |

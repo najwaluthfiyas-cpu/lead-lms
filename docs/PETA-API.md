@@ -17,6 +17,7 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Explore Learning | `/api/learning/categories` | GET | Sudah | [EmployeeViews:1810](../src/components/views/EmployeeViews.tsx#L1810) |
 | Explore Learning | `/api/learning/modules` | GET | Sudah | [EmployeeViews:1831](../src/components/views/EmployeeViews.tsx#L1831) |
 | Gamifikasi | `/api/reference/gamification` | GET | Belum | [AdminViews:592](../src/components/views/AdminViews.tsx#L592) |
+| Panel notifikasi | `/api/employee/home-dashboard` | GET | Sudah | [NotificationPanel:31](../src/components/layout/NotificationPanel.tsx#L31) |
 | Home | `/api/employee/home-dashboard` | GET | Sudah | [EmployeeViews:254](../src/components/views/EmployeeViews.tsx#L254) |
 | Kelola notifikasi | `/api/reference/notifications` | GET | Belum | [AdminViews:735](../src/components/views/AdminViews.tsx#L735) |
 | Knowledge Hub | `/api/knowledge/categories` | GET | Sudah | [KnowledgeHubView:201](../src/components/views/KnowledgeHubView.tsx#L201) |
@@ -67,12 +68,13 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Notifikasi | `/api/employee/notifications/{id}/read` | POST | Belum | [EmployeeViews:2195](../src/components/views/EmployeeViews.tsx#L2195) |
 | Notifikasi | `/api/employee/notifications` | GET | Belum | [EmployeeViews:2170](../src/components/views/EmployeeViews.tsx#L2170) |
 | Notifikasi | `/api/employee/notifications` | GET | Belum | [EmployeeViews:2171](../src/components/views/EmployeeViews.tsx#L2171) |
+| Pengaturan (demo) | `/api/health` | GET | Belum | [AdminViews:825](../src/components/views/AdminViews.tsx#L825) |
 | Pengaturan | `/api/admin/audit-logs` | GET | Belum | [AdminViews:826](../src/components/views/AdminViews.tsx#L826) |
-| Pengaturan | `/api/admin/reference/sync` | POST | Belum | [AdminViews:850](../src/components/views/AdminViews.tsx#L850) |
+| Pengaturan | `/api/admin/reference/sync` | POST | Belum | [AdminViews:853](../src/components/views/AdminViews.tsx#L853) |
 | Pengguna | `/api/admin/users/{id}/learning-summary` | GET | Belum | [AdminViews:300](../src/components/views/AdminViews.tsx#L300) |
 | Pengguna | `/api/admin/users/{id}/roles` | PUT | Belum | [AdminViews:323](../src/components/views/AdminViews.tsx#L323) |
 | Pengguna | `/api/admin/users` | GET | Belum | [AdminViews:275](../src/components/views/AdminViews.tsx#L275) |
-| Profil saat masuk | `/api/auth/me` | GET | Sudah | [App:168](../src/App.tsx#L168) |
+| Profil saat masuk | `/api/auth/me` | GET | Sudah | [App:214](../src/App.tsx#L214) |
 | Profile | `/api/employee/learning-interests` | GET | Belum | [ProfileView:62](../src/components/views/ProfileView.tsx#L62) |
 | Profile | `/api/employee/learning-interests` | PUT | Belum | [ProfileView:101](../src/components/views/ProfileView.tsx#L101) |
 | Profile | `/api/employee/learning-summary` | GET | Belum | [ProfileView:53](../src/components/views/ProfileView.tsx#L53) |
