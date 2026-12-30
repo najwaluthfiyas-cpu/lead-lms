@@ -13,11 +13,17 @@ export default defineConfig(({mode}) => {
       react(),
       tailwindcss(),
       {
-        name: 'demo-noindex',
-        transformIndexHtml() {
-          if (mode === 'demo') {
-            return [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}}];
-          }
+        name: 'demo-html',
+        transformIndexHtml: {
+          order: 'pre',
+          handler() {
+            if (mode === 'demo') {
+              return [
+                {tag: 'meta', attrs: {name: 'robots', content: 'noindex'}},
+                {tag: 'link', attrs: {rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'}},
+              ];
+            }
+          },
         },
       },
       // Vite 8 still calls `transport.connect()` inside `/@vite/client` even when

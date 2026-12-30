@@ -1,6 +1,6 @@
 # S4 — Buka mode contoh lewat GitHub Pages
 
-- **Status:** siap setelah S3 digabung dan arah tampilan disetujui
+- **Status:** menunggu pemeriksaan
 - **Ukuran:** sedang
 - **Bergantung pada:** T4 (S3). Pemilik mengaktifkan Pages untuk penerbitan.
 - **Cabang:** `s4-pratinjau`
@@ -40,11 +40,14 @@ Setelah penggabungan dan pengaktifan oleh pemilik, targetnya `https://najwaluthf
 - Jangan memakai build biasa sebagai artefak publik. Itu menampilkan login. Jangan menyebut situs sudah aktif hanya karena pemeriksaan lokal lulus.
 
 ## Lulus bila
-- [ ] `bun run lint` dan `bun run build` berhasil.
-- [ ] Build demo di `/lead-lms/` membuka Home tanpa login, menampilkan “Mode contoh”, data rekaan dan semua gambar. HTML demo memuat `noindex`.
-- [ ] Rapi pada lebar 390, 768, dan 1.440 px. Tidak ada galat konsol baru, gambar 404 atau permintaan API asli. Menu keyboard dan muat ulang tetap bekerja.
-- [ ] Di PR hanya lint dan build. Hanya push ke `main` yang dapat menerbitkan `dist` dengan izin terbatas.
-- [ ] Status dan PR menyebut hasil uji, langkah pengaktifan oleh pemilik, apa yang belum bisa diperiksa dan sesi berikutnya.
+- [x] `bun run lint` dan `bun run build` berhasil.
+- [x] Build demo di `/lead-lms/` membuka Home tanpa login, menampilkan “Mode contoh”, data rekaan dan semua gambar. HTML demo memuat `noindex`.
+- [x] Rapi pada lebar 390, 768, dan 1.440 px. Tidak ada galat konsol aplikasi, gambar 404 atau permintaan API asli. Menu keyboard dan muat ulang tetap bekerja.
+- [x] Di PR hanya lint dan build. Hanya push ke `main` yang dapat menerbitkan `dist` dengan izin terbatas. Alur lulus pemeriksaan statis dengan `actionlint`.
+- [x] Status dan PR menyebut hasil uji, langkah pengaktifan oleh pemilik, apa yang belum bisa diperiksa dan sesi berikutnya.
 
 ## Catatan pengerja
-Belum dimulai. Pada fondasi PR #1, build demo lokal di subfolder sudah bisa memuat gambar utama Home. Itu belum membuktikan alamat semua gambar, alur penerbitan atau situs publik.
+- Di Linux cloud dengan Node 24.22.3 dan Bun 1.5.0, instalasi terkunci, lint, build biasa dan build demo lulus. Vite memberi peringatan ukuran JavaScript utama 795,66 kB pada build biasa dan 758,98 kB pada demo.
+- Uji Chromium lewat `bun run preview --host 127.0.0.1 --base=/lead-lms/`. Pada tiga lebar, gambar utama Home terdekode dengan lebar asli 1.200 px. URL JPEG lain dan ikon tab juga terlayani dari subfolder. Pencarian keyboard, Esc dan pemulihan fokus, muat ulang Explore, empat keadaan galeri, peralihan peran dan cadangan gambar diuji.
+- Profil memakai Nara Langit (Contoh). Artefak berisi HTML, JavaScript, CSS, ikon dan JPEG tanpa nilai konfigurasi Firebase. Permintaan font Google dilayani lewat klien uji yang mempercayai sertifikat lingkungan. Konsol mencatat peringatan yang sudah ada untuk data tiruan Admin Dashboard (501).
+- Alur GitHub Actions baru diperiksa secara statis saat serah terima. URL publik mengembalikan HTTP 404. Status konfigurasi Pages tidak terlihat dari akun yang dipakai. Pemilik memeriksa **Settings → Pages → Build and deployment → Source** dan memilih **GitHub Actions** jika diperlukan. Situs publik dan perangkat fisik belum diuji.

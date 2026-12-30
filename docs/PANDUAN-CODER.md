@@ -52,6 +52,14 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 - Di `src/components/layout/`, `MenuSearch.tsx` menerima menu yang sudah disaring oleh `AppShell`. Ctrl+K atau ⌘+K membuka pencarian, panah memilih, Enter membuka dan Esc menutup. `NotificationPanel.tsx` membaca `dashboard.notifications` melalui `authFetch` ketika panel dibuka. Daftar lengkap masih menunggu data demo.
 - Sesudah pemilik menyetujui tampilan dan PR S3 digabung, lanjut [S4](tugas/S4-pratinjau.md), [S5](tugas/S5-riset.md) dan [S6](tugas/S6-riset.md).
 
+### Pratinjau S4
+
+1. Dari folder proyek, jalankan `bun run build --mode demo --base=/lead-lms/`.
+2. Jalankan `bun run preview --host 127.0.0.1 --base=/lead-lms/` dan buka alamat Local dengan akhiran `/lead-lms/`. Home memuat gambar utama dan pemilih “Mode contoh”. Coba Explore Learning lalu muat ulang `#/explore`.
+3. Untuk penerbitan, pemilik membuka **Settings → Pages → Build and deployment → Source** dan memilih **GitHub Actions**. Sesudah PR digabung, cek proses di **Actions**, lalu buka [demo LEAD LMS](https://najwaluthfiyas-cpu.github.io/lead-lms/).
+
+`vite.config.ts` menambahkan `noindex` dan ikon tab pada HTML contoh. Impor gambar mengikuti alamat dasar Vite. `authFetch` membaca data rekaan dari `src/demo/` di mode ini.
+
 ## Peta kode
 
 | Buka | Untuk apa |
