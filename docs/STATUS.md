@@ -4,14 +4,14 @@ Berkas ini adalah ingatan bersama untuk semua akun AI. Perbarui di setiap pull r
 
 ## Sekarang
 - **Tahap:** A, front end dengan data contoh.
-- **Tugas aktif:** Sesi 1 (`docs/SESI-1.md`), langkah L0. Belum dimulai.
+- **Tugas aktif:** Sesi 1 (`docs/SESI-1.md`), L0 lulus. Berikutnya L1.
 - **Sesudahnya:** sisa T2, lalu T3. T3 perlu akses web.
-- **Dikerjakan oleh:** (isi nama GitHub dan nama cabang saat mulai)
+- **Dikerjakan oleh:** Codex di najwaluthfiyas-cpu/lead-lms, cabang `sesi-1-fondasi`
 
 ## Papan tugas
 | Tugas | Isi | Status | Pengerja | Pull request |
 |---|---|---|---|---|
-| T0 | Menjalankan proyek dan mencatat kondisi awal | Belum | | |
+| T0 | Menjalankan proyek dan mencatat kondisi awal | Menunggu diperiksa | Codex | |
 | T1 | Mode contoh tanpa login | Belum | | |
 | T2 | Warna, huruf, komponen dasar (sesi 1 hanya token warna) | Belum | | |
 | T3 | Isi contoh dan thumbnail | Belum | | |
@@ -36,6 +36,7 @@ Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 Lihat `docs/FAKTA.md`. Masalah server dan database dikerjakan di tahap B, bukan sekarang.
 
 ## Catatan serah terima
+- 30 Des 2026 | Codex | L0 Linux, Bun 1.5.0 sementara di cloud. `bun install --frozen-lockfile --ignore-scripts` (405 paket), `bun run lint` dan `bun run build` berhasil. Peringatan bundel >500 kB. | Demo belum diuji | L1
 Format: `tanggal | siapa | yang selesai | yang belum beres | saran langkah berikut`
 - 30 Des 2026 | perencana | rencana dan panduan ditulis, kode aplikasi tidak diubah | semua tugas T0 sampai T12 | mulai dari `docs/SESI-1.md`
 
