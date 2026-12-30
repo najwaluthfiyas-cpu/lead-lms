@@ -2,16 +2,16 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R1 selesai (89/89); R2 menunggu S5 digabung
-- **Cabang:** `riset-s5`
-- **Baris katalog:** 89 dari minimal 215 (89/89 S5)
+- **Tahap sekarang:** R2 selesai, R3 selesai
+- **Cabang:** `riset-s6`
+- **Baris katalog:** 215 dari 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
-| R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR menunggu pemeriksaan |
-| R2 | Belum | | | |
-| R3 | Belum | | | |
+| R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
+| R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
+| R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
 | R4a | Belum | | | |
 | R4b | Belum | | | |
 | R4c | Belum | | | |
@@ -28,7 +28,7 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-Setelah S5 digabung, lanjutkan S6 dari main terbaru. Jangan mulai R2 sebelum merge.
+S5 digabung (#6). S7 menunggu S6 diperiksa dan digabung oleh Dot.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
@@ -98,3 +98,96 @@ Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal 
   - [anaralabs/lector](https://api.github.com/repos/anaralabs/lector): MIT, lulus.
   - [ianstormtaylor/slate](https://api.github.com/repos/ianstormtaylor/slate): MIT, lulus.
 - Katalog ini penyaringan ringan; lisensi berkas individual, kerentanan, kompatibilitas nyata dan ukuran bundel masih perlu baca dalam/uji sebelum persetujuan. Tidak ada paket baru atau isi repo kandidat yang dijalankan. Tidak ada perubahan tampilan, server, konfigurasi, atau data karyawan. Lint dan build menunggu GitHub Actions pada PR.
+
+## S6 R2 dan R3
+
+Per 30 Desember 2026, API GitHub publik. Cocokkan kode awal catatan untuk menelusuri hasil lewat tautan di bawah. Urutan pencarian mencakup teknik, masalah dan contoh produk. Hanya repo asli berisi data, bukan fork, bukan cermin dan belum diarsipkan. Angka bintang bisa berubah. Nilai rawat memakai selisih tanggal UTC. Calon untuk dibaca lebih dalam perlu kecocokan 3, rawat minimal 2 dan lisensi hijau. Sisanya cadangan untuk perbandingan atau gugur bila rawat 0. Merah hanya pola, kuning perlu pemeriksaan berkas. Belum ada persetujuan pemasangan.
+
+### C1 · 10/10
+
+`applyLocation` di [App.tsx](../../src/App.tsx) sudah membaca hash, memeriksa peran dan menangani tautan lama. Tanpa paket, pertahankan alur ini dan data contoh di src/demo. Tunda penggantian router sampai ada alur yang gagal. Kecocokan React 19 belum diuji.
+
+[C1a](https://api.github.com/search/repositories?q=react+router+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C1b](https://api.github.com/search/repositories?q=react+form+validation+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C1c](https://api.github.com/search/repositories?q=tanstack+query+OR+swr+in%3Aname%2Cdescription+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C1d](https://api.github.com/search/repositories?q=mock+service+worker+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### C2 · 11/11
+
+Express dan Zod sudah tersedia untuk memeriksa isian. Antrean berbasis PostgreSQL menghindari layanan Redis tambahan, tetapi pemulihan tugas gagal belum diuji. Tunda antrean untuk operasi singkat.
+
+[C2a](https://api.github.com/search/repositories?q=express+middleware+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C2b](https://api.github.com/search/repositories?q=node+job+queue+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C2c](https://api.github.com/search/repositories?q=multer+OR+express-rate-limit+OR+express-validator+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### C3 · 9/9
+
+Gunakan Drizzle untuk riwayat skema dan SQL untuk data awal rekaan. Tunda migrasi tanpa jeda untuk uji kecil. Cadangan baru terbukti berguna setelah berhasil dipulihkan ke basis data terpisah.
+
+[C3a](https://api.github.com/search/repositories?q=postgres+migration+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C3b](https://api.github.com/search/repositories?q=postgres+backup+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C3c](https://api.github.com/search/repositories?q=pgbackrest+OR+pg_dump+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### D1 · 9/9
+
+Pertahankan Firebase Auth untuk identitas dan uji matriks peran di Express tanpa paket baru. Tunda layanan izin terpisah untuk 30 peserta. Menyembunyikan menu saja belum membuktikan akses server benar.
+
+[D1a](https://api.github.com/search/repositories?q=rbac+authorization+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D1b](https://api.github.com/search/repositories?q=node+access+control+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D1c](https://api.github.com/search/repositories?q=casbin+OR+oso+OR+openfga+in%3Aname+stars%3A%3E300+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### D2 · 11/11
+
+Tanpa paket, tinjau perubahan berkas kunci dan pemberitahuan dependensi di GitHub. Bedakan pemeriksaan versi, jejak paket dan pencegahan kebocoran. Tunda bot pembaruan kedua. Cakupan Bun dan syarat biaya layanan belum dipastikan.
+
+[D2a](https://api.github.com/search/repositories?q=dependency+updates+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D2b](https://api.github.com/search/repositories?q=security+checklist+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D2c](https://api.github.com/search/repositories?q=scorecard+OR+gitleaks+OR+dependabot+OR+renovate+in%3Aname+stars%3A%3E500+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D2d](https://api.github.com/search/repositories?q=ASVS+OR+cyclonedx+OR+osv-scanner+in%3Aname+stars%3A%3E200+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### D3 · 6/6
+
+Catat tujuan, penanggung jawab dan masa simpan per jenis data dalam tabel sederhana. Tunda platform persetujuan khusus kuki jika tidak dibutuhkan. Jejak audit jangan menyimpan ulang isi pribadi yang sudah dihapus. Aturan masa simpan perlu keputusan pemilik.
+
+[D3a](https://api.github.com/search/repositories?q=consent+management+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3b](https://api.github.com/search/repositories?q=audit+log+postgres+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3c](https://api.github.com/search/repositories?q=data+privacy+GDPR+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3d](https://api.github.com/search/repositories?q=fides+OR+pgaudit+OR+data-retention+in%3Aname+stars%3A%3E15+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3e](https://api.github.com/search/repositories?q=GDPR+deletion+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### E1 · 10/10
+
+Gunakan uji bawaan Bun dan pemeriksaan manual tiga lebar layar tanpa paket baru. Pisahkan uji logika nilai dari alur peserta dan perbandingan gambar. Tunda simulasi beban besar sebelum ada lingkungan uji terisolasi.
+
+[E1a](https://api.github.com/search/repositories?q=browser+testing+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E1b](https://api.github.com/search/repositories?q=load+testing+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E1c](https://api.github.com/search/repositories?q=vitest+OR+playwright+OR+testing-library+in%3Aname+stars%3A%3E500+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### E2 · 8/8
+
+Alur GitHub Actions proyek sudah memeriksa PR dan membangun demo Pages. Pakai kembali alur itu tanpa paket tambahan. Tunda server sendiri sampai ada penanggung jawab. Mengembalikan versi aplikasi belum tentu mengembalikan skema basis data.
+
+[E2a](https://api.github.com/search/repositories?q=github+actions+deploy+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E2b](https://api.github.com/search/repositories?q=self+hosted+deployment+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E2c](https://api.github.com/search/repositories?q=dokku+OR+coolify+OR+caprover+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E2d](https://api.github.com/search/repositories?q=deployment+rollback+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### E3 · 7/7
+
+Mulai dengan catatan galat tanpa identitas dan pemeriksaan respons sederhana. Tunda dasbor lengkap bila tidak ada orang yang menindaklanjuti peringatan. Belum diuji apakah pemantauan tetap bekerja ketika host utama gagal.
+
+[E3a](https://api.github.com/search/repositories?q=uptime+monitoring+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E3b](https://api.github.com/search/repositories?q=error+tracking+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E3c](https://api.github.com/search/repositories?q=prometheus+OR+grafana+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### F1 · 10/10
+
+Rp0 dan larangan mengirim materi internal ke AI luar tetap berlaku. Tanpa paket, cari judul materi dan tampilkan tautan sumber. Tunda jawaban generatif sampai tersedia pemrosesan lokal yang terverifikasi, batas panjang jawaban dan uji dengan pertanyaan rekaan. Lisensi model, kebutuhan mesin dan koneksi keluar belum diuji.
+
+[F1a](https://api.github.com/search/repositories?q=local+rag+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1b](https://api.github.com/search/repositories?q=rag+evaluation+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1c](https://api.github.com/search/repositories?q=ollama+OR+llama.cpp+OR+localai+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1d](https://api.github.com/search/repositories?q=local+rag+citations+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### F2 · 35/35
+
+Kode sebelum titik koma menunjuk pencarian. Kode sesudahnya menunjukkan subkelas. Tanpa paket, gunakan kartu, panduan dan catatan serah terima yang sudah ada. Tunda otomatisasi rilis dan agen tambahan. Mengacu [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/), periksa asal, izin minimum, akses jaringan dan skrip sebelum mempercayai skill. Lisensi repo belum menjamin lisensi setiap skill.
+
+[F2a](https://api.github.com/search/repositories?q=planning+skills+agent+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2b](https://api.github.com/search/repositories?q=ui+design+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2c](https://api.github.com/search/repositories?q=react+skills+agent+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2d](https://api.github.com/search/repositories?q=browser+testing+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2e](https://api.github.com/search/repositories?q=code+review+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2f](https://api.github.com/search/repositories?q=database+skills+postgres+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2g](https://api.github.com/search/repositories?q=github+actions+skills+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2h](https://api.github.com/search/repositories?q=documentation+skills+agent+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2i](https://api.github.com/search/repositories?q=spec-kit+OR+superpowers+OR+agent-skills+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2j](https://api.github.com/search/repositories?q=tailwind+skill+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2k](https://api.github.com/search/repositories?q=playwright+skill+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2l](https://api.github.com/search/repositories?q=release+skill+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2m](https://api.github.com/search/repositories?q=handoff+skill+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2n](https://api.github.com/search/repositories?q=release+skill+claude+code+in%3Adescription+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F2o](https://api.github.com/search/repositories?q=code+review+skill+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+## Pemeriksaan S6
+
+- 51 pencarian publik, termasuk pencarian tambahan untuk mengisi bagian yang kurang terwakili. Contohnya F2g menghasilkan banyak latihan salinan. F2l juga memuat salinan sehingga F2n mempersempit pencarian ke deskripsi alur rilis. Tidak ada latihan salinan yang dihitung. Di tiap kelas lebih dari seperempat hasil terpilih berasal dari luar benih panduan.
+- R1 89 baris tetap identik. C menambah 30 menjadi 119, D menambah 26 menjadi 145, E menambah 25 menjadi 170, F1 menambah 10 menjadi 180 dan F2 menambah 35 menjadi 215. Tidak ada kuota yang dipindah. Dari 126 tambahan, 68 calon baca dalam, 56 cadangan dan 2 gugur.
+- F2a perencanaan 5, F2b desain 5, F2c React dan Tailwind 4 repo, F2d browser 5, F2e peninjauan 4, F2f basis data 4, F2g rilis 4 dan F2h serah terima 4.
+- Putaran 1 dengan Python `csv.reader` dan `Counter` memeriksa 215 nama unik tanpa membedakan huruf besar, 14 kolom terisi, batas 15 kata, URL, kode sumber dan kuota 18 kelas. Semua 126 tambahan cocok dengan data pencarian untuk bintang, SPDX, tanggal push, rawat, ukuran dan status repo. `git diff --check main` bersih.
+- `random.Random(6215).sample(rows, 10)` tanpa judul, dibaca ulang lewat API repo asli. Seluruhnya publik, berisi data, bukan fork, cermin atau arsip. Nama, SPDX, bintang dan tanggal push cocok 10/10. Angka API di kiri, nilai katalog di kanan.
+
+- [richwrd/postgres-audit-log](https://api.github.com/repos/richwrd/postgres-audit-log) · MIT · 2 ★ · 2026-04-08 · katalog 2 ★ / 2026-04-08
+- [sadmann7/tablecn](https://api.github.com/repos/sadmann7/tablecn) · MIT · 6412 ★ · 2026-12-30 · katalog 6412 ★ / 2026-12-30
+- [raineorshine/npm-check-updates](https://api.github.com/repos/raineorshine/npm-check-updates) · Apache-2.0 · 10334 ★ · 2026-12-30 · katalog 10334 ★ / 2026-12-30
+- [Simon-Initiative/oli-torus](https://api.github.com/repos/Simon-Initiative/oli-torus) · MIT · 119 ★ · 2026-12-30 · katalog 119 ★ / 2026-12-30
+- [testing-library/dom-testing-library](https://api.github.com/repos/testing-library/dom-testing-library) · MIT · 3350 ★ · 2026-09-15 · katalog 3350 ★ / 2026-09-15
+- [TanStack/db](https://api.github.com/repos/TanStack/db) · MIT · 4021 ★ · 2026-12-26 · katalog 4021 ★ / 2026-12-26
+- [express-rate-limit/express-rate-limit](https://api.github.com/repos/express-rate-limit/express-rate-limit) · MIT · 3323 ★ · 2026-12-24 · katalog 3323 ★ / 2026-12-24
+- [radix-ui/primitives](https://api.github.com/repos/radix-ui/primitives) · MIT · 19984 ★ · 2026-12-28 · katalog 19984 ★ / 2026-12-28
+- [ueberdosis/tiptap](https://api.github.com/repos/ueberdosis/tiptap) · MIT · 39424 ★ · 2026-12-30 · katalog 39424 ★ / 2026-12-30
+- [eakbulut/dolly](https://api.github.com/repos/eakbulut/dolly) · MIT · 34 ★ · 2026-12-26 · katalog 34 ★ / 2026-12-26
+
+Bun 1.5.0 sementara dengan `bun install --frozen-lockfile --ignore-scripts` untuk dependensi proyek. `bun run lint`, `bun run build` dan `bun run build --mode demo --base=/lead-lms/` lulus. Kedua build memperingatkan ukuran bundel. Pengujian layar, ukuran JavaScript tambahan dan perilaku aplikasi tidak berlaku untuk perubahan dokumentasi ini. Uji akun baru belum dilakukan. Kuota lima jam tidak terlihat sehingga hasil disimpan per kelompok.
+
+Belum menguji kompatibilitas, keamanan, biaya operasi atau isi skrip kandidat. Tidak ada kandidat yang dipasang atau dijalankan. Tidak ada materi internal dikirim ke AI luar. [S7](../sesi/A-tampilan.md#s7) baru dimulai setelah S6 digabung.
