@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S5 sedang dikerjakan** di `riset-s5` dari `25978dc`. [R0 selesai](riset/STATUS.md), 25/89 repo (A1–A2 lengkap). Lanjut A3. S6 menunggu S5 digabung. Uji akun baru S5 belum dilakukan.
+- **S5 sedang dikerjakan** di `riset-s5` dari `25978dc`. [R0 selesai](riset/STATUS.md), 37/89 repo (kelas A lengkap). Lanjut B1. S6 menunggu S5 digabung. Uji akun baru S5 belum dilakukan.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
 - **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
