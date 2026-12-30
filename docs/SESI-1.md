@@ -51,11 +51,14 @@ Buat `docs/PETA-API.md`: halaman, alamat, metode, dan status data contoh (sudah 
 - **Lulus bila:** semua alamat yang dipanggil tampilan ada di tabel.
 
 ### L5. Serah terima
+Ikuti `docs/SERAH-TERIMA.md`. Belum pasti kapan akun lain meneruskan, jadi repo harus siap diteruskan begitu sesi ini berakhir.
+
 1. Jalankan lint, build, dan `bun run demo` sekali terakhir.
 2. Perbarui `docs/STATUS.md`: papan tugas, cabang, nomor pull request, yang belum beres, dan tugas berikutnya. Tulis untuk AI yang belum pernah melihat percakapan ini.
-3. Buat pull request ke `main`. Bila tidak bisa, beri pemilik tautan untuk membuatnya.
-4. Laporkan ke pemilik paling banyak 10 baris: yang bisa dilihat, cara membukanya, yang belum beres, dan tombol yang harus ia tekan.
-5. **Berhenti.** Jangan mulai T3.
+3. Tulis kartu `docs/tugas/T2.md`, `T3.md`, dan `T4.md` dari `docs/tugas/_CONTOH.md`, lalu `docs/PANDUAN-CODER.md`.
+4. Buat pull request ke `main`. Bila tidak bisa, beri pemilik tautan untuk membuatnya.
+5. Laporkan ke pemilik paling banyak 10 baris: yang bisa dilihat, cara membukanya, yang belum beres, dan tombol yang harus ia tekan.
+6. **Berhenti.** Jangan mulai T3.
 
 ## Larangan
 | Jangan | Karena |

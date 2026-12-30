@@ -4,8 +4,8 @@ Pemilik proyek bukan programmer. Anda yang memutuskan urusan teknis, dan menjela
 
 ## Baca dulu, berurutan
 1. `docs/STATUS.md` untuk tahu posisi terakhir.
-2. `docs/RENCANA.md`, hanya bagian tugas yang sedang aktif.
-3. `docs/KEPUTUSAN.md`.
+2. Kartu tugas aktif di `docs/tugas/`. Bila belum ada, pakai bagian tugas itu di `docs/RENCANA.md`.
+3. `docs/KEPUTUSAN.md`, dan `docs/PANDUAN-CODER.md` bila sudah ada.
 4. Sesuai tugas: `docs/DESAIN.md` (tampilan), `docs/PRODUK.md` (aturan fitur), `docs/KONTEN-CONTOH.md` (isi contoh), `docs/GAYA-KODE.md` (sebelum menulis kode).
 
 Jangan membaca `docs/arsip/` kecuali perlu sejarahnya. Kalau arsip berbeda dari dokumen lain, dokumen di luar arsip yang berlaku.
@@ -47,4 +47,6 @@ bun run demo        # membuka tampilan dengan data contoh, tersedia setelah sesi
 5. Berhenti. Lanjut ke tugas berikutnya hanya bila pemilik menulis "lanjutkan".
 
 ## Kuota terbatas
+Akun lain bisa meneruskan kapan saja, tanpa pemberitahuan. Ikuti `docs/SERAH-TERIMA.md` di setiap sesi.
+
 Pemilik memakai beberapa akun ChatGPT bergantian. Commit dan push setiap potongan yang lulus lint, supaya akun lain bisa meneruskan. Bila pemilik menulis "simpan dan berhenti", jangan menambah fitur: push yang ada, perbarui `STATUS.md`, lalu lapor.

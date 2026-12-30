@@ -13,9 +13,15 @@ Setelah tiap langkah lulus: commit, push, dan beri tahu saya satu baris. Hemat k
 Berhenti setelah pull request dibuat, lalu jelaskan dengan bahasa sehari-hari cara melihat hasilnya.
 ```
 
+## Menyiapkan serah terima
+Tempel ke percakapan ChatGPT Fauzan yang sedang berjalan, dan ulangi setiap akan berganti akun.
+```
+Ambil perubahan terbaru dari main ke cabang ini, lalu baca docs/SERAH-TERIMA.md. Selesaikan langkah yang sedang Anda kerjakan, kemudian buat docs/PANDUAN-CODER.md dan 3 kartu tugas berikutnya di docs/tugas. Tulis dari kode yang benar-benar ada. Targetnya akun ChatGPT lain bisa langsung bekerja tanpa bertanya soal teknis, kapan pun ia mulai. Commit dan push setiap bagian, perbarui docs/STATUS.md, lalu lanjutkan sampai pull request jadi dan berhenti.
+```
+
 ## Melanjutkan dari akun ChatGPT lain
 ```
-Lanjutkan proyek di repo najwaluthfiyas-cpu/lead-lms. Baca AGENTS.md dan docs/STATUS.md, periksa apakah ada cabang yang belum digabung, lalu kerjakan satu tugas berikutnya sampai kriteria lulusnya terpenuhi. Sebelum mulai, sebutkan dalam 3 baris apa yang akan saya lihat hasilnya. Commit dan push setiap bagian yang lulus, perbarui STATUS.md, buat pull request, lalu berhenti.
+Lanjutkan proyek di repo najwaluthfiyas-cpu/lead-lms. Baca AGENTS.md, docs/STATUS.md, dan docs/PANDUAN-CODER.md. Repo ini satu-satunya ingatan proyek, jadi abaikan ingatan percakapan lama. Periksa apakah ada cabang yang belum digabung, lalu kerjakan satu kartu berikutnya di docs/tugas sampai kriteria lulusnya terpenuhi, tanpa mengubah standar yang ada. Sebelum mulai, sebutkan dalam 3 baris apa yang akan saya lihat hasilnya. Commit dan push setiap bagian yang lulus, perbarui STATUS.md, buat pull request, lalu berhenti.
 ```
 
 ## Tugas berikutnya

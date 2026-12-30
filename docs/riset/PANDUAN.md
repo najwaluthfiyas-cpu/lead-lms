@@ -113,7 +113,8 @@ Mulai hanya setelah `sesi-1-fondasi` digabung ke `main` dan pemilik menulis pers
 2. **Paket:** pasang satu per satu dengan versi pasti, jalankan lint dan build, lalu commit terpisah supaya mudah dibatalkan. Skrip pemasangan tidak dijalankan tanpa izin.
 3. **Teknik visual:** buat Galeri teknik di mode contoh, lalu pindahkan hanya yang dipilih pemilik.
 4. **Pola dan standar:** masukkan sebagai kriteria lulus di `RENCANA.md`, `DESAIN.md`, atau `GAYA-KODE.md`.
-5. Catat di `docs/KEPUTUSAN.md`: apa, alasan, lisensi, dan cara melepas.
+5. Tambahkan cara memakainya ke `docs/PANDUAN-CODER.md` dan kartu tugas yang terkait, sesuai `docs/SERAH-TERIMA.md`.
+6. Catat di `docs/KEPUTUSAN.md`: apa, alasan, lisensi, dan cara melepas.
 
 Yang ditanam harus lulus tiga hal: gerbang lisensi, perawatan minimal 2, dan ada tugas nyata yang memakainya. Dibaca dalam bukan berarti ditanam.
 

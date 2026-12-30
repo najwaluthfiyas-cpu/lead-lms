@@ -8,4 +8,4 @@ description: Pakai di awal sesi atau saat pemilik menulis lanjutkan. Menemukan t
 3. Tulis dalam 3 baris: tugasnya, hasil yang akan terlihat, dan berkas yang akan disentuh.
 4. Buat cabang `tN-nama-singkat`, isi nama Anda di papan tugas, lalu kerjakan.
 5. Cocokkan hasil dengan setiap kriteria lulus. Yang gagal diperbaiki atau dicatat apa adanya.
-6. Perbarui papan dan catatan serah terima di `STATUS.md`, buat pull request, lapor, lalu berhenti.
+6. Perbarui papan dan catatan serah terima di `STATUS.md`, penuhi `docs/SERAH-TERIMA.md`, buat pull request, lapor, lalu berhenti.
