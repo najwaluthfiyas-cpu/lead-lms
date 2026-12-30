@@ -2,7 +2,7 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang** · [R5 selesai](#s8-r5), berikutnya R6
+- **Tahap sekarang** · [R6 selesai](#s8-r6), menyiapkan daftar M1
 - **Cabang:** `riset-s8` dari `9b7f2cc`
 - **Baris katalog:** 215 dari 215
 
@@ -16,7 +16,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R4b | Selesai | Codex | 2026-12-30 | F1 3, F2 17 (dua per subkelas dan satu standar F2h) |
 | R4c | Selesai | Codex | 2026-12-31 | [Hasil](HASIL-VISUAL.md) 25/25. Berikutnya R5 |
 | R5 | Selesai | Codex | 2026-12-31 | [18 kelas](KERANGKA.md), tanpa paket baru |
-| R6 | Belum | | | |
+| R6 | Selesai | Codex | 2026-12-31 | [Dua draf](SKILL-USULAN.md), belum dipasang |
 | R7 | Menunggu persetujuan | | | |
 
 ## Jawaban pemilik
@@ -39,7 +39,10 @@ S5, S6 dan [S7](#s7-r4a-dan-r4b) sudah digabung (#6–#8). [S8](../sesi/A-tampil
 
 - Pemeriksaan CSV dengan Python. 215 nama unik, 14 kolom terisi, jumlah per kelas sesuai 18 sasaran. Sampel acak dengan benih 831, sepuluh dari sepuluh lisensi cocok dengan kolom SPDX di API asli dan semua tidak diarsipkan. NOASSERTION berarti belum ada kepastian izin.
 - [sadmann7/diceui · MIT](https://api.github.com/repos/sadmann7/diceui) · [demarketed/view-transitions-polyfill · ISC](https://api.github.com/repos/demarketed/view-transitions-polyfill) · [expressjs/morgan · MIT](https://api.github.com/repos/expressjs/morgan) · [caprover/caprover · NOASSERTION](https://api.github.com/repos/caprover/caprover) · [radix-ui/primitives · MIT](https://api.github.com/repos/radix-ui/primitives) · [classroomio/classroomio · AGPL-3.0](https://api.github.com/repos/classroomio/classroomio) · [satnaing/shadcn-admin · MIT](https://api.github.com/repos/satnaing/shadcn-admin) · [github/tab-container-element · MIT](https://api.github.com/repos/github/tab-container-element) · [shieldfy/API-Security-Checklist · MIT](https://api.github.com/repos/shieldfy/API-Security-Checklist) · [heydamir/unslop · CC-BY-4.0](https://api.github.com/repos/heydamir/unslop)
-- Lanjutkan R6, daftar M1 dan peninjauan S11–S34 di cabang yang sama.
+## S8 R6
+
+- Empat sumber skill dan empat lisensi MIT dibuka ulang pada versi di [draf](SKILL-USULAN.md). Tidak ada skrip yang dijalankan atau teks sumber yang dipindahkan. Pengujian manfaat menunggu M1.
+- Berikutnya daftar M1 dan peninjauan S11–S34.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
