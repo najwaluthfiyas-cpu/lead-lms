@@ -133,3 +133,35 @@ Yang dinilai hanya rancangan CSS mandiri dengan ilustrasi buatan sendiri. Dua la
 - **Pembanding.** Navigasi langsung paling cepat tetapi asal kartu hilang. Pemudaran halaman mudah tetapi tidak menunjuk kartu. Dialog menjaga daftar terlihat tetapi perlu pengelolaan fokus tambahan.
 - **Bukti.** [Demo dua halaman Jake Archibald](https://simple-vt-demos.jakearchibald.com/1-cross-fade/) · [Video dan pola elemen bersama Chrome](https://developer.chrome.com/docs/web-platform/view-transitions/same-document) · [MDN startViewTransition](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition). Demo dasar memakai pemudaran. Panduan membahas elemen bersama. API dalam satu dokumen tersedia lintas peramban sejak Oktober 2025. Tanpa dukungan atau saat gerak dibatasi, navigasi tetap langsung.
 - **Nilai 22 / 18 / 4 / 11 / 9 / 9**. Peramban mengambil cuplikan tampilan, sehingga tidak perlu pustaka animasi tetapi masih ada beban memori. Nama ganda dan fokus yang tertinggal berisiko membingungkan. Pertahankan hanya bila tombol Kembali memulihkan filter, posisi dan fokus kartu semula.
+
+## I01
+
+**Penggeser waktu · 55/100 · cadangan** (tinggi). Gunakan `range` bertahap untuk meninjau bulan atau level di Home. Pembaca layar harus mendengar nama periode. Data per bulan belum menjadi kebutuhan layar, jadi gugur.
+
+- **Pembanding.** Daftar bulan mudah dipindai tetapi panjang. Tombol sebelumnya dan berikutnya jelas tetapi lambat untuk lompatan. Baris L1–L4 tetap dapat dibaca sekaligus namun tidak menunjukkan waktu.
+- **Bukti.** [Demo penggeser waktu WAI](https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-seek/) · [Video pembacaan waktu egghead](https://egghead.io/create-an-accessible-audio-player-with-the-html-media-element-and-react-d867/a11y-create-a-human-readable-time-formatter) · [MDN range](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range). Kontrol asli luas sejak Maret 2017. Tampilkan juga nilai dan tombol berlabel agar tidak perlu menyeret.
+- **Nilai 15 / 12 / 6 / 9 / 7 / 6**. Demo menggabungkan posisi dan label sebenarnya. Elemen bawaan tidak perlu grafik sendiri tetapi pemetaan waktu dan dukungan sentuh perlu diuji. Tinjau ulang jika riwayat per bulan disetujui.
+
+## I02
+
+**Titik klik pada gambar · 51/100 · tidak** (tinggi). Posisikan tombol bernomor berdasarkan persentase lebar dan tinggi gambar agar detail bagian bisa dibuka. Cocok untuk pengenalan alat, tetapi belum ada materi yang memerlukan titik ini. Gugur tanpa tugas yang sesuai.
+
+- **Pembanding.** Daftar bernomor mudah dibaca namun perlu mencocokkan posisi. Keterangan tetap langsung terlihat tetapi bisa bertumpuk. Potongan gambar memperbesar bagian namun kehilangan konteks.
+- **Bukti.** [Demo Image Hotspots H5P](https://h5p.org/image-hotspots) · [Panduan H5P](https://h5p.org/tutorial-image-hotspots) · [Rujukan video Sheridan, bagian Image Hotspots](https://ltsa.sheridancollege.ca/digital-learning-support-hub/h5p-for-teachers/) · [MDN button](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button). Tombol luas sejak Juli 2015. Halaman rujukan video dibuka, pemutar terpisah belum terverifikasi. Sediakan daftar yang sama dan kembalikan fokus setelah detail ditutup.
+- **Nilai 17 / 16 / 0 / 6 / 7 / 5**. Contoh H5P mengaitkan gambar dengan judul dan penjelasan. Setiap potongan atau perubahan rasio bisa menggeser titik. Tinjau jika tersedia ilustrasi berizin dengan label yang tetap cocok pada tiga lebar.
+
+## I03
+
+**Pengganti varian kategori · 80/100 · pakai** (sedang). Di Explore S12, gunakan satu kelompok pilihan untuk Semua, Soft Skills atau Supporting Technical Skills bila hanya satu kategori aktif. Tampilkan nama pilihan dan jumlah hasil. Pertahankan filter lain dan URL. Ini kontrol biasa tanpa gerak tambahan.
+
+- **Pembanding.** Daftar pilihan hemat ruang tetapi opsi tersembunyi. Kotak centang dapat menggabungkan kategori tetapi memberi banyak kombinasi. Semua hasil tanpa penyaring mudah ditampilkan tetapi lebih lama dipindai.
+- **Bukti.** [Demo grup radio WAI](https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio/) · [Video kontrol HTML egghead](https://egghead.io/accessible-cross-browser-css-form-styling-7297/html-5-create-semantic-accessible-html-for-radio-buttons-and-checkboxes) · [MDN radio](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/radio). Kontrol bawaan luas sejak Juli 2015. Gunakan label, Tab dan panah. Tanpa gaya khusus, lingkaran pilihan masih terlihat.
+- **Nilai 24 / 14 / 9 / 14 / 10 / 9**. Satu pilihan aktif mudah diketahui dan kelompok HTML bisa digunakan kembali tanpa pustaka atau gambar. Label panjang harus bisa membungkus. Bila kategori perlu dipilih bersamaan, gunakan kotak centang dan pertahankan kontrak filter.
+
+## I04
+
+**Penyusun paket modul · 44/100 · tidak** (tinggi). Pisahkan modul tersedia dan terpilih, sediakan tombol tambah, hapus dan ubah urutan. Gugur karena rencana belajar buatan peserta belum menjadi fitur yang disetujui.
+
+- **Pembanding.** Saved cocok untuk menyimpan tetapi tanpa urutan. Checklist lebih ringkas namun daftar pilihan bercampur. Rekomendasi Home tidak perlu dirakit tetapi kurang bebas.
+- **Bukti.** [Demo dua daftar WAI](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/) · [Tutorial video daftar putar Kaltura di FSU](https://support.canvas.fsu.edu/kb/article/1203-kaltura-playlist-overview/) · [Contoh alur Washington University](https://ctl.wustl.edu/kaltura-playlists/) · [MDN select](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select). Kontrol pilihan luas sejak Juli 2015, sedangkan perpindahan antarlist butuh logika tambahan. Pakai tombol berlabel dan umumkan hasil tanpa wajib menyeret.
+- **Nilai 12 / 11 / 3 / 6 / 7 / 5**. Contoh daftar kursus memiliki urutan, tambah dan hapus. Elemen teks tidak perlu aset tetapi dua daftar harus selalu sinkron dan fokus tidak boleh hilang. Tinjau kembali hanya bila fitur masuk lingkup.
