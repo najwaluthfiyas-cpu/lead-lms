@@ -1,1 +1,13 @@
 kelas,repo,url,jenis,fungsi,bintang,lisensi,push_terakhir,cocok,rawat,gerbang,status,tanggal_cek,catatan
+A1,frappe/lms,https://github.com/frappe/lms,rujukan,Menyusun kursus dan pembelajaran terstruktur,3593,AGPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1a; GPL/AGPL hanya pola antarmuka
+A1,instructure/canvas-lms,https://github.com/instructure/canvas-lms,rujukan,Rujukan struktur LMS dan pengelolaan kursus,6954,AGPL-3.0,2026-11-10,2,3,merah,cadangan,2026-12-30,A1a; AGPL hanya pola
+A1,openedx/openedx-platform,https://github.com/openedx/openedx-platform,rujukan,Rujukan LMS dan Studio untuk penyusunan materi,8274,AGPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1a; AGPL hanya pola
+A1,chamilo/chamilo-lms,https://github.com/chamilo/chamilo-lms,rujukan,Rujukan LMS yang menekankan aksesibilitas,1063,GPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1a; GPL hanya pola
+A1,ILIAS-eLearning/ILIAS,https://github.com/ILIAS-eLearning/ILIAS,rujukan,Rujukan LMS dengan cabang rilis resmi,519,GPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1a; GPL hanya pola
+A1,OpenOLAT/OpenOLAT,https://github.com/OpenOLAT/OpenOLAT,rujukan,Rujukan sistem pengelolaan pembelajaran,456,NOASSERTION,2026-12-21,2,3,kuning,cadangan,2026-12-30,A1b; lisensi perlu ditelaah
+A1,classroomio/classroomio,https://github.com/classroomio/classroomio,rujukan,Rujukan pelatihan dan sertifikasi untuk perusahaan,1765,AGPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1b; AGPL hanya pola
+A1,veolms/veolms,https://github.com/veolms/veolms,rujukan,Rujukan alur LMS terbuka,110,AGPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1a; AGPL hanya pola
+A1,iblai/lms,https://github.com/iblai/lms,rujukan,Rujukan penelusuran kursus dan pelacakan kompetensi,81,MIT,2026-12-30,2,3,hijau,calon,2026-12-30,A1a; React 19 tetapi Next.js tidak mengganti Vite
+A1,MrHacker26/next-lms,https://github.com/MrHacker26/next-lms,rujukan,Rujukan antarmuka pengelolaan pembelajaran,106,MIT,2026-12-26,2,3,hijau,calon,2026-12-30,"A1a; pelajari pola, bukan migrasi Next.js"
+A1,Simon-Initiative/oli-torus,https://github.com/Simon-Initiative/oli-torus,rujukan,Rujukan penyusunan dan penyampaian materi belajar,119,MIT,2026-12-30,2,3,hijau,calon,2026-12-30,A1b; kandidat baca dalam untuk alur konten
+A1,Vacademy-io/vacademy_edtech_platform,https://github.com/Vacademy-io/vacademy_edtech_platform,rujukan,Rujukan penyampaian konten dan pelacakan asesmen,27,AGPL-3.0,2026-12-30,2,3,merah,cadangan,2026-12-30,A1c; AGPL hanya pola
