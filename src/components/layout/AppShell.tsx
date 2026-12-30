@@ -1,3 +1,4 @@
+import { MenuSearch } from "./MenuSearch";
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   Award,
@@ -72,7 +73,7 @@ export type AdminRoute =
 
 export type AppRoute = EmployeeRoute | AdminRoute;
 
-interface NavItem {
+export interface NavItem {
   id: AppRoute;
   label: string;
   icon: typeof Home;
@@ -462,6 +463,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+            <MenuSearch items={navItems} onSelect={handleNavClick} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
