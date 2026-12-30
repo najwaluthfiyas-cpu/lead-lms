@@ -3,7 +3,7 @@
 Peta semua hal yang dibutuhkan sampai aplikasi ini aman dipakai karyawan. Setiap repo, alat, dan skill yang diriset wajib masuk ke tepat satu kelas. Kelas yang kosong berarti ada kebutuhan yang belum terjawab.
 
 ## 1. Kelas kebutuhan
-Kolom "Sasaran" adalah jumlah repo yang dinilai ringan, total **200**.
+Kolom "Sasaran" adalah jumlah repo yang dinilai ringan, total minimal **200**.
 
 | Kode | Kelas | Pertanyaan yang harus terjawab | Sasaran | Perlu sejak |
 |---|---|---|---:|---|
