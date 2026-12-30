@@ -61,6 +61,12 @@ const faqs = [
     summary: 'Sorot kalimat di Google Dokumen, pilih Tambahkan komentar, lalu tulis saran dan klik Komentar. Rekan bisa langsung melihat bagian yang dimaksud.',
     url: 'https://support.google.com/docs/answer/65129?hl=id',
   },
+  {
+    id: 10, category: analysis, topic: 'Pembekuan baris',
+    title: 'Bagaimana agar judul kolom tetap terlihat saat tabel digulir?',
+    summary: 'Di Google Spreadsheet pada komputer, pilih baris pertama yang berisi judul. Buka Lihat → Bekukan, lalu pilih satu baris.',
+    url: 'https://support.google.com/docs/answer/9060449?hl=id',
+  },
 ].map(item => ({
   ...item, type: faqType.name, provider: 'Bantuan Editor Google Dokumen',
   language: 'id', level: 'L1', checkedAt: '2026-12-31',
