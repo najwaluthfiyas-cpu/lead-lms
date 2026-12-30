@@ -3,15 +3,15 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/src/lib/utils';
 
 const cardVariants = cva(
-  'rounded-xl border text-card-foreground transition-colors',
+  'rounded-lg border text-card-foreground transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-border bg-card surface-shadow',
-        cream: 'border-[#E3E8F1] bg-background',
-        blue: 'border-[#bfdbfe] bg-brand-blue-soft',
-        lime: 'border-[#cde9b3] bg-success-soft',
-        interactive: 'border-border bg-card surface-shadow surface-shadow-hover',
+        default: 'border-border bg-card',
+        cream: 'border-border bg-background',
+        blue: 'border-border bg-brand-blue-soft',
+        lime: 'border-border bg-success-soft',
+        interactive: 'border-border bg-card surface-shadow-hover',
       },
     },
     defaultVariants: {

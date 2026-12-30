@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Loader2, type LucideIcon } from 'lucide-react';
+import { AlertCircle, Loader2, type LucideIcon } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
 import { Card } from '@/src/components/ui/card';
 import { cn } from '@/src/lib/utils';
 
@@ -31,7 +32,7 @@ export function EmptyState({
 }
 
 export function LoadingState({
-  label = 'Loading data...',
+  label = 'Memuat materi…',
   rows = 3,
   className,
 }: {
@@ -55,5 +56,15 @@ export function LoadingState({
         ))}
       </div>
     </div>
+  );
+}
+
+export function ErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Card className="flex flex-col items-center gap-3 p-10 text-center">
+      <AlertCircle aria-hidden="true" className="size-7 text-destructive" />
+      <p role="alert" className="font-display font-semibold">Materi gagal dimuat</p>
+      <Button onClick={onRetry}>Coba lagi</Button>
+    </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { LoginPage } from '@/src/components/auth/LoginPage';
 import {
@@ -40,6 +40,13 @@ import {
   SYSTEM_ADMIN_ONLY_ROUTES,
   type AuthUserProfile,
 } from '@/src/shared/types';
+
+import { Button } from './components/ui/button';
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
+
+const Gallery = import.meta.env.MODE === 'demo'
+  ? lazy(() => import('./components/views/ComponentGalleryView'))
+  : null;
 
 function workspaceStorageKey(userId: number): string {
   return `lead_lms_workspace_pref_v1:${userId}`;
@@ -483,15 +490,28 @@ export default function App() {
 
   return (
     <ToastProvider>
-      {isDemo && (
-        <label className="fixed bottom-2 right-2 z-50 rounded-lg bg-[#041562] px-3 py-1 text-xs text-white shadow">
-          Mode contoh
-          <select className="ml-2 rounded bg-white p-1 text-[#041562]" value={workspace}
-            onChange={event => handleWorkspaceChange(event.target.value as WorkspaceMode)}>
-            <option value="employee">Karyawan</option>
-            <option value="admin">Admin</option>
-          </select>
-        </label>
+      {isDemo && Gallery && (
+        <div className="fixed bottom-2 right-2 z-50 flex items-center gap-1 rounded-lg bg-primary p-1 text-xs text-primary-foreground shadow">
+          <label className="flex items-center gap-2 pl-2">
+            Mode contoh
+            <select className="h-11 rounded-md bg-card px-1 text-primary" value={workspace}
+              onChange={event => handleWorkspaceChange(event.target.value as WorkspaceMode)}>
+              <option value="employee">Karyawan</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" size="sm">Komponen</Button></DialogTrigger>
+            <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">
+              <div className="mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8">
+                <DialogClose asChild><Button variant="outline">Kembali</Button></DialogClose>
+                <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">Komponen</DialogTitle>
+                <DialogDescription className="mb-8 mt-2">Coba tampilan materi tanpa mengubah progres belajarmu.</DialogDescription>
+                <Suspense fallback={<p role="status">Memuat komponen…</p>}><Gallery /></Suspense>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       )}
       <AppShell
         user={profile}
