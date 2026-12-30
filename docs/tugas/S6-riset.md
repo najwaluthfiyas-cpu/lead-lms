@@ -1,6 +1,6 @@
 # S6 — Lengkapi katalog menjadi 215 repo
 
-- **Status:** R2 selesai, R3 belum
+- **Status:** R2 selesai, R3 berjalan
 - **Ukuran:** R2 (C–D) lalu R3 (E–F)
 - **Bergantung pada:** 89 baris hasil R1 dan akses web
 - **Cabang:** `riset-s6`
@@ -43,4 +43,4 @@ Ikuti struktur baris hasil R1. Untuk kebutuhan C1, cocokkan fungsi yang ditawark
 - [ ] Status dan katalog cocok. Tidak ada perubahan aplikasi. PR hanya mencakup S6.
 
 ## Catatan pengerja
-145/215. Kelas selesai sesuai kuota tanpa pemindahan — C1, C2, C3, D1, D2, D3. Lihat [hasil dan batas per kelas](../riset/STATUS.md#s6--r2-dan-r3).
+170/215. Kelas selesai sesuai kuota tanpa pemindahan — C1, C2, C3, D1, D2, D3, E1, E2, E3. Lihat [hasil dan batas per kelas](../riset/STATUS.md#s6--r2-dan-r3).
