@@ -2,6 +2,10 @@
 // are connected to live learning catalog records. Every view rendering these
 // items MUST display an explicit "DEMO" label.
 
+import moduleDataDesk from '@/src/assets/images/module_data_desk_1798081428238.jpg';
+import moduleLeadershipRoom from '@/src/assets/images/module_leadership_room_1798081429738.jpg';
+import moduleMentoringChat from '@/src/assets/images/module_mentoring_chat_1798081429164.jpg';
+
 export interface DemoModule {
   id: string;
   code: string;
@@ -33,7 +37,7 @@ export const DEMO_MODULES: DemoModule[] = [
     totalStages: 6,
     requiresWorksheet: true,
     requiresEvaluation: true,
-    imageSrc: '/src/assets/images/module_leadership_room_1798081429738.jpg',
+    imageSrc: moduleLeadershipRoom,
     imageAlt: 'Corporate leadership workshop inside a sunlit meeting room',
   },
   {
@@ -49,7 +53,7 @@ export const DEMO_MODULES: DemoModule[] = [
     totalStages: 5,
     requiresWorksheet: false,
     requiresEvaluation: true,
-    imageSrc: '/src/assets/images/module_data_desk_1798081428238.jpg',
+    imageSrc: moduleDataDesk,
     imageAlt: 'Clean learning workspace desk with laptop and linen notebook',
   },
   {
@@ -65,7 +69,7 @@ export const DEMO_MODULES: DemoModule[] = [
     totalStages: 3,
     requiresWorksheet: false,
     requiresEvaluation: false,
-    imageSrc: '/src/assets/images/module_mentoring_chat_1798081429164.jpg',
+    imageSrc: moduleMentoringChat,
     imageAlt: 'Two corporate professionals in a mentoring conversation',
   },
 ];
@@ -98,7 +102,7 @@ export const DEMO_RECOMMENDED_MODULES: Array<{
     baseXp: 100,
     estimatedMinutes: 55,
     reason: 'Matches your leadership path',
-    imageSrc: '/src/assets/images/module_leadership_room_1798081429738.jpg',
+    imageSrc: moduleLeadershipRoom,
     imageAlt: 'Team collaborating on structured problem framing in a bright room',
   },
   {
@@ -110,7 +114,7 @@ export const DEMO_RECOMMENDED_MODULES: Array<{
     baseXp: 50,
     estimatedMinutes: 35,
     reason: 'Follow-up to Data Literacy',
-    imageSrc: '/src/assets/images/module_data_desk_1798081428238.jpg',
+    imageSrc: moduleDataDesk,
     imageAlt: 'Focused laptop workspace for preparing data narratives',
   },
 ];
@@ -132,7 +136,7 @@ export const DEMO_NEW_CONTENT: Array<{
     category: 'Communication & Culture',
     publishedLabel: 'Added this week',
     durationLabel: '20 min',
-    imageSrc: '/src/assets/images/module_mentoring_chat_1798081429164.jpg',
+    imageSrc: moduleMentoringChat,
     imageAlt: 'Colleagues discussing hybrid team practices',
   },
   {
@@ -142,7 +146,7 @@ export const DEMO_NEW_CONTENT: Array<{
     category: 'Leadership & Management',
     publishedLabel: 'Added 4 days ago',
     durationLabel: '15 min read',
-    imageSrc: '/src/assets/images/module_leadership_room_1798081429738.jpg',
+    imageSrc: moduleLeadershipRoom,
     imageAlt: 'Bright workshop room ready for a team retrospective',
   },
   {
@@ -152,7 +156,7 @@ export const DEMO_NEW_CONTENT: Array<{
     category: 'Digital & Analytics',
     publishedLabel: 'Added last week',
     durationLabel: '25 min',
-    imageSrc: '/src/assets/images/module_data_desk_1798081428238.jpg',
+    imageSrc: moduleDataDesk,
     imageAlt: 'Desk setup displaying clean analytics notes',
   },
 ];

@@ -7,11 +7,19 @@ import {defineConfig} from 'vite';
 const rootDir = import.meta.dirname;
 const isHmrDisabled = process.env.DISABLE_HMR === 'true';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'demo-noindex',
+        transformIndexHtml() {
+          if (mode === 'demo') {
+            return [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}}];
+          }
+        },
+      },
       // Vite 8 still calls `transport.connect()` inside `/@vite/client` even when
       // `server.hmr: false` and `server.ws: false`, which causes an unreachable
       // WebSocket attempt and unhandled rejection behind the AI Studio proxy.

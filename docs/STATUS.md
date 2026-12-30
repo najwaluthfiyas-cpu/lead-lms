@@ -1,9 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S3 menunggu pemeriksaan** — Codex di `t4-navigasi`, dari main setelah PR #3 (`1b505e6`). [Navigasi T4](tugas/T4-navigasi.md) selesai. Coba Home → Explore Learning → Knowledge Hub, Kembali, Maju dan muat ulang. Uji Ctrl+K atau ⌘+K dan lonceng.
-- **Berhenti untuk persetujuan tampilan.** Tunggu PR S3 digabung dan pemilik menyetujui arah tampilan. Sesudah itu [S4 · Pratinjau](tugas/S4-pratinjau.md), [S5 · Riset A–B](tugas/S5-riset.md), [S6 · Riset C–D](tugas/S6-riset.md). Ikuti [antrean](ANTREAN.md).
-- **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang. S4 belum dimulai.
+- **S4 dikerjakan** — Codex di `s4-pratinjau`, dari `main` setelah PR #4 (`5f11748`). Impor gambar mengikuti alamat dasar Vite dan HTML mode contoh memuat `noindex`. Lint, build biasa dan build demo `/lead-lms/` lulus. Berikutnya uji hasil build di Chromium dan siapkan alur Pages.
+- **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
 - **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
 ## Papan tugas
@@ -12,8 +11,8 @@
 | T0 | Menjalankan proyek dan mencatat kondisi awal | Selesai | Codex | #1 |
 | T1 | Mode contoh tanpa login | Selesai | Codex | #1 |
 | T2 | Huruf dan komponen | Selesai | Codex | #3 |
-| T4 (S3) | Kerangka menu | Menunggu diperiksa | Codex | |
-| S4 | Pratinjau GitHub Pages | Belum | | |
+| T4 (S3) | Kerangka menu | Selesai | Codex | #4 |
+| S4 | Pratinjau GitHub Pages | Dikerjakan | Codex | |
 | S5–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
