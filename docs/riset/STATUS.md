@@ -2,7 +2,7 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R4a dimulai
+- **Tahap sekarang:** R4a · [B1, B2, B4 dan C1](PILIHAN.md) selesai
 - **Cabang:** `riset-s7`
 - **Baris katalog:** 215 dari 215
 
