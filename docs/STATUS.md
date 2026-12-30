@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S9** di `s9-tanam` dari `ac49576`. M1 disetujui untuk uji saja. S8 digabung melalui #9. Contoh M1.2 sampai M1.2 tersimpan. Berikutnya cincin.
+- **S9** di `s9-tanam` dari `ac49576`. M1 disetujui untuk uji saja. S8 digabung melalui #9. Contoh M1.2 sampai M1.3 tersimpan. Berikutnya warna.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
 - **Uji S7** — Hitungan 42 skor, 169 berkas sumber dan 10 sampel katalog cocok. Cek lint dan build demo di Actions pada PR. Bun tidak tersedia lokal. Uji akun baru belum dilakukan. Kandidat belum diuji atau dipasang. M1 belum dijawab.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
