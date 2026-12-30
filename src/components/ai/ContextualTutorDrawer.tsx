@@ -138,7 +138,7 @@ export function ContextualTutorDrawer({
                 {contextType === 'module' ? (
                   <BookOpen className="h-3.5 w-3.5 shrink-0 text-brand-blue" />
                 ) : (
-                  <Library className="h-3.5 w-3.5 shrink-0 text-brand-lime-ink" />
+                  <Library className="h-3.5 w-3.5 shrink-0 text-success" />
                 )}
                 <span className="truncate font-medium text-foreground">{contextTitle}</span>
               </div>

@@ -5,18 +5,11 @@
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Requested Design Tokens */
-  --color-brand-orange: #f97316;
-  --color-brand-orange-hover: #ea580c;
-  --color-brand-orange-ink: #c2410c;
-  --color-brand-blue: #3b82f6;
+  --color-success: #15803D;
+  --color-success-soft: #F0FDF4;
+  --color-brand-blue: #11468F;
   --color-brand-blue-soft: #eff6ff;
   --color-brand-blue-ink: #1d4ed8;
-  --color-brand-lime: #a3d977;
-  --color-brand-lime-soft: #f2fae9;
-  --color-brand-lime-ink: #366914;
-  --color-warm-cream: #fff0dc;
-  --color-warm-cream-soft: #fff8ef;
 
   /* Semantic Mapping */
   --color-background: var(--background);
@@ -46,25 +39,25 @@
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #263238;
+  --background: #F5F7FB;
+  --foreground: #172033;
   --card: #ffffff;
-  --card-foreground: #263238;
+  --card-foreground: #172033;
   --popover: #ffffff;
-  --popover-foreground: #263238;
-  --primary: #f97316;
+  --popover-foreground: #172033;
+  --primary: #041562;
   --primary-foreground: #ffffff;
-  --secondary: #fff0dc;
-  --secondary-foreground: #263238;
+  --secondary: #EAF0F9;
+  --secondary-foreground: #172033;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #3b82f6;
+  --muted-foreground: #5B667A;
+  --accent: #11468F;
   --accent-foreground: #ffffff;
-  --destructive: #dc2626;
+  --destructive: #DA1212;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
+  --border: #E3E8F1;
   --input: #cbd5e1;
-  --ring: #3b82f6;
+  --ring: #11468F;
 }
 
 @layer base {
@@ -86,7 +79,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    color: #263238;
+    color: #172033;
     text-wrap: balance;
   }
 }

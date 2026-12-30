@@ -86,7 +86,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <Icon
                 className={cn(
                   'h-5 w-5 shrink-0 mt-0.5',
-                  item.tone === 'success' && 'text-brand-lime-ink',
+                  item.tone === 'success' && 'text-success',
                   item.tone === 'error' && 'text-destructive',
                   item.tone === 'info' && 'text-brand-blue-ink',
                 )}

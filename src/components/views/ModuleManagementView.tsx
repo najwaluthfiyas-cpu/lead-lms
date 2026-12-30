@@ -396,7 +396,7 @@ export function ModuleManagementView() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
               Module Authoring
             </p>
             <h2 className="font-display text-2xl font-bold text-foreground">
@@ -909,9 +909,9 @@ export function ModuleManagementView() {
                 )}
 
                 {stage.stageType === 'evaluation' && (
-                  <div className="space-y-3 rounded-lg border border-[#fed7aa] bg-warm-cream-soft/60 p-3">
+                  <div className="space-y-3 rounded-lg border border-[#E3E8F1] bg-background/60 p-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-brand-orange-ink">
+                      <span className="text-xs font-semibold text-accent">
                         Evaluation Questions (Graded Server-Side)
                       </span>
                       <Button variant="outline" size="sm" onClick={() => addQuestion(idx)}>
@@ -935,7 +935,7 @@ export function ModuleManagementView() {
                                 checked={q.correctIndex === optIdx}
                                 onChange={() => updateQuestion(idx, qIdx, { correctIndex: optIdx })}
                                 title="Mark as correct answer"
-                                className="accent-[#A3D977]"
+                                className="accent-accent"
                               />
                               <Input
                                 value={opt}
@@ -967,7 +967,7 @@ export function ModuleManagementView() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
             Learning Academy & Admin
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">

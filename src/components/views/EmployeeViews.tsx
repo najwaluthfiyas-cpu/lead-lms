@@ -1370,7 +1370,7 @@ export function MyLearningView({
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">Completed</p>
-            <CheckCircle2 className="h-4 w-4 text-brand-lime-ink" />
+            <CheckCircle2 className="h-4 w-4 text-success" />
           </div>
           <p className="mt-2 font-display text-3xl font-bold text-foreground tabular-nums">
             {data?.counts.completed ?? 0}
@@ -1380,7 +1380,7 @@ export function MyLearningView({
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">Worksheets Submitted</p>
-            <FileText className="h-4 w-4 text-brand-orange-ink" />
+            <FileText className="h-4 w-4 text-accent" />
           </div>
           <p className="mt-2 font-display text-3xl font-bold text-foreground tabular-nums">
             {data?.counts.worksheetsSubmitted ?? 0}
@@ -1401,7 +1401,7 @@ export function MyLearningView({
 
       {/* Live Learning Distribution */}
       <Card>
-        <CardHeader className="border-b border-border pb-5 bg-warm-cream-soft/50 rounded-t-xl">
+        <CardHeader className="border-b border-border pb-5 bg-background/50 rounded-t-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <CardTitle className="text-xl text-foreground">Learning Distribution</CardTitle>
@@ -1643,7 +1643,7 @@ export function MyLearningView({
           <CardHeader className="border-b border-border pb-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Bookmark className="h-4 w-4 text-brand-orange-ink" />
+                <Bookmark className="h-4 w-4 text-accent" />
                 <CardTitle className="text-base text-foreground">
                   Saved Resources ({knowledgePersonal?.savedResources.length ?? 0})
                 </CardTitle>
@@ -2379,13 +2379,13 @@ export function NotificationsView({
               <div
                 key={item.id}
                 className={`px-6 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 transition-colors ${
-                  item.isRead ? 'hover:bg-muted/20' : 'bg-warm-cream-soft/30 hover:bg-warm-cream-soft/50'
+                  item.isRead ? 'hover:bg-muted/20' : 'bg-background/30 hover:bg-background/50'
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <span
                     className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${
-                      item.isRead ? 'bg-border' : 'bg-brand-orange'
+                      item.isRead ? 'bg-border' : 'bg-primary'
                     }`}
                   />
                   <div className="space-y-1">
@@ -2539,7 +2539,7 @@ export function UpcomingModulePlaceholder({
             <Icon className="h-5 w-5" />
           </div>
           <p className="text-sm text-foreground leading-relaxed">{meta.summary}</p>
-          <div className="rounded-xl bg-warm-cream-soft border border-[#f4d9b5] px-4 py-3 text-xs text-muted-foreground">
+          <div className="rounded-xl bg-background border border-[#E3E8F1] px-4 py-3 text-xs text-muted-foreground">
             Navigation routing and RBAC access checks are already active. No mock actions are wired
             to this screen yet.
           </div>

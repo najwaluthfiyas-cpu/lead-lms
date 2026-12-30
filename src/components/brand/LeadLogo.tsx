@@ -17,7 +17,7 @@ export function LeadLogo({ className, compact = false }: LeadLogoProps) {
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="30" height="30" rx="9" fill="#F97316" />
+        <rect width="30" height="30" rx="9" fill="#041562" />
         <path
           d="M9 8.5V21.5H20.5"
           stroke="#FFFFFF"
@@ -25,11 +25,11 @@ export function LeadLogo({ className, compact = false }: LeadLogoProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="19.5" cy="10.5" r="3.2" fill="#A3D977" />
+        <circle cx="19.5" cy="10.5" r="3.2" fill="#EAF0F9" />
       </svg>
       {!compact && (
         <span className="font-display text-[17px] font-bold tracking-tight text-foreground">
-          LEAD <span className="text-brand-orange-ink">LMS</span>
+          LEAD <span className="text-accent">LMS</span>
         </span>
       )}
     </span>

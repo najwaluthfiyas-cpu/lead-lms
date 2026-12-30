@@ -8,9 +8,9 @@ const cardVariants = cva(
     variants: {
       variant: {
         default: 'border-border bg-card surface-shadow',
-        cream: 'border-[#f4d9b5] bg-warm-cream-soft',
+        cream: 'border-[#E3E8F1] bg-background',
         blue: 'border-[#bfdbfe] bg-brand-blue-soft',
-        lime: 'border-[#cde9b3] bg-brand-lime-soft',
+        lime: 'border-[#cde9b3] bg-success-soft',
         interactive: 'border-border bg-card surface-shadow surface-shadow-hover',
       },
     },

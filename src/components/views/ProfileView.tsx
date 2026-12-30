@@ -199,7 +199,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
       </div>
 
       <Card>
-        <CardHeader className="border-b border-border pb-6 bg-warm-cream-soft/60 rounded-t-xl">
+        <CardHeader className="border-b border-border pb-6 bg-background/60 rounded-t-xl">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <Avatar className="h-16 w-16 ring-2 ring-white shadow-xs">
               {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.fullName} />}
@@ -281,7 +281,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
             )}
 
             {savedNotice && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#c6e6a7] bg-brand-lime-soft px-4 py-3 text-sm text-brand-lime-ink">
+              <div className="flex items-center gap-2 rounded-lg border border-[#c6e6a7] bg-success-soft px-4 py-3 text-sm text-success">
                 <Check className="h-4 w-4 shrink-0" />
                 <span>Your profile has been saved to PostgreSQL.</span>
               </div>
@@ -358,7 +358,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-lg bg-warm-cream text-brand-orange-ink flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-secondary text-accent flex items-center justify-center">
                   <Award className="h-4 w-4" />
                 </div>
                 <div>
@@ -375,7 +375,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm border-t border-[#f4d9b5] pt-4">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm border-t border-[#E3E8F1] pt-4">
               <div>
                 <dt className="text-xs text-muted-foreground">Total XP</dt>
                 <dd className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums">
@@ -501,7 +501,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
                                     aria-pressed={active}
                                     className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                                       active
-                                        ? 'border-brand-orange bg-brand-orange-soft text-brand-orange-ink'
+                                        ? 'border-primary bg-secondary text-accent'
                                         : 'border-border bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                                     }`}
                                   >
@@ -529,7 +529,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
                     );
                     if (preservedUnavailable.length === 0) return null;
                     return (
-                      <div className="rounded-xl border border-[#f5d5ab] bg-warm-cream-soft/70 p-3.5 space-y-2">
+                      <div className="rounded-xl border border-[#E3E8F1] bg-background/70 p-3.5 space-y-2">
                         <div>
                           <p className="text-xs font-semibold text-foreground">
                             Saved Topics (Currently Not in Published Content)
@@ -551,7 +551,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
                                 aria-pressed={active}
                                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                                   active
-                                    ? 'border-brand-orange bg-warm-cream text-brand-orange-ink'
+                                    ? 'border-primary bg-secondary text-accent'
                                     : 'border-border bg-background text-muted-foreground line-through'
                                 }`}
                               >

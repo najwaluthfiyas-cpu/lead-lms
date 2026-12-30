@@ -105,7 +105,7 @@ export function LoginPage({ externalError }: LoginPageProps) {
 
           <div className="mt-10 pt-8 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div className="space-y-1.5">
-              <div className="h-8 w-8 rounded-lg bg-warm-cream text-brand-orange-ink flex items-center justify-center">
+              <div className="h-8 w-8 rounded-lg bg-secondary text-accent flex items-center justify-center">
                 <BookOpen className="h-4 w-4" />
               </div>
               <p className="text-sm font-semibold text-foreground pt-1">Structured Paths</p>
@@ -114,7 +114,7 @@ export function LoginPage({ externalError }: LoginPageProps) {
               </p>
             </div>
             <div className="space-y-1.5">
-              <div className="h-8 w-8 rounded-lg bg-brand-lime-soft text-brand-lime-ink flex items-center justify-center">
+              <div className="h-8 w-8 rounded-lg bg-success-soft text-success flex items-center justify-center">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <p className="text-sm font-semibold text-foreground pt-1">RBAC Security</p>
@@ -141,7 +141,7 @@ export function LoginPage({ externalError }: LoginPageProps) {
       </div>
 
       {/* Right: Sunlit Studio Photography with Warm Dark Scrim */}
-      <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-screen overflow-hidden bg-warm-cream">
+      <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-screen overflow-hidden bg-secondary">
         {!imgFailed ? (
           <img
             src="/src/assets/images/login_campus_studio_1798081429045.jpg"
@@ -151,12 +151,12 @@ export function LoginPage({ externalError }: LoginPageProps) {
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#FFF0DC] via-[#fed7aa] to-[#bfdbfe]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#FFF0DC] via-[#E3E8F1] to-[#bfdbfe]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#263238]/85 via-[#263238]/28 to-transparent" />
         <div className="relative z-10 flex h-full flex-col justify-end p-8 sm:p-12 lg:p-16 text-white">
           <div className="max-w-lg rounded-2xl bg-[#263238]/45 backdrop-blur-md border border-white/15 p-6 sm:p-7">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-lime px-2.5 py-0.5 text-[11px] font-semibold text-[#263238]">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-success px-2.5 py-0.5 text-[11px] font-semibold text-white">
               Structured Learning Governance
             </span>
             <h2 className="mt-3 font-display text-2xl sm:text-[26px] font-bold leading-snug text-white">

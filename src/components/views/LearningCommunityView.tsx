@@ -672,7 +672,7 @@ export function LearningCommunityView({
             size="sm"
             disabled={busy}
             onClick={() => handleToggleLike(post)}
-            className={post.likedByMe ? 'text-brand-orange-ink bg-brand-orange-soft' : ''}
+            className={post.likedByMe ? 'text-accent bg-secondary' : ''}
           >
             <Heart className={`h-4 w-4 ${post.likedByMe ? 'fill-current' : ''}`} />
             <span>Like</span>

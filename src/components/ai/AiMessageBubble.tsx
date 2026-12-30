@@ -100,8 +100,8 @@ export function AiMessageBubble({
 
         {/* Insufficient sources notice */}
         {message.insufficientSources && (
-          <div className="rounded-xl border border-[#f4d9b5] bg-warm-cream-soft px-3.5 py-2.5 text-xs text-muted-foreground flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 text-brand-orange-ink shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-[#E3E8F1] bg-background px-3.5 py-2.5 text-xs text-muted-foreground flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 text-accent shrink-0 mt-0.5" />
             <span>
               Available published LEAD LMS sources did not fully cover this request. This assistant
               does not answer as an unrestricted general chatbot.
@@ -198,13 +198,13 @@ export function AiMessageBubble({
             </div>
             {practiceFeedback.strengths.length > 0 && (
               <div className="space-y-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-lime-ink">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-success">
                   Strengths
                 </p>
                 <ul className="space-y-1 text-xs text-foreground">
                   {practiceFeedback.strengths.map((s, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-brand-lime-ink shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
                       <span>{s}</span>
                     </li>
                   ))}
@@ -213,7 +213,7 @@ export function AiMessageBubble({
             )}
             {practiceFeedback.areasToImprove.length > 0 && (
               <div className="space-y-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-orange-ink">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">
                   Areas to Improve
                 </p>
                 <ul className="list-disc list-inside space-y-1 text-xs text-foreground">
@@ -248,8 +248,8 @@ export function AiMessageBubble({
         {message.aiGeneratedExamples.length > 0 && (
           <div className="space-y-2 pt-2 border-t border-border">
             <div className="flex flex-wrap items-center gap-2">
-              <Lightbulb className="h-3.5 w-3.5 text-brand-orange-ink" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink">
+              <Lightbulb className="h-3.5 w-3.5 text-accent" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-accent">
                 AI-Generated Examples
               </span>
               <Badge variant="cream">Illustrative · Not Official LMS Text</Badge>
@@ -258,7 +258,7 @@ export function AiMessageBubble({
               {message.aiGeneratedExamples.map((ex, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-[#f4d9b5] bg-warm-cream-soft/60 p-3 space-y-1"
+                  className="rounded-xl border border-[#E3E8F1] bg-background/60 p-3 space-y-1"
                 >
                   <p className="text-xs font-semibold text-foreground">{ex.title}</p>
                   <p className="text-xs text-foreground/90 whitespace-pre-wrap leading-relaxed">
@@ -304,7 +304,7 @@ export function AiMessageBubble({
                     {isMod ? (
                       <Compass className="h-3.5 w-3.5 text-brand-blue shrink-0" />
                     ) : (
-                      <Library className="h-3.5 w-3.5 text-brand-lime-ink shrink-0" />
+                      <Library className="h-3.5 w-3.5 text-success shrink-0" />
                     )}
                     <span className="font-medium text-foreground truncate max-w-[260px]">
                       {label}
