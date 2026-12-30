@@ -67,6 +67,12 @@ const faqs = [
     summary: 'Di Google Spreadsheet pada komputer, pilih baris pertama yang berisi judul. Buka Lihat → Bekukan, lalu pilih satu baris.',
     url: 'https://support.google.com/docs/answer/9060449?hl=id',
   },
+  {
+    id: 11, category: communication, topic: 'Usulan revisi',
+    title: 'Bagaimana mengusulkan revisi tanpa langsung mengubah tulisan rekan?',
+    summary: 'Di Google Dokumen, buka menu Pengeditan dan pilih Pemberian saran. Ketik revisi agar pemilik dokumen bisa meninjaunya sebelum menerima perubahan.',
+    url: 'https://support.google.com/docs/answer/6033474?hl=id',
+  },
 ].map(item => ({
   ...item, type: faqType.name, provider: 'Bantuan Editor Google Dokumen',
   language: 'id', level: 'L1', checkedAt: '2026-12-31',
