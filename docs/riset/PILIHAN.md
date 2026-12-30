@@ -293,3 +293,104 @@ Keyakinan tinggi. Status dapat tertinggal dari commit. Cek ulang jika pembaca ba
 - **K 24** Memilih kutipan sumber, tanpa menjamin kebenaran isi. **P 4** Contoh Python memakai pengolah PDF, indeks lokal dan klien model.
 - **R 15** [push 2026-12-03](https://api.github.com/repos/KRLabsOrg/verbatim-rag) · [≥2](https://api.github.com/repos/KRLabsOrg/verbatim-rag/contributors?per_page=10) · [masalah terbuka](https://github.com/KRLabsOrg/verbatim-rag/issues?q=is%3Aissue+is%3Aopen) [#141](https://github.com/KRLabsOrg/verbatim-rag/issues/141) · balasan ?
 - **A 0** Belum terbukti membatasi materi per pengguna dan menutup koneksi luar. **D 10** [contoh](https://github.com/KRLabsOrg/verbatim-rag/blob/66784e707bdf2a96a66caf15262ac529cd721f13/README.md#L180) + [uji](https://github.com/KRLabsOrg/verbatim-rag/blob/66784e707bdf2a96a66caf15262ac529cd721f13/tests/test_core_dependency.py). **B 0** Beban indeks dan biaya tidak ditemukan.
+
+## Server, kepercayaan dan pemeriksaan
+
+### C2 · Membatasi permintaan
+
+**Utama** kaji express-rate-limit untuk rute Express setelah izin. **Cadangan** batas layanan hosting jika tersedia dan terverifikasi. Buat sendiri validasi masukan dengan Zod yang ada. Tunda antrean tugas jika tidak diperlukan.
+
+Keyakinan sedang. Satu alamat jaringan bisa dipakai bersama banyak peserta. Nilai ulang setelah topologi proksi dan penyimpanan penghitung diketahui.
+
+#### express-rate-limit/express-rate-limit · 76 (pakai) · tahan
+
+- [README](https://github.com/express-rate-limit/express-rate-limit/blob/4cdc6f2ddc1e084174b013bbd15b6a4ac8f0474f/readme.md) · [MIT](https://github.com/express-rate-limit/express-rate-limit/blob/4cdc6f2ddc1e084174b013bbd15b6a4ac8f0474f/license) · [v8.7.6 · 2026-12-10](https://github.com/express-rate-limit/express-rate-limit/releases/tag/v8.7.6)
+- **K 27** Batas per jendela waktu dan informasi sisa permintaan. **P 14** Express ≥4.11, proyek memakai 4.21. Perlu pengaturan proksi. [manifest](https://github.com/express-rate-limit/express-rate-limit/blob/4cdc6f2ddc1e084174b013bbd15b6a4ac8f0474f/package.json)
+- **R 20** [push 2026-12-24](https://api.github.com/repos/express-rate-limit/express-rate-limit) · [≥2](https://api.github.com/repos/express-rate-limit/express-rate-limit/contributors?per_page=10) · [masalah terbuka](https://github.com/express-rate-limit/express-rate-limit/issues?q=is%3Aissue+is%3Aopen) [#736](https://github.com/express-rate-limit/express-rate-limit/issues/736) · [balasan](https://github.com/express-rate-limit/express-rate-limit/issues/122#issuecomment-465623728)
+- **A 0** Pengenal klien dan penyimpanan penghitung memerlukan batas retensi. **D 10** [contoh](https://github.com/express-rate-limit/express-rate-limit/blob/4cdc6f2ddc1e084174b013bbd15b6a4ac8f0474f/readme.md#L24) + [uji](https://github.com/express-rate-limit/express-rate-limit/blob/4cdc6f2ddc1e084174b013bbd15b6a4ac8f0474f/test/external/imports/default-import/ts-esm/test/server-test.ts). **B 5** Bisa dilepas di lapisan rute, penyimpanan bersama mungkin perlu layanan.
+
+### C3 · Migrasi dan pemulihan
+
+**Utama** pertahankan Drizzle dan tinjau SQL. **Cadangan** Squawk untuk pemeriksaan lokal. Buat sendiri daftar bukti pemulihan pada basis kosong. Tunda penjadwal kedua bila host sudah memberi salinan yang bisa dipulihkan.
+
+Keyakinan sedang. Pemeriksaan SQL tidak membuktikan cadangan utuh. Ubah pilihan jika host tidak mendukung pemulihan terpisah.
+
+#### sbdchd/squawk · 77 (pakai) · tahan
+
+- [README](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/README.md) · [Apache-2.0](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/LICENSE-APACHE) · [v2.77.0 · 2026-12-24](https://github.com/sbdchd/squawk/releases/tag/v2.77.0)
+- **K 27** Membaca migrasi PostgreSQL sebelum diterapkan. **P 15** Alat mandiri pada berkas SQL.
+- **R 20** [push 2026-12-28](https://api.github.com/repos/sbdchd/squawk) · [≥2](https://api.github.com/repos/sbdchd/squawk/contributors?per_page=10) · [masalah terbuka](https://github.com/sbdchd/squawk/issues?q=is%3Aissue+is%3Aopen) [#1278](https://github.com/sbdchd/squawk/issues/1278) · [balasan](https://github.com/sbdchd/squawk/issues/349#issuecomment-2130523772)
+- **A 0** Jangan unggah skema ke tempat uji daring. **D 10** [contoh](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/README.md#L46) + [uji](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/crates/squawk/tests/example_output.rs). **B 5** Tidak masuk aplikasi, ada alat terpisah.
+
+#### prodrigestivill/docker-postgres-backup-local · 48 (tidak) · gugur
+
+- [README](https://github.com/prodrigestivill/docker-postgres-backup-local/blob/8cdc61e1d68daa18b51a8f539b0db966ee788df5/README.md) · [MIT](https://github.com/prodrigestivill/docker-postgres-backup-local/blob/8cdc61e1d68daa18b51a8f539b0db966ee788df5/LICENSE) · [rilis](https://github.com/prodrigestivill/docker-postgres-backup-local/releases) tidak ditemukan
+- **K 20** Memiliki contoh pengembalian dari arsip. **P 7** Memerlukan Docker dan volume POSIX.
+- **R 15** [push 2026-12-04](https://api.github.com/repos/prodrigestivill/docker-postgres-backup-local) · [≥2](https://api.github.com/repos/prodrigestivill/docker-postgres-backup-local/contributors?per_page=10) · [masalah terbuka](https://github.com/prodrigestivill/docker-postgres-backup-local/issues?q=is%3Aissue+is%3Aopen) [#186](https://github.com/prodrigestivill/docker-postgres-backup-local/issues/186) · [balasan](https://github.com/prodrigestivill/docker-postgres-backup-local/issues/168#issuecomment-2859296803)
+- **A 0** Isu #186 melaporkan berkas tidak lengkap menyerupai hasil akhir. Akses salinan data sensitif. **D 5** [contoh](https://github.com/prodrigestivill/docker-postgres-backup-local/blob/8cdc61e1d68daa18b51a8f539b0db966ee788df5/README.md#L170) · uji ?. **B 1** Perlu penyimpanan terpisah.
+
+### D1 · Hak baca dan perubahan
+
+**Utama** pertahankan Firebase Auth dan buat sendiri pemeriksaan peran serta kepemilikan di server sesuai [keputusan](../KEPUTUSAN.md). **Cadangan** peninjauan manual matriks hak per rute ditambah uji penolakan. Tunda mesin kebijakan terpisah.
+
+Keyakinan sedang. Pemeriksaan per rute dapat berbeda satu sama lain. Pertimbangkan Casbin jika peran dan aturan bertambah.
+
+#### apache/casbin-node-casbin · 62 (cadangan) · tahan
+
+- [README](https://github.com/apache/casbin-node-casbin/blob/f32f120b1c0aaefbc91af4affb3e0cd52de6d201/README.md) · [Apache-2.0](https://github.com/apache/casbin-node-casbin/blob/f32f120b1c0aaefbc91af4affb3e0cd52de6d201/LICENSE) · [v5.52.1 · 2026-12-30](https://github.com/apache/casbin-node-casbin/releases/tag/v5.52.1)
+- **K 24** Menghubungkan subjek, sumber dan tindakan. Tidak memverifikasi identitas. **P 10** Node cocok, perlu mengikat kebijakan ke data peran.
+- **R 15** [push 2026-12-30](https://api.github.com/repos/apache/casbin-node-casbin) · [≥2](https://api.github.com/repos/apache/casbin-node-casbin/contributors?per_page=10) · [masalah terbuka](https://github.com/apache/casbin-node-casbin/issues?q=is%3Aissue+is%3Aopen) [#456](https://github.com/apache/casbin-node-casbin/issues/456) · balasan ?
+- **A 0** Salah pemetaan bisa memberi hak berlebih, tidak ada pengujian akses. **D 10** [contoh](https://github.com/apache/casbin-node-casbin/blob/f32f120b1c0aaefbc91af4affb3e0cd52de6d201/README.md#L74) + [uji](https://github.com/apache/casbin-node-casbin/blob/f32f120b1c0aaefbc91af4affb3e0cd52de6d201/test/cachedEnforcer.test.ts). **B 3** Berkas kebijakan menambah sumber aturan.
+
+### D2 · Rahasia dan paket
+
+**Utama** kaji Gitleaks lokal dengan laporan disamarkan. **Cadangan** buat daftar periksa perubahan sensitif tanpa menyimpan isinya. Untuk paket, kaji OSV luring secara terpisah. Lewati unggahan otomatis.
+
+Keyakinan sedang. Pencocokan pola bisa memberi peringatan keliru dan tidak memeriksa paket. Kedua alat menjawab risiko berbeda. Nilai ulang setelah cakupan bun.lock dan pembaruan basis data luring jelas.
+
+#### gitleaks/gitleaks · 72 (cadangan) · tahan
+
+- [README](https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/README.md) · [MIT](https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/LICENSE) · [v8.30.1 · 2026-03-21](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1)
+- **K 27** Memeriksa berkas dan riwayat Git, menyediakan penyamaran keluaran. **P 15** Program mandiri, tanpa perubahan React.
+- **R 15** [push 2026-12-09](https://api.github.com/repos/gitleaks/gitleaks) · [≥2](https://api.github.com/repos/gitleaks/gitleaks/contributors?per_page=10) · [masalah terbuka](https://github.com/gitleaks/gitleaks/issues?q=is%3Aissue+is%3Aopen) [#2450](https://github.com/gitleaks/gitleaks/issues/2450) · [balasan](https://github.com/gitleaks/gitleaks/issues/1785#issuecomment-2759386286)
+- **A 0** Laporan mentah berpotensi mengandung isi rahasia. **D 10** [contoh](https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/README.md#L117) + [uji](https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/cmd/generate/config/base/config_test.go). **B 5** Hanya di lingkungan pemeriksaan.
+
+#### google/osv-scanner · 69 (cadangan) · tahan
+
+- [README](https://github.com/google/osv-scanner/blob/7d97fe7fec8ba838f71c995101ddfbe621e332cb/README.md) · [Apache-2.0](https://github.com/google/osv-scanner/blob/7d97fe7fec8ba838f71c995101ddfbe621e332cb/LICENSE) · [v2.8.1 · 2026-12-22](https://github.com/google/osv-scanner/releases/tag/v2.8.1)
+- **K 24** Memeriksa dependensi, opsi basis data luring. **P 12** Alat mandiri, dukungan berkas pengunci proyek belum dipastikan.
+- **R 20** [push 2026-12-30](https://api.github.com/repos/google/osv-scanner) · [≥2](https://api.github.com/repos/google/osv-scanner/contributors?per_page=10) · [masalah terbuka](https://github.com/google/osv-scanner/issues?q=is%3Aissue+is%3Aopen) [#6](https://github.com/google/osv-scanner/issues/6) · [balasan](https://github.com/google/osv-scanner/issues/1298#issuecomment-2395241988)
+- **A 0** Mode biasa dapat meminta data ke API eksternal. **D 10** [contoh](https://github.com/google/osv-scanner/blob/7d97fe7fec8ba838f71c995101ddfbe621e332cb/README.md#L105) + [uji](https://github.com/google/osv-scanner/blob/7d97fe7fec8ba838f71c995101ddfbe621e332cb/cmd/osv-scanner/fix/command_test.go). **B 3** Perlu memperbarui data lokal.
+
+### E1 · Menguji alur dan aturan
+
+**Utama** kaji Playwright untuk perjalanan peserta. **Cadangan** ikuti sendiri [langkah demo](../PANDUAN-CODER.md#komputer-dan-codex-cloud). Untuk fungsi murni, bandingkan Vitest dengan pengujian bawaan sebelum menambah paket. Lewati uji beban pada halaman data contoh.
+
+Keyakinan sedang. Browser otomatis menambah waktu dan lingkungan peramban. Alur dan uji unit berbeda tujuan. Bila hanya menguji rumus, browser tidak diperlukan.
+
+#### microsoft/playwright · 78 (pakai) · tahan
+
+- [README](https://github.com/microsoft/playwright/blob/39fbf06a2696f194d06ffa611b2d990293d43445/README.md) · [Apache-2.0](https://github.com/microsoft/playwright/blob/39fbf06a2696f194d06ffa611b2d990293d43445/LICENSE) · [v1.66.1 · 2026-12-18](https://github.com/microsoft/playwright/releases/tag/v1.66.1)
+- **K 30** Klik tautan berdasarkan peran dan cek judul tujuan. **P 14** Menguji dari browser di luar Vite, perlu browser uji.
+- **R 20** [push 2026-12-30](https://api.github.com/repos/microsoft/playwright) · [≥2](https://api.github.com/repos/microsoft/playwright/contributors?per_page=10) · [masalah terbuka](https://github.com/microsoft/playwright/issues?q=is%3Aissue+is%3Aopen) [#45162](https://github.com/microsoft/playwright/issues/45162) · [balasan](https://github.com/microsoft/playwright/issues/44954#issuecomment-7958338906)
+- **A 0** Rekaman browser dibatasi ke profil dan isi rekaan. **D 10** [contoh](https://github.com/microsoft/playwright/blob/39fbf06a2696f194d06ffa611b2d990293d43445/README.md#L40) + [uji](https://github.com/microsoft/playwright/blob/39fbf06a2696f194d06ffa611b2d990293d43445/examples/mock-battery/tests/show-battery-status.spec.js). **B 4** Terpisah dari bundel, perlu biner.
+
+#### vitest-dev/vitest · 75 (pakai) · tahan
+
+- [README](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/README.md) · [MIT](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/LICENSE) · [v5.1.2 · 2026-11-25](https://github.com/vitest-dev/vitest/releases/tag/v5.1.2) + [v5.2.0-beta.3 · 2026-12-16](https://github.com/vitest-dev/vitest/releases/tag/v5.2.0-beta.3)
+- **K 26** Pola pengujian fungsi dengan hasil pasti untuk rumus progres. **P 14** Manifest menerima Vite 8, konfigurasi perlu ditinjau. [manifest](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/packages/vitest/package.json)
+- **R 20** [push 2026-12-30](https://api.github.com/repos/vitest-dev/vitest) · [≥2](https://api.github.com/repos/vitest-dev/vitest/contributors?per_page=10) · [masalah terbuka](https://github.com/vitest-dev/vitest/issues?q=is%3Aissue+is%3Aopen) [#12456](https://github.com/vitest-dev/vitest/issues/12456) · [balasan](https://github.com/vitest-dev/vitest/issues/9751#issuecomment-3970156883)
+- **A 0** Uji mengeksekusi modul, pisahkan konfigurasi data asli. **D 10** [contoh](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/docs/guide/index.md#L79) + [uji](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/examples/basic/test/basic.test.ts). **B 5** Alat pengembangan saja.
+
+### E2 · Pratinjau dan rilis
+
+**Utama** pertahankan [deploy-pages yang ada](../../.github/workflows/pages.yml) untuk demo. **Cadangan** pratinjau lokal. Catat sendiri versi terakhir yang lolos. Tunda pemilihan hosting server sampai kebutuhannya jelas.
+
+Keyakinan tinggi untuk demo. Pages tidak menjalankan Express. Tinjau ulang untuk rilis dengan login dan penyimpanan.
+
+#### actions/deploy-pages · 76 (pakai) · tahan
+
+- [README](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/README.md) · [MIT](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/LICENSE) · [v5.0.1 · 2026-09-01](https://github.com/actions/deploy-pages/releases/tag/v5.0.1)
+- **K 28** Menerbitkan hasil build yang sudah diunggah. **P 15** Versi v5.0.1 sudah dirujuk alur proyek.
+- **R 15** [push 2026-09-07](https://api.github.com/repos/actions/deploy-pages) · [≥2](https://api.github.com/repos/actions/deploy-pages/contributors?per_page=10) · [masalah terbuka](https://github.com/actions/deploy-pages/issues?q=is%3Aissue+is%3Aopen) [#434](https://github.com/actions/deploy-pages/issues/434) · balasan ?
+- **A 0** Izin menulis Pages dan identitas hanya pada pekerjaan terbit dari main. **D 10** [contoh](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/README.md#L15) + [uji](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/src/__tests__/internal/deployment.test.js). **B 8** Tanpa paket atau pekerjaan tambahan pada PR ini.
