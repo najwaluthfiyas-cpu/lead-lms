@@ -1,3 +1,4 @@
+import { catalogResponse } from './catalog';
 import type { AuthUserProfile, EmployeeHomeDashboardData } from '../shared/types';
 
 const now = new Date().toISOString();
@@ -50,6 +51,8 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (url.pathname === '/api/auth/me') return Response.json({ user });
     if (url.pathname === '/api/employee/home-dashboard') return Response.json({ dashboard });
   }
+  const catalog = catalogResponse(url, method);
+  if (catalog) return catalog;
   const error = 'Data contoh untuk bagian ini belum dibuat';
   console.warn(error, method, input);
   return Response.json({ error }, { status: 501 });
