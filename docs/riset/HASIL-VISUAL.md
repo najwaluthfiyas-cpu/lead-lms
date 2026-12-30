@@ -109,3 +109,27 @@ Yang dinilai hanya rancangan CSS mandiri dengan ilustrasi buatan sendiri. Dua la
 - **Pembanding.** Dua judul datar hemat ruang namun tanpa kedalaman. V02 memberi sudut individual tetapi garis kurang seragam. Ilustrasi tetap stabil tetapi sulit diubah per kategori.
 - **Bukti.** [Demo dan konstruksi lapisan CSS 3D Lab](https://css3dlab.edgarasneverdauskas.com/models/layers/) · [Video prinsip isometrik School of Motion](https://schoolofmotion.com/blog/secret-to-isometric-mograph-in-after-effects) · [MDN rotateX](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/transform-function/rotateX) · [MDN transform](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform). Transformasi luas sejak 2015. Pratinjau demo memerlukan JavaScript, hanya keterangan dan CSS yang dibaca. Kembali ke kisi datar di layar sempit.
 - **Nilai 9 / 17 / 6 / 8 / 7 / 6**. Dua rotasi membentuk sudut berulang tanpa gambar tambahan. Posisi miring menyulitkan penyesuaian lebar dan memberi kesan hubungan yang tidak ada. Uji lagi bila pembaca lebih cepat mengenali kategori.
+
+## V10
+
+**Model 3D penuh · 38/100 · tidak** (tinggi). Sampul S12 bisa memperlihatkan benda dari segala sisi melalui kamera WebGL. Gugur untuk sekarang karena tidak ditemukan modul yang membutuhkan pemeriksaan sisi belakang.
+
+- **Pembanding.** V02 cukup untuk buku tetapi sisinya semu. V05 mengikuti satu lintasan namun perlu banyak bingkai. Foto multi-sudut mudah diganti tetapi rotasi terbatas.
+- **Bukti.** [Demo dan panduan kamera model-viewer](https://modelviewer.dev/examples/stagingandcameras/) · [Pelajaran animasi model Spline](https://spline.design/academy/collections/export-integration-in-spline/create-a-3d-scroll-animation-integrate-into-framer) · [MDN WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API). Pelajaran membahas animasi gulir, bukan kontrol bebas. Peramban modern tetap memerlukan perangkat grafis yang cocok. Sediakan poster berteks jika gagal.
+- **Nilai 6 / 19 / 0 / 3 / 6 / 4**. Demo membahas cara kembali ke posisi awal. Kamera, model khusus dan kontrol menambah beban. Buka kembali bila ada benda nyata untuk diputar, dengan muatan terpisah setelah diminta dan kontrol keyboard.
+
+## V11
+
+**Warna kategori berubah halus · 77/100 · pakai** (sedang). Pada sampul modul S12, daftarkan variabel warna dengan `@property` agar aksen gradien bisa beralih di antara dua biru proyek saat kategori berubah. Nama kategori dan tanda pilihan langsung berubah, terpisah dari gradien.
+
+- **Pembanding.** Warna tetap paling sederhana tetapi peralihan mendadak. Transisi warna tunggal cukup untuk bidang polos tetapi tidak mengatur tiap titik gradien. Dua gambar memberi kebebasan bentuk dengan biaya aset tambahan.
+- **Bukti.** [Demo Twinkling gradient web.dev](https://web.dev/blog/at-property-baseline) · [Video variabel CSS egghead](https://egghead.io/css-tips-and-tricks-930b/css-use-css-property-to-animate-and-transition-custom-properties) · [MDN @property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property). Dukungan lintas peramban sejak Juli 2024. Cadangan berupa warna akhir seketika dan label yang sama. Jangan mengandalkan warna sebagai penanda tunggal.
+- **Nilai 19 / 15 / 9 / 14 / 10 / 10**. Contoh gradien mengubah nilai dengan CSS, tanpa gambar atau pustaka tambahan. Dua kategori memakai aturan serupa. Kelemahan utamanya adalah perubahan kontras di tengah transisi. Pilih warna tetap jika kontras teks turun di bawah 4,5 banding 1 atau perubahan kategori tidak lebih jelas.
+
+## V12
+
+**Transisi sampul ke detail · 73/100 · cadangan** (sedang). Di S12, beri nama transisi yang unik pada sampul terpilih, lalu ganti tampilan lewat `startViewTransition`. Peramban menghubungkan keadaan lama dan baru agar asal detail tetap jelas.
+
+- **Pembanding.** Navigasi langsung paling cepat tetapi asal kartu hilang. Pemudaran halaman mudah tetapi tidak menunjuk kartu. Dialog menjaga daftar terlihat tetapi perlu pengelolaan fokus tambahan.
+- **Bukti.** [Demo dua halaman Jake Archibald](https://simple-vt-demos.jakearchibald.com/1-cross-fade/) · [Video dan pola elemen bersama Chrome](https://developer.chrome.com/docs/web-platform/view-transitions/same-document) · [MDN startViewTransition](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition). Demo dasar memakai pemudaran. Panduan membahas elemen bersama. API dalam satu dokumen tersedia lintas peramban sejak Oktober 2025. Tanpa dukungan atau saat gerak dibatasi, navigasi tetap langsung.
+- **Nilai 22 / 18 / 4 / 11 / 9 / 9**. Peramban mengambil cuplikan tampilan, sehingga tidak perlu pustaka animasi tetapi masih ada beban memori. Nama ganda dan fokus yang tertinggal berisiko membingungkan. Pertahankan hanya bila tombol Kembali memulihkan filter, posisi dan fokus kartu semula.
