@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S5 menunggu pemeriksaan** di `riset-s5` dari `25978dc`. [R0 dan R1 selesai](riset/STATUS.md): 89/89 repo unik, seluruh jumlah kelas tepat; verifikasi ulang 10/10 lisensi dan status repo. S6 menunggu S5 digabung (#6). Lint/build demo menunggu GitHub Actions; build biasa lokal belum diuji karena Bun tidak tersedia di lingkungan Dot. Uji akun baru belum dilakukan. Tidak ada perubahan aplikasi.
+- **S6 di `riset-s6`** dari `2d1f9c1` setelah #6 digabung. [Katalog](riset/katalog.csv) 119/215 repo unik. R2 berjalan, R3 belum. [Bukti per kelas](riset/STATUS.md#s6--r2-dan-r3). S7 menunggu S6 digabung. Uji akun baru belum dilakukan.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
 - **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
@@ -15,8 +15,9 @@
 | T2 | Huruf dan komponen | Selesai | Codex | #3 |
 | T4 (S3) | Kerangka menu | Selesai | Codex | #4 |
 | S4 | Pratinjau GitHub Pages | Selesai | Codex | #5 |
-| S5 | [Katalog A dan B](tugas/S5-riset.md) | Menunggu diperiksa | Codex / Dot | #6 |
-| S6–S9 | Riset dan galeri sesuai antrean | Belum | | |
+| S5 | [Katalog A dan B](tugas/S5-riset.md) | Selesai | Codex / Dot | #6 |
+| S6 | [Katalog C sampai F](tugas/S6-riset.md) | Dikerjakan | Codex | |
+| S7–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |

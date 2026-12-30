@@ -2,15 +2,15 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R1 selesai (89/89); R2 menunggu S5 digabung
-- **Cabang:** `riset-s5`
-- **Baris katalog:** 89 dari minimal 215 (89/89 S5)
+- **Tahap sekarang:** R2 berjalan, R3 belum
+- **Cabang:** `riset-s6`
+- **Baris katalog:** 119 dari 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
-| R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR menunggu pemeriksaan |
-| R2 | Belum | | | |
+| R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
+| R2 | Dikerjakan | Codex | 2026-12-30 | C1 10, C2 11, C3 9 |
 | R3 | Belum | | | |
 | R4a | Belum | | | |
 | R4b | Belum | | | |
@@ -28,7 +28,7 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-Setelah S5 digabung, lanjutkan S6 dari main terbaru. Jangan mulai R2 sebelum merge.
+S5 digabung (#6). S7 menunggu S6 diperiksa dan digabung oleh Dot.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
@@ -98,3 +98,25 @@ Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal 
   - [anaralabs/lector](https://api.github.com/repos/anaralabs/lector): MIT, lulus.
   - [ianstormtaylor/slate](https://api.github.com/repos/ianstormtaylor/slate): MIT, lulus.
 - Katalog ini penyaringan ringan; lisensi berkas individual, kerentanan, kompatibilitas nyata dan ukuran bundel masih perlu baca dalam/uji sebelum persetujuan. Tidak ada paket baru atau isi repo kandidat yang dijalankan. Tidak ada perubahan tampilan, server, konfigurasi, atau data karyawan. Lint dan build menunggu GitHub Actions pada PR.
+
+## S6 · R2 dan R3
+
+Per 30 Desember 2026, API GitHub publik. Cocokkan kode awal catatan untuk menelusuri hasil lewat tautan di bawah. Urutan pencarian mencakup teknik, masalah dan contoh produk. Hanya repo asli berisi data, aktif dalam arti belum diarsipkan. Angka bintang bisa berubah. Nilai rawat memakai selisih tanggal UTC. Calon untuk dibaca lebih dalam perlu kecocokan 3, rawat minimal 2 dan lisensi hijau. Sisanya cadangan untuk perbandingan atau gugur bila rawat 0. Merah hanya pola, kuning perlu pemeriksaan berkas. Belum ada persetujuan pemasangan.
+
+### C1 · 10/10
+
+`applyLocation` di [App.tsx](../../src/App.tsx) sudah membaca hash, memeriksa peran dan menangani tautan lama. Tanpa paket, pertahankan alur ini dan data contoh di src/demo. Tunda penggantian router sampai ada alur yang gagal. Kecocokan React 19 belum diuji.
+
+[C1a](https://api.github.com/search/repositories?q=react+router+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C1b](https://api.github.com/search/repositories?q=react+form+validation+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C1c](https://api.github.com/search/repositories?q=tanstack+query+OR+swr+in%3Aname%2Cdescription+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C1d](https://api.github.com/search/repositories?q=mock+service+worker+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### C2 · 11/11
+
+Express dan Zod sudah tersedia untuk memeriksa isian. Antrean berbasis PostgreSQL menghindari layanan Redis tambahan, tetapi pemulihan tugas gagal belum diuji. Tunda antrean untuk operasi singkat.
+
+[C2a](https://api.github.com/search/repositories?q=express+middleware+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C2b](https://api.github.com/search/repositories?q=node+job+queue+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C2c](https://api.github.com/search/repositories?q=multer+OR+express-rate-limit+OR+express-validator+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### C3 · 9/9
+
+Gunakan Drizzle untuk riwayat skema dan SQL untuk data awal rekaan. Tunda migrasi tanpa jeda untuk uji kecil. Cadangan baru terbukti berguna setelah berhasil dipulihkan ke basis data terpisah.
+
+[C3a](https://api.github.com/search/repositories?q=postgres+migration+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C3b](https://api.github.com/search/repositories?q=postgres+backup+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C3c](https://api.github.com/search/repositories?q=pgbackrest+OR+pg_dump+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
