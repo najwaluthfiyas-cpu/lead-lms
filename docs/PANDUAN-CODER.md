@@ -38,6 +38,12 @@ Jalankan dari folder berisi `package.json` dan `bun.lock`. Perintah berikut dico
 
 **Hasil awal** tanpa `.env` atau login, Home menampilkan Nara, 100 XP dan pemilih “Mode contoh” Karyawan/Admin. Buka Explore Learning (6 modul), lalu Knowledge Hub (7 materi). Ketik “Grafik”, coba filter dan bookmark. Muat ulang menghapus bookmark. Ini patokan sebelum T3. Periksa jaringan untuk memastikan tidak ada permintaan ke `/api` atau layanan autentikasi. Font eksternal bisa dimuat terpisah.
 
+### Galeri S2
+
+Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ulang, Kosong → Lihat contoh dan Gagal → Coba lagi. Kembali atau Esc memulihkan fokus. Progres hanya berlaku di galeri. Versi biasa tidak memuatnya.
+
+`src/App.tsx` memuat `ComponentGalleryView` dari `src/components/views/ComponentGalleryView.tsx` saat dialog demo dibuka. Gunakan `ErrorState` di `src/components/ui/feedback.tsx` dengan `onRetry` untuk mencoba lagi. Untuk memeriksa tab, pertahankan `@radix-ui/react-tabs` di `optimizeDeps.include` pada `vite.config.ts`. Tanpa itu pembukaan pertama pernah memicu pemuatan ulang dan “Invalid hook call”.
+
 ## Peta kode
 
 | Buka | Untuk apa |
@@ -107,7 +113,7 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 | Benar, bisa dilihat di repo | Salah jika diterapkan |
 |---|---|
 | `loadResources` membaca `json.resources`, `loadDetail` membaca `json.resource`. | Mengembalikan array langsung atau menyamakan nama daftar dan detail. |
-| `Button` varian utama memakai `hover:bg-accent`. | Meniru warna mentah `hover:bg-[#2563eb]` yang masih ada di varian `blue`. |
+| `Button` varian utama memakai `hover:bg-accent`. | Meniru warna mentah `hover:bg-[#2563eb]` yang sudah dihapus dari varian biru. |
 | `handleToggleBookmark` memanggil `authFetch` dengan POST atau DELETE. | Mengubah daftar demo langsung dari komponen sehingga mode biasa terlewati. |
 
 ### Sebelum membuka pull request

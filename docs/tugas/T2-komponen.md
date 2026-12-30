@@ -1,6 +1,6 @@
 # S2 · T2 — Coba komponen dasar di mode contoh
 
-- **Status:** siap dikerjakan setelah serah terima digabung
+- **Status:** menunggu pemeriksaan
 - **Ukuran:** sedang
 - **Bergantung pada:** T1 dan token T2, sudah masuk lewat PR #1
 - **Cabang:** `t2-komponen`
@@ -42,13 +42,13 @@ Pilih **Mode contoh → Komponen** untuk mencoba tombol, kartu, lencana, tab, pr
 - Jangan membuat menu T4, memasang paket, mengubah login atau menyimpan perubahan pajangan ke data belajar.
 
 ## Lulus bila
-- [ ] Delapan unsur terlihat dan bisa dicoba. Empat tab, kedua aksi pemulihan, progres 50 → 100 → 50 dan Kembali berfungsi.
-- [ ] Demo dan pemilih peran tetap jalan. Versi biasa tidak menampilkan pemicu atau memuat pajangan.
-- [ ] Huruf, radius dan sasaran sentuh sesuai langkah di atas. Kontras teks minimal 4,5:1, tak ada oranye sebagai warna utama. Gerak berkurang sesuai pengaturan.
-- [ ] Tab, panah, Enter dan Esc berfungsi, fokus terlihat, konsol tanpa galat baru. Tiga halaman awal tetap bisa dibuka.
-- [ ] `bun run lint` dan `bun run build` berhasil.
-- [ ] Rapi pada lebar 390, 768, dan 1.440 px tanpa teks terpotong atau geser horizontal.
-- [ ] Catat bukti di PR dan `docs/STATUS.md`, tunjuk S3 (T4) sesuai [antrean](../ANTREAN.md) dan berhenti setelah membuka PR.
+- [x] Delapan unsur terlihat dan bisa dicoba. Empat tab, kedua aksi pemulihan, progres 50 → 100 → 50 dan Kembali berfungsi.
+- [x] Demo dan pemilih peran tetap jalan. Versi biasa tidak menampilkan pemicu atau memuat pajangan.
+- [x] Huruf, radius dan sasaran sentuh sesuai langkah di atas. Kontras teks minimal 4,5:1, tak ada oranye sebagai warna utama. Gerak berkurang sesuai pengaturan.
+- [x] Tab, panah, Enter dan Esc berfungsi, fokus terlihat, konsol tanpa galat baru. Tiga halaman awal tetap bisa dibuka.
+- [x] `bun run lint` dan `bun run build` berhasil.
+- [x] Rapi pada lebar 390, 768, dan 1.440 px tanpa teks terpotong atau geser horizontal.
+- [x] Catat bukti di PR dan `docs/STATUS.md`, tunjuk S3 (T4) sesuai [antrean](../ANTREAN.md) dan berhenti setelah membuka PR.
 
 ## Catatan pengerja
-Belum dimulai untuk sisa T2. Isi dengan hasil, selisih dari kartu dan alasannya.
+Lulus di Chromium pada tiga lebar. Kontras terendah 5,29:1. Font cadangan diuji karena Google Fonts tidak terjangkau. Tambahan di vite.config.ts memasukkan Radix Tabs yang sudah terpasang ke optimizeDeps agar Vite tidak memuat ulang halaman saat galeri pertama dibuka. Tidak ada paket baru.
