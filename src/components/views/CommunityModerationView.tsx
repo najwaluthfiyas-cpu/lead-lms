@@ -251,7 +251,7 @@ export function CommunityModerationView() {
             onClick={() => setStatusFilter(tab.id)}
             className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
               statusFilter === tab.id
-                ? 'bg-brand-orange-soft text-brand-orange-ink font-semibold'
+                ? 'bg-secondary text-accent font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
             }`}
           >

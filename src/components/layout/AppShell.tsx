@@ -256,7 +256,7 @@ export function AppShell({
               className={cn(
                 'rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
                 workspace === 'admin'
-                  ? 'bg-card text-brand-orange-ink shadow-xs'
+                  ? 'bg-card text-accent shadow-xs'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >

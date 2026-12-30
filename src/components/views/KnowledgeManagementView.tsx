@@ -491,7 +491,7 @@ export function KnowledgeManagementView() {
                 </div>
 
                 {selectedType && (
-                  <p className="rounded-lg bg-warm-cream-soft border border-[#f5d5ab] px-3 py-2 text-xs text-muted-foreground">
+                  <p className="rounded-lg bg-background border border-[#E3E8F1] px-3 py-2 text-xs text-muted-foreground">
                     <strong className="text-foreground">{selectedType.name}:</strong>{' '}
                     {selectedType.description}
                   </p>
@@ -942,7 +942,7 @@ export function KnowledgeManagementView() {
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Downloads</p>
-            <Download className="h-3.5 w-3.5 text-brand-lime-ink" />
+            <Download className="h-3.5 w-3.5 text-success" />
           </div>
           <p className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums">
             {summary?.downloadCount ?? 0}
@@ -952,7 +952,7 @@ export function KnowledgeManagementView() {
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Bookmarks</p>
-            <Bookmark className="h-3.5 w-3.5 text-brand-orange-ink" />
+            <Bookmark className="h-3.5 w-3.5 text-accent" />
           </div>
           <p className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums">
             {summary?.bookmarkCount ?? 0}

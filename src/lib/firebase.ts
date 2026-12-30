@@ -7,15 +7,25 @@ import {
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const googleAuthProvider = new GoogleAuthProvider();
-googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
+export const isDemo = import.meta.env.MODE === 'demo';
+export const auth = isDemo ? null : getAuth(getApps().length ? getApp() : initializeApp(firebaseConfig));
+export const googleAuthProvider = isDemo ? null : new GoogleAuthProvider();
+googleAuthProvider?.setCustomParameters({ prompt: 'select_account' });
 
-export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
-export const logOut = () => signOut(auth);
+export const signInWithGoogle = async () => {
+  if (!auth || !googleAuthProvider) throw new Error('Login tidak tersedia di mode contoh');
+  return signInWithPopup(auth, googleAuthProvider);
+};
+export const logOut = async () => {
+  if (auth) await signOut(auth);
+};
 
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  if (import.meta.env.MODE === 'demo') {
+    const { demoFetch } = await import('../demo');
+    return demoFetch(input, init);
+  }
+  if (!auth) throw new Error('Authentication required');
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) {

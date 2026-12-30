@@ -72,9 +72,9 @@ export const DEMO_MODULES: DemoModule[] = [
 
 // Displayed exclusively inside "My Learning" per platform specification
 export const DEMO_LEARNING_DISTRIBUTION = [
-  { tier: 'Light Learning', baseXp: 50, completedModules: 3, sharePercent: 38, color: '#A3D977' },
-  { tier: 'Standard Learning', baseXp: 100, completedModules: 3, sharePercent: 37, color: '#3B82F6' },
-  { tier: 'Extended Learning', baseXp: 150, completedModules: 2, sharePercent: 25, color: '#F97316' },
+  { tier: 'Light Learning', baseXp: 50, completedModules: 3, sharePercent: 38, color: '#15803D' },
+  { tier: 'Standard Learning', baseXp: 100, completedModules: 3, sharePercent: 37, color: '#11468F' },
+  { tier: 'Extended Learning', baseXp: 150, completedModules: 2, sharePercent: 25, color: '#041562' },
 ];
 
 export const DEMO_RECOMMENDED_MODULES: Array<{

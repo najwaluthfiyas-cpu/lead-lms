@@ -534,7 +534,7 @@ export function ModulePlayerView({
                   <span>{busyAction === 'enroll' ? 'Starting...' : 'Start Learning'}</span>
                 </Button>
               ) : completion.completed ? (
-                <div className="flex items-center gap-2 text-xs font-semibold text-brand-lime-ink pt-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-success pt-1">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>Completed</span>
                 </div>
@@ -550,13 +550,13 @@ export function ModulePlayerView({
         {/* Learning Objectives */}
         {mod.learningObjectives.length > 0 && (
           <div className="pt-4 border-t border-[#f0dfc6]">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2">
               Learning Objectives
             </p>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {mod.learningObjectives.map((obj, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-sm text-foreground">
-                  <Target className="h-4 w-4 text-brand-orange shrink-0 mt-0.5" />
+                  <Target className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                   <span>{obj}</span>
                 </li>
               ))}
@@ -569,14 +569,14 @@ export function ModulePlayerView({
       {completion.completed && (
         <Card variant="lime" className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-xl bg-brand-lime text-foreground flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-success text-white flex items-center justify-center shrink-0">
               <Award className="h-5 w-5" />
             </div>
             <div>
               <h3 className="font-display text-base font-bold text-foreground">
                 Module Completed & Verified in PostgreSQL
               </h3>
-              <p className="text-xs text-brand-lime-ink mt-0.5">
+              <p className="text-xs text-success mt-0.5">
                 All mandatory requirements are fulfilled. End-of-module feedback remains optional.
               </p>
             </div>
@@ -629,7 +629,7 @@ export function ModulePlayerView({
                   <div
                     className={`mt-0.5 h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
                       stage.isCompleted
-                        ? 'bg-brand-lime-soft text-brand-lime-ink'
+                        ? 'bg-success-soft text-success'
                         : stage.isLocked
                           ? 'bg-muted text-muted-foreground'
                           : isSelected
@@ -705,8 +705,8 @@ export function ModulePlayerView({
 
               <CardContent className="pt-6 space-y-6">
                 {activeStage.isLocked ? (
-                  <div className="rounded-xl border border-[#fed7aa] bg-warm-cream-soft p-5 flex items-start gap-3">
-                    <Lock className="h-5 w-5 text-brand-orange-ink shrink-0 mt-0.5" />
+                  <div className="rounded-xl border border-[#E3E8F1] bg-background p-5 flex items-start gap-3">
+                    <Lock className="h-5 w-5 text-accent shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-semibold text-foreground">Stage currently locked</p>
                       <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
@@ -785,7 +785,7 @@ export function ModulePlayerView({
                                         },
                                       }))
                                     }
-                                    className="mt-0.5 h-4 w-4 accent-[#F97316]"
+                                    className="mt-0.5 h-4 w-4 accent-[#041562]"
                                   />
                                   <span className="text-sm text-foreground">{item}</span>
                                 </label>
@@ -834,8 +834,8 @@ export function ModulePlayerView({
                     {/* Worksheet Stage */}
                     {activeStage.stageType === 'worksheet' && (
                       <div className="space-y-4">
-                        <div className="rounded-xl border border-[#fed7aa] bg-warm-cream-soft p-4">
-                          <p className="text-xs font-semibold text-brand-orange-ink mb-1">
+                        <div className="rounded-xl border border-[#E3E8F1] bg-background p-4">
+                          <p className="text-xs font-semibold text-accent mb-1">
                             {mod.worksheetRequirement === 'required'
                               ? 'Required Worksheet Assignment'
                               : 'Optional Worksheet Practice'}
@@ -847,7 +847,7 @@ export function ModulePlayerView({
                         </div>
 
                         {detail.worksheet?.status === 'submitted' && (
-                          <div className="rounded-lg border border-[#c6e6a7] bg-brand-lime-soft/50 px-4 py-2.5 text-xs text-brand-lime-ink flex items-center gap-2">
+                          <div className="rounded-lg border border-[#c6e6a7] bg-success-soft/50 px-4 py-2.5 text-xs text-success flex items-center gap-2">
                             <CheckCircle2 className="h-4 w-4 shrink-0" />
                             <span>
                               Worksheet submitted and saved in PostgreSQL. You can still update your
@@ -936,8 +936,8 @@ export function ModulePlayerView({
                           <div
                             className={`rounded-xl border p-4 text-sm ${
                               lastEvalResult.attempt.passed
-                                ? 'border-[#c6e6a7] bg-brand-lime-soft/50 text-foreground'
-                                : 'border-[#fed7aa] bg-warm-cream-soft text-foreground'
+                                ? 'border-[#c6e6a7] bg-success-soft/50 text-foreground'
+                                : 'border-[#E3E8F1] bg-background text-foreground'
                             }`}
                           >
                             <p className="font-semibold">
@@ -988,7 +988,7 @@ export function ModulePlayerView({
                                               [q.id]: optIdx,
                                             }))
                                           }
-                                          className="h-4 w-4 accent-[#3B82F6]"
+                                          className="h-4 w-4 accent-[#11468F]"
                                         />
                                         <span>{opt}</span>
                                       </label>
@@ -1026,8 +1026,8 @@ export function ModulePlayerView({
                     {/* Optional End-of-Module Feedback Stage */}
                     {activeStage.stageType === 'feedback' && (
                       <div className="space-y-4">
-                        <div className="rounded-xl border border-border bg-warm-cream-soft/70 p-4">
-                          <p className="text-xs font-semibold text-brand-orange-ink">
+                        <div className="rounded-xl border border-border bg-background/70 p-4">
+                          <p className="text-xs font-semibold text-accent">
                             Optional Feedback — Never Blocks Completion
                           </p>
                           <p className="text-xs text-muted-foreground mt-1">
@@ -1049,7 +1049,7 @@ export function ModulePlayerView({
                                 aria-label={`Rate ${star} out of 5`}
                                 className={`h-10 w-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                                   star <= feedbackRating
-                                    ? 'border-[#fed7aa] bg-warm-cream text-brand-orange'
+                                    ? 'border-[#E3E8F1] bg-secondary text-primary'
                                     : 'border-border bg-card text-muted-foreground'
                                 }`}
                               >

@@ -9,9 +9,9 @@ interface ProgressProps {
 }
 
 const TONE_MAP = {
-  lime: 'bg-brand-lime',
+  lime: 'bg-success',
   blue: 'bg-brand-blue',
-  orange: 'bg-brand-orange',
+  orange: 'bg-primary',
 };
 
 export function Progress({

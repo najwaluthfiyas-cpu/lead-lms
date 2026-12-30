@@ -18,7 +18,7 @@ export function EmptyState({
 }) {
   return (
     <Card className={cn('p-10 text-center flex flex-col items-center gap-3', className)}>
-      <div className="h-12 w-12 rounded-xl bg-warm-cream text-brand-orange-ink flex items-center justify-center">
+      <div className="h-12 w-12 rounded-xl bg-secondary text-accent flex items-center justify-center">
         <Icon className="h-5 w-5" />
       </div>
       <div className="max-w-md space-y-1">

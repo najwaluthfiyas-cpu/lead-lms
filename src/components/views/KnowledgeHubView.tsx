@@ -537,7 +537,7 @@ export function KnowledgeHubView({
                 </div>
 
                 {downloadUrlReady && (
-                  <div className="rounded-lg border border-[#c6e6a7] bg-brand-lime-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="rounded-lg border border-[#c6e6a7] bg-success-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <span className="text-foreground font-medium">
                       Download authorized. Click to open or save the file:
                     </span>
@@ -628,7 +628,7 @@ export function KnowledgeHubView({
                           key={mod.id}
                           type="button"
                           onClick={() => onOpenModule(mod.id)}
-                          className="w-full text-left rounded-lg border border-border p-3 hover:border-brand-orange hover:bg-warm-cream-soft/40 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                          className="w-full text-left rounded-lg border border-border p-3 hover:border-primary hover:bg-background/40 transition-colors cursor-pointer flex items-center justify-between gap-2"
                         >
                           <div>
                             <p className="text-sm font-semibold text-foreground">{mod.title}</p>
@@ -636,7 +636,7 @@ export function KnowledgeHubView({
                               {mod.code} · {mod.competencyLevel} · {mod.categoryName ?? 'General'}
                             </p>
                           </div>
-                          <BookOpen className="h-4 w-4 shrink-0 text-brand-orange-ink" />
+                          <BookOpen className="h-4 w-4 shrink-0 text-accent" />
                         </button>
                       ))}
                     </CardContent>
@@ -912,7 +912,7 @@ export function KnowledgeHubView({
                       }}
                       className={`p-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
                         item.isBookmarked
-                          ? 'border-[#f5d5ab] bg-warm-cream text-brand-orange-ink'
+                          ? 'border-[#E3E8F1] bg-secondary text-accent'
                           : 'border-border bg-card text-muted-foreground hover:text-foreground'
                       }`}
                     >

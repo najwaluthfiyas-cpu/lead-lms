@@ -91,7 +91,7 @@ export function AdminDashboardView({
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
             Academy & Administration
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -138,7 +138,7 @@ export function AdminDashboardView({
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">RBAC Roles (Live DB)</p>
-            <div className="h-8 w-8 rounded-lg bg-warm-cream text-brand-orange-ink flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-secondary text-accent flex items-center justify-center">
               <ShieldCheck className="h-4 w-4" />
             </div>
           </div>
@@ -153,7 +153,7 @@ export function AdminDashboardView({
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">3.3.9 Base XP Rules</p>
-            <div className="h-8 w-8 rounded-lg bg-brand-lime-soft text-brand-lime-ink flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-success-soft text-success flex items-center justify-center">
               <Award className="h-4 w-4" />
             </div>
           </div>
@@ -199,7 +199,7 @@ export function AdminDashboardView({
                     <div
                       className={`w-full rounded-t-lg transition-colors ${
                         idx === DEMO_ADMIN_COMPLETION_TREND.length - 1
-                          ? 'bg-brand-orange hover:bg-brand-orange-hover'
+                          ? 'bg-primary hover:bg-accent'
                           : 'bg-brand-blue/85 hover:bg-brand-blue'
                       }`}
                       style={{ height: `${Math.round((item.rate / maxRate) * 100)}%` }}
@@ -226,14 +226,14 @@ export function AdminDashboardView({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <div className="pb-3.5 border-b border-[#f4d9b5]">
+            <div className="pb-3.5 border-b border-[#E3E8F1]">
               <p className="font-semibold text-foreground">Level Thresholds</p>
               <p className="mt-1 text-xs text-muted-foreground tabular-nums leading-relaxed">
                 {summary?.configuredLevels ?? 0} configured. Intentionally blank until official
                 3.3.9 thresholds are approved.
               </p>
             </div>
-            <div className="pb-3.5 border-b border-[#f4d9b5]">
+            <div className="pb-3.5 border-b border-[#E3E8F1]">
               <p className="font-semibold text-foreground">Idempotent XP Transactions</p>
               <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                 Database unique constraint on <span className="font-mono">idempotency_key</span>{' '}
@@ -347,7 +347,7 @@ export function UserManagementView({ currentUser }: { currentUser: AuthUserProfi
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
             Access Governance
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -548,7 +548,7 @@ export function UserManagementView({ currentUser }: { currentUser: AuthUserProfi
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleRole(role)}
-                    className="mt-1 h-4 w-4 accent-[#3B82F6]"
+                    className="mt-1 h-4 w-4 accent-[#11468F]"
                   />
                   <div>
                     <p className="text-sm font-semibold text-foreground">{ROLE_LABELS[role]}</p>
@@ -615,7 +615,7 @@ export function GamificationConfigView() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
           Progression Rules
         </p>
         <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -633,7 +633,7 @@ export function GamificationConfigView() {
       <Card>
         <CardHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-brand-lime-soft text-brand-lime-ink flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-success-soft text-success flex items-center justify-center">
               <Award className="h-4 w-4" />
             </div>
             <div>
@@ -676,7 +676,7 @@ export function GamificationConfigView() {
                         </Badge>
                       </td>
                       <td className="py-4 px-4 capitalize text-muted-foreground">{r.awardType}</td>
-                      <td className="py-4 px-6 text-right font-mono font-bold text-brand-orange-ink tabular-nums">
+                      <td className="py-4 px-6 text-right font-mono font-bold text-accent tabular-nums">
                         {r.xpAmount} XP
                       </td>
                     </tr>
@@ -867,7 +867,7 @@ export function SystemSettingsView() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange-ink mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
             Platform Operations
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -899,7 +899,7 @@ export function SystemSettingsView() {
       )}
 
       {notice && (
-        <div className="rounded-lg border border-[#c6e6a7] bg-brand-lime-soft px-4 py-3 text-sm text-brand-lime-ink">
+        <div className="rounded-lg border border-[#c6e6a7] bg-success-soft px-4 py-3 text-sm text-success">
           {notice}
         </div>
       )}
@@ -908,7 +908,7 @@ export function SystemSettingsView() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">PostgreSQL Connection</span>
-            <div className="h-8 w-8 rounded-lg bg-brand-lime-soft text-brand-lime-ink flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-success-soft text-success flex items-center justify-center">
               <Database className="h-4 w-4" />
             </div>
           </div>
@@ -940,7 +940,7 @@ export function SystemSettingsView() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Audit Entries</span>
-            <div className="h-8 w-8 rounded-lg bg-warm-cream text-brand-orange-ink flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-secondary text-accent flex items-center justify-center">
               <Activity className="h-4 w-4" />
             </div>
           </div>
@@ -1072,7 +1072,7 @@ export function AdminPlaceholderView({
             <Icon className="h-5 w-5" />
           </div>
           <p className="text-sm text-foreground leading-relaxed">{map.desc}</p>
-          <div className="rounded-xl bg-warm-cream-soft border border-[#f4d9b5] px-4 py-3 text-xs text-muted-foreground">
+          <div className="rounded-xl bg-background border border-[#E3E8F1] px-4 py-3 text-xs text-muted-foreground">
             The underlying PostgreSQL tables and RBAC middleware are active. Full CRUD workflows
             will be implemented in subsequent milestones.
           </div>
