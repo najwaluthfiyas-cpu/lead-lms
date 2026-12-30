@@ -1,30 +1,34 @@
 # Panduan riset 200+ repo
 
-**Tujuan:** memilih rangkaian kecil alat, pustaka, dan skill yang membawa LEAD LMS dari K0 sampai K3. Alurnya: baca cepat minimal 200 repo, baca dalam yang lolos, lalu tanamkan yang terbukti berguna. Angka 200 adalah luas pencarian, bukan jumlah yang dipasang.
+**Tujuan:** memilih rangkaian kecil alat, pustaka, dan skill yang membawa LEAD LMS dari K0 sampai K3. Alurnya: baca cepat minimal 215 repo, baca dalam yang lolos, lalu tanamkan yang terbukti berguna. Angka itu adalah luas pencarian, bukan jumlah yang dipasang.
 
 **R0 sampai R6 hanya riset.** Tidak ada yang dipasang, disalin ke `src/`, atau dijalankan. Penanaman ada di R7, setelah pemilik menyetujui daftarnya.
 
 ## Hasil akhir
 | Berkas | Isi |
 |---|---|
-| `katalog.csv` | Minimal 200 repo, paling banyak 300, satu baris per repo |
+| `katalog.csv` | Minimal 215 repo, paling banyak 300, satu baris per repo |
 | `PILIHAN.md` | Sekitar 40 repo yang dibaca dalam, dengan nilai dan alasan |
-| `KERANGKA.md` | Satu keputusan untuk setiap 17 kelas, urutan pemakaian, dan yang sengaja tidak dipakai |
+| `KERANGKA.md` | Satu keputusan untuk setiap 18 kelas, urutan pemakaian, dan yang sengaja tidak dipakai |
+| `HASIL-VISUAL.md` | Penilaian teknik visual, dengan demo dan video, menurut `TEKNIK-VISUAL.md` |
 | `SKILL-USULAN.md` | Paling banyak 8 skill proyek yang diusulkan, beserta draf isinya |
 | `STATUS.md` | Kemajuan riset, supaya akun lain bisa meneruskan |
 
 ## Tahap
+Cara memilih dan aturan eksplorasi ada di `CARA-MEMILIH.md`. Baca sebelum R1.
+
 Satu pesan "lanjutkan riset" berarti satu tahap. Simpan dan push di akhir tiap tahap.
 
 | Tahap | Kerjakan | Lulus bila |
 |---|---|---|
 | R0 | Baca panduan, ajukan pertanyaan di bawah, buat cabang `riset-repo` | Jawaban dicatat di `STATUS.md` |
-| R1 | Katalog kelas A dan B | 74 baris |
-| R2 | Katalog kelas C dan D | tambah 56, menjadi 130 |
-| R3 | Katalog kelas E dan F | tambah 70, menjadi 200. Kelas yang calonnya kurang dari 3 dicari lagi, sampai paling banyak 300 |
+| R1 | Katalog kelas A dan B | 89 baris |
+| R2 | Katalog kelas C dan D | tambah 56, menjadi 145 |
+| R3 | Katalog kelas E dan F | tambah 70, menjadi 215. Kelas yang calonnya kurang dari 3 dicari lagi, sampai paling banyak 300 |
 | R4a | Baca dalam sekitar 20 repo kelas A sampai E, minimal satu per kelas | Bagian A sampai E di `PILIHAN.md` lengkap |
 | R4b | Baca dalam sekitar 20 repo kelas F, minimal dua per subkelas F2 bila ada yang lolos | `PILIHAN.md` lengkap |
-| R5 | Susun `KERANGKA.md` | 17 kelas punya keputusan |
+| R4c | Nilai V01 sampai V12, 4 pola interaksi, dan minimal 8 temuan sendiri | `HASIL-VISUAL.md` lengkap, semua tautan pernah dibuka |
+| R5 | Susun `KERANGKA.md` | 18 kelas punya keputusan |
 | R6 | Susun `SKILL-USULAN.md`, buat pull request, lalu berhenti | Pemilik tinggal menyetujui atau menolak |
 | R7 | Tanamkan yang disetujui, sesuai bagian "Menanamkan" | Semua yang disetujui terpasang, teruji, dan tercatat |
 
@@ -47,7 +51,7 @@ Ajukan sekaligus dalam satu pesan. Bila pemilik menjawab "pakai saran", ambil sa
 4. Daftar "awesome" boleh dipakai untuk menemukan nama, tetapi tidak dihitung sebagai repo.
 5. Fork, cermin, repo kosong, dan repo yang diarsipkan tidak dihitung.
 6. Satu kumpulan skill dihitung satu repo, berapa pun isinya.
-7. Bila sebuah kelas kehabisan repo yang relevan, pindahkan sisanya ke kelas lain dan tulis alasannya. **Jangan mengisi angka dengan repo yang tidak relevan.** Berhenti di bawah 200 lebih baik daripada mengarang.
+7. Bila sebuah kelas kehabisan repo yang relevan, pindahkan sisanya ke kelas lain dan tulis alasannya. **Jangan mengisi angka dengan repo yang tidak relevan.** Berhenti di bawah sasaran lebih baik daripada mengarang.
 
 ## Kolom katalog
 `kelas,repo,url,jenis,fungsi,bintang,lisensi,push_terakhir,cocok,rawat,gerbang,status,tanggal_cek,catatan`
@@ -107,8 +111,9 @@ Gabungkan pelajaran dari beberapa sumber menjadi skill khusus LEAD LMS dengan ka
 Mulai hanya setelah `sesi-1-fondasi` digabung ke `main` dan pemilik menulis persetujuan yang menyebut nama barangnya. "Menanamkan" berarti:
 1. **Skill:** pindahkan draf yang disetujui ke `.agents/skills/`, lalu coba pada satu tugas nyata. Bila hasilnya tidak lebih baik daripada tanpa skill, lepaskan.
 2. **Paket:** pasang satu per satu dengan versi pasti, jalankan lint dan build, lalu commit terpisah supaya mudah dibatalkan. Skrip pemasangan tidak dijalankan tanpa izin.
-3. **Pola dan standar:** masukkan sebagai kriteria lulus di `RENCANA.md`, `DESAIN.md`, atau `GAYA-KODE.md`.
-4. Catat di `docs/KEPUTUSAN.md`: apa, alasan, lisensi, dan cara melepas.
+3. **Teknik visual:** buat Galeri teknik di mode contoh, lalu pindahkan hanya yang dipilih pemilik.
+4. **Pola dan standar:** masukkan sebagai kriteria lulus di `RENCANA.md`, `DESAIN.md`, atau `GAYA-KODE.md`.
+5. Catat di `docs/KEPUTUSAN.md`: apa, alasan, lisensi, dan cara melepas.
 
 Yang ditanam harus lulus tiga hal: gerbang lisensi, perawatan minimal 2, dan ada tugas nyata yang memakainya. Dibaca dalam bukan berarti ditanam.
 

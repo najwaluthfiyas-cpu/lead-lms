@@ -3,7 +3,7 @@
 Peta semua hal yang dibutuhkan sampai aplikasi ini aman dipakai karyawan. Setiap repo, alat, dan skill yang diriset wajib masuk ke tepat satu kelas. Kelas yang kosong berarti ada kebutuhan yang belum terjawab.
 
 ## 1. Kelas kebutuhan
-Kolom "Sasaran" adalah jumlah repo yang dinilai ringan, total minimal **200**.
+Kolom "Sasaran" adalah jumlah repo yang dinilai ringan, total minimal **215**.
 
 | Kode | Kelas | Pertanyaan yang harus terjawab | Sasaran | Perlu sejak |
 |---|---|---|---:|---|
@@ -15,6 +15,7 @@ Kolom "Sasaran" adalah jumlah repo yang dinilai ringan, total minimal **200**.
 | B1 | Sistem desain dan komponen | Komponen apa yang cocok dengan Radix dan Tailwind 4 yang sudah ada? | 18 | K0 |
 | B2 | Aksesibilitas dan bahasa | Bagaimana memeriksa keyboard, kontras, dan teks Indonesia? | 7 | K1 |
 | B3 | Grafik, tabel, editor, media | Apa untuk laporan admin, penulis materi, pembaca PDF, dan video? | 12 | K1 |
+| B4 | Teknik visual dan gerak | Efek kedalaman dan gerak mana yang membantu, ringan, dan aman? Lihat `TEKNIK-VISUAL.md` | 15 | K1 |
 | **C** | **Teknik aplikasi** | | | |
 | C1 | Front end | Alamat halaman, pengambilan data, formulir, dan data tiruan? | 10 | K0 |
 | C2 | Server dan API | Validasi, pembatasan permintaan, tugas latar, unggah berkas? | 11 | K2 |
