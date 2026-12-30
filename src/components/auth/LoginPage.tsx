@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, BookOpen, ShieldCheck, Users } from 'lucide-react';
+import loginCampusStudio from '@/src/assets/images/login_campus_studio_1798081429045.jpg';
 import { Button } from '@/src/components/ui/button';
 import { Badge } from '@/src/components/ui/badge';
 import { LeadLogo } from '@/src/components/brand/LeadLogo';
@@ -144,7 +145,7 @@ export function LoginPage({ externalError }: LoginPageProps) {
       <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-screen overflow-hidden bg-secondary">
         {!imgFailed ? (
           <img
-            src="/src/assets/images/login_campus_studio_1798081429045.jpg"
+            src={loginCampusStudio}
             alt="Sunlit modern corporate learning studio with warm oak tables and bright workspace"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
