@@ -167,3 +167,9 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 2. Jika kartu berbeda dari kode, tandai selisih di Catatan pengerja. Lanjutkan bagian independen yang jelas. Jika perlu mengubah server, paket, akun, biaya atau izin, hentikan pekerjaan yang bergantung padanya. T3 tanpa web harus berhenti. Jangan mengarang sumber.
 3. Laporkan cabang, commit terakhir yang sudah di-push, hasil yang terlihat, perintah dan pesan galat, yang belum diuji serta satu langkah berikutnya. Tulis ide baru di bagian Usulan pada [keputusan](KEPUTUSAN.md).
 4. Saat menerima **simpan dan berhenti**, hentikan tambahan fitur. Push pekerjaan yang ada, perbarui status, sediakan satu kartu berikutnya lalu perbarui panduan sesuai waktu yang tersisa. Sebutkan bagian yang belum selesai secara jujur.
+
+### Galeri teknik S9
+
+- Pada Mode contoh pilih **Teknik** di samping **Komponen**, lalu pilih contoh dan coba **Tanpa gerakan**. [Hasil dan cara membatalkan](riset/UJI-S9.md).
+- `TechniqueGallery` di `src/components/techniques/TechniqueGallery.tsx` membaca berkas `*.example.tsx` dan katalog lewat authFetch. Tangani nama kategori kosong sebelum membuat pilihan.
+- Saat menguji Explore di S12, perlambat respons pencarian pertama supaya urutan hasil benar-benar diuji.
