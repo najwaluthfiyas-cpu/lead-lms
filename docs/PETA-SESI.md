@@ -1,0 +1,88 @@
+# Peta sesi sampai siap dipakai
+
+Daftar lengkap pekerjaan dari sekarang sampai aplikasi dipakai karyawan. Posisi terkini tetap di [STATUS.md](STATUS.md). Bila dokumen ini berbeda dengan `RENCANA.md`, dokumen ini yang berlaku untuk urutan dan nomor sesi.
+
+## Garis akhir
+| Garis | Artinya | Tercapai setelah |
+|---|---|---|
+| **K1 Bisa dicoba** | Semua halaman bisa dilihat dan diklik, isinya contoh | S19 |
+| **K2 Siap uji coba** | Dipasang di internet dengan login terbatas. Satu karyawan bisa masuk, menyelesaikan satu modul, nilainya tersimpan, dan admin bisa melihatnya | S35 |
+| **K3 Dipakai karyawan** | Uji coba selesai, masukannya diperbaiki, ada penanggung jawab dan cara mundur | S38 |
+
+**K2 baru sah bila tiga celah ini tertutup dan diuji:** orang luar tidak bisa masuk (S21), database bisa dibuat dari nol (S20), karyawan bisa ditambah dan dinonaktifkan (S22).
+
+"Mendekati sempurna" diukur dari kriteria lulus tiap sesi dan masukan uji coba, bukan dari banyaknya fitur. Jangan menambah fitur di luar daftar ini sebelum K3.
+
+## Semua sesi
+Tanda: **M** = harus ada manusia sebelum sesi itu dimulai. **Jenis** menentukan pagar merge di [OTOMASI.md](OTOMASI.md).
+
+| Sesi | Hasil yang terlihat | Jenis | M | Effort | Rincian |
+|---|---|---|---|---|---|
+| S5 | Katalog repo 89 baris | riset | | Medium | [kartu](tugas/S5-riset.md) |
+| S6 | Katalog 215 baris | riset | | Medium | [kartu](tugas/S6-riset.md) |
+| S7 | Pilihan repo dan skill | riset | | High | [A](sesi/A-tampilan.md#s7) |
+| S8 | Teknik visual, kerangka, daftar usulan | riset | | High | [A](sesi/A-tampilan.md#s8) |
+| S9 | Skill terpilih terpasang, Galeri teknik | pasang | **M1** | Medium | [A](sesi/A-tampilan.md#s9) |
+| S10 | Minimal 10 materi per jenis, bergambar | tampilan | | Medium | [A](sesi/A-tampilan.md#s10) |
+| S11 | Home | tampilan | | High | [A](sesi/A-tampilan.md#s11) |
+| S12 | Explore dan detail modul | tampilan | **M2** | Medium | [A](sesi/A-tampilan.md#s12) |
+| S13 | Ruang belajar, satu modul sampai selesai | tampilan | | High | [A](sesi/A-tampilan.md#s13) |
+| S14 | Knowledge Hub | tampilan | | Medium | [A](sesi/A-tampilan.md#s14) |
+| S15 | My Learning, pencapaian, Profile | tampilan | | Medium | [A](sesi/A-tampilan.md#s15) |
+| S16 | Community dan notifikasi | tampilan | | Medium | [A](sesi/A-tampilan.md#s16) |
+| S17 | AI Companion, jawaban contoh | tampilan | | Medium | [A](sesi/A-tampilan.md#s17) |
+| S18 | Semua halaman admin | tampilan | | High | [A](sesi/A-tampilan.md#s18) |
+| S19 | Pemeriksaan tampilan, **K1** | tampilan | | High | [A](sesi/A-tampilan.md#s19) |
+| S20 | Database dari nol dan tes otomatis | server | **M3** | High | [B](sesi/B-akun-data.md#s20) |
+| S21 | Hanya karyawan terdaftar yang bisa masuk | server | | High | [B](sesi/B-akun-data.md#s21) |
+| S22 | Admin menambah dan menonaktifkan karyawan | server | | High | [B](sesi/B-akun-data.md#s22) |
+| S23 | Server aman dan berjalan dalam mode produksi | server | | High | [B](sesi/B-akun-data.md#s23) |
+| S24 | Jawaban aktivitas tersimpan, belajar bisa dilanjutkan | server | | High | [C](sesi/C-belajar-admin.md#s24) |
+| S25 | Nilai, XP, level, dan streak benar | server | | High | [C](sesi/C-belajar-admin.md#s25) |
+| S26 | Admin menyusun modul berisi video, PDF, dan soal | server | | High | [C](sesi/C-belajar-admin.md#s26) |
+| S27 | Alur belajar memakai data sungguhan | server | | High | [C](sesi/C-belajar-admin.md#s27) |
+| S28 | Knowledge Hub dan Community sungguhan | server | | Medium | [C](sesi/C-belajar-admin.md#s28) |
+| S29 | Admin melihat nilai, kemajuan, dan unduh laporan | server | | High | [C](sesi/C-belajar-admin.md#s29) |
+| S30 | Notifikasi dan pencapaian otomatis | server | | Medium | [C](sesi/C-belajar-admin.md#s30) |
+| S31 | Saklar AI, bawaannya mati | server | | Medium | [C](sesi/C-belajar-admin.md#s31) |
+| S32 | Pemberitahuan data pribadi, ekspor, penghapusan | server | | High | [D](sesi/D-rilis.md#s32) |
+| S33 | Uji menyeluruh, ringan, bisa dengan keyboard | server | | High | [D](sesi/D-rilis.md#s33) |
+| S34 | Paket pemasangan, cadangan, perbandingan hosting | server | | High | [D](sesi/D-rilis.md#s34) |
+| S35 | Aplikasi uji terpasang, **K2** | rilis | **M4** | High | [D](sesi/D-rilis.md#s35) |
+| S36 | Uji coba berjalan dan masukan terkumpul | rilis | **M5** | Medium | [D](sesi/D-rilis.md#s36) |
+| S37 | Masukan uji coba diperbaiki | server | | High | [D](sesi/D-rilis.md#s37) |
+| S38 | Rilis, **K3** | rilis | **M6** | High | [D](sesi/D-rilis.md#s38) |
+
+Bila satu sesi terlalu besar untuk satu percakapan, pecah menjadi S13a dan S13b. Jangan menggeser nomor sesudahnya.
+
+## Titik manusia
+Automasi **berhenti** di titik ini dan bertanya dalam satu pesan. AI tidak boleh menjawab sendiri, dan diam bukan persetujuan.
+
+| Titik | Yang diputuskan | Siapa | Yang disiapkan AI |
+|---|---|---|---|
+| M1, sebelum S9 | Skill, paket, dan teknik visual mana yang dipasang | Pemilik | Daftar maksimal 12 barang: nama, guna, lisensi, risiko, saran ya atau tidak |
+| M2, setelah S11 | Arah tampilan Home cocok atau tidak. Halaman lain mengikutinya | Pemilik | Tautan pratinjau dan 3 hal yang perlu dilihat |
+| M3, setelah S19 | Seluruh tampilan disetujui, jawaban P-01 sampai P-05, dan apakah sudah ada database berisi data | Pemilik | Lima pertanyaan beserta saran dari `KEPUTUSAN.md` |
+| M4, sebelum S35 | Tempat hosting, biaya, dan akun Firebase. Rahasia dimasukkan sendiri oleh orang itu | Pemilik dan tim IT | Perbandingan hosting dari S34 dan langkah klik |
+| M5, sebelum S36 | Izin memakai data karyawan asli, daftar peserta maksimal 30 orang, dan modul asli yang dipakai | Pemilik dan perusahaan | Draf pemberitahuan peserta, contoh CSV kosong |
+| M6, sebelum S38 | Aplikasi boleh dirilis, dan siapa penanggung jawab harian | Pemilik dan perusahaan | Hasil uji coba, daftar risiko tersisa |
+
+Data karyawan asli, kunci rahasia, dan nama perusahaan tidak pernah masuk repo ini, juga setelah M5. Repo ini publik.
+
+## Aturan mengerjakan
+1. Baca bagian sesi aktif saja di `docs/sesi/`. Bagian itu berlaku sebagai kartu tugas, jadi kartu terpisah tidak wajib. Aturan "3 kartu berikutnya" sudah terpenuhi olehnya.
+2. Satu sesi, satu cabang `sNN-nama`, satu pull request. Mulai hanya bila sesi sebelumnya sudah digabung.
+3. Perubahan server, database, dan `drizzle/` hanya boleh di sesi berjenis **server** atau **rilis**.
+4. Bila fakta di bagian sesi tidak cocok dengan kode, kode yang benar. Catat perbedaannya di `STATUS.md`, lalu sesuaikan dan lanjutkan.
+5. Pembagian token: baca maksimal 8 berkas sebelum mulai menulis kode, jalankan tes yang terkait dulu, lalu seluruh pemeriksaan sekali di akhir.
+
+## Memperbarui rencana tanpa kembali ke Claude
+Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri yang memperbarui, dengan batas ini:
+- **Kapan:** hanya di akhir S8, S19, dan S36, atau saat sebuah langkah terbukti tidak mungkin.
+- **Boleh langsung:** mengganti cara, menambah berkas rujukan, memecah sesi, dan memperjelas langkah.
+- **Harus bertanya:** menghapus kriteria lulus, menambah fitur, mengganti teknologi, menambah biaya, atau memindahkan titik manusia.
+- **Cara mencatat:** ubah bagian sesinya, lalu tambah satu baris di bawah.
+
+| Tanggal | Sesi | Yang berubah | Sebab |
+|---|---|---|---|
+| 30 Des 2026 | S5 sampai S38 | Rencana lengkap dibuat | Permintaan pemilik |

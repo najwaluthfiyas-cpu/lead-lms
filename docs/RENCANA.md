@@ -1,5 +1,7 @@
 # Rencana
 
+Urutan dan nomor sesi sampai aplikasi dipakai karyawan ada di [PETA-SESI.md](PETA-SESI.md). Dokumen ini menyimpan rincian T0 sampai T12.
+
 ## Tahap besar
 | Tahap | Hasil | Status |
 |---|---|---|

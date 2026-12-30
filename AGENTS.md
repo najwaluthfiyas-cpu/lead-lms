@@ -4,7 +4,7 @@ Pemilik proyek bukan programmer. Anda yang memutuskan urusan teknis, dan menjela
 
 ## Baca dulu, berurutan
 1. `docs/STATUS.md` untuk tahu posisi terakhir.
-2. Kartu tugas aktif di `docs/tugas/`. Bila belum ada, pakai bagian tugas itu di `docs/RENCANA.md`.
+2. `docs/PETA-SESI.md` untuk urutan, lalu bagian sesi aktif di `docs/sesi/` atau kartu di `docs/tugas/`.
 3. `docs/KEPUTUSAN.md`, dan `docs/PANDUAN-CODER.md` bila sudah ada.
 4. Sesuai tugas: `docs/DESAIN.md` (tampilan), `docs/PRODUK.md` (aturan fitur), `docs/KONTEN-CONTOH.md` (isi contoh), `docs/GAYA-KODE.md` (sebelum menulis kode).
 
@@ -18,7 +18,7 @@ Jangan membaca `docs/arsip/` kecuali perlu sejarahnya. Kalau arsip berbeda dari 
 5. **Ada cara lebih baik?** Usulkan dengan alasan di `docs/KEPUTUSAN.md` bagian "Usulan". Jangan mengganti keputusan diam-diam.
 
 ## Aturan tetap
-- Tahap sekarang hanya front end. Jangan mengubah `server.ts`, `src/db/`, `src/middleware/`, atau `drizzle/`. Alasannya: tampilan harus bisa disetujui dulu tanpa merusak logika yang sudah ada.
+- Sampai S19 hanya front end. Jangan mengubah `server.ts`, `src/db/`, `src/middleware/`, atau `drizzle/`. Alasannya: tampilan harus bisa disetujui dulu tanpa merusak logika yang sudah ada. Mulai S20, berkas itu boleh diubah hanya di sesi berjenis **server** atau **rilis** pada `docs/PETA-SESI.md`.
 - Pertahankan React + Vite + TypeScript + Tailwind. Jangan pindah ke Next.js atau Supabase (alasan: K-01).
 - Jangan memasang paket baru tanpa izin pemilik. Ajukan nama paket, lisensi, ukuran, dan alasannya.
 - Jangan menaruh kunci rahasia, `.env`, nama perusahaan asli, atau data karyawan di repo. Repo ini disiapkan untuk publik.
@@ -44,7 +44,7 @@ bun run demo        # membuka tampilan dengan data contoh, tersedia setelah sesi
 2. Periksa tampilan dengan skill `periksa-tampilan`.
 3. Perbarui `docs/STATUS.md` di pull request yang sama. Tanpa ini tugas belum selesai, karena akun AI yang lain hanya tahu dari berkas itu.
 4. Laporkan: apa yang bisa dilihat, cara membukanya, yang belum beres, dan tugas berikutnya.
-5. Berhenti. Lanjut ke tugas berikutnya hanya bila pemilik menulis "lanjutkan".
+5. Berhenti. Lanjut ke tugas berikutnya hanya bila pemilik menulis "lanjutkan" atau menjalankan antrean di `docs/OTOMASI.md`, dan selalu berhenti di titik manusia M1 sampai M6.
 
 ## Kuota terbatas
 Akun lain bisa meneruskan kapan saja, tanpa pemberitahuan. Ikuti `docs/SERAH-TERIMA.md` di setiap sesi.

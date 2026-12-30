@@ -1,18 +1,48 @@
-# Antrean otomatis untuk akun Salwa (S5 sampai S8)
+# Antrean otomatis (S5 sampai S38)
 
-## Pembagian
-| Akun | Mengerjakan |
-|---|---|
-| Fauzan | Sampai S4, lalu berhenti |
-| Salwa | S5 sampai S8, lalu berhenti untuk persetujuan S9 |
+Akun Salwa mengerjakan S5 sampai akhir. Akun Fauzan berhenti setelah S4. Dua akun tidak boleh menjalankan antrean bersamaan. Daftar sesi, garis akhir, dan titik manusia ada di [PETA-SESI.md](PETA-SESI.md).
 
-Dua akun tidak boleh mengerjakan antrean bersamaan.
+## Prompt untuk akun yang punya automasi (Dot atau tugas terjadwal)
+```
+Jadilah pengatur antrean untuk repo najwaluthfiyas-cpu/lead-lms, dari S5 sampai S38.
 
-## Tanda S4 sudah selesai
-Ada pull request dari cabang S4 berstatus **Merged** ke `main`, dan `docs/STATUS.md` tidak lagi menyebut S4 dikerjakan. Selain itu, anggap belum selesai.
+Sebelum mulai: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/PETA-SESI.md, dan docs/OTOMASI.md. Pastikan akun GitHub saya bisa push. Cari sesi pertama yang belum digabung, lalu periksa cabang dan pull request yang sudah ada agar tidak mengulang. Bila akses ditolak, berhenti dan beri tahu saya caranya memperbaiki.
 
-## Jawaban R0 (dipakai S5)
-Ganti di prompt bila kenyataannya berbeda.
+Untuk tiap sesi: satu tugas Codex baru, satu cabang, satu pull request, dan effort sesuai tabel bila tersedia. Kerjakan sampai semua "Lulus bila" di bagian sesi itu benar. Setelah pull request jadi, periksa ulang dengan membaca perubahannya dari awal sebagai pemeriksa, perbaiki temuannya, lalu gabungkan hanya bila semua pagar merge di docs/OTOMASI.md benar. Setelah itu ambil main terbaru dan mulai sesi berikutnya.
+
+Berhenti dan tanya saya di titik M1 sampai M6 pada docs/PETA-SESI.md. Tanyakan dalam satu pesan berisi hal yang diputuskan, tautan untuk dilihat, saranmu, dan jawaban singkat yang bisa saya kirim. Jangan menganggap diam sebagai setuju, dan jangan menjawab sendiri.
+
+Berhenti juga bila: akses ditolak, ada konflik, pagar gagal dua kali karena sebab yang sama, perlu biaya, perlu rahasia, atau perlu menghapus data. Bila sisa kuota 5 jam 30% atau kurang, simpan, push, dan lanjutkan setelah reset. Jangan membeli kuota.
+
+Laporkan tiap sesi selesai dalam paling banyak 5 baris dengan bahasa sehari-hari: apa yang sekarang bisa saya lihat, tautannya, apa yang belum beres, dan sesi berikutnya. Bila kamu tidak bisa menjadwalkan atau membuat tugas sendiri, katakan itu di awal.
+```
+
+## Prompt tanpa automasi
+Buka percakapan Codex baru untuk tiap sesi, lalu tempel prompt yang sama.
+```
+Di repo najwaluthfiyas-cpu/lead-lms: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/PETA-SESI.md, dan docs/OTOMASI.md. Kerjakan SATU sesi berikutnya yang belum digabung. Bila sesi itu bertanda M dan jawaban saya belum tercatat, jangan mengerjakannya; ajukan pertanyaan titik M itu dalam satu pesan. Selain itu, kerjakan sampai semua kriterianya lulus, commit dan push tiap bagian, buat pull request, periksa pagar merge, laporkan apa adanya dalam 5 baris, lalu berhenti tanpa menggabungkan.
+```
+Bila laporannya menyatakan semua pagar terpenuhi, buka pull request-nya dan klik **Merge pull request**.
+
+## Pagar merge
+Berlaku untuk semua jenis:
+1. Pemeriksaan di GitHub Actions hijau, termasuk lint dan build. Sejak S20, `server-tests` juga hijau.
+2. Semua "Lulus bila" di bagian sesi itu terbukti. Yang tidak bisa diuji ditulis "belum diuji". Bila yang belum diuji menyangkut login, hak akses, nilai, XP, atau data pribadi, jangan digabung.
+3. Tidak ada rahasia, nama perusahaan, atau data orang asli.
+4. Tidak ada konflik dan tidak ada pull request lain untuk sesi yang sama.
+5. `docs/STATUS.md` diperbarui di pull request yang sama.
+6. Tidak ada tes yang dihapus, dilewati, atau dilonggarkan supaya lulus.
+
+| Jenis | Boleh berubah | Tidak boleh berubah |
+|---|---|---|
+| riset | `docs/` | Semua yang lain |
+| pasang | Yang tertulis di jawaban M1, `.agents/skills/`, galeri, dokumen lisensi | `server.ts`, `src/db/`, `src/middleware/`, `drizzle/` |
+| tampilan | `src/` selain server dan database, `docs/` | `server.ts`, `src/db/`, `src/middleware/`, `drizzle/`, paket baru |
+| server | `server.ts`, `src/`, `drizzle/` berkas baru, tes, pekerjaan tes di `.github/`, `docs/` | Berkas migrasi lama, konfigurasi asli. Paket baru perlu izin pemilik |
+| rilis | Dokumen, skrip, dan konfigurasi tanpa rahasia | Data sungguhan. Pemasangan ke internet perlu jawaban M4, M5, atau M6 |
+
+## Jawaban R0 untuk S5
+Ganti bila kenyataannya berbeda. Catat ke `docs/riset/STATUS.md`, jangan ditanyakan lagi.
 | Pertanyaan | Jawaban |
 |---|---|
 | Peserta uji coba pertama | Sampai 30 orang |
@@ -20,30 +50,13 @@ Ganti di prompt bila kenyataannya berbeda.
 | Biaya per bulan | Rp0 |
 | Materi internal ke AI luar | Belum boleh |
 
-## Pagar merge
-Pull request hanya boleh digabung bila semua benar:
-1. `bun run lint` dan `bun run build` berhasil.
-2. Berkas yang berubah hanya di `docs/`. Tidak ada perubahan pada `src/`, `server.ts`, `package.json`, `bun.lock`, `.agents/`, `.github/`, atau konfigurasi.
-3. Tidak ada skill, paket, atau kode pihak lain yang dipasang atau disalin. Itu baru boleh di S9 dengan daftar yang disetujui.
-4. Tidak ada konflik, dan tidak ada pull request lain yang terbuka untuk sesi yang sama.
-5. Target sesi di kartu atau `docs/riset/PANDUAN.md` terpenuhi. Bila kurang, biarkan terbuka dan tulis sebabnya.
-
-## Prompt untuk akun yang punya automasi (Dot atau tugas terjadwal)
-```
-Jadilah pengatur antrean untuk repo najwaluthfiyas-cpu/lead-lms, sesi S5 sampai S8 saja.
-
-Sebelum mulai: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/ANTREAN.md, dan docs/OTOMASI.md. Pastikan akun GitHub saya bisa push dan S4 sudah selesai menurut docs/OTOMASI.md. Bila salah satu tidak terpenuhi, jangan mengerjakan apa pun; beri tahu saya sebabnya.
-
-Untuk tiap sesi: satu tugas Codex baru, satu cabang riset-sN, satu pull request. Periksa dulu cabang dan pull request yang sudah ada agar tidak mengulang. Jawaban R0 sudah ada di docs/OTOMASI.md, jangan tanyakan lagi; catat ke docs/riset/STATUS.md. Pakai effort Medium untuk S5 dan S6, High untuk S7 dan S8 bila pilihan itu tersedia.
-
-Kamu boleh menggabungkan pull request hanya bila semua pagar merge di docs/OTOMASI.md benar. Setelah digabung, ambil main terbaru lalu mulai sesi berikutnya.
-
-Berhenti bila: S8 selesai, akses ditolak, ada konflik, pagar tidak terpenuhi dua kali karena sebab sama, atau butuh biaya. Bila sisa kuota 5 jam 30% atau kurang, simpan, push, dan lanjutkan setelah reset. Jangan membeli kuota, jangan memasang apa pun, dan jangan mengerjakan S9. Laporkan tiap sesi selesai dalam paling banyak 5 baris. Bila kamu tidak bisa menjadwalkan atau membuat tugas sendiri, katakan itu di awal.
-```
-
-## Prompt cadangan, tanpa automasi
-Satu percakapan Codex baru untuk tiap sesi. Tempel prompt yang sama setiap kali.
-```
-Di repo najwaluthfiyas-cpu/lead-lms: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/ANTREAN.md, dan docs/OTOMASI.md. Kerjakan SATU sesi berikutnya yang belum selesai, hanya di rentang S5 sampai S8 dan hanya bila S4 sudah selesai. Jawaban R0 ada di docs/OTOMASI.md, jangan tanyakan lagi. Jangan memasang apa pun. Commit dan push tiap bagian, buat pull request, periksa pagar merge, laporkan hasilnya apa adanya, lalu berhenti tanpa menggabungkan.
-```
-Lalu buka pull request-nya dan klik **Merge pull request** bila laporannya menyatakan semua pagar terpenuhi.
+## Jawaban titik manusia
+AI mencatat jawaban pemilik di sini supaya akun lain tidak bertanya ulang. Jangan menulis rahasia, nama perusahaan, atau nama peserta.
+| Titik | Tanggal | Jawaban |
+|---|---|---|
+| M1 | | Belum dijawab |
+| M2 | | Belum dijawab |
+| M3 | | Belum dijawab |
+| M4 | | Belum dijawab |
+| M5 | | Belum dijawab |
+| M6 | | Belum dijawab |
