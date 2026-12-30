@@ -17,7 +17,7 @@ const TONE_MAP = {
 export function Progress({
   value,
   label,
-  tone = 'lime',
+  tone = 'blue',
   size = 'md',
   className,
 }: ProgressProps) {
@@ -36,7 +36,7 @@ export function Progress({
       )}
     >
       <div
-        className={cn('h-full rounded-full transition-all duration-300', TONE_MAP[tone])}
+        className={cn('h-full rounded-full transition-all duration-200', clamped === 100 ? TONE_MAP.lime : TONE_MAP[tone])}
         style={{ width: `${clamped}%` }}
       />
     </div>

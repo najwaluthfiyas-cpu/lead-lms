@@ -1,9 +1,10 @@
 # Status proyek
 
 ## Sekarang
+- **S2 sedang dikerjakan** — Codex di `t2-komponen`, dari PR #2 yang sudah digabung. Komponen dasar dan keadaan gagal lulus lint. Berikutnya galeri dan uji tampilan.
 - **Terakhir selesai** — PR [#1](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/1) sudah digabung ke `main` (`9f4f9b5`). T0, T1 dan token warna T2 selesai. Tahap A, hanya tampilan dengan data contoh.
 - **Serah terima** — Codex di `serah-terima`. [Panduan](PANDUAN-CODER.md) dan tiga kartu siap. Urutan mengikuti [antrean](ANTREAN.md) di `main` (`10c0b79`).
-- **Kartu berikutnya** — Setelah serah terima masuk ke `main`, ambil [S2 · T2 Komponen](tugas/T2-komponen.md) di `t2-komponen`. Sisa T2 mencakup huruf, komponen dan pajangan khusus demo. Sesudahnya [S3 · T4 Navigasi](tugas/T4-navigasi.md) → persetujuan tampilan → [S4 · Pratinjau](tugas/S4-pratinjau.md). T3 baru di S10. Satu kartu per PR.
+- **Kartu berikutnya** — Sedang dikerjakan — [S2 · T2 Komponen](tugas/T2-komponen.md) di `t2-komponen`. Sisa T2 mencakup huruf, komponen dan pajangan khusus demo. Sesudahnya [S3 · T4 Navigasi](tugas/T4-navigasi.md) → persetujuan tampilan → [S4 · Pratinjau](tugas/S4-pratinjau.md). T3 baru di S10. Satu kartu per PR.
 - **Jika berganti akun** — Cek PR dan status di cabang yang belum digabung. Teruskan dari langkah terakhir yang sudah di-push jika pekerjaan terputus. Jika tinggal diperiksa, tunggu penggabungan. Jangan mengulang sesi 1 atau bekerja paralel sebelum T4 selesai.
 - **Masih bermasalah** — Detail modul dan materi, diskusi, kotak notifikasi dan data admin masih membalas 501 di demo. FAQ dan tautan luar belum ada. Bookmark hilang saat muat ulang. Navigasi demo biasa kembali ke Home saat dimuat ulang.
 - **Pemeriksaan terakhir** — Uji percakapan baru mengenali T2. Urutan setelahnya diselaraskan dengan perubahan di main.
@@ -13,7 +14,7 @@
 |---|---|---|---|---|
 | T0 | Menjalankan proyek dan mencatat kondisi awal | Selesai | Codex | #1 |
 | T1 | Mode contoh tanpa login | Selesai | Codex | #1 |
-| T2 | Token selesai, huruf dan komponen menunggu giliran | Belum | | #1 (token) |
+| T2 | Huruf dan komponen | Dikerjakan | Codex | #1 (token) |
 | T4 (S3) | Kerangka menu | Belum | | |
 | S4 | Pratinjau GitHub Pages | Belum | | |
 | S5–S9 | Riset dan galeri sesuai antrean | Belum | | |
