@@ -140,7 +140,7 @@ Keyakinan sedang. Kalimat yang jelas belum menjamin pengguna bisa melanjutkan. T
 - [README](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/README.md) · [MIT](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/LICENSE) · [v3.1.1 · 2026-11-18](https://github.com/plugin87/ux-ui-agent-skills/releases/tag/v3.1.1)
 - **K 21** Mengurutkan temuan visual dan membandingkan warna. **P 3** Perhitungan memakai Python, evaluasi lengkap bergantung pada kit.
 - **R 10** [push 2026-12-24](https://api.github.com/repos/plugin87/ux-ui-agent-skills) · [<2](https://api.github.com/repos/plugin87/ux-ui-agent-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/plugin87/ux-ui-agent-skills/issues?q=is%3Aissue+is%3Aopen) [#37](https://github.com/plugin87/ux-ui-agent-skills/issues/37) · balasan ?
-- **A 0** Instruksi npx dapat mengunduh dan menjalankan alat. Skrip kontras sendiri membaca warna dari argumen. **D 5** [contoh](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md#L29) · uji ? · [SKILL.md (40 baris)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md) · skrip [contrast.py (68)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/scripts/contrast.py). **B 2** Kit penuh di luar kebutuhan.
+- **A 0** Instruksi npx dapat mengunduh dan menjalankan alat. Skrip kontras sendiri membaca warna dari argumen. **D 5** [contoh](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md#L29) · uji ? · [SKILL.md (40 baris)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md) · skrip [contrast.py (68)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/scripts/contrast.py) · [alur tinjauan](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/workflows/design-review.md). **B 2** Kit penuh di luar kebutuhan.
 
 ### F2c · Perilaku React
 
@@ -181,3 +181,115 @@ Keyakinan sedang. Dua tombol bernama sama bisa tertukar. Pertimbangkan penanda b
 - **K 24** Mengaitkan kegagalan dengan pemilih elemen dan rekaman uji. **P 6** Membutuhkan Playwright dan banyak rujukan.
 - **R 10** [push 2026-12-06](https://api.github.com/repos/currents-dev/playwright-best-practices-skill) · [≥2](https://api.github.com/repos/currents-dev/playwright-best-practices-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/currents-dev/playwright-best-practices-skill/issues?q=is%3Aissue+is%3Aopen) [#18](https://github.com/currents-dev/playwright-best-practices-skill/issues/18) · balasan ?
 - **A 0** Pemanggilan npx bisa mengambil alat baru, rekaman dapat memuat data halaman. **D 5** [contoh](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md#L293) · uji ? · [SKILL.md (303 baris)](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 2** Pengulangan lima kali menambah waktu.
+
+### F2e · Meninjau perubahan
+
+**Utama** ikuti [iterasi proyek](../ITERASI.md). **Cadangan** pola baca saja ln-52 dengan lokasi, dampak dan bukti tiap temuan. Buat sendiri tabel ringkas, tanpa peninjau tambahan.
+
+Keyakinan sedang. Peninjau yang sama bisa mengulang asumsi. Evaluasi lagi jika cacat lolos karena alur pengguna terlewat.
+
+#### levnikolaevich/claude-code-skills · 65 (cadangan) · tahan
+
+- [README](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/README.md) · [MIT](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/LICENSE) · [v2026.12.12 · 2026-12-12](https://github.com/levnikolaevich/claude-code-skills/releases/tag/v2026.12.12)
+- **K 29** Mencocokkan hasil terhadap syarat lulus dan membatasi temuan pada perubahan. **P 12** Bisa meninjau langsung tanpa panel, format perlu diringkas.
+- **R 10** [push 2026-12-12](https://api.github.com/repos/levnikolaevich/claude-code-skills) · [<2](https://api.github.com/repos/levnikolaevich/claude-code-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/levnikolaevich/claude-code-skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Batasi akses log dan berkas, hindari pendelegasian. **D 10** [contoh](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/plugins/quality-assurance-suite/skills/ln-52-delivery-reviewer/SKILL.md#L122) + [uji](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/plugins/quality-assurance-suite/evals/ln-52-dirty-source-after-review/fixture.sh) · [SKILL.md (132 baris)](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/plugins/quality-assurance-suite/skills/ln-52-delivery-reviewer/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 4** Daftar panjang, tanpa alat wajib untuk baca langsung.
+
+#### awesome-skills/code-review-skill · 53 (tidak) · tahan
+
+- [README](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/README.md) · [MIT](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/LICENSE) · [rilis](https://github.com/awesome-skills/code-review-skill/releases) tidak ditemukan
+- **K 22** Membedakan tingkat temuan dan merangkum perubahan besar. **P 8** Penganalisis perubahan memakai Python di luar aplikasi.
+- **R 10** [push 2026-09-08](https://api.github.com/repos/awesome-skills/code-review-skill) · [≥2](https://api.github.com/repos/awesome-skills/code-review-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/awesome-skills/code-review-skill/issues?q=is%3Aissue+is%3Aopen) [#41](https://github.com/awesome-skills/code-review-skill/issues/41) · balasan ?
+- **A 0** Skrip memproses isi perubahan, jangan masukkan data pribadi. **D 10** [contoh](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/SKILL.md#L105) + [uji](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/scripts/test_pr_analyzer.py) · [SKILL.md (232 baris)](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/SKILL.md) · skrip [pr-analyzer.py (435)](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/scripts/pr-analyzer.py), [test_pr_analyzer.py (380)](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/scripts/test_pr_analyzer.py). **B 3** Skrip tambahan untuk tugas yang cukup dibaca.
+
+### F2f · Menilai perubahan PostgreSQL
+
+**Utama** buat sendiri daftar periksa dari migrasi Drizzle. **Cadangan** pola batas waktu kunci writing-safe-migrations. Lewati audit seluruh basis data pada perubahan kecil.
+
+Keyakinan sedang. Daftar statis tidak mengukur waktu menunggu. Nilai ulang bila migrasi menahan penulisan. Dua nilai berdekatan, panduan khusus migrasi lebih singkat.
+
+#### pumarogie/claude-postgres-skills · 60 (cadangan) · tahan
+
+- [README](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/README.md) · [MIT](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/LICENSE) · [rilis](https://github.com/pumarogie/claude-postgres-skills/releases) tidak ditemukan
+- **K 29** Pola menambah batasan bertahap dan memisahkan penghapusan dari rilis. **P 14** Teks PostgreSQL, perilaku transaksi Drizzle belum diuji.
+- **R 5** [push 2026-12-17](https://api.github.com/repos/pumarogie/claude-postgres-skills) · [<2](https://api.github.com/repos/pumarogie/claude-postgres-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/pumarogie/claude-postgres-skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Contoh SQL mengubah skema, hanya untuk dibaca. **D 5** [contoh](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/skills/writing-safe-migrations/SKILL.md#L59) · uji ? · [SKILL.md (125 baris)](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/skills/writing-safe-migrations/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Satu berkas khusus migrasi.
+
+#### reylosql/database-deslop · 55 (cadangan) · tahan
+
+- [README](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/README.md) · [MIT](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/LICENSE) · [rilis](https://github.com/reylosql/database-deslop/releases) tidak ditemukan
+- **K 27** Migrasi tetap, transaksi dan aturan untuk jurnal Drizzle. **P 13** Mencakup PostgreSQL dan beberapa mesin lain.
+- **R 5** [push 2026-12-30](https://api.github.com/repos/reylosql/database-deslop) · [<2](https://api.github.com/repos/reylosql/database-deslop/contributors?per_page=10) · [masalah terbuka](https://github.com/reylosql/database-deslop/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Batasi ruang baca dan jangan beri koneksi data asli. **D 5** [contoh](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/skills/database-deslop/SKILL.md#L86) · uji ? · [SKILL.md (141 baris)](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/skills/database-deslop/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 5** Banyak aturan dan rujukan terpisah.
+
+### F2g · Pemeriksaan otomatis dan rilis
+
+**Utama** lihat [Actions yang ada](../../.github/workflows/pages.yml). **Cadangan** buat sendiri catatan hasil tiap pekerjaan pada PR. Jangan tambah otomasi rilis.
+
+Keyakinan tinggi. Cara manual mudah melewatkan pemeriksaan tertunda. Tinjau ulang bila jumlah pekerjaan bertambah. Kedua calon gugur.
+
+#### JaviCKP/greenlight · 43 (tidak) · gugur
+
+- [README](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/README.md) · [MIT](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/LICENSE) · [v2.9.0 · 2026-12-30](https://github.com/JaviCKP/greenlight/releases/tag/v2.9.0)
+- **K 13** Membandingkan durasi pemeriksaan, berlebihan untuk satu pekerjaan PR. **P 4** Memerlukan Python, riwayat Actions dan pemeriksaan repositori.
+- **R 15** [push 2026-12-30](https://api.github.com/repos/JaviCKP/greenlight) · [≥2](https://api.github.com/repos/JaviCKP/greenlight/contributors?per_page=10) · [masalah terbuka](https://github.com/JaviCKP/greenlight/issues?q=is%3Aissue+is%3Aopen) [#33](https://github.com/JaviCKP/greenlight/issues/33) · balasan ?
+- **A 0** ci_history mengakses GitHub, guardrail_hook memanggil Git. Penyaringan uji tidak sesuai pagar. **D 10** [contoh](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/skills/ci-turbo/SKILL.md#L27) + [uji](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/tests/test_greenlight.py) · [SKILL.md (103 baris)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/skills/ci-turbo/SKILL.md) · skrip [__init__.py (3)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/__init__.py), [audit_ci.py (2615)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/audit_ci.py), [audit_tests.py (1181)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/audit_tests.py), [ci_history.py (1499)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/ci_history.py), [detect_stack.py (710)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/detect_stack.py), [greenlight.py (898)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/greenlight.py), [greenlight_config.py (59)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/greenlight_config.py), [guardrail_hook.py (1632)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/guardrail_hook.py), [verify_integrity.py (1028)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/verify_integrity.py). **B 1** Banyak skrip di luar aplikasi.
+
+#### richkuo/rk-skills · 32 (tidak) · gugur
+
+- [README](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/README.md) · [MIT](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/LICENSE) · [v1.53.3 · 2026-12-17](https://github.com/richkuo/rk-skills/releases/tag/v1.53.3)
+- **K 8** Mengaitkan dokumen dan rilis, bukan kebutuhan PR riset. **P 2** Membutuhkan dua skill lain dan izin rilis.
+- **R 15** [push 2026-12-30](https://api.github.com/repos/richkuo/rk-skills) · [≥2](https://api.github.com/repos/richkuo/rk-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/richkuo/rk-skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Dapat menulis PR, menggabungkan dengan izin dan menerbitkan rilis. Wewenang bukan pada pengerja. **D 5** [contoh](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/sync-docs-release/SKILL.md#L18) · uji ? · [SKILL.md (38 baris)](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/sync-docs-release/SKILL.md) · tanpa skrip terkait yang ditemukan · [sync-docs (63)](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/sync-docs/SKILL.md) + [create-release (63)](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/create-release/SKILL.md). **B 2** Alur tambahan tanpa paket aplikasi.
+
+### F2h · Serah terima
+
+**Utama** pertahankan [STATUS](../STATUS.md) sebagai acuan tunggal. **Cadangan** periksa struktur dokumentasi skill dengan standar Agent Skills. Buat sendiri baris hasil dan langkah tersisa. Hindari catatan paralel.
+
+Keyakinan tinggi. Status dapat tertinggal dari commit. Cek ulang jika pembaca baru salah memilih sesi.
+
+#### agentskills/agentskills · 68 (cadangan) · tahan
+
+- [README](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md) · [Apache-2.0](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE) · [rilis](https://github.com/agentskills/agentskills/releases) tidak ditemukan
+- **K 25** Nama dan deskripsi wajib membantu menemukan panduan. **P 15** Spesifikasi teks berdiri sendiri, bukan skill sehingga SKILL.md dan skrip pelaksana tidak berlaku.
+- **R 10** [push 2026-11-04](https://api.github.com/repos/agentskills/agentskills) · [≥2](https://api.github.com/repos/agentskills/agentskills/contributors?per_page=10) · [masalah terbuka](https://github.com/agentskills/agentskills/issues?q=is%3Aissue+is%3Aopen) [#640](https://github.com/agentskills/agentskills/issues/640) · balasan ?
+- **A 0** Format yang benar belum membuktikan izin aman. **D 10** [contoh](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L19) + [uji](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref/tests/test_validator.py). **B 8** Bisa dibaca tanpa alat validasi.
+
+#### ostikwhy-blip/claude-code-handoff-skill · 42 (tidak) · gugur
+
+- [README](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/README.md) · [MIT](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/LICENSE) · [rilis](https://github.com/ostikwhy-blip/claude-code-handoff-skill/releases) tidak ditemukan
+- **K 22** Menguji ulang posisi commit saat serah terima. **P 6** Menulis HANDOFF.md tambahan.
+- **R 5** [push 2026-07-05](https://api.github.com/repos/ostikwhy-blip/claude-code-handoff-skill) · [<2](https://api.github.com/repos/ostikwhy-blip/claude-code-handoff-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/ostikwhy-blip/claude-code-handoff-skill/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Isi sesi bisa masuk dokumen publik. **D 5** [contoh](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/SKILL.md#L23) · uji ? · [SKILL.md (76 baris)](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 4** Teks saja tetapi menggandakan acuan.
+
+#### WeirdSky924/agent-handoff-skill · 33 (tidak) · gugur
+
+- [README](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/README.md) · [MIT](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/LICENSE) · [rilis](https://github.com/WeirdSky924/agent-handoff-skill/releases) tidak ditemukan
+- **K 18** Memeriksa, memadatkan dan merotasi catatan. **P 3** Memerlukan Python untuk skrip dan struktur berkas baru.
+- **R 5** [push 2026-08-27](https://api.github.com/repos/WeirdSky924/agent-handoff-skill) · [<2](https://api.github.com/repos/WeirdSky924/agent-handoff-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/WeirdSky924/agent-handoff-skill/issues?q=is%3Aissue+is%3Aopen) [#1](https://github.com/WeirdSky924/agent-handoff-skill/issues/1) · balasan ?
+- **A 0** Bisa mengubah AGENTS.md dan pengaturan izin. Komentar HTML baris 63–65 adalah penanda blok. **D 5** [contoh](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/SKILL.md#L37) · uji ? · [SKILL.md (158 baris)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/SKILL.md) · skrip [bootstrap_handoff.py (912)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/scripts/bootstrap_handoff.py), [maintain_handoff.py (686)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/scripts/maintain_handoff.py), [handoff-watch.mjs (414)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/templates/handoff-watch.mjs). **B 2** Beberapa berkas dan kait opsional.
+
+## F1 · Jawaban dari materi
+
+**Utama** pertahankan jawaban contoh dan tautan judul. **Cadangan** buat sendiri pencarian judul lokal. Tunda AI generatif. Keyakinan tinggi. Pencarian judul melewatkan isi PDF, tetapi keputusan baru layak ditinjau bila izin, biaya, lisensi model, isolasi jaringan dan sumber jawaban sudah jelas. Ketiga calon gugur untuk saat ini.
+
+#### ollama/ollama · 50 (tidak) · gugur
+
+- [README](https://github.com/ollama/ollama/blob/16d307bab08134bb7c56d7b13aee7c225b4172b7/README.md) · [MIT](https://github.com/ollama/ollama/blob/16d307bab08134bb7c56d7b13aee7c225b4172b7/LICENSE) · [v0.40.26 · 2026-12-24](https://github.com/ollama/ollama/releases/tag/v0.40.26)
+- **K 14** Menjalankan model lokal atau terhubung ke layanan lain. **P 6** Proses di luar aplikasi, pemisahan cloud belum terbukti.
+- **R 20** [push 2026-12-30](https://api.github.com/repos/ollama/ollama) · [≥2](https://api.github.com/repos/ollama/ollama/contributors?per_page=10) · [masalah terbuka](https://github.com/ollama/ollama/issues?q=is%3Aissue+is%3Aopen) [#21117](https://github.com/ollama/ollama/issues/21117) · [balasan](https://github.com/ollama/ollama/issues/20469#issuecomment-7673968441)
+- **A 0** Mode lokal wajib dipastikan, integrasi luar diblokir. **D 10** [contoh](https://github.com/ollama/ollama/blob/16d307bab08134bb7c56d7b13aee7c225b4172b7/README.md#L52) + [uji](https://github.com/ollama/ollama/blob/16d307bab08134bb7c56d7b13aee7c225b4172b7/app/server/server_test.go). **B 0** Kebutuhan mesin dan biaya tidak ditemukan.
+
+#### ggml-org/llama.cpp · 45 (tidak) · gugur
+
+- [README](https://github.com/ggml-org/llama.cpp/blob/46974534e211561782ef15fe145db495d09871de/README.md) · [MIT](https://github.com/ggml-org/llama.cpp/blob/46974534e211561782ef15fe145db495d09871de/LICENSE) · [v1.2.0 · 2026-12-16](https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0) + [b13837 · 2026-12-30](https://github.com/ggml-org/llama.cpp/releases/tag/b13837)
+- **K 15** Server inferensi mandiri, belum memberi kutipan materi. **P 5** Perlu mesin dan model terpisah.
+- **R 15** [push 2026-12-30](https://api.github.com/repos/ggml-org/llama.cpp) · [≥2](https://api.github.com/repos/ggml-org/llama.cpp/contributors?per_page=10) · [masalah terbuka](https://github.com/ggml-org/llama.cpp/issues?q=is%3Aissue+is%3Aopen) [#36284](https://github.com/ggml-org/llama.cpp/issues/36284) · balasan ?
+- **A 0** Contoh mengambil model dari luar, lisensinya terpisah. **D 10** [contoh](https://github.com/ggml-org/llama.cpp/blob/46974534e211561782ef15fe145db495d09871de/README.md#L45) + [uji](https://github.com/ggml-org/llama.cpp/blob/46974534e211561782ef15fe145db495d09871de/tests/test-arg-parser.cpp). **B 0** Beban memori dan biaya tidak ditemukan.
+
+#### KRLabsOrg/verbatim-rag · 53 (tidak) · gugur
+
+- [README](https://github.com/KRLabsOrg/verbatim-rag/blob/66784e707bdf2a96a66caf15262ac529cd721f13/README.md) · [MIT](https://github.com/KRLabsOrg/verbatim-rag/blob/66784e707bdf2a96a66caf15262ac529cd721f13/LICENSE) · [v0.3.0 · 2026-11-10](https://github.com/KRLabsOrg/verbatim-rag/releases/tag/v0.3.0)
+- **K 24** Memilih kutipan sumber, tanpa menjamin kebenaran isi. **P 4** Contoh Python memakai pengolah PDF, indeks lokal dan klien model.
+- **R 15** [push 2026-12-03](https://api.github.com/repos/KRLabsOrg/verbatim-rag) · [≥2](https://api.github.com/repos/KRLabsOrg/verbatim-rag/contributors?per_page=10) · [masalah terbuka](https://github.com/KRLabsOrg/verbatim-rag/issues?q=is%3Aissue+is%3Aopen) [#141](https://github.com/KRLabsOrg/verbatim-rag/issues/141) · balasan ?
+- **A 0** Belum terbukti membatasi materi per pengguna dan menutup koneksi luar. **D 10** [contoh](https://github.com/KRLabsOrg/verbatim-rag/blob/66784e707bdf2a96a66caf15262ac529cd721f13/README.md#L180) + [uji](https://github.com/KRLabsOrg/verbatim-rag/blob/66784e707bdf2a96a66caf15262ac529cd721f13/tests/test_core_dependency.py). **B 0** Beban indeks dan biaya tidak ditemukan.

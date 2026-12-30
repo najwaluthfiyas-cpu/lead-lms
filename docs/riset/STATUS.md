@@ -13,7 +13,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
 | R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
 | R4a | Dikerjakan | Codex | 2026-12-30 | D3 tanpa calon, enam cadangan tidak dinaikkan |
-| R4b | Dikerjakan | Codex | 2026-12-30 | F2a–d, dua per subkelas |
+| R4b | Selesai | Codex | 2026-12-30 | F1 3, F2 17 (dua per subkelas dan satu standar F2h) |
 | R4c | Belum | | | |
 | R5 | Belum | | | |
 | R6 | Belum | | | |
