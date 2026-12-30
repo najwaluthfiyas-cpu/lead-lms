@@ -1,5 +1,5 @@
 import type {
-  CatalogModuleItem, KnowledgeCatalogItem, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
+  CatalogModuleItem, KnowledgeCatalogItem, KnowledgeResourceDetail, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
   ModuleCategorySummary, LearningTier, CompetencyLevel, NavigationMode,
 } from '../shared/types';
 
@@ -45,6 +45,28 @@ const materials: [string, string, KnowledgeContentFormat, ModuleCategorySummary,
 const resourceTypes: KnowledgeResourceTypeSummary[] = materials.map(([name], i) => ({
   id: i + 1, slug: name.toLowerCase().replace(/[^a-z]+/g, '-'), name, description: name, sortOrder: i,
 }));
+const faqType = { id: 8, slug: 'faq', name: 'FAQ', description: 'Pertanyaan umum', sortOrder: 7 };
+resourceTypes.push(faqType);
+
+const faqs = [
+  {
+    id: 8, category: analysis, topic: 'Pengurutan data',
+    title: 'Bagaimana agar judul kolom tidak ikut diurutkan?',
+    summary: 'Di Google Spreadsheet, pilih rentang tabel. Buka opsi pengurutan lanjutan dan tandai baris pertama sebagai header sebelum memilih kolom pengurutan.',
+    url: 'https://support.google.com/docs/answer/3540681?hl=id',
+  },
+  {
+    id: 9, category: communication, topic: 'Umpan balik',
+    title: 'Bagaimana memberi masukan untuk satu kalimat saja?',
+    summary: 'Sorot kalimat di Google Dokumen, pilih Tambahkan komentar, lalu tulis saran dan klik Komentar. Rekan bisa langsung melihat bagian yang dimaksud.',
+    url: 'https://support.google.com/docs/answer/65129?hl=id',
+  },
+].map(item => ({
+  ...item, type: faqType.name, provider: 'Bantuan Editor Google Dokumen',
+  language: 'id', level: 'L1', checkedAt: '2026-12-31',
+  thumbnailUrl: null, thumbnailSource: 'Ikon artikel proyek', license: null,
+}));
+
 const resources: KnowledgeCatalogItem[] = materials.map(([, title, contentFormat, category, topic, description], i) => ({
   id: i + 1, title: 'Contoh ' + title, description, contentFormat, topics: [topic],
   categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
@@ -52,6 +74,18 @@ const resources: KnowledgeCatalogItem[] = materials.map(([, title, contentFormat
   authorSource: 'Tim Contoh', allowDownload: false, hasContentBody: false, hasResourceUrl: false,
   hasDownloadUrl: false, isBookmarked: false, bookmarkedAt: null, updatedAt: publishedAt,
 }));
+
+for (const faq of faqs) {
+  const { category } = faq;
+  resources.push({
+    id: faq.id, title: 'Contoh FAQ · ' + faq.title, description: faq.summary,
+    contentFormat: 'article', topics: [faq.topic], authorSource: faq.provider,
+    categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
+    resourceTypeId: faqType.id, resourceTypeSlug: faqType.slug, resourceTypeName: faq.type,
+    allowDownload: false, hasContentBody: false, hasResourceUrl: true, hasDownloadUrl: false,
+    isBookmarked: false, bookmarkedAt: null, updatedAt: publishedAt,
+  });
+}
 
 export function catalogResponse({ pathname, searchParams: params }: URL, method: string) {
   const bookmark = pathname.match(/^\/api\/knowledge\/resources\/(\d+)\/bookmark$/);
@@ -63,6 +97,17 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
     return Response.json({ isBookmarked: item.isBookmarked });
   }
   if (method !== 'GET') return;
+  const detail = pathname.match(/^\/api\/knowledge\/resources\/(\d+)$/);
+  if (detail) {
+    const faq = faqs.find(entry => entry.id === Number(detail[1]));
+    const item = resources.find(entry => entry.id === faq?.id);
+    if (!faq || !item) return;
+    const resource: KnowledgeResourceDetail = {
+      ...item, contentBody: null, resourceUrl: faq.url, hasDownloadSource: false,
+      relatedResources: [], relatedModules: [],
+    };
+    return Response.json({ resource });
+  }
   const matches = (key: string, value: string | null) => !params.has(key) || params.get(key) === value;
   const query = params.get('search')?.trim().toLowerCase() ?? '';
   const contains = (...fields: (string | null)[]) => fields.join(' ').toLowerCase().includes(query);
