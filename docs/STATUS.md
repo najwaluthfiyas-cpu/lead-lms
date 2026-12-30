@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S2 sedang dikerjakan** — Codex di `t2-komponen`, dari PR #2 yang sudah digabung. Komponen dasar dan keadaan gagal lulus lint. Berikutnya galeri dan uji tampilan.
+- **S2 sedang dikerjakan** — Codex di `t2-komponen`, dari PR #2 yang sudah digabung. Galeri di Mode contoh → Komponen lulus uji tiga lebar. Berikutnya catat hasil dan siapkan PR.
 - **Terakhir selesai** — PR [#1](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/1) sudah digabung ke `main` (`9f4f9b5`). T0, T1 dan token warna T2 selesai. Tahap A, hanya tampilan dengan data contoh.
 - **Serah terima** — Codex di `serah-terima`. [Panduan](PANDUAN-CODER.md) dan tiga kartu siap. Urutan mengikuti [antrean](ANTREAN.md) di `main` (`10c0b79`).
 - **Kartu berikutnya** — Sedang dikerjakan — [S2 · T2 Komponen](tugas/T2-komponen.md) di `t2-komponen`. Sisa T2 mencakup huruf, komponen dan pajangan khusus demo. Sesudahnya [S3 · T4 Navigasi](tugas/T4-navigasi.md) → persetujuan tampilan → [S4 · Pratinjau](tugas/S4-pratinjau.md). T3 baru di S10. Satu kartu per PR.
