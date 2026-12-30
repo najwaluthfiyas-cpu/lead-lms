@@ -2,7 +2,7 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang** · [R6 selesai](#s8-r6), menyiapkan daftar M1
+- **Tahap sekarang** · Usulan siap, peninjauan sesi berjalan
 - **Cabang:** `riset-s8` dari `9b7f2cc`
 - **Baris katalog:** 215 dari 215
 
@@ -42,7 +42,7 @@ S5, S6 dan [S7](#s7-r4a-dan-r4b) sudah digabung (#6–#8). [S8](../sesi/A-tampil
 ## S8 R6
 
 - Empat sumber skill dan empat lisensi MIT dibuka ulang pada versi di [draf](SKILL-USULAN.md). Tidak ada skrip yang dijalankan atau teks sumber yang dipindahkan. Pengujian manfaat menunggu M1.
-- Berikutnya daftar M1 dan peninjauan S11–S34.
+- [Daftar M1](USULAN-M1.md) memuat tujuh nomor. Ukuran teks dihitung dari isi blok UTF-8 termasuk baris akhir, tanpa pagar Markdown. Belum ada jawaban. Berikutnya peninjauan S11–S34.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
