@@ -394,3 +394,77 @@ Keyakinan tinggi untuk demo. Pages tidak menjalankan Express. Tinjau ulang untuk
 - **K 28** Menerbitkan hasil build yang sudah diunggah. **P 15** Versi v5.0.1 sudah dirujuk alur proyek.
 - **R 15** [push 2026-09-07](https://api.github.com/repos/actions/deploy-pages) · [≥2](https://api.github.com/repos/actions/deploy-pages/contributors?per_page=10) · [masalah terbuka](https://github.com/actions/deploy-pages/issues?q=is%3Aissue+is%3Aopen) [#434](https://github.com/actions/deploy-pages/issues/434) · balasan ?
 - **A 0** Izin menulis Pages dan identitas hanya pada pekerjaan terbit dari main. **D 10** [contoh](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/README.md#L15) + [uji](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/src/__tests__/internal/deployment.test.js). **B 8** Tanpa paket atau pekerjaan tambahan pada PR ini.
+
+## Pembelajaran, pelaporan dan pemantauan
+
+### A1 · Dari penyusunan modul ke peserta
+
+**Utama** pelajari urutan terbit, kelas dan pendaftaran di Torus sebagai pola saja. **Cadangan** buat sendiri peta peran dan progres berdasarkan [produk](../PRODUK.md). Jangan pindah LMS.
+
+Keyakinan sedang. Penerbitan berlapis bisa menyulitkan admin kecil. Utamakan peta sederhana bila hanya ada satu versi modul.
+
+#### Simon-Initiative/oli-torus · 70 (cadangan) · tahan
+
+- [README](https://github.com/Simon-Initiative/oli-torus/blob/324081c7b1d51f4c4f3d2feec5a90808635a08b3/README.md) · [MIT](https://github.com/Simon-Initiative/oli-torus/blob/324081c7b1d51f4c4f3d2feec5a90808635a08b3/LICENSE.md) · [v0.36.1 · 2026-12-12](https://github.com/Simon-Initiative/oli-torus/releases/tag/v0.36.1)
+- **K 26** Skenario memisahkan kuis latihan, penerbitan dan pendaftaran peserta. **P 12** Urutan dapat dipelajari terpisah dari sistem Torus.
+- **R 15** [push 2026-12-30](https://api.github.com/repos/Simon-Initiative/oli-torus) · [≥2](https://api.github.com/repos/Simon-Initiative/oli-torus/contributors?per_page=10) · [masalah terbuka](https://github.com/Simon-Initiative/oli-torus/issues?q=is%3Aissue+is%3Aopen) [#5906](https://github.com/Simon-Initiative/oli-torus/issues/5906) · balasan ?
+- **A 0** Akses analitik dan integrasi layanan tidak diperlukan untuk membaca. **D 10** [contoh](https://github.com/Simon-Initiative/oli-torus/blob/324081c7b1d51f4c4f3d2feec5a90808635a08b3/.agents/skills/build_scenario/assets/examples/project_to_delivery_workflow.scenario.yaml#L34) + [uji](https://github.com/Simon-Initiative/oli-torus/blob/324081c7b1d51f4c4f3d2feec5a90808635a08b3/assets/automation/tests/torus/student_delivery/adaptive-deck-advance.spec.ts). **B 7** Baca pola saja, tanpa server tambahan.
+
+### A2 · Aktivitas dan umpan balik
+
+**Utama** buat sendiri status jawaban dalam komponen yang ada. **Cadangan** bandingkan dengan pengaturan umpan balik Numbas. Jangan tambah editor atau standar pembelajaran yang ditunda.
+
+Keyakinan sedang. Jawaban majemuk dapat memerlukan aturan per bagian. Tinjau kembali jika hasil per bagian tidak dapat dijelaskan.
+
+#### numbas/Numbas · 65 (cadangan) · tahan
+
+- [README](https://github.com/numbas/Numbas/blob/2f3a0d33ead5b392626096f23fd2b887660d195f/README.md) · [Apache-2.0](https://github.com/numbas/Numbas/blob/2f3a0d33ead5b392626096f23fd2b887660d195f/LICENSE) · [v11.0 · 2026-10-01](https://github.com/numbas/Numbas/releases/tag/v11.0)
+- **K 23** Contoh memisahkan nilai total, status jawaban dan izin melihat jawaban. **P 10** Rujukan saja, kompiler Python tidak menyatu dengan Vite.
+- **R 15** [push 2026-12-22](https://api.github.com/repos/numbas/Numbas) · [≥2](https://api.github.com/repos/numbas/Numbas/contributors?per_page=10) · [masalah terbuka](https://github.com/numbas/Numbas/issues?q=is%3Aissue+is%3Aopen) [#622](https://github.com/numbas/Numbas/issues/622) · balasan ?
+- **A 0** Jangan kirim soal internal ke editor publik. **D 10** [contoh](https://github.com/numbas/Numbas/blob/2f3a0d33ead5b392626096f23fd2b887660d195f/tests/stability-test.exam#L31) + [uji](https://github.com/numbas/Numbas/blob/2f3a0d33ead5b392626096f23fd2b887660d195f/tests/diagnostic_scripts.js). **B 7** Cukup pelajari bentuk soal.
+
+### A3 · Pencarian, komunitas dan pencapaian
+
+**Utama** pertahankan [pencarian menu](../../src/components/layout/MenuSearch.tsx) dan filter judul. **Cadangan** kaji Fuse bila salah ketik sering mengosongkan hasil. Buat sendiri status notifikasi dan pencapaian sesuai produk, tanpa papan peringkat.
+
+Keyakinan tinggi untuk katalog kecil. Filter biasa tidak tahan salah ketik. Ubah bila pencarian judul gagal dalam uji pengguna.
+
+#### krisk/Fuse · 71 (cadangan) · tahan
+
+- [README](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/README.md) · [Apache-2.0](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/LICENSE) · [v7.5.0 · 2026-07-13](https://github.com/krisk/Fuse/releases/tag/v7.5.0) + [v7.6.0-beta.7 · 2026-12-12](https://github.com/krisk/Fuse/releases/tag/v7.6.0-beta.7)
+- **K 22** Pencarian pada beberapa kolom meski ejaan tidak persis. **P 14** Contoh JavaScript pada daftar lokal, perlu menyelaraskan urutan hasil.
+- **R 20** [push 2026-12-27](https://api.github.com/repos/krisk/Fuse) · [≥2](https://api.github.com/repos/krisk/Fuse/contributors?per_page=10) · [masalah terbuka](https://github.com/krisk/Fuse/issues?q=is%3Aissue+is%3Aopen) [#870](https://github.com/krisk/Fuse/issues/870) · [balasan](https://github.com/krisk/Fuse/issues/870#issuecomment-7658433871)
+- **A 0** Indeks hanya boleh menerima judul yang boleh dilihat peserta. **D 10** [contoh](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/README.md#L63) + [uji](https://github.com/krisk/Fuse/blob/298c83769bca10b5785f7f0ac377b2ff2cf72a69/test/cache-invalidation.test.js). **B 5** Terpisah dari pengambilan data.
+
+### B3 · Ringkasan laporan
+
+**Utama** tabel HTML dan [progres yang ada](../../src/components/ui/progress.tsx). **Cadangan** kaji Recharts jika tren dua seri penting. Buat sendiri ringkasan teks. Lewati grafik dekoratif, editor kaya dan pembaca media tambahan bila kontrol bawaan cukup.
+
+Keyakinan sedang. Tabel panjang dapat menyembunyikan tren. Nilai ulang ketika admin perlu membandingkan perkembangan mingguan.
+
+#### recharts/recharts · 67 (cadangan) · tahan
+
+- [README](https://github.com/recharts/recharts/blob/30734f3f4ebf1574b63e29948183a1dd98d8fc3e/README.md) · [MIT](https://github.com/recharts/recharts/blob/30734f3f4ebf1574b63e29948183a1dd98d8fc3e/LICENSE) · [v3.11.3 · 2026-11-29](https://github.com/recharts/recharts/releases/tag/v3.11.3)
+- **K 23** Grafik dua garis dengan sumbu dan keterangan saat disorot. **P 11** React 19 didukung. Perlu memeriksa react-is dan lebar ponsel. [manifest](https://github.com/recharts/recharts/blob/30734f3f4ebf1574b63e29948183a1dd98d8fc3e/package.json)
+- **R 20** [push 2026-12-30](https://api.github.com/repos/recharts/recharts) · [≥2](https://api.github.com/repos/recharts/recharts/contributors?per_page=10) · [masalah terbuka](https://github.com/recharts/recharts/issues?q=is%3Aissue+is%3Aopen) [#8951](https://github.com/recharts/recharts/issues/8951) · [balasan](https://github.com/recharts/recharts/issues/710#issuecomment-1469068212)
+- **A 0** Batasi data yang terungkap di keterangan grafik. **D 10** [contoh](https://github.com/recharts/recharts/blob/30734f3f4ebf1574b63e29948183a1dd98d8fc3e/README.md#L27) + [uji](https://github.com/recharts/recharts/blob/30734f3f4ebf1574b63e29948183a1dd98d8fc3e/test/chart/LineChart.spec.tsx). **B 3** Tambahan kode pada laporan, bisa dipisah per halaman.
+
+### D3 · Data pribadi dan audit
+
+**Utama** buat sendiri daftar tujuan, masa simpan, pihak berwenang dan bukti tindak lanjut untuk dibahas dengan penanggung jawab. **Cadangan** prosedur manual terkontrol untuk permintaan data. Hindari perekaman isi baris lengkap.
+
+Keyakinan rendah. Prosedur manual sulit dilacak. Tinjau kembali setelah aturan perusahaan dan kemampuan hosting diketahui. **Kekurangan satu repo** karena [enam baris D3](katalog.csv#L141-L146) seluruhnya cadangan. Tidak ada calon yang boleh dibaca dalam. Lisensi, rilis, contoh dan skor baru tidak berlaku.
+
+
+### E3 · Mengetahui gangguan
+
+**Utama** pemeriksaan respons dan catatan galat tanpa identitas. **Cadangan** kaji Uptime Kuma jika ada tempat terpisah. Buat sendiri daftar kontak tindak lanjut di luar repo publik. Lewati dasbor tambahan tanpa petugas.
+
+Keyakinan sedang. Pemeriksaan dari host yang sama ikut mati saat host gagal. Tinjau ulang bila tersedia pemantau independen dengan biaya terkonfirmasi.
+
+#### louislam/uptime-kuma · 62 (cadangan) · tahan
+
+- [README](https://github.com/louislam/uptime-kuma/blob/f890e8941de7c53c782f225b5ed4012b097bd699/README.md) · [MIT](https://github.com/louislam/uptime-kuma/blob/f890e8941de7c53c782f225b5ed4012b097bd699/LICENSE) · [2.5.14 · 2026-12-30](https://github.com/louislam/uptime-kuma/releases/tag/2.5.14)
+- **K 23** Pemeriksaan HTTP, status dan pemberitahuan. **P 9** Berdiri sendiri lewat Docker tetapi perlu host pemantau.
+- **R 20** [push 2026-12-30](https://api.github.com/repos/louislam/uptime-kuma) · [≥2](https://api.github.com/repos/louislam/uptime-kuma/contributors?per_page=10) · [masalah terbuka](https://github.com/louislam/uptime-kuma/issues?q=is%3Aissue+is%3Aopen) [#8479](https://github.com/louislam/uptime-kuma/issues/8479) · [balasan](https://github.com/louislam/uptime-kuma/issues/8335#issuecomment-7398387012)
+- **A 0** Pemberitahuan keluar bisa membawa alamat internal. **D 10** [contoh](https://github.com/louislam/uptime-kuma/blob/f890e8941de7c53c782f225b5ed4012b097bd699/README.md#L41) + [uji](https://github.com/louislam/uptime-kuma/blob/f890e8941de7c53c782f225b5ed4012b097bd699/test/e2e/specs/api-keys.spec.js). **B 0** Biaya mesin terpisah tidak ditemukan.

@@ -2,7 +2,7 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R4a · [B1, B2, B4, C1, C2, C3, D1, D2, E1 dan E2](PILIHAN.md) selesai
+- **Tahap sekarang:** R4a dan R4b selesai, [42 repo](PILIHAN.md) dalam pemeriksaan
 - **Cabang:** `riset-s7`
 - **Baris katalog:** 215 dari 215
 
@@ -12,7 +12,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
 | R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
 | R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
-| R4a | Dikerjakan | Codex | 2026-12-30 | D3 tanpa calon, enam cadangan tidak dinaikkan |
+| R4a | Selesai | Codex | 2026-12-30 | 22 repo A–E. D3 tanpa calon, enam cadangan tidak dinaikkan |
 | R4b | Selesai | Codex | 2026-12-30 | F1 3, F2 17 (dua per subkelas dan satu standar F2h) |
 | R4c | Belum | | | |
 | R5 | Belum | | | |
