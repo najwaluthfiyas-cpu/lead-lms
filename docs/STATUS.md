@@ -1,8 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S2 selesai, menunggu pemeriksaan** — Codex di `t2-komponen`, dari `main` setelah PR #2 digabung (`1d666f9`). Jalankan demo dan pilih **Komponen** di samping peran. Kembali atau Esc menutup galeri.
-- **Sesudah PR S2 digabung** — [S3 · Navigasi](tugas/T4-navigasi.md) → persetujuan tampilan → [S4 · Pratinjau](tugas/S4-pratinjau.md) → [S5 · Riset](tugas/S5-riset.md). Ikuti [antrean](ANTREAN.md) dan [panduan](PANDUAN-CODER.md).
+- **S3 aktif** — Codex di `t4-navigasi`. Alamat, riwayat dan detail lulus lint. Lanjut kerangka menu.
+- **Terakhir selesai** — S2 digabung lewat PR #3 di `main` (`1b505e6`). [Kartu S3](tugas/T4-navigasi.md) memerlukan persetujuan tampilan sebelum S4.
 - **Masih terbatas** — Detail, diskusi, kotak notifikasi dan data admin masih 501. Bookmark hilang saat memuat ulang. Alamat tiap halaman masuk S3.
 - **Uji S2** — Lint dan build lulus, peringatan JS 784,98 kB. Chromium 390/768/1.440 px lulus untuk empat tab, pemulihan, progres 50 → 100 → 50, fokus, Esc, gerak terbatas dan lebar dialog. Kontras minimum terukur 5,29:1 (#5B667A pada #F1F5F9), termasuk pemeriksaan hover tombol utama. Home, kedua katalog dan pilihan peran diuji di desktop. Versi biasa menampilkan login tanpa galeri. Google Fonts tidak terjangkau sehingga uji memakai font cadangan.
 
@@ -11,8 +11,8 @@
 |---|---|---|---|---|
 | T0 | Menjalankan proyek dan mencatat kondisi awal | Selesai | Codex | #1 |
 | T1 | Mode contoh tanpa login | Selesai | Codex | #1 |
-| T2 | Huruf dan komponen | Menunggu diperiksa | Codex | #1 (token) |
-| T4 (S3) | Kerangka menu | Belum | | |
+| T2 | Huruf dan komponen | Selesai | Codex | #3 |
+| T4 (S3) | Kerangka menu | Dikerjakan | Codex | |
 | S4 | Pratinjau GitHub Pages | Belum | | |
 | S5–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |

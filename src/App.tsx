@@ -93,11 +93,11 @@ function clearWorkspacePreference(userId: number): void {
   }
 }
 
-function isAdminRoute(route: string): boolean {
+function isAdminRoute(route: string): route is AdminRoute {
   return (ADMIN_WORKSPACE_ROUTES as readonly string[]).includes(route);
 }
 
-function isEmployeeRoute(route: string): boolean {
+function isEmployeeRoute(route: string): route is typeof EMPLOYEE_WORKSPACE_ROUTES[number] {
   return (EMPLOYEE_WORKSPACE_ROUTES as readonly string[]).includes(route);
 }
 
@@ -151,24 +151,63 @@ export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceMode>('employee');
   const [activeRoute, setActiveRoute] = useState<AppRoute>('home');
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
-  const [selectedKnowledgeId, setSelectedKnowledgeId] = useState<number | null>(() => {
-    try {
-      const raw = new URLSearchParams(window.location.search).get('knowledge');
-      const parsed = raw ? Number(raw) : NaN;
-      return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-    } catch {
-      return null;
+  const [detailId, setDetailId] = useState<number | null>(null);
+
+  const applyLocation = useCallback((user: AuthUserProfile) => {
+    const url = new URL(window.location.href);
+    const stored = isDemo ? null : readWorkspacePreference(user.id);
+    const fallback = resolveAllowedWorkspaceState(user, url.hash ? null : stored);
+    let next = fallback;
+    let detail: number | null = null;
+    let moduleId: number | null = null;
+    let hash = url.hash;
+
+    for (const [key, page] of [['knowledge', 'knowledge-hub'], ['community', 'community']] as const) {
+      const id = url.searchParams.get(key);
+      if (id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && canAccessEmployeeWorkspace(user.roles)) {
+        hash = '#/' + page + '/' + id;
+        break;
+      }
     }
-  });
-  const [selectedCommunityPostId, setSelectedCommunityPostId] = useState<number | null>(() => {
-    try {
-      const raw = new URLSearchParams(window.location.search).get('community');
-      const parsed = raw ? Number(raw) : NaN;
-      return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-    } catch {
-      return null;
+    url.searchParams.delete('knowledge');
+    url.searchParams.delete('community');
+
+    const match = /^#\/([a-z-]+)(?:\/([1-9]\d*))?(?:\/module\/([1-9]\d*))?$/.exec(hash);
+    if (match) {
+      const [, route, item, lesson] = match;
+      const validItem = !item || ((route === 'knowledge-hub' || route === 'community') && Number.isSafeInteger(Number(item)));
+      const validLesson = !lesson || (isEmployeeRoute(route) && Number.isSafeInteger(Number(lesson)));
+      if (validItem && validLesson && (route === 'profile' || isEmployeeRoute(route) || isAdminRoute(route))) {
+        const workspace = route === 'profile'
+          ? (history.state?.workspace === 'admin' ? 'admin' : fallback.workspace)
+          : isAdminRoute(route) ? 'admin' : 'employee';
+        next = resolveAllowedWorkspaceState(user, { workspace, activeRoute: route });
+        if (next.activeRoute === route) {
+          detail = item ? Number(item) : null;
+          moduleId = lesson ? Number(lesson) : null;
+        }
+      }
     }
-  });
+
+    url.hash = '#/' + next.activeRoute + (detail ? '/' + detail : '') + (moduleId ? '/module/' + moduleId : '');
+    if (url.href !== window.location.href) history.replaceState({ workspace: next.workspace }, '', url);
+    setWorkspace(next.workspace);
+    setActiveRoute(next.activeRoute);
+    setSelectedModuleId(moduleId);
+    setDetailId(detail);
+    saveWorkspacePreference(user.id, next);
+  }, []);
+
+  useEffect(() => {
+    if (!profile) return;
+    const restore = () => applyLocation(profile);
+    window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', restore);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('hashchange', restore);
+    };
+  }, [profile, applyLocation]);
 
   const fetchBackendProfile = useCallback(async () => {
     setAuthError(null);
@@ -180,45 +219,8 @@ export default function App() {
     const loaded = data.user as AuthUserProfile;
     setProfile(loaded);
 
-    // If user opened a shared Knowledge Hub link (?knowledge=<id>), route directly there if permitted
-    const rawKnowledgeParam = new URLSearchParams(window.location.search).get('knowledge');
-    const sharedKnowledgeId = rawKnowledgeParam ? Number(rawKnowledgeParam) : NaN;
-    if (
-      Number.isInteger(sharedKnowledgeId) &&
-      sharedKnowledgeId > 0 &&
-      canAccessEmployeeWorkspace(loaded.roles)
-    ) {
-      const next: WorkspacePreference = { workspace: 'employee', activeRoute: 'knowledge-hub' };
-      setSelectedKnowledgeId(sharedKnowledgeId);
-      setWorkspace(next.workspace);
-      setActiveRoute(next.activeRoute);
-      saveWorkspacePreference(loaded.id, next);
-      return;
-    }
-
-    // If user opened a shared Learning Community link (?community=<postId>), route directly there if permitted
-    const rawCommunityParam = new URLSearchParams(window.location.search).get('community');
-    const sharedCommunityPostId = rawCommunityParam ? Number(rawCommunityParam) : NaN;
-    if (
-      Number.isInteger(sharedCommunityPostId) &&
-      sharedCommunityPostId > 0 &&
-      canAccessEmployeeWorkspace(loaded.roles)
-    ) {
-      const next: WorkspacePreference = { workspace: 'employee', activeRoute: 'community' };
-      setSelectedCommunityPostId(sharedCommunityPostId);
-      setWorkspace(next.workspace);
-      setActiveRoute(next.activeRoute);
-      saveWorkspacePreference(loaded.id, next);
-      return;
-    }
-
-    // Restore UI-only workspace view preference, ALWAYS re-validated against DB roles
-    const stored = isDemo ? { workspace: 'employee', activeRoute: 'home' } as const : readWorkspacePreference(loaded.id);
-    const resolved = resolveAllowedWorkspaceState(loaded, stored);
-    setWorkspace(resolved.workspace);
-    setActiveRoute(resolved.activeRoute);
-    saveWorkspacePreference(loaded.id, resolved);
-  }, []);
+    applyLocation(loaded);
+  }, [applyLocation]);
 
   useEffect(() => {
     if (!auth) {
@@ -245,58 +247,26 @@ export default function App() {
     return () => unsubscribe();
   }, [fetchBackendProfile]);
 
-  const handleWorkspaceChange = (mode: WorkspaceMode) => {
-    if (!profile) return;
-    if (mode === 'admin' && !isStaffRole(profile.roles)) {
-      return;
-    }
-    if (mode === 'employee' && !canAccessEmployeeWorkspace(profile.roles)) {
-      return;
-    }
-    const nextRoute: AppRoute = mode === 'admin' ? 'admin-dashboard' : 'home';
-    setSelectedModuleId(null);
-    setWorkspace(mode);
-    setActiveRoute(nextRoute);
-    saveWorkspacePreference(profile.id, { workspace: mode, activeRoute: nextRoute });
+  function navigate(hash: string, replace = false) {
+    if (!profile || hash === location.hash) return;
+    const state = { workspace, from: replace ? null : location.hash };
+    if (replace) history.replaceState(state, '', hash);
+    else history.pushState(state, '', hash);
+    applyLocation(profile);
+    window.scrollTo(0, 0);
+  }
+
+  const handleRouteChange = (route: AppRoute) => navigate('#/' + route);
+  const handleWorkspaceChange = (mode: WorkspaceMode) =>
+    handleRouteChange(mode === 'admin' ? 'admin-dashboard' : 'home');
+  const openResource = (id: number) => navigate('#/knowledge-hub/' + id);
+  const openModule = (id: number) => {
+    const parent = activeRoute === 'profile' ? '#/home' : '#/' + activeRoute + (detailId ? '/' + detailId : '');
+    navigate(parent + '/module/' + id);
   };
-
-  const handleRouteChange = (route: AppRoute) => {
-    if (!profile) return;
-    setSelectedModuleId(null);
-    if (route !== 'knowledge-hub') {
-      setSelectedKnowledgeId(null);
-    }
-    if (route !== 'community') {
-      setSelectedCommunityPostId(null);
-    }
-
-    if (route === 'profile') {
-      setActiveRoute('profile');
-      saveWorkspacePreference(profile.id, { workspace, activeRoute: 'profile' });
-      return;
-    }
-
-    if (isAdminRoute(route)) {
-      if (!isStaffRole(profile.roles)) {
-        return;
-      }
-      if (isSystemAdminOnlyRoute(route) && !profile.roles.includes('system_admin')) {
-        return;
-      }
-      setWorkspace('admin');
-      setActiveRoute(route);
-      saveWorkspacePreference(profile.id, { workspace: 'admin', activeRoute: route });
-      return;
-    }
-
-    if (isEmployeeRoute(route)) {
-      if (!canAccessEmployeeWorkspace(profile.roles)) {
-        return;
-      }
-      setWorkspace('employee');
-      setActiveRoute(route);
-      saveWorkspacePreference(profile.id, { workspace: 'employee', activeRoute: route });
-    }
+  const closeDetail = () => {
+    if (history.state?.from) history.back();
+    else navigate('#/' + activeRoute + (selectedModuleId && detailId ? '/' + detailId : ''), true);
   };
 
   const handleSignOut = async () => {
@@ -392,7 +362,7 @@ export default function App() {
         return (
           <ModulePlayerView
             moduleId={selectedModuleId}
-            onBack={() => setSelectedModuleId(null)}
+            onBack={closeDetail}
           />
         );
       }
@@ -402,17 +372,14 @@ export default function App() {
             <EmployeeHomeView
               user={profile}
               onNavigate={handleRouteChange}
-              onOpenModule={(id) => setSelectedModuleId(id)}
-              onOpenKnowledgeResource={(resourceId) => {
-                setSelectedKnowledgeId(resourceId);
-                handleRouteChange('knowledge-hub');
-              }}
+              onOpenModule={openModule}
+              onOpenKnowledgeResource={openResource}
             />
           );
         case 'explore':
           return (
             <ExploreLearningView
-              onOpenModule={(id) => setSelectedModuleId(id)}
+              onOpenModule={openModule}
               onCreateModule={
                 canAdmin ? () => handleRouteChange('module-management') : undefined
               }
@@ -421,22 +388,20 @@ export default function App() {
         case 'my-learning':
           return (
             <MyLearningView
-              onOpenModule={(id) => setSelectedModuleId(id)}
-              onOpenKnowledgeResource={(resourceId) => {
-                setSelectedKnowledgeId(resourceId);
-                handleRouteChange('knowledge-hub');
-              }}
+              onOpenModule={openModule}
+              onOpenKnowledgeResource={openResource}
               onNavigate={handleRouteChange}
             />
           );
         case 'notifications':
-          return <NotificationsView onOpenModule={(id) => setSelectedModuleId(id)} />;
+          return <NotificationsView onOpenModule={openModule} />;
         case 'knowledge-hub':
           return (
             <KnowledgeHubView
-              initialResourceId={selectedKnowledgeId}
-              onClearInitialResource={() => setSelectedKnowledgeId(null)}
-              onOpenModule={(id) => setSelectedModuleId(id)}
+              initialResourceId={detailId}
+              onSelectResource={openResource}
+              onClearInitialResource={closeDetail}
+              onOpenModule={openModule}
               onManageContent={
                 canAdmin ? () => handleRouteChange('content-management') : undefined
               }
@@ -445,23 +410,18 @@ export default function App() {
         case 'community':
           return (
             <LearningCommunityView
-              initialPostId={selectedCommunityPostId}
-              onClearInitialPost={() => setSelectedCommunityPostId(null)}
-              onOpenKnowledgeResource={(resourceId) => {
-                setSelectedKnowledgeId(resourceId);
-                handleRouteChange('knowledge-hub');
-              }}
-              onOpenModule={(id) => setSelectedModuleId(id)}
+              initialPostId={detailId}
+              onSelectPost={id => navigate('#/community/' + id)}
+              onClearInitialPost={closeDetail}
+              onOpenKnowledgeResource={openResource}
+              onOpenModule={openModule}
             />
           );
         case 'ai-companion':
           return (
             <AiCompanionView
-              onOpenModule={(id) => setSelectedModuleId(id)}
-              onOpenKnowledgeResource={(resourceId) => {
-                setSelectedKnowledgeId(resourceId);
-                handleRouteChange('knowledge-hub');
-              }}
+              onOpenModule={openModule}
+              onOpenKnowledgeResource={openResource}
               onOpenProfile={() => handleRouteChange('profile')}
             />
           );
@@ -470,11 +430,8 @@ export default function App() {
             <EmployeeHomeView
               user={profile}
               onNavigate={handleRouteChange}
-              onOpenModule={(id) => setSelectedModuleId(id)}
-              onOpenKnowledgeResource={(resourceId) => {
-                setSelectedKnowledgeId(resourceId);
-                handleRouteChange('knowledge-hub');
-              }}
+              onOpenModule={openModule}
+              onOpenKnowledgeResource={openResource}
             />
           );
       }

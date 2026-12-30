@@ -151,11 +151,13 @@ function triggerTextBlobDownload(filename: string, content: string) {
 
 export function KnowledgeHubView({
   initialResourceId = null,
+  onSelectResource,
   onClearInitialResource,
   onOpenModule,
   onManageContent,
 }: {
   initialResourceId?: number | null;
+  onSelectResource: (id: number) => void;
   onClearInitialResource?: () => void;
   onOpenModule: (moduleId: number) => void;
   onManageContent?: () => void;
@@ -176,7 +178,7 @@ export function KnowledgeHubView({
   const [formatFilter, setFormatFilter] = useState<'all' | KnowledgeContentFormat>('all');
   const [topicFilter, setTopicFilter] = useState('all');
 
-  const [selectedId, setSelectedId] = useState<number | null>(initialResourceId);
+  const selectedId = initialResourceId;
   const [detail, setDetail] = useState<KnowledgeResourceDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
@@ -184,12 +186,6 @@ export function KnowledgeHubView({
   const [downloadUrlReady, setDownloadUrlReady] = useState<string | null>(null);
   const [shareModalUrl, setShareModalUrl] = useState<string | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
-
-  useEffect(() => {
-    if (initialResourceId !== null) {
-      setSelectedId(initialResourceId);
-    }
-  }, [initialResourceId]);
 
   useEffect(() => {
     setTutorOpen(false);
@@ -287,14 +283,8 @@ export function KnowledgeHubView({
   }, [loadDetail, selectedId]);
 
   const handleCloseDetail = () => {
-    setSelectedId(null);
     setDownloadUrlReady(null);
     onClearInitialResource?.();
-    if (window.location.search.includes('knowledge=')) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('knowledge');
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    }
   };
 
   const handleToggleBookmark = async (resourceId: number, currentlyBookmarked: boolean) => {
@@ -602,7 +592,7 @@ export function KnowledgeHubView({
                         <button
                           key={rel.id}
                           type="button"
-                          onClick={() => setSelectedId(rel.id)}
+                          onClick={() => onSelectResource(rel.id)}
                           className="w-full text-left rounded-lg border border-border p-3 hover:border-brand-blue hover:bg-brand-blue-soft/20 transition-colors cursor-pointer"
                         >
                           <p className="text-sm font-semibold text-foreground">{rel.title}</p>
@@ -891,7 +881,7 @@ export function KnowledgeHubView({
                 key={item.id}
                 variant="interactive"
                 className="flex flex-col justify-between p-5 gap-4 cursor-pointer"
-                onClick={() => setSelectedId(item.id)}
+                onClick={() => onSelectResource(item.id)}
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -962,7 +952,7 @@ export function KnowledgeHubView({
                     className="w-full"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedId(item.id);
+                      onSelectResource(item.id);
                     }}
                   >
                     <span>Open Resource</span>

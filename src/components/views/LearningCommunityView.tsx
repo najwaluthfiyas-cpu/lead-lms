@@ -58,6 +58,7 @@ type FeedTab = 'latest' | 'for_you' | 'saved';
 
 interface LearningCommunityViewProps {
   initialPostId?: number | null;
+  onSelectPost: (id: number) => void;
   onClearInitialPost?: () => void;
   onOpenKnowledgeResource?: (resourceId: number) => void;
   onOpenModule?: (moduleId: number) => void;
@@ -115,6 +116,7 @@ function postTypeIcon(postType: CommunityPostType) {
 
 export function LearningCommunityView({
   initialPostId = null,
+  onSelectPost,
   onClearInitialPost,
   onOpenKnowledgeResource,
   onOpenModule,
@@ -127,7 +129,7 @@ export function LearningCommunityView({
   const [error, setError] = useState<string | null>(null);
 
   // Post Detail state
-  const [selectedPostId, setSelectedPostId] = useState<number | null>(initialPostId);
+  const selectedPostId = initialPostId;
   const [postDetail, setPostDetail] = useState<CommunityPostDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
@@ -247,12 +249,6 @@ export function LearningCommunityView({
   useEffect(() => {
     void loadFeed(activeTab);
   }, [activeTab, loadFeed]);
-
-  useEffect(() => {
-    if (initialPostId && initialPostId > 0) {
-      setSelectedPostId(initialPostId);
-    }
-  }, [initialPostId]);
 
   useEffect(() => {
     if (selectedPostId !== null) {
@@ -552,7 +548,6 @@ export function LearningCommunityView({
   };
 
   const handleBackToFeed = () => {
-    setSelectedPostId(null);
     setPostDetail(null);
     setDetailError(null);
     setCommentBody('');
@@ -683,7 +678,7 @@ export function LearningCommunityView({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setSelectedPostId(post.id)}
+              onClick={() => onSelectPost(post.id)}
             >
               <MessageSquare className="h-4 w-4" />
               <span>Comment</span>
@@ -1213,7 +1208,7 @@ export function LearningCommunityView({
                   {/* Body (clickable to open detail) */}
                   <button
                     type="button"
-                    onClick={() => setSelectedPostId(post.id)}
+                    onClick={() => onSelectPost(post.id)}
                     className="block w-full text-left space-y-1.5 cursor-pointer group"
                   >
                     {post.title && (
