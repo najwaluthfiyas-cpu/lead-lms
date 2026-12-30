@@ -1,7 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S7 di `riset-s7`** dari `17dc4f3` setelah #7 digabung. Periksa 42 nilai, tautan sumber dan lisensi khusus. Lanjut cek tautan GitHub. [Katalog](riset/katalog.csv) 215/215 repo unik. R2 selesai, R3 selesai. [Bukti per kelas](riset/STATUS.md#s6-r2-dan-r3). Uji akun baru belum dilakukan.
+- **S7 di `riset-s7`** dari `17dc4f3` sesudah #7. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) menunggu pemeriksaan Dot. 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv). [S8](sesi/A-tampilan.md#s8) setelah S7 digabung.
+- **Uji S7** — Hitungan 42 skor, 169 berkas sumber dan 10 sampel katalog cocok. Cek lint dan build demo di Actions pada PR. Bun tidak tersedia lokal. Uji akun baru belum dilakukan. Kandidat belum diuji atau dipasang. M1 belum dijawab.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
@@ -18,7 +19,7 @@
 | S4 | Pratinjau GitHub Pages | Selesai | Codex | #5 |
 | S5 | [Katalog A dan B](tugas/S5-riset.md) | Selesai | Codex / Dot | #6 |
 | S6 | [Katalog C sampai F](tugas/S6-riset.md) | Selesai | Codex / Dot | #7 |
-| S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Dikerjakan | Codex | `riset-s7` |
+| S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Menunggu diperiksa | Codex | [PR S7](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3Ariset-s7) |
 | S8–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
