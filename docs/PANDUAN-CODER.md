@@ -60,6 +60,12 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 
 `vite.config.ts` menambahkan `noindex` dan ikon tab pada HTML contoh. Impor gambar mengikuti alamat dasar Vite. `authFetch` membaca data rekaan dari `src/demo/` di mode ini.
 
+### Riset S5 dan serah terima
+
+- Hanya repo kerja ini yang boleh diubah. Gunakan GitHub Search API publik (`is:public archived:false fork:false`) untuk bintang, SPDX, tanggal push, dan ukuran; simpan kode pencarian per baris. Bila koneksi GitHub tidak menampilkan metadata lengkap, baca API publik tanpa menebak.
+- Jika push shell Codex meminta autentikasi tetapi akun kolaborator memiliki akses tulis melalui koneksi GitHub yang benar, pengatur antrean bisa meneruskan cabang yang sama melalui koneksi tersebut setelah pemilik mengizinkan. Cek kepala cabang sebelum setiap commit; jangan membuat cabang/PR kembar.
+- Validasi semua baris dan cocokkan 10 sampel acak dengan API repo asli. Lanjut [S6](tugas/S6-riset.md), [S7](sesi/A-tampilan.md#s7), dan [S8](sesi/A-tampilan.md#s8) hanya berurutan menurut PETA-SESI. Jangan memasang atau menjalankan kandidat riset sebelum persetujuan M1.
+
 ## Peta kode
 
 | Buka | Untuk apa |

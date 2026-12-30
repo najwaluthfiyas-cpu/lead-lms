@@ -1,9 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **S4 menunggu pemeriksaan** — Codex di `s4-pratinjau`, dari `main` setelah PR #4 (`5f11748`). [Pratinjau S4](tugas/S4-pratinjau.md) lulus uji lokal. Alur Pages memeriksa PR, lalu menerbitkan hasil build demo dari push ke `main`. Pemilik memilih **GitHub Actions** di **Settings → Pages → Source**. Penerbitan belum diuji saat serah terima.
+- **S5 menunggu pemeriksaan** di `riset-s5` dari `25978dc`. [R0 dan R1 selesai](riset/STATUS.md): 89/89 repo unik, seluruh jumlah kelas tepat; verifikasi ulang 10/10 lisensi dan status repo. S6 menunggu S5 digabung (#6). Lint/build demo menunggu GitHub Actions; build biasa lokal belum diuji karena Bun tidak tersedia di lingkungan Dot. Uji akun baru belum dilakukan. Tidak ada perubahan aplikasi.
+- S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
-- **Berikutnya setelah S4 digabung** — [S5 · Riset A–B](tugas/S5-riset.md), [S6 · Riset C–D](tugas/S6-riset.md) dan S7 · [R4a–R4b](riset/PANDUAN.md#baca-dalam-r4a-dan-r4b) sesuai antrean. Kartu terpisah S7 **BELUM DITULIS**. Uji akun baru khusus S4 belum dilakukan.
 - **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
 - **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
@@ -14,8 +14,9 @@
 | T1 | Mode contoh tanpa login | Selesai | Codex | #1 |
 | T2 | Huruf dan komponen | Selesai | Codex | #3 |
 | T4 (S3) | Kerangka menu | Selesai | Codex | #4 |
-| S4 | Pratinjau GitHub Pages | Menunggu diperiksa | Codex | |
-| S5–S9 | Riset dan galeri sesuai antrean | Belum | | |
+| S4 | Pratinjau GitHub Pages | Selesai | Codex | #5 |
+| S5 | [Katalog A dan B](tugas/S5-riset.md) | Menunggu diperiksa | Codex / Dot | #6 |
+| S6–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |
