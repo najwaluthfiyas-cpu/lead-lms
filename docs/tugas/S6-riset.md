@@ -1,6 +1,6 @@
 # S6 — Lengkapi katalog menjadi 215 repo
 
-- **Status:** R2 berjalan, R3 belum
+- **Status:** R2 selesai, R3 belum
 - **Ukuran:** R2 (C–D) lalu R3 (E–F)
 - **Bergantung pada:** 89 baris hasil R1 dan akses web
 - **Cabang:** `riset-s6`
@@ -38,9 +38,9 @@ Ikuti struktur baris hasil R1. Untuk kebutuhan C1, cocokkan fungsi yang ditawark
 - Jangan memasukkan fork, cermin, arsip, repo kosong atau daftar kurasi sebagai kandidat. Berhenti dan catat posisi jika akses dibatasi.
 
 ## Lulus bila
-- [ ] Ada 56 tambahan dengan 145 repo unik pada akhir R2. Setiap repo masuk satu kelas dan didukung data GitHub sesi risetnya.
+- [x] Ada 56 tambahan dengan 145 repo unik pada akhir R2. Setiap repo masuk satu kelas dan didukung data GitHub sesi risetnya.
 - [ ] R3 menambahkan 70 repo unik hingga 215. Semua 14 kolom lengkap dan sumber dapat ditelusuri.
 - [ ] Status dan katalog cocok. Tidak ada perubahan aplikasi. PR hanya mencakup S6.
 
 ## Catatan pengerja
-119/215. Kelas selesai sesuai kuota tanpa pemindahan — C1, C2, C3. Lihat [hasil dan batas per kelas](../riset/STATUS.md#s6--r2-dan-r3).
+145/215. Kelas selesai sesuai kuota tanpa pemindahan — C1, C2, C3, D1, D2, D3. Lihat [hasil dan batas per kelas](../riset/STATUS.md#s6--r2-dan-r3).

@@ -2,15 +2,15 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R2 berjalan, R3 belum
+- **Tahap sekarang:** R2 selesai, R3 belum
 - **Cabang:** `riset-s6`
-- **Baris katalog:** 119 dari 215
+- **Baris katalog:** 145 dari 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
 | R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
-| R2 | Dikerjakan | Codex | 2026-12-30 | C1 10, C2 11, C3 9 |
+| R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
 | R3 | Belum | | | |
 | R4a | Belum | | | |
 | R4b | Belum | | | |
@@ -120,3 +120,21 @@ Express dan Zod sudah tersedia untuk memeriksa isian. Antrean berbasis PostgreSQ
 Gunakan Drizzle untuk riwayat skema dan SQL untuk data awal rekaan. Tunda migrasi tanpa jeda untuk uji kecil. Cadangan baru terbukti berguna setelah berhasil dipulihkan ke basis data terpisah.
 
 [C3a](https://api.github.com/search/repositories?q=postgres+migration+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C3b](https://api.github.com/search/repositories?q=postgres+backup+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [C3c](https://api.github.com/search/repositories?q=pgbackrest+OR+pg_dump+in%3Aname+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### D1 · 9/9
+
+Pertahankan Firebase Auth untuk identitas dan uji matriks peran di Express tanpa paket baru. Tunda layanan izin terpisah untuk 30 peserta. Menyembunyikan menu saja belum membuktikan akses server benar.
+
+[D1a](https://api.github.com/search/repositories?q=rbac+authorization+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D1b](https://api.github.com/search/repositories?q=node+access+control+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D1c](https://api.github.com/search/repositories?q=casbin+OR+oso+OR+openfga+in%3Aname+stars%3A%3E300+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### D2 · 11/11
+
+Tanpa paket, tinjau perubahan berkas kunci dan pemberitahuan dependensi di GitHub. Bedakan pemeriksaan versi, jejak paket dan pencegahan kebocoran. Tunda bot pembaruan kedua. Cakupan Bun dan syarat biaya layanan belum dipastikan.
+
+[D2a](https://api.github.com/search/repositories?q=dependency+updates+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D2b](https://api.github.com/search/repositories?q=security+checklist+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D2c](https://api.github.com/search/repositories?q=scorecard+OR+gitleaks+OR+dependabot+OR+renovate+in%3Aname+stars%3A%3E500+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D2d](https://api.github.com/search/repositories?q=ASVS+OR+cyclonedx+OR+osv-scanner+in%3Aname+stars%3A%3E200+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### D3 · 6/6
+
+Catat tujuan, penanggung jawab dan masa simpan per jenis data dalam tabel sederhana. Tunda platform persetujuan khusus kuki jika tidak dibutuhkan. Jejak audit jangan menyimpan ulang isi pribadi yang sudah dihapus. Aturan masa simpan perlu keputusan pemilik.
+
+[D3a](https://api.github.com/search/repositories?q=consent+management+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3b](https://api.github.com/search/repositories?q=audit+log+postgres+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3c](https://api.github.com/search/repositories?q=data+privacy+GDPR+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3d](https://api.github.com/search/repositories?q=fides+OR+pgaudit+OR+data-retention+in%3Aname+stars%3A%3E15+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [D3e](https://api.github.com/search/repositories?q=GDPR+deletion+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
