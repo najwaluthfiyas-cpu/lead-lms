@@ -2,7 +2,7 @@
 
 ## Sekarang
 - **Terakhir selesai** — PR [#1](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/1) sudah digabung ke `main` (`9f4f9b5`). T0, T1 dan token warna T2 selesai. Tahap A, hanya tampilan dengan data contoh.
-- **Serah terima** — Codex di `serah-terima`. Sudah ditulis — [T2 · Komponen](tugas/T2-komponen.md) · [T3 · Isi contoh](tugas/T3-isi-contoh.md). BELUM DITULIS — kartu T4 dan panduan. Selesaikan dokumentasi ini dulu.
+- **Serah terima** — Codex di `serah-terima`. Sudah ditulis — [T2 · Komponen](tugas/T2-komponen.md) · [T3 · Isi contoh](tugas/T3-isi-contoh.md) · [T4 · Navigasi](tugas/T4-navigasi.md). BELUM DITULIS — panduan. Selesaikan dokumentasi ini dulu.
 - **Kartu berikutnya** — Setelah serah terima masuk ke `main`, ambil [T2 · Komponen](tugas/T2-komponen.md) di `t2-komponen`. Sisa T2 mencakup huruf, komponen dan pajangan khusus demo. Lanjut berurutan ke T3 (perlu web), lalu T4. Satu kartu per PR.
 - **Jika berganti akun** — Cek PR dan status di cabang yang belum digabung. Teruskan dari langkah terakhir yang sudah di-push jika pekerjaan terputus. Jika tinggal diperiksa, tunggu penggabungan. Jangan mengulang sesi 1 atau bekerja paralel sebelum T4 selesai.
 - **Masih bermasalah** — Detail modul dan materi, diskusi, kotak notifikasi dan data admin masih membalas 501 di demo. FAQ dan tautan luar belum ada. Bookmark hilang saat muat ulang. Navigasi demo biasa kembali ke Home saat dimuat ulang.
