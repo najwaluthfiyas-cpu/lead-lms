@@ -1,14 +1,21 @@
 # Prompt siap tempel
 
-## Mulai pertama kali
-Pakai di Codex dengan repo ini terpasang. Unggah 42 gambar referensi di percakapan bila ingin AI melihatnya langsung.
+## Sesi 1: fondasi
+Gambar referensi belum diperlukan.
 
 ```
-Baca AGENTS.md di repo ini dan ikuti urutan bacanya. Target sekarang hanya front end yang bisa saya lihat dan klik dengan data contoh. Jangan mengerjakan server, database, atau login sungguhan.
+Kerjakan sesi 1 di repo najwaluthfiyas-cpu/lead-lms.
 
-Sebelum mulai, tanyakan sekaligus hal yang benar-benar butuh jawaban saya, lengkap dengan pilihan dan saran Anda. Kalau tidak ada, langsung kerjakan T0 lalu T1 di docs/RENCANA.md dalam cabang baru.
+Baca AGENTS.md, docs/STATUS.md, lalu docs/SESI-1.md. Kerjakan L0 sampai L5 berurutan di cabang sesi-1-fondasi. Lingkupnya sudah saya setujui, jadi tidak perlu bertanya lagi, kecuali akses ditolak atau Anda perlu memasang sesuatu di komputer saya.
 
-Setelah selesai: jalankan pemeriksaan, perbarui docs/STATUS.md, buat pull request, lalu beri tahu saya cara melihat hasilnya dan apa yang belum beres. Jelaskan dengan bahasa sehari-hari.
+Setelah tiap langkah lulus: commit, push, dan beri tahu saya satu baris. Hemat kuota: baca hanya berkas yang disebut, tanpa pencarian web, tanpa subagent, dan jangan mengerjakan di luar daftar. Kalau saya menulis "simpan dan berhenti", langsung lakukan L5.
+
+Berhenti setelah pull request dibuat, lalu jelaskan dengan bahasa sehari-hari cara melihat hasilnya.
+```
+
+## Melanjutkan dari akun ChatGPT lain
+```
+Lanjutkan proyek di repo najwaluthfiyas-cpu/lead-lms. Baca AGENTS.md dan docs/STATUS.md, periksa apakah ada cabang yang belum digabung, lalu kerjakan satu tugas berikutnya sampai kriteria lulusnya terpenuhi. Sebelum mulai, sebutkan dalam 3 baris apa yang akan saya lihat hasilnya. Commit dan push setiap bagian yang lulus, perbarui STATUS.md, buat pull request, lalu berhenti.
 ```
 
 ## Tugas berikutnya

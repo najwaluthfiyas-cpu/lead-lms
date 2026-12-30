@@ -26,5 +26,6 @@ Diperiksa 30 Desember 2026 dari kode cabang `main`. Yang bertanda *dugaan* belum
 - Codex membaca `AGENTS.md` untuk perintah proyek, dan lingkungan cloud mematikan internet saat AI bekerja kecuali dinyalakan: [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environment)
 - Skill proyek disimpan di `.agents/skills`, wajib punya `name` dan `description`: [Build skills](https://learn.chatgpt.com/docs/build-skills)
 - Koneksi GitHub di ChatGPT biasa hanya bisa membaca. Untuk mengubah dan push, pakai Codex: [Connecting GitHub to ChatGPT](https://help.openai.com/en/articles/11145903/)
+- Kuota ChatGPT dan Codex dipakai bersama. Sisa kuota terlihat di Settings, Usage. Jendela 5 jam berlaku untuk Plus dan Business Standard, sedangkan Pro hanya batas mingguan: [Shared usage limits](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits)
 - Tiap orang memakai koneksi GitHub-nya sendiri: [Using Codex Cloud](https://help.openai.com/en/articles/20001545)
 - Kolaborator repo pribadi bisa pull, push, dan menggabungkan pull request, tetapi pengaturan, visibilitas, dan undangan tetap milik pemilik: [GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository)

@@ -14,6 +14,7 @@ Aplikasi belajar internal untuk karyawan: menemukan materi, belajar bertahap (L1
 ## Isi dokumen
 - `docs/STATUS.md`: ingatan proyek. Yang sudah, sedang, dan akan dikerjakan.
 - `docs/RENCANA.md`: urutan tugas T0 sampai T12 beserta kriteria lulus.
+- `docs/SESI-1.md`: langkah rinci sesi pertama.
 - `docs/PRODUK.md`: fitur dan aturan bisnis.
 - `docs/DESAIN.md`: warna, tata letak, dan pola tiap halaman dari 42 gambar referensi.
 - `docs/GAYA-KODE.md`: cara menulis kode di proyek ini.
@@ -28,7 +29,7 @@ Perlu [Bun](https://bun.sh). `npm install` gagal pada proyek ini (alasannya di `
 ```bash
 bun install --frozen-lockfile
 bun run lint
-bunx vite          # tampilan saja, setelah tugas T1 selesai
+bun run demo       # tampilan dengan data contoh, tersedia setelah sesi 1
 ```
 
 `firebase-applet-config.json` di sini berisi nilai pengganti, bukan konfigurasi asli.

@@ -20,15 +20,15 @@ Jalankan perintah di `AGENTS.md` dan catat hasil apa adanya di `STATUS.md`. Peta
 - **Larangan:** belum mengubah kode.
 
 ### T1. Mode contoh
-Saat `VITE_DEMO_MODE=true`, aplikasi terbuka tanpa login, tanpa server, dan tanpa Firebase.
+Rincian langkahnya ada di `SESI-1.md`. Dengan `bun run demo`, aplikasi terbuka tanpa login, tanpa server, dan tanpa Firebase.
 - Alihkan `authFetch` ke penjawab tiruan di `src/demo/` yang meniru bentuk balasan API. Halaman tidak perlu tahu datanya contoh.
 - Tambahkan pemilih peran Employee dan Admin, serta pita kecil "Mode contoh".
 - Perubahan pengguna (menyimpan, menyelesaikan, menulis) cukup diingat selama tab terbuka.
 - Alamat yang belum ditiru harus menampilkan pesan jelas, bukan layar putih.
-- **Lulus bila:** `VITE_DEMO_MODE=true bunx vite` membuka Home tanpa permintaan jaringan ke `/api`, dan mode biasa tidak berubah saat variabel tidak diisi.
+- **Lulus bila:** `bun run demo` membuka Home tanpa permintaan jaringan ke `/api`, dan mode biasa tidak berubah.
 
 ### T2. Warna dan komponen
-Ganti token oranye di `src/index.css` menjadi palet `DESAIN.md`. Rapikan tombol, kartu, lencana, tab, progres, skeleton, keadaan kosong, dan keadaan gagal.
+Token warna dikerjakan di sesi 1. Sisanya untuk sesi berikut. Ganti token oranye di `src/index.css` menjadi palet `DESAIN.md`. Rapikan tombol, kartu, lencana, tab, progres, skeleton, keadaan kosong, dan keadaan gagal.
 - Buat halaman pajangan komponen yang hanya ada di mode contoh.
 - **Lulus bila:** tidak ada oranye tersisa sebagai warna utama, dan kontras teks minimal 4,5:1.
 

@@ -36,7 +36,7 @@ Tanya hanya kalau jawabannya mengubah hasil dan tidak bisa Anda riset sendiri. K
 bun install --frozen-lockfile
 bun run lint        # pemeriksaan tipe, harus tanpa galat
 bun run build       # harus berhasil
-bunx vite           # membuka tampilan
+bun run demo        # membuka tampilan dengan data contoh, tersedia setelah sesi 1
 ```
 
 ## Selesai satu tugas
@@ -45,3 +45,6 @@ bunx vite           # membuka tampilan
 3. Perbarui `docs/STATUS.md` di pull request yang sama. Tanpa ini tugas belum selesai, karena akun AI yang lain hanya tahu dari berkas itu.
 4. Laporkan: apa yang bisa dilihat, cara membukanya, yang belum beres, dan tugas berikutnya.
 5. Berhenti. Lanjut ke tugas berikutnya hanya bila pemilik menulis "lanjutkan".
+
+## Kuota terbatas
+Pemilik memakai beberapa akun ChatGPT bergantian. Commit dan push setiap potongan yang lulus lint, supaya akun lain bisa meneruskan. Bila pemilik menulis "simpan dan berhenti", jangan menambah fitur: push yang ada, perbarui `STATUS.md`, lalu lapor.
