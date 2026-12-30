@@ -4,14 +4,14 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
 - **Tahap sekarang:** R2 selesai, R3 berjalan
 - **Cabang:** `riset-s6`
-- **Baris katalog:** 170 dari 215
+- **Baris katalog:** 180 dari 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
 | R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
 | R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
-| R3 | Dikerjakan | Codex | 2026-12-30 | E1 10, E2 8, E3 7 |
+| R3 | Dikerjakan | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10 |
 | R4a | Belum | | | |
 | R4b | Belum | | | |
 | R4c | Belum | | | |
@@ -156,3 +156,9 @@ Alur GitHub Actions proyek sudah memeriksa PR dan membangun demo Pages. Pakai ke
 Mulai dengan catatan galat tanpa identitas dan pemeriksaan respons sederhana. Tunda dasbor lengkap bila tidak ada orang yang menindaklanjuti peringatan. Belum diuji apakah pemantauan tetap bekerja ketika host utama gagal.
 
 [E3a](https://api.github.com/search/repositories?q=uptime+monitoring+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E3b](https://api.github.com/search/repositories?q=error+tracking+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [E3c](https://api.github.com/search/repositories?q=prometheus+OR+grafana+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)
+
+### F1 · 10/10
+
+Rp0 dan larangan mengirim materi internal ke AI luar tetap berlaku. Tanpa paket, cari judul materi dan tampilkan tautan sumber. Tunda jawaban generatif sampai tersedia pemrosesan lokal yang terverifikasi, batas panjang jawaban dan uji dengan pertanyaan rekaan. Lisensi model, kebutuhan mesin dan koneksi keluar belum diuji.
+
+[F1a](https://api.github.com/search/repositories?q=local+rag+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1b](https://api.github.com/search/repositories?q=rag+evaluation+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1c](https://api.github.com/search/repositories?q=ollama+OR+llama.cpp+OR+localai+in%3Aname+stars%3A%3E1000+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40) · [F1d](https://api.github.com/search/repositories?q=local+rag+citations+is%3Apublic+fork%3Afalse+archived%3Afalse+size%3A%3E0+-user%3Asaalwamohamad-rgb&per_page=40)

@@ -43,4 +43,4 @@ Ikuti struktur baris hasil R1. Untuk kebutuhan C1, cocokkan fungsi yang ditawark
 - [ ] Status dan katalog cocok. Tidak ada perubahan aplikasi. PR hanya mencakup S6.
 
 ## Catatan pengerja
-170/215. Kelas selesai sesuai kuota tanpa pemindahan — C1, C2, C3, D1, D2, D3, E1, E2, E3. Lihat [hasil dan batas per kelas](../riset/STATUS.md#s6--r2-dan-r3).
+180/215. Kelas selesai sesuai kuota tanpa pemindahan — C1, C2, C3, D1, D2, D3, E1, E2, E3, F1. Lihat [hasil dan batas per kelas](../riset/STATUS.md#s6--r2-dan-r3).
