@@ -77,3 +77,35 @@ Yang dinilai hanya rancangan CSS mandiri dengan ilustrasi buatan sendiri. Dua la
 - **Pembanding.** Poster memuat sekali tetapi tidak menunjukkan proses. Video berkontrol memberi kendali waktu tetapi tidak mengikuti guliran. V01 memberi jarak dengan aset lebih sedikit tetapi tidak memperlihatkan putaran penuh.
 - **Bukti.** [Demo rangkaian gambar](https://svg-scroll-draw.vercel.app/scroll-image-sequence-generator) · [Video Framer University tentang AirPods Pro](https://framer.university/lessons/image-sequence) · [Penjelasan Code Logs](https://code-logs.github.io/scroll-sequence-animation) · [MDN drawImage](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage). API tersedia luas sejak Juli 2015. Tampilkan poster dan teks tanpa kanvas. Jangan muat deretan otomatis di HP.
 - **Nilai 9 / 18 / 0 / 4 / 6 / 4**. Demo mengganti bingkai pada kanvas, berguna untuk menunjukkan perubahan bentuk. Pemrosesan dan penyimpanan banyak bingkai terlalu berat untuk manfaat sampul. Nilai kembali hanya bila ada proses nyata yang perlu dilihat dan total sesuai batas 1,5 MB setelah diminta.
+
+## V06
+
+**Peta kedalaman · 39/100 · tidak** (tinggi). Pada sampul S12, shader menggeser piksel foto sesuai nilai terang dan gelap pada peta jarak. Jika batas objek meleset, pinggirnya ikut tertarik.
+
+- **Pembanding.** V01 menjaga tepi tetapi perlu potongan terpisah. V02 memakai CSS namun hanya memiringkan bidang. Foto diam paling mudah diganti tetapi sudutnya tetap.
+- **Bukti.** [Demo Codrops](https://tympanus.net/Tutorials/Fake3DEffect/) · [Panduan shader](https://tympanus.net/codrops/2019/02/20/how-to-create-a-fake-3d-image-effect-with-webgl/) · [Video prinsip peta jarak di After Effects](https://www.premiumbeat.com/blog/2d-to-3d-in-after-effects/) · [MDN WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API). WebGL didukung peramban modern bila perangkat grafis mendukung. Pakai foto asli saat konteks gagal atau gerak mati.
+- **Nilai 6 / 18 / 0 / 4 / 7 / 4**. Contoh Codrops memakai peta untuk tiap foto dan pemrosesan per piksel. Hasil dekoratif tidak membantu memilih modul. Pertimbangkan lagi hanya jika jarak objek menjelaskan tujuan materi dan dua aset lolos pengukuran.
+
+## V07
+
+**SDF raymarching · 34/100 · tidak** (tinggi). Untuk latar perayaan S15, rumus jarak bertanda memberi perkiraan langkah sinar ke permukaan. Shader mengulanginya per piksel hingga bentuk terlihat. Tidak ada informasi level tambahan.
+
+- **Pembanding.** SVG datar mudah diganti tetapi tidak bervolume. Gradien lebih ringan disiapkan tetapi tanpa bentuk. V10 memberi sudut bebas namun butuh model.
+- **Bukti.** [Demo bola, rumus dan video pembuka Jamie Wong](https://jamie-wong.com/2016/07/15/ray-marching-signed-distance-functions/) · [MDN WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API). Demo bola berada setelah perhitungan sinar. Video pengantar menunjukkan karya grafis, bukan panduan SDF yang terverifikasi. WebGL bergantung pada perangkat. Cadangan berupa lencana dan teks.
+- **Nilai 3 / 18 / 0 / 3 / 6 / 4**. Contoh perlu iterasi sebelum warna bola terlihat. Sulit dirawat dan dipakai ulang untuk lencana lain. Tinjau hanya jika bentuk matematis itu sendiri perlu dipelajari dan ada tugas yang mengizinkannya.
+
+## V08
+
+**Tekstur dengan filter SVG · 54/100 · tidak** (sedang). Buat kesan cetakan pada bingkai lencana S15. `feDisplacementMap` mengubah posisi piksel memakai kanal warna peta. Jauhkan filter dari angka dan nama.
+
+- **Pembanding.** Garis tepi datar jelas tetapi polos. Pola SVG berulang teratur tetapi kurang alami. Tekstur bitmap lebih mudah diprediksi tetapi perlu aset.
+- **Bukti.** [Demo dan dokumen MDN, bagian Example](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap) · [Panduan Codrops dan video pembanding di Photoshop](https://tympanus.net/codrops/2019/02/12/svg-filter-effects-conforming-text-to-surface-texture-with-fedisplacementmap/). Dukungan luas sejak Juli 2015. Tanpa filter tampilkan kontur biasa.
+- **Nilai 9 / 15 / 3 / 10 / 9 / 8**. Contoh MDN membentuk peta dengan turbulensi tanpa file tekstur. Filter bisa dipakai ulang tetapi menambah kerja gambar dan mengaburkan tepi kecil. Naikkan hanya bila jenis lencana lebih mudah dibedakan pada ukuran sebenarnya.
+
+## V09
+
+**Tata letak isometrik · 53/100 · tidak** (sedang). Miringkan kisi dekoratif dengan `rotateX` dan `rotateZ` untuk menggambarkan dua kelompok belajar di sampul Home S11. Nama kategori dan tautan tetap mendatar.
+
+- **Pembanding.** Dua judul datar hemat ruang namun tanpa kedalaman. V02 memberi sudut individual tetapi garis kurang seragam. Ilustrasi tetap stabil tetapi sulit diubah per kategori.
+- **Bukti.** [Demo dan konstruksi lapisan CSS 3D Lab](https://css3dlab.edgarasneverdauskas.com/models/layers/) · [Video prinsip isometrik School of Motion](https://schoolofmotion.com/blog/secret-to-isometric-mograph-in-after-effects) · [MDN rotateX](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/transform-function/rotateX) · [MDN transform](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform). Transformasi luas sejak 2015. Pratinjau demo memerlukan JavaScript, hanya keterangan dan CSS yang dibaca. Kembali ke kisi datar di layar sempit.
+- **Nilai 9 / 17 / 6 / 8 / 7 / 6**. Dua rotasi membentuk sudut berulang tanpa gambar tambahan. Posisi miring menyulitkan penyesuaian lebar dan memberi kesan hubungan yang tidak ada. Uji lagi bila pembaca lebih cepat mengenali kategori.
