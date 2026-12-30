@@ -2,8 +2,8 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R2 selesai, R3 selesai
-- **Cabang:** `riset-s6`
+- **Tahap sekarang:** R4a dimulai
+- **Cabang:** `riset-s7`
 - **Baris katalog:** 215 dari 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
@@ -12,7 +12,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R1 | Selesai | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12, B4 15/15; PR #6 digabung |
 | R2 | Selesai | Codex | 2026-12-30 | C1 10, C2 11, C3 9, D1 9, D2 11, D3 6 |
 | R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
-| R4a | Belum | | | |
+| R4a | Dikerjakan | Codex | 2026-12-30 | D3 tanpa calon, enam cadangan tidak dinaikkan |
 | R4b | Belum | | | |
 | R4c | Belum | | | |
 | R5 | Belum | | | |
@@ -28,7 +28,7 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-S5 digabung (#6). S7 menunggu S6 diperiksa dan digabung oleh Dot.
+S5 dan S6 digabung (#6, #7). S7 hanya membaca sumber publik. Gunakan baris berstatus `calon` dan bedakan rilis dari push.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.

@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S6 di `riset-s6`** dari `2d1f9c1` setelah #6 digabung. [Katalog](riset/katalog.csv) 215/215 repo unik. R2 selesai, R3 selesai. [Bukti per kelas](riset/STATUS.md#s6-r2-dan-r3). [S7](sesi/A-tampilan.md#s7) menunggu S6 diperiksa dan digabung oleh Dot. Uji akun baru belum dilakukan.
+- **S7 di `riset-s7`** dari `17dc4f3` setelah #7 digabung. R4a mulai dari B1, B2, B4 dan C1. D3 tanpa calon. [Katalog](riset/katalog.csv) 215/215 repo unik. R2 selesai, R3 selesai. [Bukti per kelas](riset/STATUS.md#s6-r2-dan-r3). Uji akun baru belum dilakukan.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
@@ -17,8 +17,9 @@
 | T4 (S3) | Kerangka menu | Selesai | Codex | #4 |
 | S4 | Pratinjau GitHub Pages | Selesai | Codex | #5 |
 | S5 | [Katalog A dan B](tugas/S5-riset.md) | Selesai | Codex / Dot | #6 |
-| S6 | [Katalog C sampai F](tugas/S6-riset.md) | Menunggu diperiksa | Codex | [PR S6](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3Ariset-s6) |
-| S7–S9 | Riset dan galeri sesuai antrean | Belum | | |
+| S6 | [Katalog C sampai F](tugas/S6-riset.md) | Selesai | Codex / Dot | #7 |
+| S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Dikerjakan | Codex | `riset-s7` |
+| S8–S9 | Riset dan galeri sesuai antrean | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |
