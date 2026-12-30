@@ -1,8 +1,8 @@
-# T4 — Pindah halaman, cari menu dan kembali tanpa kehilangan posisi
+# S3 · T4 — Pindah halaman, cari menu dan kembali tanpa kehilangan posisi
 
-- **Status:** siap setelah T3
+- **Status:** siap setelah S2 (T2) digabung
 - **Ukuran:** besar, pecah menjadi empat bagian di bawah, satu PR
-- **Bergantung pada:** T2 untuk komponen dan T3 untuk kotak notifikasi
+- **Bergantung pada:** S2 (T2). Pakai ringkasan Home yang sudah ada untuk notifikasi. T3 baru di S10.
 - **Cabang:** `t4-navigasi`
 
 ## Hasil
@@ -12,8 +12,8 @@ Buka Explore Learning, salin alamatnya, muat ulang dan tetap berada di Explore. 
 - `docs/DESAIN.md` bagian Token, Kerangka menu, Notifikasi dan Tulisan di layar.
 - `src/components/layout/AppShell.tsx` bagian `AppRoute`, kedua daftar menu, `navItems`, `handleNavClick` dan `renderSidebarContent`.
 - `src/App.tsx` bagian `resolveAllowedWorkspaceState`, `fetchBackendProfile`, `handleRouteChange`, `handleWorkspaceChange` dan `renderContent`.
-- `src/shared/types.ts` bagian `EMPLOYEE_WORKSPACE_ROUTES`, `ADMIN_WORKSPACE_ROUTES`, `SYSTEM_ADMIN_ONLY_ROUTES` dan `EmployeeNotificationsData`.
-- `src/components/views/EmployeeViews.tsx` bagian `NotificationsView`, khususnya `loadNotifications`.
+- `src/shared/types.ts` bagian `EMPLOYEE_WORKSPACE_ROUTES`, `ADMIN_WORKSPACE_ROUTES`, `SYSTEM_ADMIN_ONLY_ROUTES` dan `EmployeeHomeDashboardData`.
+- `src/components/views/EmployeeViews.tsx` bagian `EmployeeHomeView`, khususnya pembacaan `/api/employee/home-dashboard`.
 
 ## Ubah
 | Berkas | Perubahan |
@@ -21,7 +21,7 @@ Buka Explore Learning, salin alamatnya, muat ulang dan tetap berada di Explore. 
 | `src/App.tsx` | Selaraskan alamat, riwayat, halaman aktif, pemilih peran dan detail yang sedang dibuka. |
 | `src/components/layout/AppShell.tsx` | Rapikan sidebar, bilah atas, profil dan menu bawah. Gunakan lagi daftar menu yang sudah disaring. |
 | `src/components/layout/` | Buat bagian pencarian dan panel notifikasi terpisah bila perlu. |
-| `src/components/views/EmployeeViews.tsx` | Hanya bila perlu memisahkan pembacaan kotak masuk agar bisa dipakai ulang tanpa menyalin seluruh halaman. |
+| `src/components/views/EmployeeViews.tsx` | Hanya bila perlu memisahkan pembacaan ringkasan Home agar bisa dipakai ulang tanpa menyalin seluruh halaman. |
 | `docs/STATUS.md` dan kartu ini | Catat hasil per bagian, cara menguji, keterbatasan dan titik persetujuan pemilik. |
 
 ## Langkah
@@ -43,8 +43,8 @@ Commit dan push tiap bagian yang lulus bersama bagian Sekarang di status.
 2. Panah memilih hasil, Enter membuka lewat `handleNavClick` dan Esc menutup serta mengembalikan fokus. Tampilkan “Menu tidak ditemukan” dan aksi “Hapus pencarian” untuk hasil kosong. Hindari membuka dua dialog sekaligus.
 
 ### 4. Panel notifikasi
-1. Gunakan dialog geser berjudul “Notifikasi”. Ambil `/api/employee/notifications` melalui `authFetch`. Baca `notifications.items` dan `notifications.unreadCount` sebagaimana di T3. Pakai waktu relatif dari `createdAt` dan penanda belum dibaca selain warna.
-2. Sediakan tab “Semua” dan “Belum dibaca”, aksi “Lihat semua” menuju `#/notifications`, kerangka memuat, “Belum ada notifikasi” dan “Coba lagi” saat gagal. Tutup lewat Esc, kembalikan fokus ke lonceng. Uji respons kosong dan gagal secara lokal tanpa mengubah data bawaan.
+1. Gunakan dialog geser berjudul “Notifikasi”. Gunakan `authFetch` untuk GET `/api/employee/home-dashboard`. Baca `dashboard.notifications.items` dan `dashboard.notifications.unreadCount` dari jawaban yang sama dengan Home. Di `src/demo/index.ts`, `demoFetch` sudah memberikan satu notifikasi “Contoh Modul Baru” yang belum dibaca. Jangan bergantung pada `/api/employee/notifications` yang masih 501. Pakai waktu relatif dari `createdAt` dan penanda belum dibaca selain warna.
+2. Sediakan tab “Semua” dan “Belum dibaca”, aksi “Buka modul” untuk item dengan `relatedModuleId` lewat jalur pembukaan modul yang ada, kerangka memuat, “Belum ada notifikasi” dan “Coba lagi” saat gagal. Tutup lewat Esc, kembalikan fokus ke lonceng. Uji respons kosong dan gagal secara lokal tanpa mengubah data bawaan.
 
 ## Tiru contoh ini
 `src/components/layout/AppShell.tsx` → `AppShell` sudah menyaring `navItems` dan menutup menu lewat `handleNavClick`. `src/App.tsx` → `resolveAllowedWorkspaceState` sudah memeriksa izin. Gunakan `Dialog` dan `DialogContent` dari `src/components/ui/dialog.tsx` untuk fokus dan Esc.
@@ -61,7 +61,7 @@ Commit dan push tiap bagian yang lulus bersama bagian Sekarang di status.
 - [ ] Kedua pintasan, hasil kosong, Esc, fokus dan empat keadaan panel bekerja. Jumlah belum dibaca sesuai data. Tidak ada galat konsol baru.
 - [ ] `bun run lint` dan `bun run build` berhasil.
 - [ ] Rapi pada lebar 390, 768, dan 1.440 px. Tidak ada isi tertutup atau geser horizontal.
-- [ ] Perbarui status dan lampirkan bukti di PR. Berhenti dan minta pemilik memeriksa arah tampilan sebelum T5.
+- [ ] Perbarui status dan lampirkan bukti di PR. Bila alat tersedia, tampilkan tiga tangkapan layar (390, 768 dan 1.440 px) di laporan tanpa menyimpannya di repo. Berhenti dan minta persetujuan tampilan sebelum S4 (pratinjau).
 
 ## Catatan pengerja
 Belum dimulai. Isi hasil per bagian, rute yang diuji dan alasan setiap perbedaan.

@@ -18,7 +18,7 @@
 - Baca [AGENTS.md](../AGENTS.md), **Sekarang** di [STATUS.md](STATUS.md) dan status di cabang yang lebih baru. PR sudah digabung → mulai dari `main`. Pekerjaan terputus → lanjutkan cabang dan langkah terakhir yang belum lulus. PR aktif menunggu pemeriksaan → jangan membuka PR kembar. Bila PR ditutup tanpa digabung, cek alasannya sebelum meneruskan.
 - Buka satu kartu yang ditunjuk status, [keputusan](KEPUTUSAN.md) dan berkas yang diminta kartu. Jika belum ada kartu, lihat bagian tugas terkait di [rencana](RENCANA.md). Jangan menebak urutan dari nomor berkas atau riwayat percakapan.
 - Pastikan akses tulis. Sebutkan tugas, hasil dan berkas dalam tiga baris. Gunakan nama cabang di kartu jika mulai baru. Tulis pengerja dan cabangnya di papan. Sampai T4 selesai, satu pengerja pada satu waktu.
-- Acuan saat panduan dibuat ialah `main` sesudah PR #1. Pekerjaan berikutnya ada di [T2](tugas/T2-komponen.md), [T3](tugas/T3-isi-contoh.md), [T4](tugas/T4-navigasi.md). Bila posisi berubah, ikuti status terbaru.
+- Acuan saat panduan dibuat ialah `main` sesudah PR #1. Urutan sesi mengikuti [antrean](ANTREAN.md) yang ditambahkan sesudah PR itu. Baca aturan umum dan bagian sesi aktif. Tiga kartu pertama ialah [S2 · sisa T2](tugas/T2-komponen.md), [S3 · T4](tugas/T4-navigasi.md) dan [S4 · pratinjau](tugas/S4-pratinjau.md). T3 baru di S10. Jika PR sesi sebelumnya belum digabung, laporkan dan jangan mulai sesi baru.
 
 ### Komputer dan Codex cloud
 
@@ -117,7 +117,7 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 - [ ] Jalankan lint dan build di atas. Ikuti [pemeriksaan tampilan](../.agents/skills/periksa-tampilan/SKILL.md) untuk perubahan layar. Periksa 390, 768 dan 1.440 px, tanpa geser horizontal, teks terpotong atau galat konsol.
 - [ ] Coba memuat, berisi, kosong dengan ajakan dan gagal dengan “Coba lagi”. Periksa keyboard, fokus, Esc, gambar gagal dan area sentuh minimal 44 px.
 - [ ] Perbarui papan, catatan kartu serta panduan yang berubah. Pastikan tersedia tiga kartu berikutnya sesuai [standar serah terima](SERAH-TERIMA.md). Tulis **BELUM DITULIS** bila ada yang tertunda.
-- [ ] Satu kartu, satu cabang, satu PR ke `main`. Cantumkan cara mencoba, perintah, bukti hasil dan yang belum diuji. Berhenti setelah membuka PR. T4 memerlukan persetujuan tampilan sebelum T5.
+- [ ] Satu sesi, satu kartu, satu cabang, satu PR ke `main`. Cantumkan cara mencoba, perintah, bukti hasil dan yang belum diuji. Berhenti setelah membuka PR. Minta persetujuan tampilan sesudah T4 sebelum lanjut ke S4.
 
 ## Galat yang pernah muncul
 

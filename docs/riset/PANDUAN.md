@@ -21,7 +21,7 @@ Satu pesan "lanjutkan riset" berarti satu tahap. Simpan dan push di akhir tiap t
 
 | Tahap | Kerjakan | Lulus bila |
 |---|---|---|
-| R0 | Baca panduan, ajukan pertanyaan di bawah, buat cabang `riset-repo` | Jawaban dicatat di `STATUS.md` |
+| R0 | Baca panduan, ajukan pertanyaan di bawah, buat cabang riset (nama cabang per sesi ada di `docs/ANTREAN.md`) | Jawaban dicatat di `STATUS.md` |
 | R1 | Katalog kelas A dan B | 89 baris |
 | R2 | Katalog kelas C dan D | tambah 56, menjadi 145 |
 | R3 | Katalog kelas E dan F | tambah 70, menjadi 215. Kelas yang calonnya kurang dari 3 dicari lagi, sampai paling banyak 300 |

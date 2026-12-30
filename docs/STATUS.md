@@ -2,19 +2,22 @@
 
 ## Sekarang
 - **Terakhir selesai** — PR [#1](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/1) sudah digabung ke `main` (`9f4f9b5`). T0, T1 dan token warna T2 selesai. Tahap A, hanya tampilan dengan data contoh.
-- **Serah terima** — Codex di `serah-terima`. Sudah ditulis — [T2 · Komponen](tugas/T2-komponen.md) · [T3 · Isi contoh](tugas/T3-isi-contoh.md) · [T4 · Navigasi](tugas/T4-navigasi.md) · [Panduan](PANDUAN-CODER.md).
-- **Kartu berikutnya** — Setelah serah terima masuk ke `main`, ambil [T2 · Komponen](tugas/T2-komponen.md) di `t2-komponen`. Sisa T2 mencakup huruf, komponen dan pajangan khusus demo. Lanjut berurutan ke T3 (perlu web), lalu T4. Satu kartu per PR.
+- **Serah terima** — Codex di `serah-terima`. [Panduan](PANDUAN-CODER.md) dan tiga kartu siap. Urutan mengikuti [antrean](ANTREAN.md) di `main` (`10c0b79`).
+- **Kartu berikutnya** — Setelah serah terima masuk ke `main`, ambil [S2 · T2 Komponen](tugas/T2-komponen.md) di `t2-komponen`. Sisa T2 mencakup huruf, komponen dan pajangan khusus demo. Sesudahnya [S3 · T4 Navigasi](tugas/T4-navigasi.md) → persetujuan tampilan → [S4 · Pratinjau](tugas/S4-pratinjau.md). T3 baru di S10. Satu kartu per PR.
 - **Jika berganti akun** — Cek PR dan status di cabang yang belum digabung. Teruskan dari langkah terakhir yang sudah di-push jika pekerjaan terputus. Jika tinggal diperiksa, tunggu penggabungan. Jangan mengulang sesi 1 atau bekerja paralel sebelum T4 selesai.
 - **Masih bermasalah** — Detail modul dan materi, diskusi, kotak notifikasi dan data admin masih membalas 501 di demo. FAQ dan tautan luar belum ada. Bookmark hilang saat muat ulang. Navigasi demo biasa kembali ke Home saat dimuat ulang.
-- **Pemeriksaan terakhir** — Panduan dan tiga kartu siap. Berikutnya uji pembacaan dari percakapan baru sebelum PR.
+- **Pemeriksaan terakhir** — Uji percakapan baru mengenali T2. Urutan setelahnya diselaraskan dengan perubahan di main.
+
 ## Papan tugas
 | Tugas | Isi | Status | Pengerja | Pull request |
 |---|---|---|---|---|
 | T0 | Menjalankan proyek dan mencatat kondisi awal | Selesai | Codex | #1 |
 | T1 | Mode contoh tanpa login | Selesai | Codex | #1 |
 | T2 | Token selesai, huruf dan komponen menunggu giliran | Belum | | #1 (token) |
-| T3 | Isi contoh dan thumbnail | Belum | | |
-| T4 | Kerangka menu | Belum | | |
+| T4 (S3) | Kerangka menu | Belum | | |
+| S4 | Pratinjau GitHub Pages | Belum | | |
+| S5–S9 | Riset dan galeri sesuai antrean | Belum | | |
+| T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |
 | T7 | Ruang belajar | Belum | | |
@@ -33,7 +36,8 @@ Home, Explore Learning (6 modul) dan Knowledge Hub (7 materi) sudah terisi. Coco
 
 ## Catatan serah terima
 - 30 Des 2026 | Codex | Linux cloud, Bun 1.5.0, Node v24.24.0. Instalasi di atas berhasil (405 paket). Lint dan build lulus, peringatan bundel 784,95 kB. Chromium di 127.0.0.1 membuka Home pada 390, 768 dan 1.440 px tanpa login, permintaan /api atau luapan horizontal. Tidak ada perubahan aplikasi.
-- uji akun baru belum dilakukan
+- Uji percakapan baru tanpa riwayat, baca saja — lulus untuk prompt “Melanjutkan dari akun ChatGPT lain”. S2, cabang, berkas, delapan unsur, empat keadaan, ukuran dan pemeriksaan disebut tanpa pertanyaan teknis. Akses GitHub akun Salwa sendiri belum diuji.
+- Build demo lokal dengan basis `/lead-lms/` berhasil. Gambar utama Home tampil pada tiga lebar. S4 belum dikerjakan dan situs belum diterbitkan oleh sesi ini.
 
 ## Riwayat
 - 30 Des 2026 | Codex | L0 Linux, Bun 1.5.0 sementara di cloud. `bun install --frozen-lockfile --ignore-scripts` (405 paket), `bun run lint` dan `bun run build` berhasil. Peringatan bundel >500 kB. | Demo belum diuji | L1

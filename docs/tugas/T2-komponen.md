@@ -1,4 +1,4 @@
-# T2 — Coba komponen dasar di mode contoh
+# S2 · T2 — Coba komponen dasar di mode contoh
 
 - **Status:** siap dikerjakan setelah serah terima digabung
 - **Ukuran:** sedang
@@ -48,7 +48,7 @@ Pilih **Mode contoh → Komponen** untuk mencoba tombol, kartu, lencana, tab, pr
 - [ ] Tab, panah, Enter dan Esc berfungsi, fokus terlihat, konsol tanpa galat baru. Tiga halaman awal tetap bisa dibuka.
 - [ ] `bun run lint` dan `bun run build` berhasil.
 - [ ] Rapi pada lebar 390, 768, dan 1.440 px tanpa teks terpotong atau geser horizontal.
-- [ ] Catat bukti di PR dan `docs/STATUS.md`, tunjuk T3 dan berhenti setelah membuka PR.
+- [ ] Catat bukti di PR dan `docs/STATUS.md`, tunjuk S3 (T4) sesuai [antrean](../ANTREAN.md) dan berhenti setelah membuka PR.
 
 ## Catatan pengerja
 Belum dimulai untuk sisa T2. Isi dengan hasil, selisih dari kartu dan alasannya.
