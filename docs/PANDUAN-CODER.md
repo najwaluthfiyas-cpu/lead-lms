@@ -1,0 +1,138 @@
+# Panduan meneruskan LEAD LMS
+
+## Untuk Salwa
+
+1. Buka undangan GitHub dengan akun yang diundang. Klik **Accept invitation**, lalu buka [LEAD LMS](https://github.com/najwaluthfiyas-cpu/lead-lms). Pastikan daftar berkas terlihat.
+2. Buka Codex memakai akunmu. Hubungkan GitHub, pilih **najwaluthfiyas-cpu/lead-lms** dan izinkan akses ke proyek ini. Kalau namanya belum muncul, cek akun yang dipilih. Minta pemilik memeriksa izin proyek jika masih tidak terlihat.
+3. Buka [daftar pekerjaan yang menunggu](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls). Bila ada pekerjaan yang tinggal disetujui, cek hasilnya dulu lewat langkah 5–6. Bila pengerjaan terputus, biarkan Codex melanjutkan dari simpanan terakhir.
+4. Mulai percakapan baru. Di [PROMPT.md](../PROMPT.md), salin **hanya isi kotak “Melanjutkan dari akun ChatGPT lain”**. Tempel dan kirim. AI akan menjelaskan hasil yang akan terlihat dalam tiga baris. Cocokkan dengan bagian **Sekarang** di [STATUS.md](STATUS.md).
+5. Buka tautan hasil dari AI. Baca cara mencoba dan lihat bukti pemeriksaannya. Di komputer, minta AI membuka contoh. Bila bekerja lewat browser, minta tangkapan layar untuk ponsel, tablet dan komputer. Untuk perubahan tulisan, klik **Files changed** dan baca berkas yang berubah.
+6. Kalau belum sesuai, sebutkan bagian dan hasil yang diinginkan di percakapan yang sama. Bila sudah sesuai dan kamu berwenang menyetujui, klik **Merge pull request** lalu **Confirm merge**. Jika tombol terkunci, sampaikan pesan yang terlihat ke pemilik. Tunggu tanda **Merged** sebelum mulai kartu selanjutnya.
+7. Jika harus berganti akun di tengah jalan, kirim **simpan dan berhenti**. Akun penerus mengulangi langkah 3–4. Tidak perlu mengirim percakapan lama atau kata sandi.
+
+## Menyiapkan
+
+### Tentukan posisi kerja sebelum menyentuh kode
+
+- Ambil `main` terbaru dan daftar cabang. Cek status penggabungan di GitHub. Cabang lama yang masih terlihat bisa saja sudah digabung.
+- Baca [AGENTS.md](../AGENTS.md), **Sekarang** di [STATUS.md](STATUS.md) dan status di cabang yang lebih baru. PR sudah digabung → mulai dari `main`. Pekerjaan terputus → lanjutkan cabang dan langkah terakhir yang belum lulus. PR aktif menunggu pemeriksaan → jangan membuka PR kembar. Bila PR ditutup tanpa digabung, cek alasannya sebelum meneruskan.
+- Buka satu kartu yang ditunjuk status, [keputusan](KEPUTUSAN.md) dan berkas yang diminta kartu. Jika belum ada kartu, lihat bagian tugas terkait di [rencana](RENCANA.md). Jangan menebak urutan dari nomor berkas atau riwayat percakapan.
+- Pastikan akses tulis. Sebutkan tugas, hasil dan berkas dalam tiga baris. Gunakan nama cabang di kartu jika mulai baru. Tulis pengerja dan cabangnya di papan. Sampai T4 selesai, satu pengerja pada satu waktu.
+- Acuan saat panduan dibuat ialah `main` sesudah PR #1. Pekerjaan berikutnya ada di [T2](tugas/T2-komponen.md), [T3](tugas/T3-isi-contoh.md), [T4](tugas/T4-navigasi.md). Bila posisi berubah, ikuti status terbaru.
+
+### Komputer dan Codex cloud
+
+Jalankan dari folder berisi `package.json` dan `bun.lock`. Perintah berikut dicoba di Linux cloud dengan Node v24.24.0 dan Bun 1.5.0. **Windows, macOS dan komputer Salwa belum dicoba.** Gunakan versi yang tersedia jika cocok. Jangan memasang perangkat lunak baru di komputer pemilik tanpa izin.
+
+| Urutan | Perintah | Tanda berhasil di cloud |
+|---|---|---|
+| 1 | `node --version` dan `bun --version`, jalankan satu per satu | Masing-masing mencetak versinya. |
+| 2 | `bun install --frozen-lockfile --ignore-scripts` | Saat uji pertama terpasang 405 paket. Instalasi ulang bisa berbeda. Berkas pengunci tidak berubah. |
+| 3 | `bun run lint` | Menjalankan `tsc --noEmit`, selesai tanpa galat tipe. |
+| 4 | `bun run build` | Vite mencetak “built” dan menghasilkan `dist/index.html`. |
+| 5 | `bun run demo` | Vite menampilkan “demo” dan alamat Local. Biarkan proses berjalan. |
+
+**Di komputer** buka alamat Local yang tercetak, lalu hentikan dengan Ctrl+C setelah selesai. Instal ulang jika dependensi terkunci berubah. Jangan menjalankan server aplikasi untuk melihat demo.
+
+**Di cloud** gunakan langkah 1–2 saat penyiapan dan 3–5 di ruang kerja yang sama. Bila Bun belum ada, gunakan lingkungan yang menyediakannya. Sesi ini memakai salinan sementara dari cache cloud. Perintah penyiapan global di [alur kerja](ALUR-KERJA.md) **belum dicoba** di sesi ini. Buka alamat Local dari browser di lingkungan yang sama. Jika perlu, hentikan proses sebelumnya dan jalankan `bun run demo --host 127.0.0.1`. Cara ini sudah diuji di Chromium. Alamat lokal cloud tidak bisa dikirim sebagai pratinjau publik.
+
+**Hasil awal** tanpa `.env` atau login, Home menampilkan Nara, 100 XP dan pemilih “Mode contoh” Karyawan/Admin. Buka Explore Learning (6 modul), lalu Knowledge Hub (7 materi). Ketik “Grafik”, coba filter dan bookmark. Muat ulang menghapus bookmark. Ini patokan sebelum T3. Periksa jaringan untuk memastikan tidak ada permintaan ke `/api` atau layanan autentikasi. Font eksternal bisa dimuat terpisah.
+
+## Peta kode
+
+| Buka | Untuk apa |
+|---|---|
+| `index.html`, `src/main.tsx`, `src/index.css` | Permintaan font, pemasangan React dan token tampilan. |
+| `src/App.tsx` → `App` | Profil, mode contoh, ruang kerja, pilihan halaman dan detail. `renderContent` menentukan tampilan. |
+| `src/components/layout/AppShell.tsx` → `AppShell` | Daftar menu, sidebar, pilihan peran, profil dan menu ponsel. |
+| `src/components/views/EmployeeViews.tsx` | Cari `EmployeeHomeView`, `ExploreLearningView`, `MyLearningView` atau `NotificationsView`. Baca bagian yang perlu saja. |
+| `src/components/views/KnowledgeHubView.tsx` dan `src/components/views/LearningCommunityView.tsx` | Katalog materi, detail, bookmark dan diskusi. |
+| `src/components/ui/` dan `src/lib/utils.ts` | Komponen bersama dan `cn` untuk menggabungkan kelas. |
+| `src/lib/firebase.ts` → `authFetch` | Jalur data halaman. Mode demo mengimpor penjawab secara dinamis. Mode biasa memakai akun dan token. |
+| `src/demo/index.ts` → `demoFetch`, `src/demo/catalog.ts` → `catalogResponse` | Profil dan Home, lalu katalog, filter dan bookmark dalam memori. |
+| `src/shared/types.ts` dan [peta API](PETA-API.md) | Bentuk data dan petunjuk lokasi. Cocokkan lagi dengan pemanggil serta `server.ts` yang hanya dibaca. |
+
+Tahap A hanya front end. Jangan mengubah `server.ts`, `src/db/`, `src/middleware/` atau `drizzle/`. Pertahankan kontrak API, login, struktur folder, palet dan paket. Jangan sertakan rahasia, identitas karyawan atau data perusahaan asli. Gunakan profil rekaan bertanda “Contoh”.
+
+## Resep
+
+### 1. Menambah halaman
+
+Contoh nyata — `ExploreLearningView` di `src/components/views/EmployeeViews.tsx` dan `case 'explore'` di `src/App.tsx`.
+
+1. Periksa dulu apakah tampilan sudah ada. Pakai komponen di `src/components/views/` dan teruskan aksi melalui properti seperti `onOpenModule`.
+2. Untuk tujuan menu permanen, cocokkan `EmployeeRoute` atau `AdminRoute` dan daftar menu di `AppShell.tsx` dengan daftar izin di `src/shared/types.ts`. Jangan memperluas hak pengguna. Untuk pajangan khusus demo ikuti T2, tanpa rute umum.
+3. Sambungkan ke `handleRouteChange` dan `renderContent` di `App`. Uji halaman dari menu, keyboard, peran yang diizinkan dan empat keadaan tampilan.
+
+### 2. Menambah data contoh
+
+Contoh nyata — `moduleItem` di `src/demo/catalog.ts` membentuk `CatalogModuleItem`. Modul 1 sedang berjalan 50%, modul 3 sudah selesai.
+
+1. Tambah ID unik di daftar `modules`. Gunakan kategori yang tersedia serta nilai level, tier dan cara belajar dari `src/shared/types.ts`. Periksa kode modul setelah ID dua digit.
+2. Selaraskan ID, judul, XP dan progres yang muncul juga di `dashboard` pada `src/demo/index.ts`. Jangan memakai daftar lama di `src/data/demoData.ts` sebagai sumber untuk demo ini.
+3. Cari judul di Explore dan gabungkan filter. Pastikan hasil hilang untuk kombinasi yang tidak cocok dan kembali saat filter dibersihkan.
+
+### 3. Menambah jawaban API tiruan
+
+Contoh nyata — `loadModules` di dalam `ExploreLearningView` membaca `data.modules`. `catalogResponse` di `src/demo/catalog.ts` mengembalikan objek dengan properti `modules` untuk GET `/api/learning/modules`.
+
+1. Cari `authFetch` di halaman. Catat metode, alamat, parameter, nama properti yang dibaca dan jenis datanya. Cek juga deklarasi rute di `server.ts`.
+2. Di `demoFetch` cocokkan metode dan `url.pathname`. Untuk katalog lanjutkan pola `catalogResponse`. Parameter pencarian ada di `searchParams`. Kembalikan pembungkus yang sama dengan server. Untuk ID tidak dikenal, tiru balasan 404 pada bookmark.
+3. Pertahankan jalur 501 untuk alamat lain. Uji dari halaman, termasuk kondisi gagal. Perbarui [peta API](PETA-API.md). Contoh baris yang perlu dicek langsung ialah `loadReferenceData` di Knowledge Hub yang memanggil `/api/knowledge/topics` sebagai permintaan ketiga.
+
+### 4. Membuat komponen
+
+Contoh nyata — `Button` di `src/components/ui/button.tsx` menggabungkan `buttonVariants` dan `cn`. `EmptyState` di `src/components/ui/feedback.tsx` menerima ikon, judul, deskripsi dan aksi.
+
+1. Cek apakah varian yang ada cukup. Gunakan properti bertipe, `class-variance-authority` untuk varian dan ikon `lucide-react`. Pertahankan fokus keyboard dan perilaku nonaktif.
+2. Taruh komponen lintas halaman di `ui/`. Beri nama PascalCase, fungsi camelCase, tanpa `any` baru. Batasi berkas baru sekitar 300 baris. Uji dengan teks panjang dan tanpa aksi opsional.
+
+### 5. Memakai warna
+
+Contoh nyata — `Button` memakai `bg-primary` dan `hover:bg-accent`. `Progress` di `src/components/ui/progress.tsx` memakai `bg-brand-blue` untuk `tone="blue"`.
+
+1. Lihat `:root` dan `@theme inline` di `src/index.css`. Gunakan `bg-card`, `text-foreground`, `text-muted-foreground` dan `border-border`. Navy untuk aksi utama, biru untuk interaksi, merah hanya sebagai penekanan.
+2. Cek kontras teks minimal 4,5:1. Nyatakan status juga dengan teks atau ikon. Nama lama `orange` di `Progress` sudah memetakan ke `bg-primary`.
+
+### 6. Menambah tautan belajar
+
+Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.tsx`. `loadDetail` membaca `json.resource`. Tautan “Open Resource” memakai `detail.resourceUrl`. Detail demo masih 501 sebelum T3.
+
+1. Ikuti [aturan sumber](KONTEN-CONTOH.md). Buka halaman resmi HTTPS dan gambarnya, cek akses gratis dan judul. Catat hasil, tanggal serta sumber gambar di daftar sumber yang dibuat pada T3. Gunakan ringkasan sendiri.
+2. Bedakan penanda `hasResourceUrl` pada daftar dari `resourceUrl` yang benar-benar dibuka di detail. Sediakan jawaban detail sesuai resep 3. Uji sumber dari tombol, bukan hanya dengan menyalin alamatnya.
+3. Tautan luar memakai `target="_blank"` dan `rel="noopener noreferrer"`. Gambar punya `alt`, ukuran tetap, pemuatan malas dan cadangan. Video YouTube baru dimuat setelah klik dari `www.youtube-nocookie.com`.
+
+## Standar hasil
+
+| Benar, bisa dilihat di repo | Salah jika diterapkan |
+|---|---|
+| `loadResources` membaca `json.resources`, `loadDetail` membaca `json.resource`. | Mengembalikan array langsung atau menyamakan nama daftar dan detail. |
+| `Button` varian utama memakai `hover:bg-accent`. | Meniru warna mentah `hover:bg-[#2563eb]` yang masih ada di varian `blue`. |
+| `handleToggleBookmark` memanggil `authFetch` dengan POST atau DELETE. | Mengubah daftar demo langsung dari komponen sehingga mode biasa terlewati. |
+
+### Sebelum membuka pull request
+
+- [ ] Ikuti [gaya kode](GAYA-KODE.md), [desain](DESAIN.md) dan semua kotak lulus di kartu. Periksa perubahan agar hanya berkas terkait yang ikut.
+- [ ] Setiap bagian yang lulus lint, ubah **Sekarang** dalam commit yang sama, lalu push ke cabang tugas. Catat langkah terakhir, cabang, masalah dan tindakan berikutnya. Jangan push ke `main` atau memaksa push.
+- [ ] Jalankan lint dan build di atas. Ikuti [pemeriksaan tampilan](../.agents/skills/periksa-tampilan/SKILL.md) untuk perubahan layar. Periksa 390, 768 dan 1.440 px, tanpa geser horizontal, teks terpotong atau galat konsol.
+- [ ] Coba memuat, berisi, kosong dengan ajakan dan gagal dengan “Coba lagi”. Periksa keyboard, fokus, Esc, gambar gagal dan area sentuh minimal 44 px.
+- [ ] Perbarui papan, catatan kartu serta panduan yang berubah. Pastikan tersedia tiga kartu berikutnya sesuai [standar serah terima](SERAH-TERIMA.md). Tulis **BELUM DITULIS** bila ada yang tertunda.
+- [ ] Satu kartu, satu cabang, satu PR ke `main`. Cantumkan cara mencoba, perintah, bukti hasil dan yang belum diuji. Berhenti setelah membuka PR. T4 memerlukan persetujuan tampilan sebelum T5.
+
+## Galat yang pernah muncul
+
+| Pesan atau gejala | Penyebab dan tindakan |
+|---|---|
+| `npm install` gagal karena versi `esbuild` dan Vite 8 bentrok | Dicatat di [Fakta](FAKTA.md). Teks lengkap tidak tersimpan. Gunakan perintah instalasi Bun di atas dan pertahankan `bun.lock`. |
+| “Blocked 3 postinstalls” | Skrip pascainstalasi dibatasi. Lint, build dan demo tetap berhasil di cloud. Jangan mengizinkan skrip tambahan hanya untuk menghilangkan pesan. |
+| “Some chunks are larger than 500 kB after minification” | JavaScript utama 784,95 kB pada uji awal. Build berhasil. Catat peringatan, jangan mengganti batas untuk menyembunyikannya. |
+| `net::ERR_CONNECTION_REFUSED` saat membuka Local | Browser tidak menjangkau proses di alamat itu. Jalankan Vite dan browser di lingkungan yang sama dengan perintah host 127.0.0.1 di atas. Ikuti port yang tercetak. |
+| 501 “Data contoh untuk bagian ini belum dibuat” | `demoFetch` tidak menemukan jawaban. Catat metode dan alamat dari konsol. Tambah jawaban hanya jika termasuk kartu. |
+| 404 “Materi tidak ditemukan” | `catalogResponse` tidak menemukan ID bookmark. Cocokkan ID dari daftar dan alamat. Ini jalur galat yang tersedia di kode. |
+
+## Bila macet
+
+1. Simpan pesan persis, lokasi dan langkah pemicu. Periksa pemanggil, perbaiki penyebab yang jelas lalu ulangi pemeriksaan yang gagal. Setelah dua kegagalan dengan sebab sama, berhenti di bagian itu dan laporkan.
+2. Jika kartu berbeda dari kode, tandai selisih di Catatan pengerja. Lanjutkan bagian independen yang jelas. Jika perlu mengubah server, paket, akun, biaya atau izin, hentikan pekerjaan yang bergantung padanya. T3 tanpa web harus berhenti. Jangan mengarang sumber.
+3. Laporkan cabang, commit terakhir yang sudah di-push, hasil yang terlihat, perintah dan pesan galat, yang belum diuji serta satu langkah berikutnya. Tulis ide baru di bagian Usulan pada [keputusan](KEPUTUSAN.md).
+4. Saat menerima **simpan dan berhenti**, hentikan tambahan fitur. Push pekerjaan yang ada, perbarui status, sediakan satu kartu berikutnya lalu perbarui panduan sesuai waktu yang tersisa. Sebutkan bagian yang belum selesai secara jujur.
