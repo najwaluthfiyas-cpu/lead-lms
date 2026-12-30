@@ -1,8 +1,23 @@
 # Pilihan S7 untuk LEAD LMS
 
-**Mulai dari yang sudah tersedia.** Dialog, navigasi dan demo sudah bekerja. Nilai tertinggi untuk alat tambahan tetap menunggu gerbang dan M1. Riset per 30 Desember 2026 dengan anggaran Rp0 dan paling banyak 30 peserta. Tidak ada pemasangan, salinan kode, pengiriman materi atau uji kandidat.
+**Mulai dari yang sudah tersedia.** Dialog, navigasi dan demo sudah bekerja. Alat baru harus lolos pemeriksaan dan mendapat persetujuan pemilik di M1. Riset per 30 Desember 2026 dengan anggaran Rp0 dan paling banyak 30 peserta. Tidak ada pemasangan, salinan kode, pengiriman materi atau uji kandidat.
 
-[Bukti dan batas pemeriksaan](STATUS.md) · [Katalog](katalog.csv) · [Pertanyaan tiap kelas](TAKSONOMI.md) · [Bobot](PANDUAN.md#baca-dalam-r4a-dan-r4b) · [Gerbang](CARA-MEMILIH.md#3-gerbang) · [Paket LEAD](../../package.json)
+[Bukti dan batas pemeriksaan](STATUS.md#s7-r4a-dan-r4b) · [Katalog](katalog.csv) · [Pertanyaan tiap kelas](TAKSONOMI.md) · [Bobot](PANDUAN.md#baca-dalam-r4a-dan-r4b) · [Gerbang](CARA-MEMILIH.md#3-gerbang) · [Paket LEAD](../../package.json)
+
+## Cari berdasarkan kebutuhan
+
+Dari 215 repo, **42 calon** dibaca lebih jauh. Sebanyak **29 ditahan** untuk pemeriksaan lanjutan dan **13 gugur**. Belum ada yang mendapat izin pemasangan. D3 tidak punya calon.
+
+| Kebutuhan | Langsung ke catatan |
+|---|---|
+| Belajar | [A1 Modul](#a1--dari-penyusunan-modul-ke-peserta) · [A2 Aktivitas](#a2--aktivitas-dan-umpan-balik) · [A3 Pencarian](#a3--pencarian-komunitas-dan-pencapaian) |
+| Tampilan | [B1 Komponen](#b1--dialog-dan-tombol-yang-seragam) · [B2 Aksesibilitas](#b2--keyboard-kontras-dan-teks) · [B3 Laporan](#b3--ringkasan-laporan) · [B4 Gerak](#b4--kedalaman-tanpa-menghalangi-materi) |
+| Aplikasi | [C1 Formulir](#c1--formulir-dan-data-contoh) · [C2 Server](#c2--membatasi-permintaan) · [C3 Data](#c3--migrasi-dan-pemulihan) |
+| Perlindungan | [D1 Hak akses](#d1--hak-baca-dan-perubahan) · [D2 Paket](#d2--rahasia-dan-paket) · [D3 Privasi](#d3--data-pribadi-dan-audit) |
+| Operasi | [E1 Uji](#e1--menguji-alur-dan-aturan) · [E2 Rilis](#e2--pratinjau-dan-rilis) · [E3 Pemantauan](#e3--mengetahui-gangguan) |
+| AI | [F1 Jawaban](#f1--jawaban-dari-materi) · [F2 Skill](#f2--bantuan-untuk-pengerja) |
+| Skill a–d | [Rencana](#f2a--memecah-pekerjaan) · [Teks layar](#f2b--alur-dan-teks-layar) · [React](#f2c--perilaku-react) · [Browser](#f2d--uji-browser) |
+| Skill e–h | [Tinjauan](#f2e--meninjau-perubahan) · [Migrasi](#f2f--menilai-perubahan-postgresql) · [Rilis](#f2g--pemeriksaan-otomatis-dan-rilis) · [Dokumentasi](#f2h--serah-terima) |
 
 ## Membaca nilai
 
@@ -11,8 +26,8 @@ Pilihan utama dan cadangan di awal kelas adalah cara menjawab kebutuhan. Angka d
 - **K** kecocokan /30 dan **P** kemudahan pasang /15. Baca contoh dan README pada entri yang sama bersama [keputusan](../KEPUTUSAN.md). K penuh untuk tugas langsung, sebagian untuk satu sisi atau pola saja. P penuh bila sudah ada atau berdiri sendiri tanpa perubahan aplikasi. Dukungan di manifest tidak membuktikan integrasi.
 - **R** perawatan /20. Masing-masing 5 untuk push dan rilis dalam 180 hari, ≥2 akun pengguna di sepuluh kontributor pertama, serta contoh jawaban pemilik, anggota atau kolaborator kepada pelapor lain. Sampel 40 tiket terbuka terakhir diperbarui termasuk PR, PR disaring, cek komentar awal dua isu teramai. Balasan bisa lama. Klik push untuk status repo dan ≥2 untuk daftar kontributor. Semua repo publik dan tidak diarsipkan saat dicek.
 - **A** keamanan /15. Status celah berat terbuka dan perilaku nyata tidak diketahui di semua entri, jadi 0 dan belum lolos. Catatan akses di tiap entri menunjukkan risiko khusus. **D** dokumentasi dan uji /10, 5 untuk contoh konkret dan 5 untuk jejak berkas uji yang ditautkan. Keberadaan uji di pohon berkas tidak membuktikan cakupan atau kelulusan.
-- **B** beban /10. Nilai sebagian untuk tanpa tambahan di halaman, dependensi sedikit atau mudah dilepas sesuai contoh. Ukuran bundel terukur, biaya operasi, model, layanan dan kuota yang tidak disebut **tidak ditemukan**, masing-masing 0. Lisensi repo tidak menjamin layanan gratis. Tanda **?** berarti bukti tidak ditemukan dalam sampel, nilainya 0.
-- Tanggal memakai publikasi GitHub Latest, disertai entri teratas jika berbeda. Bila kosong, lihat tanggal paket npm jika tersedia. README, lisensi dan contoh mengacu ke revisi yang dibuka. Tautan masalah dan metadata dapat berubah. Tidak membaca semua isu, isi tes atau seluruh kode. Rilis repo gabungan belum tentu rilis komponennya.
+- **B** beban /10. Nilai sebagian untuk tanpa tambahan di halaman, dependensi sedikit atau mudah dilepas sesuai contoh. Ukuran bundel terukur, biaya operasi, model, layanan dan kuota yang tidak disebut **tidak ditemukan**, masing-masing 0. Lisensi repo tidak menjamin layanan gratis. Nomor isu adalah laporan yang belum direproduksi. Tanda **?** berarti bukti tidak ditemukan dalam sampel, nilainya 0.
+- Tanggal memakai publikasi GitHub Latest, disertai entri teratas jika berbeda. Bila kosong, lihat tanggal paket npm jika tersedia. README, lisensi dan contoh mengacu ke revisi yang dibuka. Tautan masalah dan metadata dapat berubah. Angka kontribusi menghitung akun bertipe User, bukan bukti ada dua pengelola aktif. Tidak membaca semua isu, isi tes atau seluruh kode. Rilis repo gabungan belum tentu rilis komponennya. Tanggal tidak ditemukan bila tidak ada publikasi pada sumber yang diperiksa. Tidak menggantinya dengan tanggal push.
 
 ## Tampilan dan data contoh
 
@@ -71,7 +86,7 @@ Keyakinan sedang. Bayangan tidak menunjukkan urutan. Pertimbangkan gerak hanya j
 
 #### motiondivision/motion · 64 (cadangan) · tahan
 
-- [README](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/README.md) · [MIT](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/LICENSE.md) · [rilis](https://github.com/motiondivision/motion/releases) kosong, [motion 15.0.4 · 2026-12-30](https://registry.npmjs.org/motion)
+- [README](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/README.md) · [MIT](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/LICENSE.md) · [rilis](https://github.com/motiondivision/motion/releases) kosong, [motion 15.0.4 · 2026-12-30](https://registry.npmjs.org/motion) · [Motion MIT](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/packages/motion/LICENSE.md) · [Framer Motion MIT](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/packages/framer-motion/LICENSE.md)
 - **K 22** Perpindahan posisi dan transisi tata letak, berlebih untuk satu kartu. **P 12** React 19 di framer-motion, contoh memakai motion/react. [manifest](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/packages/framer-motion/package.json)
 - **R 15** [push 2026-12-30](https://api.github.com/repos/motiondivision/motion) · [≥2](https://api.github.com/repos/motiondivision/motion/contributors?per_page=10) · [masalah terbuka](https://github.com/motiondivision/motion/issues?q=is%3Aissue+is%3Aopen) [#4162](https://github.com/motiondivision/motion/issues/4162) · balasan ?
 - **A 0** Perhatikan antrean animasi tab latar (#4162). **D 10** [contoh](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/README.md#L45) + [uji](https://github.com/motiondivision/motion/blob/4a149e2eb8cefef2336191655e98ad809673872d/packages/framer-motion/src/animation/__tests__/animate-waapi.test.ts). **B 5** Paket tambahan bisa dibatasi pada komponen.
@@ -100,7 +115,7 @@ Keyakinan tinggi. Validasi sederhana sulit untuk kolom saling bergantung. Tinjau
 
 **Utama** gunakan [kartu sesi](../PETA-SESI.md) dan [panduan](../PANDUAN-CODER.md). **Cadangan** tulis daftar periksa singkat di kartu jika ada kesalahan berulang. Lewati pemasangan koleksi. Keyakinan tinggi karena alur serah terima sudah ada, tetapi ketergantungan pada ketelitian pembaca bisa mengubah pilihan jika langkah penting terlewat.
 
-Satu repo dihitung sekali. Yang dinilai hanya skill bernama di tautan, atau spesifikasi untuk standar. Acuan [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/) untuk asal, izin, jaringan dan pemeriksaan versi. SKILL.md dan skrip terkait dibaca secara statis sepanjang berkas dengan penelusuran teks, lalu bagian relevan ditinjau. Angka dalam kurung menunjukkan jumlah baris. Contoh bisa berupa langkah atau format keluaran dalam skill itu sendiri. Berkas rujukan, pemasang, skill lain dan alat pengembangan repo di luar cakupan tidak ditinjau seluruhnya. Lisensi mengacu pada akar repo kecuali disebut tersendiri. Tanpa lisensi khusus yang ditemukan, cakupan materi pihak ketiga tetap belum diketahui.
+Satu repo dihitung sekali. Nama skill tercantum di tiap entri. Penilaian terbatas pada skill tersebut atau spesifikasi untuk standar. Acuan [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/) untuk asal, izin, jaringan dan pemeriksaan versi. SKILL.md dan skrip terkait dibaca secara statis sepanjang berkas dengan penelusuran teks, lalu bagian relevan ditinjau. Angka dalam kurung menunjukkan jumlah baris. Contoh bisa berupa langkah atau format keluaran dalam skill itu sendiri. Berkas rujukan, pemasang, skill lain dan alat pengembangan repo di luar cakupan tidak ditinjau seluruhnya. Lisensi mengacu pada akar repo kecuali disebut tersendiri. Tanpa lisensi khusus yang ditemukan, cakupan materi pihak ketiga tetap belum diketahui.
 
 ### F2a · Memecah pekerjaan
 
@@ -110,14 +125,14 @@ Keyakinan tinggi. Kartu bisa terlalu besar jika dua hasil bisa diuji terpisah. I
 
 #### coleam00/skills · 33 (tidak) · gugur
 
-- [README](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/README.md) · [MIT](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/LICENSE) · [rilis](https://github.com/coleam00/skills/releases) tidak ditemukan
+- [README](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/README.md) · [MIT](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/LICENSE) · [rilis](https://github.com/coleam00/skills/releases) tidak ditemukan · Skill `plan-create-stories`
 - **K 16** Memecah kebutuhan menjadi tiket dengan kriteria. **P 4** Mengasumsikan Jira atau GitHub dan daftar tugas tambahan.
 - **R 5** [push 2026-12-16](https://api.github.com/repos/coleam00/skills) · [<2](https://api.github.com/repos/coleam00/skills/contributors?per_page=10) · [masalah terbuka](https://github.com/coleam00/skills/issues?q=is%3Aissue+is%3Aopen) [#25](https://github.com/coleam00/skills/issues/25) · balasan ?
 - **A 0** Bisa menerbitkan isi kebutuhan setelah konfirmasi. Tidak diizinkan di sini. **D 5** [contoh](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/.claude/skills/plan-create-stories/SKILL.md#L40) · uji ? · [SKILL.md (86 baris)](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/.claude/skills/plan-create-stories/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 3** Teks pendek, administrasi tiket berulang.
 
 #### obra/superpowers · 53 (tidak) · gugur
 
-- [README](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/README.md) · [MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE) · [v7.1.0 · 2026-12-12](https://github.com/obra/superpowers/releases/tag/v7.1.0)
+- [README](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/README.md) · [MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE) · [v7.1.0 · 2026-12-12](https://github.com/obra/superpowers/releases/tag/v7.1.0) · Skill `writing-plans`
 - **K 21** Menyandingkan berkas, pengujian dan hasil tiap langkah. **P 5** Mengharapkan dokumen baru dan skill pelaksana lain.
 - **R 20** [push 2026-12-25](https://api.github.com/repos/obra/superpowers) · [≥2](https://api.github.com/repos/obra/superpowers/contributors?per_page=10) · [masalah terbuka](https://github.com/obra/superpowers/issues?q=is%3Aissue+is%3Aopen) [#2398](https://github.com/obra/superpowers/issues/2398) · [balasan](https://github.com/obra/superpowers/issues/2377#issuecomment-7781797622)
 - **A 0** Penyerahan ke agen lain tidak sesuai batas riset. **D 5** [contoh](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans/SKILL.md#L92) · uji ? · [SKILL.md (204 baris)](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 2** Duplikasi kartu dan peninjauan.
@@ -130,14 +145,14 @@ Keyakinan sedang. Kalimat yang jelas belum menjamin pengguna bisa melanjutkan. T
 
 #### oil-oil/oil-ui · 65 (cadangan) · tahan
 
-- [README](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/README.md) · [MIT](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/LICENSE) · [v0.39.0 · 2026-12-30](https://github.com/oil-oil/oil-ui/releases/tag/v0.39.0) · [MIT oil-ux](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/LICENSE)
+- [README](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/README.md) · [MIT](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/LICENSE) · [v0.39.0 · 2026-12-30](https://github.com/oil-oil/oil-ui/releases/tag/v0.39.0) · [MIT oil-ux](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/LICENSE) · Skill `oil-ux`
 - **K 26** Memeriksa apakah pengguna bisa melanjutkan dan membedakan simulasi dari hasil tersimpan. **P 12** Panduan alur mandiri, bahasa dan penyerahan desain perlu disesuaikan.
 - **R 15** [push 2026-12-30](https://api.github.com/repos/oil-oil/oil-ui) · [≥2](https://api.github.com/repos/oil-oil/oil-ui/contributors?per_page=10) · [masalah terbuka](https://github.com/oil-oil/oil-ui/issues?q=is%3Aissue+is%3Aopen) [#51](https://github.com/oil-oil/oil-ui/issues/51) · balasan ?
 - **A 0** Peninjauan mandiri terpisah memerlukan pelaksana lain, jangan kirim layar. **D 5** [contoh](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/SKILL.md#L70) · uji ? · [SKILL.md (87 baris)](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Pedoman teks, tanpa skrip di subfolder.
 
 #### plugin87/ux-ui-agent-skills · 41 (tidak) · gugur
 
-- [README](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/README.md) · [MIT](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/LICENSE) · [v3.1.1 · 2026-11-18](https://github.com/plugin87/ux-ui-agent-skills/releases/tag/v3.1.1)
+- [README](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/README.md) · [MIT](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/LICENSE) · [v3.1.1 · 2026-11-18](https://github.com/plugin87/ux-ui-agent-skills/releases/tag/v3.1.1) · Skill `design-review`
 - **K 21** Mengurutkan temuan visual dan membandingkan warna. **P 3** Perhitungan memakai Python, evaluasi lengkap bergantung pada kit.
 - **R 10** [push 2026-12-24](https://api.github.com/repos/plugin87/ux-ui-agent-skills) · [<2](https://api.github.com/repos/plugin87/ux-ui-agent-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/plugin87/ux-ui-agent-skills/issues?q=is%3Aissue+is%3Aopen) [#37](https://github.com/plugin87/ux-ui-agent-skills/issues/37) · balasan ?
 - **A 0** Instruksi npx dapat mengunduh dan menjalankan alat. Skrip kontras sendiri membaca warna dari argumen. **D 5** [contoh](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md#L29) · uji ? · [SKILL.md (40 baris)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md) · skrip [contrast.py (68)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/scripts/contrast.py) · [alur tinjauan](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/workflows/design-review.md). **B 2** Kit penuh di luar kebutuhan.
@@ -150,14 +165,14 @@ Keyakinan sedang. Pemeriksaan manual tidak selalu menangkap balapan respons. Nil
 
 #### suleimanodetoro/skills · 59 (cadangan) · tahan
 
-- [README](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/README.md) · [MIT](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/LICENSE) · [rilis](https://github.com/suleimanodetoro/skills/releases) tidak ditemukan
+- [README](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/README.md) · [MIT](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/LICENSE) · [rilis](https://github.com/suleimanodetoro/skills/releases) tidak ditemukan · Skill `review-react`
 - **K 28** Contoh jawaban pencarian lama menimpa hasil baru dan format temuan dengan bukti. **P 14** Tinjauan React web tanpa mengubah kode, tingkat temuan perlu dipetakan.
 - **R 5** [push 2026-07-30](https://api.github.com/repos/suleimanodetoro/skills) · [<2](https://api.github.com/repos/suleimanodetoro/skills/contributors?per_page=10) · [masalah terbuka](https://github.com/suleimanodetoro/skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Batasi informasi dalam laporan perubahan. **D 5** [contoh](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/skills/review-react/SKILL.md#L161) · uji ? · [SKILL.md (176 baris)](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/skills/review-react/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Cukup dibaca per perubahan.
 
 #### jezweb/claude-skills · 51 (tidak) · gugur
 
-- [README](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/README.md) · [MIT](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/LICENSE) · [v12.0.0 · 2026-03-13](https://github.com/jezweb/claude-skills/releases/tag/v12.0.0)
+- [README](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/README.md) · [MIT](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/LICENSE) · [v12.0.0 · 2026-03-13](https://github.com/jezweb/claude-skills/releases/tag/v12.0.0) · Skill `react-patterns`
 - **K 20** Urutan permintaan dan beban impor React 19. **P 8** Vite relevan, bagian Cloudflare dan pustaka cache tidak diperlukan.
 - **R 15** [push 2026-12-29](https://api.github.com/repos/jezweb/claude-skills) · [≥2](https://api.github.com/repos/jezweb/claude-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/jezweb/claude-skills/issues?q=is%3Aissue+is%3Aopen) [#107](https://github.com/jezweb/claude-skills/issues/107) · [balasan](https://github.com/jezweb/claude-skills/issues/52#issuecomment-4183010811)
 - **A 0** Menyarankan npx untuk pemvisual bundel yang belum disetujui. **D 5** [contoh](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/plugins/frontend/skills/react-patterns/SKILL.md#L26) · uji ? · [SKILL.md (140 baris)](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/plugins/frontend/skills/react-patterns/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 3** Pemeriksaan berlapis dan alat tambahan.
@@ -170,14 +185,14 @@ Keyakinan sedang. Dua tombol bernama sama bisa tertukar. Pertimbangkan penanda b
 
 #### testdino-hq/playwright-skill · 63 (cadangan) · tahan
 
-- [README](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/README.md) · [MIT](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/LICENSE) · [rilis](https://github.com/testdino-hq/playwright-skill/releases) tidak ditemukan
+- [README](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/README.md) · [MIT](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/LICENSE) · [rilis](https://github.com/testdino-hq/playwright-skill/releases) tidak ditemukan · Skill `playwright-frontend`
 - **K 27** Formulir React dengan label, peringatan dan pengenal stabil. **P 14** Penamaan bisa diperiksa langsung di HTML.
 - **R 10** [push 2026-12-14](https://api.github.com/repos/testdino-hq/playwright-skill) · [≥2](https://api.github.com/repos/testdino-hq/playwright-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/testdino-hq/playwright-skill/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Jangan pakai identitas peserta untuk pengenal. **D 5** [contoh](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/frontend/examples.md#L7) · uji ? · [SKILL.md (35 baris)](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/frontend/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Satu pedoman pendek.
 
 #### currents-dev/playwright-best-practices-skill · 47 (tidak) · gugur
 
-- [README](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/README.md) · [MIT](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/LICENSE.md) · [rilis](https://github.com/currents-dev/playwright-best-practices-skill/releases) tidak ditemukan
+- [README](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/README.md) · [MIT](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/LICENSE.md) · [rilis](https://github.com/currents-dev/playwright-best-practices-skill/releases) tidak ditemukan · Skill `playwright-best-practices`
 - **K 24** Mengaitkan kegagalan dengan pemilih elemen dan rekaman uji. **P 6** Membutuhkan Playwright dan banyak rujukan.
 - **R 10** [push 2026-12-06](https://api.github.com/repos/currents-dev/playwright-best-practices-skill) · [≥2](https://api.github.com/repos/currents-dev/playwright-best-practices-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/currents-dev/playwright-best-practices-skill/issues?q=is%3Aissue+is%3Aopen) [#18](https://github.com/currents-dev/playwright-best-practices-skill/issues/18) · balasan ?
 - **A 0** Pemanggilan npx bisa mengambil alat baru, rekaman dapat memuat data halaman. **D 5** [contoh](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md#L293) · uji ? · [SKILL.md (303 baris)](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 2** Pengulangan lima kali menambah waktu.
@@ -190,14 +205,14 @@ Keyakinan sedang. Peninjau yang sama bisa mengulang asumsi. Evaluasi lagi jika c
 
 #### levnikolaevich/claude-code-skills · 65 (cadangan) · tahan
 
-- [README](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/README.md) · [MIT](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/LICENSE) · [v2026.12.12 · 2026-12-12](https://github.com/levnikolaevich/claude-code-skills/releases/tag/v2026.12.12)
+- [README](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/README.md) · [MIT](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/LICENSE) · [v2026.12.12 · 2026-12-12](https://github.com/levnikolaevich/claude-code-skills/releases/tag/v2026.12.12) · Skill `ln-52-delivery-reviewer`
 - **K 29** Mencocokkan hasil terhadap syarat lulus dan membatasi temuan pada perubahan. **P 12** Bisa meninjau langsung tanpa panel, format perlu diringkas.
 - **R 10** [push 2026-12-12](https://api.github.com/repos/levnikolaevich/claude-code-skills) · [<2](https://api.github.com/repos/levnikolaevich/claude-code-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/levnikolaevich/claude-code-skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Batasi akses log dan berkas, hindari pendelegasian. **D 10** [contoh](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/plugins/quality-assurance-suite/skills/ln-52-delivery-reviewer/SKILL.md#L122) + [uji](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/plugins/quality-assurance-suite/evals/ln-52-dirty-source-after-review/fixture.sh) · [SKILL.md (132 baris)](https://github.com/levnikolaevich/claude-code-skills/blob/5f3cf525f393579c6e4b06de8779b2cda2bfa7d0/plugins/quality-assurance-suite/skills/ln-52-delivery-reviewer/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 4** Daftar panjang, tanpa alat wajib untuk baca langsung.
 
 #### awesome-skills/code-review-skill · 53 (tidak) · tahan
 
-- [README](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/README.md) · [MIT](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/LICENSE) · [rilis](https://github.com/awesome-skills/code-review-skill/releases) tidak ditemukan
+- [README](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/README.md) · [MIT](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/LICENSE) · [rilis](https://github.com/awesome-skills/code-review-skill/releases) tidak ditemukan · Skill `code-review-skill`
 - **K 22** Membedakan tingkat temuan dan merangkum perubahan besar. **P 8** Penganalisis perubahan memakai Python di luar aplikasi.
 - **R 10** [push 2026-09-08](https://api.github.com/repos/awesome-skills/code-review-skill) · [≥2](https://api.github.com/repos/awesome-skills/code-review-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/awesome-skills/code-review-skill/issues?q=is%3Aissue+is%3Aopen) [#41](https://github.com/awesome-skills/code-review-skill/issues/41) · balasan ?
 - **A 0** Skrip memproses isi perubahan, jangan masukkan data pribadi. **D 10** [contoh](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/SKILL.md#L105) + [uji](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/scripts/test_pr_analyzer.py) · [SKILL.md (232 baris)](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/SKILL.md) · skrip [pr-analyzer.py (435)](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/scripts/pr-analyzer.py), [test_pr_analyzer.py (380)](https://github.com/awesome-skills/code-review-skill/blob/4850184dfd7765ea7b3c5c4e9b6cf8e0815ee7cb/scripts/test_pr_analyzer.py). **B 3** Skrip tambahan untuk tugas yang cukup dibaca.
@@ -206,18 +221,18 @@ Keyakinan sedang. Peninjau yang sama bisa mengulang asumsi. Evaluasi lagi jika c
 
 **Utama** buat sendiri daftar periksa dari migrasi Drizzle. **Cadangan** pola batas waktu kunci writing-safe-migrations. Lewati audit seluruh basis data pada perubahan kecil.
 
-Keyakinan sedang. Daftar statis tidak mengukur waktu menunggu. Nilai ulang bila migrasi menahan penulisan. Dua nilai berdekatan, panduan khusus migrasi lebih singkat.
+Keyakinan sedang. Daftar statis tidak mengukur waktu menunggu. Nilai ulang bila migrasi menahan penulisan. Selisih tepat 5, panduan khusus migrasi unggul dan lebih singkat.
 
 #### pumarogie/claude-postgres-skills · 60 (cadangan) · tahan
 
-- [README](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/README.md) · [MIT](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/LICENSE) · [rilis](https://github.com/pumarogie/claude-postgres-skills/releases) tidak ditemukan
+- [README](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/README.md) · [MIT](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/LICENSE) · [rilis](https://github.com/pumarogie/claude-postgres-skills/releases) tidak ditemukan · Skill `writing-safe-migrations`
 - **K 29** Pola menambah batasan bertahap dan memisahkan penghapusan dari rilis. **P 14** Teks PostgreSQL, perilaku transaksi Drizzle belum diuji.
 - **R 5** [push 2026-12-17](https://api.github.com/repos/pumarogie/claude-postgres-skills) · [<2](https://api.github.com/repos/pumarogie/claude-postgres-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/pumarogie/claude-postgres-skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Contoh SQL mengubah skema, hanya untuk dibaca. **D 5** [contoh](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/skills/writing-safe-migrations/SKILL.md#L59) · uji ? · [SKILL.md (125 baris)](https://github.com/pumarogie/claude-postgres-skills/blob/ef8c879b907759898bcd00b73e566a052fb83b23/skills/writing-safe-migrations/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Satu berkas khusus migrasi.
 
 #### reylosql/database-deslop · 55 (cadangan) · tahan
 
-- [README](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/README.md) · [MIT](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/LICENSE) · [rilis](https://github.com/reylosql/database-deslop/releases) tidak ditemukan
+- [README](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/README.md) · [MIT](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/LICENSE) · [rilis](https://github.com/reylosql/database-deslop/releases) tidak ditemukan · Skill `database-deslop`
 - **K 27** Migrasi tetap, transaksi dan aturan untuk jurnal Drizzle. **P 13** Mencakup PostgreSQL dan beberapa mesin lain.
 - **R 5** [push 2026-12-30](https://api.github.com/repos/reylosql/database-deslop) · [<2](https://api.github.com/repos/reylosql/database-deslop/contributors?per_page=10) · [masalah terbuka](https://github.com/reylosql/database-deslop/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Batasi ruang baca dan jangan beri koneksi data asli. **D 5** [contoh](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/skills/database-deslop/SKILL.md#L86) · uji ? · [SKILL.md (141 baris)](https://github.com/reylosql/database-deslop/blob/97727802b3ab373bb0c7e88a2466fd0b9beb330f/skills/database-deslop/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 5** Banyak aturan dan rujukan terpisah.
@@ -230,14 +245,14 @@ Keyakinan tinggi. Cara manual mudah melewatkan pemeriksaan tertunda. Tinjau ulan
 
 #### JaviCKP/greenlight · 43 (tidak) · gugur
 
-- [README](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/README.md) · [MIT](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/LICENSE) · [v2.9.0 · 2026-12-30](https://github.com/JaviCKP/greenlight/releases/tag/v2.9.0)
+- [README](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/README.md) · [MIT](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/LICENSE) · [v2.9.0 · 2026-12-30](https://github.com/JaviCKP/greenlight/releases/tag/v2.9.0) · Skill `ci-turbo`
 - **K 13** Membandingkan durasi pemeriksaan, berlebihan untuk satu pekerjaan PR. **P 4** Memerlukan Python, riwayat Actions dan pemeriksaan repositori.
 - **R 15** [push 2026-12-30](https://api.github.com/repos/JaviCKP/greenlight) · [≥2](https://api.github.com/repos/JaviCKP/greenlight/contributors?per_page=10) · [masalah terbuka](https://github.com/JaviCKP/greenlight/issues?q=is%3Aissue+is%3Aopen) [#33](https://github.com/JaviCKP/greenlight/issues/33) · balasan ?
 - **A 0** ci_history mengakses GitHub, guardrail_hook memanggil Git. Penyaringan uji tidak sesuai pagar. **D 10** [contoh](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/skills/ci-turbo/SKILL.md#L27) + [uji](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/tests/test_greenlight.py) · [SKILL.md (103 baris)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/skills/ci-turbo/SKILL.md) · skrip [__init__.py (3)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/__init__.py), [audit_ci.py (2615)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/audit_ci.py), [audit_tests.py (1181)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/audit_tests.py), [ci_history.py (1499)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/ci_history.py), [detect_stack.py (710)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/detect_stack.py), [greenlight.py (898)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/greenlight.py), [greenlight_config.py (59)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/greenlight_config.py), [guardrail_hook.py (1632)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/guardrail_hook.py), [verify_integrity.py (1028)](https://github.com/JaviCKP/greenlight/blob/d4c1c23781e33c8edbb27817938f9a47c46989ee/scripts/verify_integrity.py). **B 1** Banyak skrip di luar aplikasi.
 
 #### richkuo/rk-skills · 32 (tidak) · gugur
 
-- [README](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/README.md) · [MIT](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/LICENSE) · [v1.53.3 · 2026-12-17](https://github.com/richkuo/rk-skills/releases/tag/v1.53.3)
+- [README](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/README.md) · [MIT](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/LICENSE) · [v1.53.3 · 2026-12-17](https://github.com/richkuo/rk-skills/releases/tag/v1.53.3) · Skill `sync-docs-release`
 - **K 8** Mengaitkan dokumen dan rilis, bukan kebutuhan PR riset. **P 2** Membutuhkan dua skill lain dan izin rilis.
 - **R 15** [push 2026-12-30](https://api.github.com/repos/richkuo/rk-skills) · [≥2](https://api.github.com/repos/richkuo/rk-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/richkuo/rk-skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Dapat menulis PR, menggabungkan dengan izin dan menerbitkan rilis. Wewenang bukan pada pengerja. **D 5** [contoh](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/sync-docs-release/SKILL.md#L18) · uji ? · [SKILL.md (38 baris)](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/sync-docs-release/SKILL.md) · tanpa skrip terkait yang ditemukan · [sync-docs (63)](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/sync-docs/SKILL.md) + [create-release (63)](https://github.com/richkuo/rk-skills/blob/75b9cd32f585c27b04ae348c214e8b1f6d6b2511/skills/create-release/SKILL.md). **B 2** Alur tambahan tanpa paket aplikasi.
@@ -250,28 +265,28 @@ Keyakinan tinggi. Status dapat tertinggal dari commit. Cek ulang jika pembaca ba
 
 #### agentskills/agentskills · 68 (cadangan) · tahan
 
-- [README](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md) · [Apache-2.0](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE) · [rilis](https://github.com/agentskills/agentskills/releases) tidak ditemukan
+- [README](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md) · [Apache-2.0](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE) · [rilis](https://github.com/agentskills/agentskills/releases) tidak ditemukan · [dokumen CC BY 4.0](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/LICENSE) · [alat acuan Apache-2.0](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref/LICENSE)
 - **K 25** Nama dan deskripsi wajib membantu menemukan panduan. **P 15** Spesifikasi teks berdiri sendiri, bukan skill sehingga SKILL.md dan skrip pelaksana tidak berlaku.
 - **R 10** [push 2026-11-04](https://api.github.com/repos/agentskills/agentskills) · [≥2](https://api.github.com/repos/agentskills/agentskills/contributors?per_page=10) · [masalah terbuka](https://github.com/agentskills/agentskills/issues?q=is%3Aissue+is%3Aopen) [#640](https://github.com/agentskills/agentskills/issues/640) · balasan ?
-- **A 0** Format yang benar belum membuktikan izin aman. **D 10** [contoh](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L19) + [uji](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref/tests/test_validator.py). **B 8** Bisa dibaca tanpa alat validasi.
+- **A 0** Format yang benar belum membuktikan izin aman. Dokumen CC BY 4.0 masuk gerbang kuning, perhatikan atribusi. **D 10** [contoh](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L19) + [uji](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref/tests/test_validator.py). **B 8** Bisa dibaca tanpa alat validasi.
 
 #### ostikwhy-blip/claude-code-handoff-skill · 42 (tidak) · gugur
 
-- [README](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/README.md) · [MIT](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/LICENSE) · [rilis](https://github.com/ostikwhy-blip/claude-code-handoff-skill/releases) tidak ditemukan
+- [README](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/README.md) · [MIT](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/LICENSE) · [rilis](https://github.com/ostikwhy-blip/claude-code-handoff-skill/releases) tidak ditemukan · Skill `handoff`
 - **K 22** Menguji ulang posisi commit saat serah terima. **P 6** Menulis HANDOFF.md tambahan.
 - **R 5** [push 2026-07-05](https://api.github.com/repos/ostikwhy-blip/claude-code-handoff-skill) · [<2](https://api.github.com/repos/ostikwhy-blip/claude-code-handoff-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/ostikwhy-blip/claude-code-handoff-skill/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
 - **A 0** Isi sesi bisa masuk dokumen publik. **D 5** [contoh](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/SKILL.md#L23) · uji ? · [SKILL.md (76 baris)](https://github.com/ostikwhy-blip/claude-code-handoff-skill/blob/6f3ce0557adb25d10370b26049ca3540d9543203/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 4** Teks saja tetapi menggandakan acuan.
 
 #### WeirdSky924/agent-handoff-skill · 33 (tidak) · gugur
 
-- [README](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/README.md) · [MIT](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/LICENSE) · [rilis](https://github.com/WeirdSky924/agent-handoff-skill/releases) tidak ditemukan
+- [README](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/README.md) · [MIT](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/LICENSE) · [rilis](https://github.com/WeirdSky924/agent-handoff-skill/releases) tidak ditemukan · Skill `agent-handoff`
 - **K 18** Memeriksa, memadatkan dan merotasi catatan. **P 3** Memerlukan Python untuk skrip dan struktur berkas baru.
 - **R 5** [push 2026-08-27](https://api.github.com/repos/WeirdSky924/agent-handoff-skill) · [<2](https://api.github.com/repos/WeirdSky924/agent-handoff-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/WeirdSky924/agent-handoff-skill/issues?q=is%3Aissue+is%3Aopen) [#1](https://github.com/WeirdSky924/agent-handoff-skill/issues/1) · balasan ?
 - **A 0** Bisa mengubah AGENTS.md dan pengaturan izin. Komentar HTML baris 63–65 adalah penanda blok. **D 5** [contoh](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/SKILL.md#L37) · uji ? · [SKILL.md (158 baris)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/SKILL.md) · skrip [bootstrap_handoff.py (912)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/scripts/bootstrap_handoff.py), [maintain_handoff.py (686)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/scripts/maintain_handoff.py), [handoff-watch.mjs (414)](https://github.com/WeirdSky924/agent-handoff-skill/blob/ef01fa9db0ea0aab19141954644a1049da4da795/templates/handoff-watch.mjs). **B 2** Beberapa berkas dan kait opsional.
 
 ## F1 · Jawaban dari materi
 
-**Utama** pertahankan jawaban contoh dan tautan judul. **Cadangan** buat sendiri pencarian judul lokal. Tunda AI generatif. Keyakinan tinggi. Pencarian judul melewatkan isi PDF, tetapi keputusan baru layak ditinjau bila izin, biaya, lisensi model, isolasi jaringan dan sumber jawaban sudah jelas. Ketiga calon gugur untuk saat ini.
+**Utama** pertahankan jawaban contoh dan tautan judul. **Cadangan** buat sendiri pencarian judul lokal. Tunda AI generatif. Keyakinan tinggi. Pencarian judul melewatkan isi PDF, tetapi keputusan baru layak ditinjau bila izin, biaya, lisensi model, isolasi jaringan dan sumber jawaban sudah jelas. Ketiga calon gugur untuk saat ini. Selisih kecil tidak mengubah keputusan untuk tetap memakai jawaban contoh.
 
 #### ollama/ollama · 50 (tidak) · gugur
 
@@ -317,7 +332,7 @@ Keyakinan sedang. Pemeriksaan SQL tidak membuktikan cadangan utuh. Ubah pilihan 
 
 #### sbdchd/squawk · 77 (pakai) · tahan
 
-- [README](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/README.md) · [Apache-2.0](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/LICENSE-APACHE) · [v2.77.0 · 2026-12-24](https://github.com/sbdchd/squawk/releases/tag/v2.77.0)
+- [README](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/README.md) · [Apache-2.0](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/LICENSE-APACHE) · [v2.77.0 · 2026-12-24](https://github.com/sbdchd/squawk/releases/tag/v2.77.0) · [MIT](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/LICENSE-MIT) · [pilih salah satu](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/Cargo.toml#L10)
 - **K 27** Membaca migrasi PostgreSQL sebelum diterapkan. **P 15** Alat mandiri pada berkas SQL.
 - **R 20** [push 2026-12-28](https://api.github.com/repos/sbdchd/squawk) · [≥2](https://api.github.com/repos/sbdchd/squawk/contributors?per_page=10) · [masalah terbuka](https://github.com/sbdchd/squawk/issues?q=is%3Aissue+is%3Aopen) [#1278](https://github.com/sbdchd/squawk/issues/1278) · [balasan](https://github.com/sbdchd/squawk/issues/349#issuecomment-2130523772)
 - **A 0** Jangan unggah skema ke tempat uji daring. **D 10** [contoh](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/README.md#L46) + [uji](https://github.com/sbdchd/squawk/blob/a0305f1d7c344e0bb59655ba362d6b6feceb542e/crates/squawk/tests/example_output.rs). **B 5** Tidak masuk aplikasi, ada alat terpisah.
@@ -344,9 +359,9 @@ Keyakinan sedang. Pemeriksaan per rute dapat berbeda satu sama lain. Pertimbangk
 
 ### D2 · Rahasia dan paket
 
-**Utama** kaji Gitleaks lokal dengan laporan disamarkan. **Cadangan** buat daftar periksa perubahan sensitif tanpa menyimpan isinya. Untuk paket, kaji OSV luring secara terpisah. Lewati unggahan otomatis.
+**Utama** buat daftar periksa perubahan sensitif tanpa menyimpan isinya. **Cadangan** kaji Gitleaks lokal dengan laporan disamarkan. Untuk paket, kaji OSV luring secara terpisah. Lewati unggahan otomatis.
 
-Keyakinan sedang. Pencocokan pola bisa memberi peringatan keliru dan tidak memeriksa paket. Kedua alat menjawab risiko berbeda. Nilai ulang setelah cakupan bun.lock dan pembaruan basis data luring jelas.
+Keyakinan sedang. Pemeriksaan manual bisa melewatkan berkas. Pencocokan pola bisa memberi peringatan keliru dan tidak memeriksa paket. Nilai seri, untuk pemeriksaan riwayat saja Gitleaks tidak memerlukan basis data paket tambahan. Nilai ulang setelah cakupan bun.lock dan pembaruan basis data luring jelas.
 
 #### gitleaks/gitleaks · 72 (cadangan) · tahan
 
@@ -366,7 +381,7 @@ Keyakinan sedang. Pencocokan pola bisa memberi peringatan keliru dan tidak memer
 
 **Utama** kaji Playwright untuk perjalanan peserta. **Cadangan** ikuti sendiri [langkah demo](../PANDUAN-CODER.md#komputer-dan-codex-cloud). Untuk fungsi murni, bandingkan Vitest dengan pengujian bawaan sebelum menambah paket. Lewati uji beban pada halaman data contoh.
 
-Keyakinan sedang. Browser otomatis menambah waktu dan lingkungan peramban. Alur dan uji unit berbeda tujuan. Bila hanya menguji rumus, browser tidak diperlukan.
+Keyakinan sedang. Browser otomatis menambah waktu dan lingkungan peramban. Nilainya seri. Untuk satu alur lintas layar, contoh klik dan periksa tujuan menghindari pembuatan tiruan tiap komponen. Bila hanya menguji rumus, browser tidak diperlukan.
 
 #### microsoft/playwright · 78 (pakai) · tahan
 
@@ -377,10 +392,10 @@ Keyakinan sedang. Browser otomatis menambah waktu dan lingkungan peramban. Alur 
 
 #### vitest-dev/vitest · 75 (pakai) · tahan
 
-- [README](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/README.md) · [MIT](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/LICENSE) · [v5.1.2 · 2026-11-25](https://github.com/vitest-dev/vitest/releases/tag/v5.1.2) + [v5.2.0-beta.3 · 2026-12-16](https://github.com/vitest-dev/vitest/releases/tag/v5.2.0-beta.3)
+- [README](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/README.md) · [MIT](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/LICENSE) · [v5.1.2 · 2026-11-25](https://github.com/vitest-dev/vitest/releases/tag/v5.1.2) + [v5.2.0-beta.3 · 2026-12-16](https://github.com/vitest-dev/vitest/releases/tag/v5.2.0-beta.3) · [inti MIT dan lisensi dependensi](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/packages/vitest/LICENSE.md)
 - **K 26** Pola pengujian fungsi dengan hasil pasti untuk rumus progres. **P 14** Manifest menerima Vite 8, konfigurasi perlu ditinjau. [manifest](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/packages/vitest/package.json)
 - **R 20** [push 2026-12-30](https://api.github.com/repos/vitest-dev/vitest) · [≥2](https://api.github.com/repos/vitest-dev/vitest/contributors?per_page=10) · [masalah terbuka](https://github.com/vitest-dev/vitest/issues?q=is%3Aissue+is%3Aopen) [#12456](https://github.com/vitest-dev/vitest/issues/12456) · [balasan](https://github.com/vitest-dev/vitest/issues/9751#issuecomment-3970156883)
-- **A 0** Uji mengeksekusi modul, pisahkan konfigurasi data asli. **D 10** [contoh](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/docs/guide/index.md#L79) + [uji](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/examples/basic/test/basic.test.ts). **B 5** Alat pengembangan saja.
+- **A 0** Uji mengeksekusi modul, pisahkan konfigurasi data asli. Dependensi bawaan punya lisensi tersendiri, gerbang kuning sampai diperiksa. **D 10** [contoh](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/docs/guide/index.md#L79) + [uji](https://github.com/vitest-dev/vitest/blob/872d4b586a3860f78e43c592ec7dcf7702c42cae/examples/basic/test/basic.test.ts). **B 5** Alat pengembangan saja.
 
 ### E2 · Pratinjau dan rilis
 
@@ -399,9 +414,9 @@ Keyakinan tinggi untuk demo. Pages tidak menjalankan Express. Tinjau ulang untuk
 
 ### A1 · Dari penyusunan modul ke peserta
 
-**Utama** pelajari urutan terbit, kelas dan pendaftaran di Torus sebagai pola saja. **Cadangan** buat sendiri peta peran dan progres berdasarkan [produk](../PRODUK.md). Jangan pindah LMS.
+**Utama** buat sendiri peta peran dan progres berdasarkan [produk](../PRODUK.md). **Cadangan** pelajari urutan terbit, kelas dan pendaftaran di Torus sebagai pola saja. Jangan pindah LMS.
 
-Keyakinan sedang. Penerbitan berlapis bisa menyulitkan admin kecil. Utamakan peta sederhana bila hanya ada satu versi modul.
+Keyakinan sedang. Peta sederhana bisa melewatkan perbedaan versi antara modul yang terbit dan yang sedang dikerjakan. Tinjau pola Torus bila ada lebih dari satu versi.
 
 #### Simon-Initiative/oli-torus · 70 (cadangan) · tahan
 

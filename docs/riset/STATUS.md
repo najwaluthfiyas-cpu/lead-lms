@@ -28,7 +28,7 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-S5 dan S6 digabung (#6, #7). S7 hanya membaca sumber publik. Gunakan baris berstatus `calon` dan bedakan rilis dari push.
+S5 dan S6 digabung (#6, #7). [S7](#s7-r4a-dan-r4b) menunggu pemeriksaan Dot. Setelah digabung, [S8](../sesi/A-tampilan.md#s8) mencakup R4c, R5 dan R6. M1 belum dijawab.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
@@ -191,3 +191,26 @@ Kode sebelum titik koma menunjuk pencarian. Kode sesudahnya menunjukkan subkelas
 Bun 1.5.0 sementara dengan `bun install --frozen-lockfile --ignore-scripts` untuk dependensi proyek. `bun run lint`, `bun run build` dan `bun run build --mode demo --base=/lead-lms/` lulus. Kedua build memperingatkan ukuran bundel. Pengujian layar, ukuran JavaScript tambahan dan perilaku aplikasi tidak berlaku untuk perubahan dokumentasi ini. Uji akun baru belum dilakukan. Kuota lima jam tidak terlihat sehingga hasil disimpan per kelompok.
 
 Belum menguji kompatibilitas, keamanan, biaya operasi atau isi skrip kandidat. Tidak ada kandidat yang dipasang atau dijalankan. Tidak ada materi internal dikirim ke AI luar. [S7](../sesi/A-tampilan.md#s7) baru dimulai setelah S6 digabung.
+
+## S7 R4a dan R4b
+
+[Indeks pilihan](PILIHAN.md#cari-berdasarkan-kebutuhan) · [Aturan](CARA-MEMILIH.md) · [Sesi](../sesi/A-tampilan.md#s7)
+
+Cabang `riset-s7` dari `17dc4f3`, sesudah #7. Katalog tidak diubah. Sumber awal, sudut pencarian dan alternatif tanpa paket mengikuti R1–R3 di atas. Dari 215 repo, 98 berstatus calon. Baca lebih jauh 42 yang mewakili tugas kelas, terutama yang dekat dengan galeri dan pengujian. Sisanya tidak dinilai dalam S7.
+
+| Lingkup | Repo | Batas |
+|---|---:|---|
+| B1, B2, B4, C1 | 8 | Dua per kelas. Utamakan komponen, formulir dan demo yang sudah ada. |
+| C2, C3, D1, D2, E1, E2 | 9 | Satu per kelas, dua untuk C3, D2 dan E1 karena fungsi berbeda. |
+| A1, A2, A3, B3, D3, E3 | 5 | Satu per kelas kecuali D3. Enam cadangan, nol calon. Tidak ada yang dinaikkan. |
+| F1 | 3 | Semua gugur untuk penggunaan sekarang. Mesin, biaya dan pemisahan data belum terbukti. |
+| F2a–h | 17 | Dua repo skill per subkelas dan satu standar tambahan di F2h. F2g tanpa pilihan luar yang lolos. |
+
+- 29 ditahan, 13 gugur. Tidak ada persetujuan pemasangan. Enam skor mencapai 75, tetapi bukti keamanan operasional belum ada. Lisensi per berkas bisa berbeda dari GitHub SPDX. Ada 29 rilis GitHub, dua tanggal publikasi npm untuk repo tanpa rilis GitHub dan 11 tanpa tanggal rilis yang ditemukan. Rilis lama tetap ditulis apa adanya.
+- Pemeriksaan statis membaca teks lengkap 16 SKILL.md pilihan dan 15 skrip terkait, termasuk kait dan berkas uji penganalisis. Dua SKILL.md pendukung alur rilis juga diperiksa. Telusuri pemanggilan alat, jaringan, izin, teks tersembunyi dan penulisan berkas. Bagian terkait ditinjau dalam konteks. Bukan audit menyeluruh atas semua koleksi, dependensi, instalasi atau lingkungan eksekusi. Lihat nama skill, contoh, berkas dan jumlah baris per entri. `ibelick/ui-skills` tidak dihitung karena pohon repo tidak memuat SKILL.md statis.
+- Putaran 1, baca ulang sebagai penerus. Indeks per kelas dan nama skill ditambahkan agar pembaca tidak perlu membuka setiap sumber. Perbaiki lisensi khusus untuk dokumen Agent Skills, paket Motion, Vitest dan pilihan lisensi Squawk. Periksa dengan Python `csv.DictReader`, `Counter` dan data GitHub. Ada 215 nama unik, 14 kolom terisi, 42 pilihan unik hanya dari calon. Jumlah tiap skor dan ambangnya cocok. Semua 169 berkas sumber unik di tautan GitHub terbaca pada revisi yang dicantumkan. Cek baris contoh tidak melewati akhir berkas. `pandoc -f gfm -t html docs/riset/PILIHAN.md` menghasilkan 42 judul repo.
+- Sampel `random.Random(7215).sample(range(215), 10)`, indeks 0 mulai baris data pertama. Lisensi dan status tidak diarsipkan cocok 10/10 pada API sumber. NOASSERTION tetap berarti lisensi tidak pasti.
+
+[comet-ml/opik Apache-2.0](https://api.github.com/repos/comet-ml/opik) · [mochajs/mocha MIT](https://api.github.com/repos/mochajs/mocha) · [vibrantlabsai/ragas Apache-2.0](https://api.github.com/repos/vibrantlabsai/ragas) · [m31coding/fuzzy-search MIT](https://api.github.com/repos/m31coding/fuzzy-search) · [ostikwhy-blip/claude-code-handoff-skill MIT](https://api.github.com/repos/ostikwhy-blip/claude-code-handoff-skill) · [veolms/veolms AGPL-3.0](https://api.github.com/repos/veolms/veolms) · [pa11y/pa11y LGPL-3.0](https://api.github.com/repos/pa11y/pa11y) · [cypress-io/cypress MIT](https://api.github.com/repos/cypress-io/cypress) · [seeden/rbac MIT](https://api.github.com/repos/seeden/rbac) · [bugsink/bugsink NOASSERTION](https://api.github.com/repos/bugsink/bugsink)
+
+`git diff --check main` bersih. `bun run lint` dan `bun run build` lokal belum diuji karena `bun: command not found` dan tidak ada dependensi lokal. Tidak memasang perangkat lunak. Lihat pekerjaan **Lint and build demo** pada PR untuk lint dan build demo. Layar, keyboard, ukuran JavaScript, nilai dan hak akses tidak berubah sehingga uji aplikasi tidak berlaku pada perubahan dokumen ini. Uji akun baru belum dilakukan. Tidak ada kandidat yang dipasang atau dijalankan untuk evaluasi. Tidak ada materi internal dikirim ke AI luar. Kuota lima jam tidak terlihat, hasil didorong per bagian.
