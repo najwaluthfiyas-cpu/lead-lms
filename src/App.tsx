@@ -43,8 +43,13 @@ import {
 import { Button } from './components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
 
-const Gallery = import.meta.env.MODE === 'demo'
-  ? lazy(() => import('./components/views/ComponentGalleryView'))
+const Galleries = import.meta.env.MODE === 'demo'
+  ? [
+      { name: 'Komponen', description: 'Coba tampilan materi tanpa mengubah progres belajarmu.',
+        View: lazy(() => import('./components/views/ComponentGalleryView')) },
+      { name: 'Teknik', description: 'Bandingkan dua tampilan dengan isi yang sama. Pilihanmu hanya berlaku di sini.',
+        View: lazy(() => import('./components/techniques/TechniqueGallery')) },
+    ]
   : null;
 
 function workspaceStorageKey(userId: number): string {
@@ -449,8 +454,8 @@ export default function App() {
   return (
     <ToastProvider>
       <AppShell
-        demoControls={isDemo && Gallery && (
-          <div className="flex items-center justify-center gap-3 bg-secondary px-4 py-1 text-xs font-semibold text-primary sm:justify-end sm:px-8">
+        demoControls={isDemo && Galleries && (
+          <div className="flex flex-wrap items-center justify-center gap-2 bg-secondary px-2 py-1 text-xs font-semibold text-primary sm:justify-end sm:px-8">
             <label className="flex items-center gap-2 pl-2">
               Mode contoh
               <select className="h-11 rounded-md bg-card px-1 text-primary" value={workspace}
@@ -459,17 +464,19 @@ export default function App() {
                 {isStaffRole(profile.roles) && <option value="admin">Admin</option>}
               </select>
             </label>
-            <Dialog>
-              <DialogTrigger asChild><Button variant="outline" size="sm">Komponen</Button></DialogTrigger>
-              <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">
-                <div className="mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8">
-                  <DialogClose asChild><Button variant="outline">Kembali</Button></DialogClose>
-                  <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">Komponen</DialogTitle>
-                  <DialogDescription className="mb-8 mt-2">Coba tampilan materi tanpa mengubah progres belajarmu.</DialogDescription>
-                  <Suspense fallback={<p role="status">Memuat komponen…</p>}><Gallery /></Suspense>
-                </div>
-              </DialogContent>
-            </Dialog>
+            {Galleries.map(({ name, description, View }) => (
+              <Dialog key={name}>
+                <DialogTrigger asChild><Button variant="outline" size="sm">{name}</Button></DialogTrigger>
+                <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">
+                  <div className="mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8">
+                    <DialogClose asChild><Button variant="outline">Kembali</Button></DialogClose>
+                    <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">{name}</DialogTitle>
+                    <DialogDescription className="mb-8 mt-2">{description}</DialogDescription>
+                    <Suspense fallback={<p role="status">Memuat {name}…</p>}><View /></Suspense>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            ))}
           </div>
         )}
         user={profile}
