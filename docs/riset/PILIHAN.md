@@ -95,3 +95,89 @@ Keyakinan tinggi. Validasi sederhana sulit untuk kolom saling bergantung. Tinjau
 - **K 20** Status muat, galat dan pengambilan ulang katalog. **P 10** React 19, perlu penyedia cache dan penyelarasan peran. [manifest](https://github.com/TanStack/query/blob/d2a72c7d6a811baa3087fd31a904c9621bee7083/packages/react-query/package.json)
 - **R 15** [push 2026-12-30](https://api.github.com/repos/TanStack/query) · [≥2](https://api.github.com/repos/TanStack/query/contributors?per_page=10) · [masalah terbuka](https://github.com/TanStack/query/issues?q=is%3Aissue+is%3Aopen) [#7814](https://github.com/TanStack/query/issues/7814) · balasan ?
 - **A 0** Contoh memakai penyimpanan browser hingga lintas sesi. **D 10** [contoh](https://github.com/TanStack/query/blob/d2a72c7d6a811baa3087fd31a904c9621bee7083/examples/react/basic/src/index.tsx#L9) + [uji](https://github.com/TanStack/query/blob/d2a72c7d6a811baa3087fd31a904c9621bee7083/packages/react-query/src/__tests__/useQuery.test.tsx). **B 2** Cache persisten pada contoh menambah lapisan.
+
+## F2 · Bantuan untuk pengerja
+
+**Utama** gunakan [kartu sesi](../PETA-SESI.md) dan [panduan](../PANDUAN-CODER.md). **Cadangan** tulis daftar periksa singkat di kartu jika ada kesalahan berulang. Lewati pemasangan koleksi. Keyakinan tinggi karena alur serah terima sudah ada, tetapi ketergantungan pada ketelitian pembaca bisa mengubah pilihan jika langkah penting terlewat.
+
+Satu repo dihitung sekali. Yang dinilai hanya skill bernama di tautan, atau spesifikasi untuk standar. Acuan [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/) untuk asal, izin, jaringan dan pemeriksaan versi. SKILL.md dan skrip terkait dibaca secara statis sepanjang berkas dengan penelusuran teks, lalu bagian relevan ditinjau. Angka dalam kurung menunjukkan jumlah baris. Contoh bisa berupa langkah atau format keluaran dalam skill itu sendiri. Berkas rujukan, pemasang, skill lain dan alat pengembangan repo di luar cakupan tidak ditinjau seluruhnya. Lisensi mengacu pada akar repo kecuali disebut tersendiri. Tanpa lisensi khusus yang ditemukan, cakupan materi pihak ketiga tetap belum diketahui.
+
+### F2a · Memecah pekerjaan
+
+**Utama** gunakan satu kartu. **Cadangan** buat sendiri daftar berkas, hasil dan cara memeriksanya. Hindari penerbitan tiket dan antrean lain.
+
+Keyakinan tinggi. Kartu bisa terlalu besar jika dua hasil bisa diuji terpisah. Itu alasan untuk memecah langkah.
+
+#### coleam00/skills · 33 (tidak) · gugur
+
+- [README](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/README.md) · [MIT](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/LICENSE) · [rilis](https://github.com/coleam00/skills/releases) tidak ditemukan
+- **K 16** Memecah kebutuhan menjadi tiket dengan kriteria. **P 4** Mengasumsikan Jira atau GitHub dan daftar tugas tambahan.
+- **R 5** [push 2026-12-16](https://api.github.com/repos/coleam00/skills) · [<2](https://api.github.com/repos/coleam00/skills/contributors?per_page=10) · [masalah terbuka](https://github.com/coleam00/skills/issues?q=is%3Aissue+is%3Aopen) [#25](https://github.com/coleam00/skills/issues/25) · balasan ?
+- **A 0** Bisa menerbitkan isi kebutuhan setelah konfirmasi. Tidak diizinkan di sini. **D 5** [contoh](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/.claude/skills/plan-create-stories/SKILL.md#L40) · uji ? · [SKILL.md (86 baris)](https://github.com/coleam00/skills/blob/502ed5557c482435bb732397a75de129950ab4cf/.claude/skills/plan-create-stories/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 3** Teks pendek, administrasi tiket berulang.
+
+#### obra/superpowers · 53 (tidak) · gugur
+
+- [README](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/README.md) · [MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE) · [v7.1.0 · 2026-12-12](https://github.com/obra/superpowers/releases/tag/v7.1.0)
+- **K 21** Menyandingkan berkas, pengujian dan hasil tiap langkah. **P 5** Mengharapkan dokumen baru dan skill pelaksana lain.
+- **R 20** [push 2026-12-25](https://api.github.com/repos/obra/superpowers) · [≥2](https://api.github.com/repos/obra/superpowers/contributors?per_page=10) · [masalah terbuka](https://github.com/obra/superpowers/issues?q=is%3Aissue+is%3Aopen) [#2398](https://github.com/obra/superpowers/issues/2398) · [balasan](https://github.com/obra/superpowers/issues/2377#issuecomment-7781797622)
+- **A 0** Penyerahan ke agen lain tidak sesuai batas riset. **D 5** [contoh](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans/SKILL.md#L92) · uji ? · [SKILL.md (204 baris)](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 2** Duplikasi kartu dan peninjauan.
+
+### F2b · Alur dan teks layar
+
+**Utama** periksa sendiri kalimat sesudah aksi gagal atau terputus. **Cadangan** tinjau pola pemulihan oil-ux. Hindari sistem desain kedua.
+
+Keyakinan sedang. Kalimat yang jelas belum menjamin pengguna bisa melanjutkan. Tinjau lagi bila progres sulit ditemukan setelah kembali.
+
+#### oil-oil/oil-ui · 65 (cadangan) · tahan
+
+- [README](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/README.md) · [MIT](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/LICENSE) · [v0.39.0 · 2026-12-30](https://github.com/oil-oil/oil-ui/releases/tag/v0.39.0) · [MIT oil-ux](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/LICENSE)
+- **K 26** Memeriksa apakah pengguna bisa melanjutkan dan membedakan simulasi dari hasil tersimpan. **P 12** Panduan alur mandiri, bahasa dan penyerahan desain perlu disesuaikan.
+- **R 15** [push 2026-12-30](https://api.github.com/repos/oil-oil/oil-ui) · [≥2](https://api.github.com/repos/oil-oil/oil-ui/contributors?per_page=10) · [masalah terbuka](https://github.com/oil-oil/oil-ui/issues?q=is%3Aissue+is%3Aopen) [#51](https://github.com/oil-oil/oil-ui/issues/51) · balasan ?
+- **A 0** Peninjauan mandiri terpisah memerlukan pelaksana lain, jangan kirim layar. **D 5** [contoh](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/SKILL.md#L70) · uji ? · [SKILL.md (87 baris)](https://github.com/oil-oil/oil-ui/blob/38950fa93346c9f60abde8e774b3a67da6fb3332/skills/oil-ux/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Pedoman teks, tanpa skrip di subfolder.
+
+#### plugin87/ux-ui-agent-skills · 41 (tidak) · gugur
+
+- [README](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/README.md) · [MIT](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/LICENSE) · [v3.1.1 · 2026-11-18](https://github.com/plugin87/ux-ui-agent-skills/releases/tag/v3.1.1)
+- **K 21** Mengurutkan temuan visual dan membandingkan warna. **P 3** Perhitungan memakai Python, evaluasi lengkap bergantung pada kit.
+- **R 10** [push 2026-12-24](https://api.github.com/repos/plugin87/ux-ui-agent-skills) · [<2](https://api.github.com/repos/plugin87/ux-ui-agent-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/plugin87/ux-ui-agent-skills/issues?q=is%3Aissue+is%3Aopen) [#37](https://github.com/plugin87/ux-ui-agent-skills/issues/37) · balasan ?
+- **A 0** Instruksi npx dapat mengunduh dan menjalankan alat. Skrip kontras sendiri membaca warna dari argumen. **D 5** [contoh](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md#L29) · uji ? · [SKILL.md (40 baris)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/.claude/skills/design-review/SKILL.md) · skrip [contrast.py (68)](https://github.com/plugin87/ux-ui-agent-skills/blob/615d3196cb8d69641df11424bf77111712619dfb/scripts/contrast.py). **B 2** Kit penuh di luar kebutuhan.
+
+### F2c · Perilaku React
+
+**Utama** buat sendiri pemeriksaan hasil pencarian saat kata kunci berubah cepat. **Cadangan** gunakan pola tinjauan baca saja review-react. Lewati panduan untuk kerangka lain.
+
+Keyakinan sedang. Pemeriksaan manual tidak selalu menangkap balapan respons. Nilai ulang bila hasil lama muncul kembali.
+
+#### suleimanodetoro/skills · 59 (cadangan) · tahan
+
+- [README](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/README.md) · [MIT](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/LICENSE) · [rilis](https://github.com/suleimanodetoro/skills/releases) tidak ditemukan
+- **K 28** Contoh jawaban pencarian lama menimpa hasil baru dan format temuan dengan bukti. **P 14** Tinjauan React web tanpa mengubah kode, tingkat temuan perlu dipetakan.
+- **R 5** [push 2026-07-30](https://api.github.com/repos/suleimanodetoro/skills) · [<2](https://api.github.com/repos/suleimanodetoro/skills/contributors?per_page=10) · [masalah terbuka](https://github.com/suleimanodetoro/skills/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Batasi informasi dalam laporan perubahan. **D 5** [contoh](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/skills/review-react/SKILL.md#L161) · uji ? · [SKILL.md (176 baris)](https://github.com/suleimanodetoro/skills/blob/390a7cc2c55c77f27cd28f3c38953e24d3676883/skills/review-react/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Cukup dibaca per perubahan.
+
+#### jezweb/claude-skills · 51 (tidak) · gugur
+
+- [README](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/README.md) · [MIT](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/LICENSE) · [v12.0.0 · 2026-03-13](https://github.com/jezweb/claude-skills/releases/tag/v12.0.0)
+- **K 20** Urutan permintaan dan beban impor React 19. **P 8** Vite relevan, bagian Cloudflare dan pustaka cache tidak diperlukan.
+- **R 15** [push 2026-12-29](https://api.github.com/repos/jezweb/claude-skills) · [≥2](https://api.github.com/repos/jezweb/claude-skills/contributors?per_page=10) · [masalah terbuka](https://github.com/jezweb/claude-skills/issues?q=is%3Aissue+is%3Aopen) [#107](https://github.com/jezweb/claude-skills/issues/107) · [balasan](https://github.com/jezweb/claude-skills/issues/52#issuecomment-4183010811)
+- **A 0** Menyarankan npx untuk pemvisual bundel yang belum disetujui. **D 5** [contoh](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/plugins/frontend/skills/react-patterns/SKILL.md#L26) · uji ? · [SKILL.md (140 baris)](https://github.com/jezweb/claude-skills/blob/93c7ab67855396225bb500f3c8c825fd396caa5e/plugins/frontend/skills/react-patterns/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 3** Pemeriksaan berlapis dan alat tambahan.
+
+### F2d · Uji browser
+
+**Utama** cek berdasarkan nama dan peran tombol. **Cadangan** pola penanda stabil testdino jika nama berulang. Buat sendiri contoh langkah lewat keyboard dan hindari penanda pada semua elemen.
+
+Keyakinan sedang. Dua tombol bernama sama bisa tertukar. Pertimbangkan penanda bila pembatasan ke kartu tertentu masih ambigu.
+
+#### testdino-hq/playwright-skill · 63 (cadangan) · tahan
+
+- [README](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/README.md) · [MIT](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/LICENSE) · [rilis](https://github.com/testdino-hq/playwright-skill/releases) tidak ditemukan
+- **K 27** Formulir React dengan label, peringatan dan pengenal stabil. **P 14** Penamaan bisa diperiksa langsung di HTML.
+- **R 10** [push 2026-12-14](https://api.github.com/repos/testdino-hq/playwright-skill) · [≥2](https://api.github.com/repos/testdino-hq/playwright-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/testdino-hq/playwright-skill/issues?q=is%3Aissue+is%3Aopen) · sampel kosong · balasan ?
+- **A 0** Jangan pakai identitas peserta untuk pengenal. **D 5** [contoh](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/frontend/examples.md#L7) · uji ? · [SKILL.md (35 baris)](https://github.com/testdino-hq/playwright-skill/blob/0560e624476a14b9e5de2a25ebc71a22cdc8a3fc/frontend/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 7** Satu pedoman pendek.
+
+#### currents-dev/playwright-best-practices-skill · 47 (tidak) · gugur
+
+- [README](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/README.md) · [MIT](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/LICENSE.md) · [rilis](https://github.com/currents-dev/playwright-best-practices-skill/releases) tidak ditemukan
+- **K 24** Mengaitkan kegagalan dengan pemilih elemen dan rekaman uji. **P 6** Membutuhkan Playwright dan banyak rujukan.
+- **R 10** [push 2026-12-06](https://api.github.com/repos/currents-dev/playwright-best-practices-skill) · [≥2](https://api.github.com/repos/currents-dev/playwright-best-practices-skill/contributors?per_page=10) · [masalah terbuka](https://github.com/currents-dev/playwright-best-practices-skill/issues?q=is%3Aissue+is%3Aopen) [#18](https://github.com/currents-dev/playwright-best-practices-skill/issues/18) · balasan ?
+- **A 0** Pemanggilan npx bisa mengambil alat baru, rekaman dapat memuat data halaman. **D 5** [contoh](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md#L293) · uji ? · [SKILL.md (303 baris)](https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md) · tanpa skrip terkait yang ditemukan. **B 2** Pengulangan lima kali menambah waktu.

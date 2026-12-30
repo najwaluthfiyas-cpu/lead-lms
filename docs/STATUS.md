@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S7 di `riset-s7`** dari `17dc4f3` setelah #7 digabung. Bandingkan delapan calon B1, B2, B4 dan C1. Lanjut F2. [Katalog](riset/katalog.csv) 215/215 repo unik. R2 selesai, R3 selesai. [Bukti per kelas](riset/STATUS.md#s6-r2-dan-r3). Uji akun baru belum dilakukan.
+- **S7 di `riset-s7`** dari `17dc4f3` setelah #7 digabung. Periksa delapan skill F2a–d. Lanjut F2e–h. [Katalog](riset/katalog.csv) 215/215 repo unik. R2 selesai, R3 selesai. [Bukti per kelas](riset/STATUS.md#s6-r2-dan-r3). Uji akun baru belum dilakukan.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
