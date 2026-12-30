@@ -165,3 +165,35 @@ Yang dinilai hanya rancangan CSS mandiri dengan ilustrasi buatan sendiri. Dua la
 - **Pembanding.** Saved cocok untuk menyimpan tetapi tanpa urutan. Checklist lebih ringkas namun daftar pilihan bercampur. Rekomendasi Home tidak perlu dirakit tetapi kurang bebas.
 - **Bukti.** [Demo dua daftar WAI](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/) · [Tutorial video daftar putar Kaltura di FSU](https://support.canvas.fsu.edu/kb/article/1203-kaltura-playlist-overview/) · [Contoh alur Washington University](https://ctl.wustl.edu/kaltura-playlists/) · [MDN select](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select). Kontrol pilihan luas sejak Juli 2015, sedangkan perpindahan antarlist butuh logika tambahan. Pakai tombol berlabel dan umumkan hasil tanpa wajib menyeret.
 - **Nilai 12 / 11 / 3 / 6 / 7 / 5**. Contoh daftar kursus memiliki urutan, tambah dan hapus. Elemen teks tidak perlu aset tetapi dua daftar harus selalu sinkron dan fokus tidak boleh hilang. Tinjau kembali hanya bila fitur masuk lingkup.
+
+## T01
+
+**Centang vektor yang tergambar · 68/100 · cadangan** (sedang). Ketika lencana S15 diraih, pendekkan jarak kosong garis SVG lewat `stroke-dashoffset` sehingga tanda centang muncul sekali. Status teks muncul langsung.
+
+- **Pembanding.** Centang tetap paling jelas tetapi kurang menonjol. Perubahan warna lebih sederhana namun ambigu tanpa teks. Partikel lebih meriah tetapi bisa menutupi isi.
+- **Bukti.** [Demo dan panduan Jake Archibald](https://jakearchibald.com/2013/animated-line-drawing-svg/) · [Video menggambar garis SVG egghead](https://egghead.io/tic-tac-toe-with-css-and-svg-be02/css-use-css-animation-to-draw-svg) · [MDN stroke-dashoffset](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/stroke-dashoffset). Dukungan luas sejak Maret 2020. Demo interaktif perlu SVG atau JavaScript. Tanpa efek, tampilkan garis utuh.
+- **Nilai 18 / 14 / 7 / 11 / 9 / 9**. Contoh memakai satu jalur berulang tanpa bingkai gambar. Panjang tiap bentuk perlu disesuaikan. Hindari bila pengguna mengira gerak berulang berarti memperoleh lencana lagi.
+
+## T02
+
+**Partikel perayaan · 43/100 · tidak** (tinggi). Pada perayaan S15, partikel di kanvas menyebar sebentar dari tepi. Biarkan nama pencapaian berada di tengah dan tetap terlihat.
+
+- **Pembanding.** Centang memberi makna tetapi kurang meriah. Bingkai berwarna tenang tetapi perlu label. Lencana diam cukup untuk membaca syarat tanpa menandai momen baru.
+- **Bukti.** [Demo Basic Cannon dan Fireworks](https://www.kirilv.com/canvas-confetti/) · [Video konfeti React egghead](https://egghead.io/react-use-react-rewards-to-add-microinteractions-to-react-app-to-reward-users-for-some-actions) · [MDN Canvas API](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API). Kanvas luas sejak Juli 2015. Lewati seluruh efek bila gerak dibatasi.
+- **Nilai 7 / 16 / 0 / 6 / 8 / 6**. Pola semburan dapat diulang, namun jumlah partikel, posisi dan pembersihan kanvas perlu diatur. Distraksi tinggi untuk satu status. Uji ulang hanya bila pemilik memerlukan perayaan sekali dan hasil ukur cukup.
+
+## T03
+
+**Cincin progres bernomor · 81/100 · pakai** (sedang). Di Home S11 tampilkan misalnya “3 dari 4 tahap” di samping lingkaran yang terisi tiga perempat. Panjang busur SVG berasal dari angka yang sama dengan teks. Jangan menebak persen bila total belum tersedia.
+
+- **Pembanding.** Batang lebih mudah dibandingkan lintas kartu tetapi lebar. Angka saja tepat namun kurang cepat dipindai. Segmen bagus untuk sedikit tahap tetapi padat jika banyak.
+- **Bukti.** [Demo cincin 25 dan 50 persen](https://shoelace.style/components/progress-ring) · [Konstruksi SVG Codrops](https://tympanus.net/codrops/2014/04/09/how-to-create-a-circular-progress-button/) · [Video pembanding progres linear Framer](https://framer.university/lessons/scroll-progress) · [MDN circle](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/circle) · [MDN garis SVG](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/stroke-dashoffset). Lingkaran luas sejak 2015, offset garis sejak 2020. Video menjelaskan batang gulir, video khusus cincin belum terverifikasi. Teks tetap lengkap saat gambar hilang.
+- **Nilai 24 / 17 / 7 / 13 / 10 / 10**. Lingkaran dan satu nilai dapat dipakai untuk banyak modul tanpa berkas gambar atau paket. Busur kecil sulit dibedakan. Ganti dengan batang yang ada jika pembaca lebih mudah membandingkan hasilnya. Uji 0%, 100% dan total kosong.
+
+## T04
+
+**Tipografi bergerak · 42/100 · tidak** (tinggi). Tunda kemunculan setiap kata pada judul perayaan S15 dengan `animation-delay`. Pertahankan nama level sebagai kalimat utuh untuk pembaca layar.
+
+- **Pembanding.** Judul tebal langsung terbaca tetapi statis. Pemudaran satu baris sederhana tetapi menunda bacaan. Centang bergerak menjaga kalimat tetap utuh tetapi membutuhkan ikon.
+- **Bukti.** [Demo Moving Letters](https://tobiasahlin.com/moving-letters/) · [Video dan transkrip Webflow, bagian Stagger](https://university.webflow.com/videos/create-a-gsap-powered-timeline-animation) · [MDN animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay). Penundaan CSS luas sejak September 2015. Tanpa animasi langsung tampilkan seluruh judul.
+- **Nilai 5 / 16 / 3 / 7 / 6 / 5**. Demo mengatur tiap huruf. Jeda CSS tanpa gambar tetap membutuhkan pemisahan kata dan penyesuaian untuk judul panjang. Jangan pakai selama judul lambat terbaca atau pecah di HP.
