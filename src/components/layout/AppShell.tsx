@@ -1,3 +1,4 @@
+import { NotificationPanel } from "./NotificationPanel";
 import { MenuSearch } from "./MenuSearch";
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -121,6 +122,7 @@ interface AppShellProps {
   activeRoute: AppRoute;
   onWorkspaceChange: (mode: WorkspaceMode) => void;
   onRouteChange: (route: AppRoute) => void;
+  onOpenModule: (id: number) => void;
   onSignOut: () => void;
   demoControls?: ReactNode;
   children: ReactNode;
@@ -138,6 +140,7 @@ export function AppShell({
   activeRoute,
   onWorkspaceChange,
   onRouteChange,
+  onOpenModule,
   onSignOut,
   demoControls,
   children,
@@ -464,6 +467,7 @@ export function AppShell({
 
           <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             <MenuSearch items={navItems} onSelect={handleNavClick} />
+            {employeeView && <NotificationPanel onOpenModule={onOpenModule} />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button

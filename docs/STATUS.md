@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S3 aktif** — Codex di `t4-navigasi`. Pencarian cepat sesuai peran lulus lint. Lanjut panel notifikasi.
+- **S3 aktif** — Codex di `t4-navigasi`. Empat bagian lulus lint. Lanjut pengujian di Chromium dan serah terima.
 - **Terakhir selesai** — S2 digabung lewat PR #3 di `main` (`1b505e6`). [Kartu S3](tugas/T4-navigasi.md) memerlukan persetujuan tampilan sebelum S4.
 - **Masih terbatas** — Detail, diskusi, kotak notifikasi dan data admin masih 501. Bookmark hilang saat memuat ulang. Alamat tiap halaman masuk S3.
 - **Uji S2** — Lint dan build lulus, peringatan JS 784,98 kB. Chromium 390/768/1.440 px lulus untuk empat tab, pemulihan, progres 50 → 100 → 50, fokus, Esc, gerak terbatas dan lebar dialog. Kontras minimum terukur 5,29:1 (#5B667A pada #F1F5F9), termasuk pemeriksaan hover tombol utama. Home, kedua katalog dan pilihan peran diuji di desktop. Versi biasa menampilkan login tanpa galeri. Google Fonts tidak terjangkau sehingga uji memakai font cadangan.

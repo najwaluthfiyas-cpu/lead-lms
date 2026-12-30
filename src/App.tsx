@@ -476,6 +476,7 @@ export default function App() {
         activeRoute={activeRoute}
         onWorkspaceChange={handleWorkspaceChange}
         onRouteChange={handleRouteChange}
+        onOpenModule={openModule}
         onSignOut={handleSignOut}
       >
         {renderContent()}
