@@ -2,7 +2,7 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang** · [R4c selesai](#s8-r4c), berikutnya R5
+- **Tahap sekarang** · [R5 selesai](#s8-r5), berikutnya R6
 - **Cabang:** `riset-s8` dari `9b7f2cc`
 - **Baris katalog:** 215 dari 215
 
@@ -15,7 +15,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R4a | Selesai | Codex | 2026-12-30 | 22 repo A–E. D3 tanpa calon, enam cadangan tidak dinaikkan |
 | R4b | Selesai | Codex | 2026-12-30 | F1 3, F2 17 (dua per subkelas dan satu standar F2h) |
 | R4c | Selesai | Codex | 2026-12-31 | [Hasil](HASIL-VISUAL.md) 25/25. Berikutnya R5 |
-| R5 | Belum | | | |
+| R5 | Selesai | Codex | 2026-12-31 | [18 kelas](KERANGKA.md), tanpa paket baru |
 | R6 | Belum | | | |
 | R7 | Menunggu persetujuan | | | |
 
@@ -35,7 +35,11 @@ S5, S6 dan [S7](#s7-r4a-dan-r4b) sudah digabung (#6–#8). [S8](../sesi/A-tampil
 - 30 Desember 2026 · [V01](HASIL-VISUAL.md#v01--25d-berlapis) selesai dinilai. Halaman demo, produk, video dan panduan dibuka. Isi video belum ditonton. Efek dan kinerja belum diuji. Tidak ada pemasangan atau penyalinan aset.
 - `wc -c src/assets/images/hero_lms_navy_1798540183409.jpg` menghasilkan 504.133 byte. Lint dan build lokal belum diuji karena Bun tidak tersedia. Uji akun baru belum dilakukan.
 - 31 Desember 2026 WIB · V02–V12, I01–I04 dan T01–T09 melengkapi 25 penilaian. Pencarian dari nama teknik, tugas layar dan contoh produk, termasuk penggeser waktu WAI, pengenalan alat H5P dan jaringan catatan Obsidian. Sembilan temuan di luar 16 butir awal. [Sumber per teknik dan batas pemeriksaan](HASIL-VISUAL.md#cara-membaca). Halaman rujukan dibuka. Isi video belum ditonton. Tidak ada uji perangkat, klaim ukuran paket atau persetujuan memasang.
-- Lanjutkan R5, R6, daftar M1 dan peninjauan S11–S34 di cabang yang sama.
+## S8 R5
+
+- Pemeriksaan CSV dengan Python. 215 nama unik, 14 kolom terisi, jumlah per kelas sesuai 18 sasaran. Sampel acak dengan benih 831, sepuluh dari sepuluh lisensi cocok dengan kolom SPDX di API asli dan semua tidak diarsipkan. NOASSERTION berarti belum ada kepastian izin.
+- [sadmann7/diceui · MIT](https://api.github.com/repos/sadmann7/diceui) · [demarketed/view-transitions-polyfill · ISC](https://api.github.com/repos/demarketed/view-transitions-polyfill) · [expressjs/morgan · MIT](https://api.github.com/repos/expressjs/morgan) · [caprover/caprover · NOASSERTION](https://api.github.com/repos/caprover/caprover) · [radix-ui/primitives · MIT](https://api.github.com/repos/radix-ui/primitives) · [classroomio/classroomio · AGPL-3.0](https://api.github.com/repos/classroomio/classroomio) · [satnaing/shadcn-admin · MIT](https://api.github.com/repos/satnaing/shadcn-admin) · [github/tab-container-element · MIT](https://api.github.com/repos/github/tab-container-element) · [shieldfy/API-Security-Checklist · MIT](https://api.github.com/repos/shieldfy/API-Security-Checklist) · [heydamir/unslop · CC-BY-4.0](https://api.github.com/repos/heydamir/unslop)
+- Lanjutkan R6, daftar M1 dan peninjauan S11–S34 di cabang yang sama.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.

@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **[S8](sesi/A-tampilan.md#s8) di `riset-s8`** dari `9b7f2cc`. [R4c](riset/HASIL-VISUAL.md) 25/25. Berikutnya R5. [Bukti dan batas](riset/STATUS.md#s8-r4c). M1 belum dijawab.
+- **[S8](sesi/A-tampilan.md#s8) di `riset-s8`** dari `9b7f2cc`. [25 teknik dan pola](riset/HASIL-VISUAL.md) dan [18 pilihan](riset/KERANGKA.md) selesai. Berikutnya R6. [Bukti dan batas](riset/STATUS.md#s8-r4c). M1 belum dijawab.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
 - **Uji S7** — Hitungan 42 skor, 169 berkas sumber dan 10 sampel katalog cocok. Cek lint dan build demo di Actions pada PR. Bun tidak tersedia lokal. Uji akun baru belum dilakukan. Kandidat belum diuji atau dipasang. M1 belum dijawab.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
