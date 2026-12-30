@@ -1,6 +1,6 @@
 # M1 · Pilihan untuk dicoba
 
-**Belum ada persetujuan.** Saran saya, uji tujuh pilihan ini dengan biaya Rp0. Tidak ada paket baru, layanan luar atau pengiriman materi. Lima contoh visual hanya muncul di galeri mode contoh S9. Dua panduan menggantikan teks lama bila terbukti lebih membantu. Pemilik tetap memilih tampilan yang masuk halaman sesudah melihat perbandingan di HP dan laptop.
+**[Disetujui untuk uji S9](../OTOMASI.md#jawaban-titik-manusia).** Saran saya, uji tujuh pilihan ini dengan biaya Rp0. Tidak ada paket baru, layanan luar atau pengiriman materi. Lima contoh visual hanya muncul di galeri mode contoh S9. Dua panduan menggantikan teks lama bila terbukti lebih membantu. Pemilik tetap memilih tampilan yang masuk halaman sesudah melihat perbandingan di HP dan laptop.
 
 ## Cara menjawab
 

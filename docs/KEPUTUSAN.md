@@ -31,4 +31,4 @@ Tidak menghambat tahap A. Pakai asumsi di kolom kanan dan tandai di layar bila t
 ## Usulan
 Tulis di sini: `tanggal | usulan | manfaat | biaya dan risiko | menunggu siapa`
 
-31 Des 2026 | S8 · [M1 nomor 1–7](riset/USULAN-M1.md), dua revisi panduan dan lima perbandingan galeri | Cek kemudahan mencari dan melanjutkan modul serta meneruskan pekerjaan | Rp0, tanpa paket baru. Risiko gerak mengganggu, fokus hilang dan pemeriksaan berulang | Menunggu pemilik di M1 sebelum S9. Belum disetujui.
+31 Des 2026 | S8 · [M1 nomor 1–7](riset/USULAN-M1.md), dua revisi panduan dan lima perbandingan galeri | Cek kemudahan mencari dan melanjutkan modul serta meneruskan pekerjaan | Rp0, tanpa paket baru. Risiko gerak mengganggu, fokus hilang dan pemeriksaan berulang | [M1 disetujui untuk uji S9 saja](OTOMASI.md#jawaban-titik-manusia).

@@ -1,6 +1,6 @@
 # Dua draf panduan kerja
 
-R6 · 31 Desember 2026 WIB. Usulan berikut memperbarui dua dari lima panduan proyek. **Belum dipasang atau dijalankan.** Tidak ada skrip atau koleksi luar yang ikut. Teks ditulis sendiri berdasarkan aturan proyek dan [perbandingan S7](PILIHAN.md#f2--bantuan-untuk-pengerja). Tautan dalam draf mengunci sumber dan lisensi yang diperiksa. Tidak ada izin memindahkan isi sumber.
+R6 · 31 Desember 2026 WIB. Usulan berikut memperbarui dua dari lima panduan proyek. **[Hasil perbandingan dan pemasangan S9](UJI-S9.md#dua-pembanding-panduan).** Tidak ada skrip atau koleksi luar yang ikut. Teks ditulis sendiri berdasarkan aturan proyek dan [perbandingan S7](PILIHAN.md#f2--bantuan-untuk-pengerja). Tautan dalam draf mengunci sumber dan lisensi yang diperiksa. Tidak ada izin memindahkan isi sumber.
 
 ## 1. Periksa tampilan
 
