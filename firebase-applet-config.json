@@ -1,0 +1,11 @@
+{
+  "projectId": "GANTI-project-id",
+  "appId": "GANTI-app-id",
+  "apiKey": "GANTI-api-key",
+  "authDomain": "GANTI.firebaseapp.com",
+  "storageBucket": "GANTI.firebasestorage.app",
+  "messagingSenderId": "000000000000",
+  "measurementId": "",
+  "oAuthClientId": "GANTI.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

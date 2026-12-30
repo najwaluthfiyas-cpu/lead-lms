@@ -1,0 +1,1018 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookmarkCheck,
+  BookOpen,
+  Download,
+  ExternalLink,
+  FileText,
+  Film,
+  Library,
+  Plus,
+  Presentation,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  Tag,
+} from 'lucide-react';
+import { Badge } from '@/src/components/ui/badge';
+import { Button } from '@/src/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/src/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/src/components/ui/dialog';
+import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
+import { Input } from '@/src/components/ui/input';
+import { useToast } from '@/src/components/ui/toast';
+import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
+import { authFetch } from '@/src/lib/firebase';
+import {
+  KNOWLEDGE_CONTENT_FORMAT_LABELS,
+  type KnowledgeCatalogItem,
+  type KnowledgeContentFormat,
+  type KnowledgeResourceDetail,
+  type KnowledgeResourceTypeSummary,
+  type ModuleCategorySummary,
+} from '@/src/shared/types';
+
+function formatIcon(format: KnowledgeContentFormat) {
+  switch (format) {
+    case 'video':
+      return Film;
+    case 'presentation':
+      return Presentation;
+    case 'pdf':
+    case 'article':
+    default:
+      return FileText;
+  }
+}
+
+function formatBadgeVariant(format: KnowledgeContentFormat): 'blue' | 'orange' | 'lime' | 'cream' {
+  switch (format) {
+    case 'video':
+      return 'orange';
+    case 'presentation':
+      return 'cream';
+    case 'pdf':
+      return 'lime';
+    case 'article':
+    default:
+      return 'blue';
+  }
+}
+
+function renderSafeStructuredText(content: string) {
+  const blocks = content.split(/\n{2,}/).filter((b) => b.trim().length > 0);
+  return (
+    <div className="space-y-4 text-sm text-foreground leading-relaxed">
+      {blocks.map((block, idx) => {
+        const trimmed = block.trim();
+        if (trimmed.startsWith('### ')) {
+          return (
+            <h4 key={idx} className="font-display text-base font-semibold text-foreground pt-2">
+              {trimmed.slice(4)}
+            </h4>
+          );
+        }
+        if (trimmed.startsWith('## ')) {
+          return (
+            <h3 key={idx} className="font-display text-lg font-bold text-foreground pt-3">
+              {trimmed.slice(3)}
+            </h3>
+          );
+        }
+        if (trimmed.startsWith('# ')) {
+          return (
+            <h2 key={idx} className="font-display text-xl font-bold text-foreground pt-3">
+              {trimmed.slice(2)}
+            </h2>
+          );
+        }
+        const lines = trimmed.split('\n');
+        const allBullets = lines.every((l) => /^[-*]\s+/.test(l.trim()));
+        if (allBullets) {
+          return (
+            <ul key={idx} className="list-disc pl-5 space-y-1.5 text-muted-foreground">
+              {lines.map((line, li) => (
+                <li key={li} className="text-foreground">
+                  {line.trim().replace(/^[-*]\s+/, '')}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        const allNumbered = lines.every((l) => /^\d+\.\s+/.test(l.trim()));
+        if (allNumbered) {
+          return (
+            <ol key={idx} className="list-decimal pl-5 space-y-1.5 text-muted-foreground">
+              {lines.map((line, li) => (
+                <li key={li} className="text-foreground">
+                  {line.trim().replace(/^\d+\.\s+/, '')}
+                </li>
+              ))}
+            </ol>
+          );
+        }
+        return (
+          <p key={idx} className="whitespace-pre-line">
+            {trimmed}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+function triggerTextBlobDownload(filename: string, content: string) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export function KnowledgeHubView({
+  initialResourceId = null,
+  onClearInitialResource,
+  onOpenModule,
+  onManageContent,
+}: {
+  initialResourceId?: number | null;
+  onClearInitialResource?: () => void;
+  onOpenModule: (moduleId: number) => void;
+  onManageContent?: () => void;
+}) {
+  const { notify } = useToast();
+
+  const [categories, setCategories] = useState<ModuleCategorySummary[]>([]);
+  const [resourceTypes, setResourceTypes] = useState<KnowledgeResourceTypeSummary[]>([]);
+  const [topics, setTopics] = useState<string[]>([]);
+  const [resources, setResources] = useState<KnowledgeCatalogItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [tab, setTab] = useState<'all' | 'saved'>('all');
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [resourceTypeFilter, setResourceTypeFilter] = useState('all');
+  const [formatFilter, setFormatFilter] = useState<'all' | KnowledgeContentFormat>('all');
+  const [topicFilter, setTopicFilter] = useState('all');
+
+  const [selectedId, setSelectedId] = useState<number | null>(initialResourceId);
+  const [detail, setDetail] = useState<KnowledgeResourceDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
+  const [downloadUrlReady, setDownloadUrlReady] = useState<string | null>(null);
+  const [shareModalUrl, setShareModalUrl] = useState<string | null>(null);
+  const [tutorOpen, setTutorOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialResourceId !== null) {
+      setSelectedId(initialResourceId);
+    }
+  }, [initialResourceId]);
+
+  useEffect(() => {
+    setTutorOpen(false);
+  }, [selectedId]);
+
+  const loadReferenceData = useCallback(async () => {
+    try {
+      const [catRes, rtRes, topicRes] = await Promise.all([
+        authFetch('/api/knowledge/categories'),
+        authFetch('/api/knowledge/resource-types'),
+        authFetch('/api/knowledge/topics'),
+      ]);
+      if (catRes.ok) {
+        const json = await catRes.json();
+        setCategories((json.categories ?? []) as ModuleCategorySummary[]);
+      }
+      if (rtRes.ok) {
+        const json = await rtRes.json();
+        setResourceTypes((json.resourceTypes ?? []) as KnowledgeResourceTypeSummary[]);
+      }
+      if (topicRes.ok) {
+        const json = await topicRes.json();
+        setTopics((json.topics ?? []) as string[]);
+      }
+    } catch {
+      // Errors surfaced by main catalog fetch
+    }
+  }, []);
+
+  const loadResources = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set('search', search.trim());
+      if (categoryFilter !== 'all') params.set('category', categoryFilter);
+      if (resourceTypeFilter !== 'all') params.set('resourceType', resourceTypeFilter);
+      if (formatFilter !== 'all') params.set('format', formatFilter);
+      if (topicFilter !== 'all') params.set('topic', topicFilter);
+      if (tab === 'saved') params.set('bookmarked', 'true');
+
+      const qs = params.toString();
+      const res = await authFetch(`/api/knowledge/resources${qs ? `?${qs}` : ''}`);
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to load Knowledge Hub resources.');
+      }
+      setResources((json.resources ?? []) as KnowledgeCatalogItem[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load Knowledge Hub.');
+    } finally {
+      setLoading(false);
+    }
+  }, [categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
+
+  const loadDetail = useCallback(async (resourceId: number, track = true) => {
+    setDetailLoading(true);
+    setDetailError(null);
+    setDownloadUrlReady(null);
+    try {
+      const res = await authFetch(
+        `/api/knowledge/resources/${resourceId}${track ? '' : '?track=false'}`,
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Resource not available.');
+      }
+      setDetail(json.resource as KnowledgeResourceDetail);
+    } catch (err) {
+      setDetailError(err instanceof Error ? err.message : 'Unable to open resource.');
+      setDetail(null);
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadReferenceData();
+  }, [loadReferenceData]);
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => {
+      void loadResources();
+    }, 180);
+    return () => window.clearTimeout(handle);
+  }, [loadResources]);
+
+  useEffect(() => {
+    if (selectedId !== null) {
+      void loadDetail(selectedId, true);
+    } else {
+      setDetail(null);
+      setDetailError(null);
+    }
+  }, [loadDetail, selectedId]);
+
+  const handleCloseDetail = () => {
+    setSelectedId(null);
+    setDownloadUrlReady(null);
+    onClearInitialResource?.();
+    if (window.location.search.includes('knowledge=')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('knowledge');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  };
+
+  const handleToggleBookmark = async (resourceId: number, currentlyBookmarked: boolean) => {
+    setBookmarkBusyId(resourceId);
+    try {
+      const res = await authFetch(`/api/knowledge/resources/${resourceId}/bookmark`, {
+        method: currentlyBookmarked ? 'DELETE' : 'POST',
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Unable to update bookmark.');
+      }
+      const nextState = !currentlyBookmarked;
+      setResources((prev) =>
+        tab === 'saved' && !nextState
+          ? prev.filter((r) => r.id !== resourceId)
+          : prev.map((r) => (r.id === resourceId ? { ...r, isBookmarked: nextState } : r)),
+      );
+      setDetail((prev) =>
+        prev && prev.id === resourceId ? { ...prev, isBookmarked: nextState } : prev,
+      );
+      notify({
+        title: nextState ? 'Saved to My Learning' : 'Bookmark removed',
+        description: nextState
+          ? 'You can revisit this resource anytime under Saved Resources in My Learning.'
+          : 'This resource was removed from your Saved Resources list.',
+        tone: 'success',
+      });
+    } catch (err) {
+      notify({
+        title: 'Bookmark failed',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    } finally {
+      setBookmarkBusyId(null);
+    }
+  };
+
+  const handleDownload = async (resourceId: number) => {
+    try {
+      const res = await authFetch(`/api/knowledge/resources/${resourceId}/download`, {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Download is not permitted for this resource.');
+      }
+      if (json.downloadUrl) {
+        setDownloadUrlReady(json.downloadUrl as string);
+        notify({
+          title: 'Download ready',
+          description: 'Use the Download File link below to save the authorized resource.',
+          tone: 'success',
+        });
+      } else if (json.filename && json.contentBody) {
+        triggerTextBlobDownload(json.filename as string, json.contentBody as string);
+        notify({
+          title: 'Download started',
+          description: `Saved ${json.filename as string}.`,
+          tone: 'success',
+        });
+      }
+    } catch (err) {
+      notify({
+        title: 'Download unavailable',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleShare = async (resourceId: number) => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?knowledge=${resourceId}`;
+    try {
+      await authFetch(`/api/knowledge/resources/${resourceId}/share`, { method: 'POST' });
+    } catch {
+      // Still allow user to copy the link if tracking temporarily fails
+    }
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        notify({
+          title: 'Share link copied',
+          description: 'Colleagues with LMS access can open this resource directly.',
+          tone: 'success',
+        });
+      } else {
+        setShareModalUrl(shareUrl);
+      }
+    } catch {
+      setShareModalUrl(shareUrl);
+    }
+  };
+
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    categoryFilter !== 'all' ||
+    resourceTypeFilter !== 'all' ||
+    formatFilter !== 'all' ||
+    topicFilter !== 'all' ||
+    tab === 'saved';
+
+  const resetFilters = () => {
+    setSearch('');
+    setCategoryFilter('all');
+    setResourceTypeFilter('all');
+    setFormatFilter('all');
+    setTopicFilter('all');
+    setTab('all');
+  };
+
+  // Detail Reader View
+  if (selectedId !== null) {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button variant="outline" size="sm" onClick={handleCloseDetail}>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Knowledge Hub</span>
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            Standalone reference · Does not require enrollment or grant XP
+          </span>
+        </div>
+
+        {detailLoading ? (
+          <Card>
+            <LoadingState label="Loading resource..." rows={5} />
+          </Card>
+        ) : detailError || !detail ? (
+          <EmptyState
+            icon={Library}
+            title="Resource unavailable"
+            description={
+              detailError || 'This resource may be unpublished, archived, or unavailable.'
+            }
+            action={
+              <Button variant="secondary" size="sm" onClick={handleCloseDetail}>
+                Return to Knowledge Hub
+              </Button>
+            }
+          />
+        ) : (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader className="border-b border-border pb-5 space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="blue">{detail.categoryName ?? 'General'}</Badge>
+                  {detail.resourceTypeName && (
+                    <Badge variant="cream">{detail.resourceTypeName}</Badge>
+                  )}
+                  <Badge variant={formatBadgeVariant(detail.contentFormat)}>
+                    {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]}
+                  </Badge>
+                </div>
+
+                <div>
+                  <CardTitle className="font-display text-2xl sm:text-3xl font-bold text-foreground leading-tight">
+                    {detail.title}
+                  </CardTitle>
+                  <CardDescription className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                    {detail.description}
+                  </CardDescription>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+                  <span>
+                    <strong className="text-foreground">Source:</strong> {detail.authorSource}
+                  </span>
+                  {detail.topics.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Tag className="h-3.5 w-3.5 text-brand-blue" />
+                      {detail.topics.map((t) => (
+                        <Badge key={t} variant="neutral">
+                          {t}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <Button
+                    variant={detail.isBookmarked ? 'secondary' : 'outline'}
+                    size="sm"
+                    disabled={bookmarkBusyId === detail.id}
+                    onClick={() => void handleToggleBookmark(detail.id, detail.isBookmarked)}
+                  >
+                    {detail.isBookmarked ? (
+                      <BookmarkCheck className="h-3.5 w-3.5" />
+                    ) : (
+                      <Bookmark className="h-3.5 w-3.5" />
+                    )}
+                    <span>{detail.isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                  </Button>
+
+                  {detail.allowDownload && detail.hasDownloadSource && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void handleDownload(detail.id)}
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download</span>
+                    </Button>
+                  )}
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleShare(detail.id)}
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Share</span>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTutorOpen(true)}
+                    className="border-brand-blue/40 text-brand-blue-ink hover:bg-brand-blue-soft/30"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
+                    <span>Ask Learning Tutor</span>
+                  </Button>
+
+                  {detail.resourceUrl && (
+                    <a
+                      href={detail.resourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      <span>Open Resource</span>
+                    </a>
+                  )}
+                </div>
+
+                {downloadUrlReady && (
+                  <div className="rounded-lg border border-[#c6e6a7] bg-brand-lime-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span className="text-foreground font-medium">
+                      Download authorized. Click to open or save the file:
+                    </span>
+                    <a
+                      href={downloadUrlReady}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold text-brand-blue-ink underline"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download File</span>
+                    </a>
+                  </div>
+                )}
+              </CardHeader>
+
+              <CardContent className="pt-6 space-y-6">
+                {detail.contentBody ? (
+                  renderSafeStructuredText(detail.contentBody)
+                ) : detail.resourceUrl ? (
+                  <div className="rounded-xl border border-border bg-muted/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-foreground">
+                        External {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]} Resource
+                      </p>
+                      <p className="text-xs text-muted-foreground break-all">
+                        {detail.resourceUrl}
+                      </p>
+                    </div>
+                    <a
+                      href={detail.resourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-4 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      <span>Open External Link</span>
+                    </a>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No content preview available.</p>
+                )}
+
+                {!detail.allowDownload && (
+                  <p className="text-xs text-muted-foreground border-t border-border pt-4">
+                    Download is disabled for this resource based on its usage rights.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            {(detail.relatedResources.length > 0 || detail.relatedModules.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {detail.relatedResources.length > 0 && (
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base">Related Resources</CardTitle>
+                      <CardDescription>Other standalone references in Knowledge Hub</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2.5">
+                      {detail.relatedResources.map((rel) => (
+                        <button
+                          key={rel.id}
+                          type="button"
+                          onClick={() => setSelectedId(rel.id)}
+                          className="w-full text-left rounded-lg border border-border p-3 hover:border-brand-blue hover:bg-brand-blue-soft/20 transition-colors cursor-pointer"
+                        >
+                          <p className="text-sm font-semibold text-foreground">{rel.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {rel.categoryName ?? 'General'} ·{' '}
+                            {rel.resourceTypeName ?? KNOWLEDGE_CONTENT_FORMAT_LABELS[rel.contentFormat]}
+                          </p>
+                        </button>
+                      ))}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {detail.relatedModules.length > 0 && (
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base">Related Modules</CardTitle>
+                      <CardDescription>Structured learning paths in Explore Learning</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2.5">
+                      {detail.relatedModules.map((mod) => (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          onClick={() => onOpenModule(mod.id)}
+                          className="w-full text-left rounded-lg border border-border p-3 hover:border-brand-orange hover:bg-warm-cream-soft/40 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">{mod.title}</p>
+                            <p className="mt-1 text-xs text-muted-foreground font-mono">
+                              {mod.code} · {mod.competencyLevel} · {mod.categoryName ?? 'General'}
+                            </p>
+                          </div>
+                          <BookOpen className="h-4 w-4 shrink-0 text-brand-orange-ink" />
+                        </button>
+                      ))}
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <Dialog open={shareModalUrl !== null} onOpenChange={() => setShareModalUrl(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Share Resource Link</DialogTitle>
+              <DialogDescription>
+                Copy the link below to share this Knowledge Hub resource with colleagues who have
+                LMS access.
+              </DialogDescription>
+            </DialogHeader>
+            <Input value={shareModalUrl ?? ''} readOnly onFocus={(e) => e.currentTarget.select()} />
+            <DialogFooter>
+              <Button variant="secondary" size="sm" onClick={() => setShareModalUrl(null)}>
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {detail && (
+          <ContextualTutorDrawer
+            open={tutorOpen}
+            onClose={() => setTutorOpen(false)}
+            contextType="knowledge_resource"
+            resourceId={detail.id}
+            contextTitle={detail.title}
+            contextSubtitle={detail.categoryName}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-1">
+            Reference Library
+          </p>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Knowledge Hub
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Browse standalone organizational references by category, resource type, topic, and
+            format — no enrollment required.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="lime">Live PostgreSQL</Badge>
+          {onManageContent && (
+            <Button variant="default" size="sm" onClick={onManageContent}>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Manage Content</span>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void loadResources()}
+            disabled={loading}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Category & Saved Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 max-w-full overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('all');
+              setCategoryFilter('all');
+            }}
+            className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              tab === 'all' && categoryFilter === 'all'
+                ? 'bg-brand-blue text-white'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
+            }`}
+          >
+            All Categories
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.slug}
+              type="button"
+              onClick={() => {
+                setTab('all');
+                setCategoryFilter(cat.slug);
+              }}
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                tab === 'all' && categoryFilter === cat.slug
+                  ? 'bg-brand-blue text-white'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1">
+          <button
+            type="button"
+            onClick={() => setTab('all')}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              tab === 'all'
+                ? 'bg-card text-brand-blue-ink shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            All Resources
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('saved')}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              tab === 'saved'
+                ? 'bg-card text-brand-blue-ink shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Saved (Bookmarked)
+          </button>
+        </div>
+      </div>
+
+      {/* Search & Multi-Filter Controls (Category, Resource Type, Topic, Format) */}
+      <Card className="p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search title, description, topic, source, or format..."
+          className="xl:max-w-sm"
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter by resource type"
+            value={resourceTypeFilter}
+            onChange={(e) => setResourceTypeFilter(e.target.value)}
+            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option value="all">All Resource Types (7)</option>
+            {resourceTypes.map((rt) => (
+              <option key={rt.slug} value={rt.slug}>
+                {rt.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by content format"
+            value={formatFilter}
+            onChange={(e) => setFormatFilter(e.target.value as 'all' | KnowledgeContentFormat)}
+            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option value="all">All Formats</option>
+            {(['article', 'video', 'pdf', 'presentation'] as KnowledgeContentFormat[]).map((fmt) => (
+              <option key={fmt} value={fmt}>
+                {KNOWLEDGE_CONTENT_FORMAT_LABELS[fmt]}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by topic"
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option value="all">All Topics</option>
+            {topics.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              Reset
+            </Button>
+          )}
+        </div>
+      </Card>
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-[#fef2f2] px-4 py-3 text-sm text-destructive flex items-center justify-between gap-3"
+        >
+          <span>{error}</span>
+          <Button variant="outline" size="sm" onClick={() => void loadResources()}>
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {loading ? (
+        <Card>
+          <LoadingState label="Loading published Knowledge Hub resources..." rows={4} />
+        </Card>
+      ) : resources.length === 0 ? (
+        <EmptyState
+          icon={Library}
+          title={
+            tab === 'saved'
+              ? 'No saved resources yet'
+              : hasActiveFilters
+                ? 'No published resources match your filters'
+                : 'No published resources yet'
+          }
+          description={
+            tab === 'saved'
+              ? 'Bookmark any resource from Knowledge Hub to access it quickly here and in My Learning.'
+              : hasActiveFilters
+                ? 'Try clearing your search or selecting different category, resource type, topic, or format filters.'
+                : 'Learning Academy has not published any Knowledge Hub resources yet. Once reviewed and approved with the 8-point checklist, they will appear here.'
+          }
+          action={
+            hasActiveFilters ? (
+              <Button variant="secondary" size="sm" onClick={resetFilters}>
+                Reset Filters
+              </Button>
+            ) : onManageContent ? (
+              <Button variant="default" size="sm" onClick={onManageContent}>
+                <Plus className="h-3.5 w-3.5" />
+                <span>Create First Resource</span>
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {resources.map((item) => {
+            const Icon = formatIcon(item.contentFormat);
+            return (
+              <Card
+                key={item.id}
+                variant="interactive"
+                className="flex flex-col justify-between p-5 gap-4 cursor-pointer"
+                onClick={() => setSelectedId(item.id)}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="blue">{item.categoryName ?? 'General'}</Badge>
+                      <Badge variant={formatBadgeVariant(item.contentFormat)}>
+                        <Icon className="h-3 w-3" />
+                        <span>{KNOWLEDGE_CONTENT_FORMAT_LABELS[item.contentFormat]}</span>
+                      </Badge>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={item.isBookmarked ? 'Remove bookmark' : 'Bookmark resource'}
+                      disabled={bookmarkBusyId === item.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleToggleBookmark(item.id, item.isBookmarked);
+                      }}
+                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                        item.isBookmarked
+                          ? 'border-[#f5d5ab] bg-warm-cream text-brand-orange-ink'
+                          : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {item.isBookmarked ? (
+                        <BookmarkCheck className="h-4 w-4" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {item.resourceTypeName}
+                    </p>
+                    <h3 className="mt-1 font-display text-lg font-semibold text-foreground leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  {item.topics.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.topics.slice(0, 4).map((t) => (
+                        <Badge key={t} variant="neutral">
+                          {t}
+                        </Badge>
+                      ))}
+                      {item.topics.length > 4 && (
+                        <span className="text-[11px] text-muted-foreground self-center">
+                          +{item.topics.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-border space-y-3">
+                  <p className="text-xs text-muted-foreground truncate">
+                    Source: <span className="text-foreground font-medium">{item.authorSource}</span>
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedId(item.id);
+                    }}
+                  >
+                    <span>Open Resource</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Official 7 Resource Types Reference (Draft LMS 5.1) */}
+      {resourceTypes.length > 0 && (
+        <Card>
+          <CardHeader className="border-b border-border pb-4">
+            <CardTitle className="text-base text-foreground">
+              Knowledge Hub Resource Types
+            </CardTitle>
+            <CardDescription>
+              Official classification of standalone reference materials available in this workspace.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-0 divide-y divide-border">
+            {resourceTypes.map((rt) => (
+              <div
+                key={rt.id}
+                className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-muted/20 transition-colors"
+              >
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-foreground">{rt.name}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{rt.description}</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="shrink-0 self-start sm:self-center"
+                  onClick={() => {
+                    setTab('all');
+                    setResourceTypeFilter(rt.slug);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
+                  Filter
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "LEAD LMS",
+  "description": "Learning and Development LMS platform for corporate competency growth, structured modules, RBAC governance, and learning analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
