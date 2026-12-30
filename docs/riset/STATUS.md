@@ -2,7 +2,7 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang** · [R4c](#s8-r4c), 20 dari 24 penilaian
+- **Tahap sekarang** · [R4c selesai](#s8-r4c), berikutnya R5
 - **Cabang:** `riset-s8` dari `9b7f2cc`
 - **Baris katalog:** 215 dari 215
 
@@ -14,7 +14,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
 | R4a | Selesai | Codex | 2026-12-30 | 22 repo A–E. D3 tanpa calon, enam cadangan tidak dinaikkan |
 | R4b | Selesai | Codex | 2026-12-30 | F1 3, F2 17 (dua per subkelas dan satu standar F2h) |
-| R4c | Dikerjakan | Codex | 2026-12-31 | [Hasil](HASIL-VISUAL.md) 20/24. Berikutnya T05–T08 |
+| R4c | Selesai | Codex | 2026-12-31 | [Hasil](HASIL-VISUAL.md) 25/25. Berikutnya R5 |
 | R5 | Belum | | | |
 | R6 | Belum | | | |
 | R7 | Menunggu persetujuan | | | |
@@ -34,7 +34,8 @@ S5, S6 dan [S7](#s7-r4a-dan-r4b) sudah digabung (#6–#8). [S8](../sesi/A-tampil
 
 - 30 Desember 2026 · [V01](HASIL-VISUAL.md#v01--25d-berlapis) selesai dinilai. Halaman demo, produk, video dan panduan dibuka. Isi video belum ditonton. Efek dan kinerja belum diuji. Tidak ada pemasangan atau penyalinan aset.
 - `wc -c src/assets/images/hero_lms_navy_1798540183409.jpg` menghasilkan 504.133 byte. Lint dan build lokal belum diuji karena Bun tidak tersedia. Uji akun baru belum dilakukan.
-- Kuota lima jam tidak terlihat di lingkungan ini. Simpan per kelompok di cabang yang sama. Berikutnya T05–T08. R5, R6, daftar M1 dan peninjauan S11–S34 masih menunggu.
+- 31 Desember 2026 WIB · V02–V12, I01–I04 dan T01–T09 melengkapi 25 penilaian. Pencarian dari nama teknik, tugas layar dan contoh produk, termasuk penggeser waktu WAI, pengenalan alat H5P dan jaringan catatan Obsidian. Sembilan temuan di luar 16 butir awal. [Sumber per teknik dan batas pemeriksaan](HASIL-VISUAL.md#cara-membaca). Halaman rujukan dibuka. Isi video belum ditonton. Tidak ada uji perangkat, klaim ukuran paket atau persetujuan memasang.
+- Lanjutkan R5, R6, daftar M1 dan peninjauan S11–S34 di cabang yang sama.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
