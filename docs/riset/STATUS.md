@@ -14,7 +14,7 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R3 | Selesai | Codex | 2026-12-30 | E1 10, E2 8, E3 7, F1 10, F2 35 |
 | R4a | Selesai | Codex | 2026-12-30 | 22 repo A–E. D3 tanpa calon, enam cadangan tidak dinaikkan |
 | R4b | Selesai | Codex | 2026-12-30 | F1 3, F2 17 (dua per subkelas dan satu standar F2h) |
-| R4c | Selesai | Codex | 2026-12-31 | [Hasil](HASIL-VISUAL.md) 25/25. Berikutnya R5 |
+| R4c | Selesai | Codex | 2026-12-31 | [Hasil](HASIL-VISUAL.md) 25/25 |
 | R5 | Selesai | Codex | 2026-12-31 | [18 kelas](KERANGKA.md), tanpa paket baru |
 | R6 | Selesai | Codex | 2026-12-31 | [Dua draf](SKILL-USULAN.md), belum dipasang |
 | R7 | Menunggu persetujuan | | | |
@@ -28,21 +28,30 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-S5, S6 dan [S7](#s7-r4a-dan-r4b) sudah digabung (#6–#8). [S8](../sesi/A-tampilan.md#s8) belum selesai. M1 belum dijawab.
+S5, S6 dan [S7](#s7-r4a-dan-r4b) sudah digabung (#6–#8). [S8](../sesi/A-tampilan.md#s8) siap ditinjau. [M1](USULAN-M1.md) belum dijawab. Berhenti sebelum S9.
 
 ## S8 R4c
 
 - 30 Desember 2026 · [V01](HASIL-VISUAL.md#v01--25d-berlapis) selesai dinilai. Halaman demo, produk, video dan panduan dibuka. Isi video belum ditonton. Efek dan kinerja belum diuji. Tidak ada pemasangan atau penyalinan aset.
 - `wc -c src/assets/images/hero_lms_navy_1798540183409.jpg` menghasilkan 504.133 byte. Lint dan build lokal belum diuji karena Bun tidak tersedia. Uji akun baru belum dilakukan.
 - 31 Desember 2026 WIB · V02–V12, I01–I04 dan T01–T09 melengkapi 25 penilaian. Pencarian dari nama teknik, tugas layar dan contoh produk, termasuk penggeser waktu WAI, pengenalan alat H5P dan jaringan catatan Obsidian. Sembilan temuan di luar 16 butir awal. [Sumber per teknik dan batas pemeriksaan](HASIL-VISUAL.md#cara-membaca). Halaman rujukan dibuka. Isi video belum ditonton. Tidak ada uji perangkat, klaim ukuran paket atau persetujuan memasang.
+
 ## S8 R5
 
 - Pemeriksaan CSV dengan Python. 215 nama unik, 14 kolom terisi, jumlah per kelas sesuai 18 sasaran. Sampel acak dengan benih 831, sepuluh dari sepuluh lisensi cocok dengan kolom SPDX di API asli dan semua tidak diarsipkan. NOASSERTION berarti belum ada kepastian izin.
 - [sadmann7/diceui · MIT](https://api.github.com/repos/sadmann7/diceui) · [demarketed/view-transitions-polyfill · ISC](https://api.github.com/repos/demarketed/view-transitions-polyfill) · [expressjs/morgan · MIT](https://api.github.com/repos/expressjs/morgan) · [caprover/caprover · NOASSERTION](https://api.github.com/repos/caprover/caprover) · [radix-ui/primitives · MIT](https://api.github.com/repos/radix-ui/primitives) · [classroomio/classroomio · AGPL-3.0](https://api.github.com/repos/classroomio/classroomio) · [satnaing/shadcn-admin · MIT](https://api.github.com/repos/satnaing/shadcn-admin) · [github/tab-container-element · MIT](https://api.github.com/repos/github/tab-container-element) · [shieldfy/API-Security-Checklist · MIT](https://api.github.com/repos/shieldfy/API-Security-Checklist) · [heydamir/unslop · CC-BY-4.0](https://api.github.com/repos/heydamir/unslop)
+
 ## S8 R6
 
 - Empat sumber skill dan empat lisensi MIT dibuka ulang pada versi di [draf](SKILL-USULAN.md). Tidak ada skrip yang dijalankan atau teks sumber yang dipindahkan. Pengujian manfaat menunggu M1.
 - [Daftar M1](USULAN-M1.md) memuat tujuh nomor. Ukuran teks dihitung dari isi blok UTF-8 termasuk baris akhir, tanpa pagar Markdown. Belum ada jawaban. Peninjauan [S11–S34](../PETA-SESI.md#memperbarui-rencana-tanpa-kembali-ke-claude) menambah contoh pemeriksaan. Keputusan terkunci dan kriteria lama dipertahankan.
+
+## Pemeriksaan S8
+
+- Putaran 1 · Dari [status proyek](../STATUS.md) buka [M1](USULAN-M1.md). Nomor 1–7 punya tujuh kolom penjelasan. Memilih 1, 2, 3 tidak mengizinkan 4–7. Tidak ada keputusan yang tercatat di OTOMASI. Perbaikan pada rujukan video cincin, label video model 3D dan petunjuk serah terima.
+- Pemeriksaan Python atas Markdown dan CSV memastikan 25 jumlah nilai sesuai enam bobot dan lima calon teratas cocok dengan M1. Ada tiga teknik V01–V12 di antaranya. Dua draf di bawah 60 baris. Tautan kelas mengarah ke PILIHAN, seluruh kriteria lulus lama tetap ada di kartu, perubahan hanya di docs. `git diff --check main` bersih.
+- Putaran 2 · `pandoc --from=gfm --to=json` dari kedua halaman status mencapai satu tabel berisi tujuh pilihan. Tujuh tautan menuju bagian yang sesuai. Tabel visual memuat 25 baris dan kerangka 18. Tidak ada temuan berat atau sedang yang tersisa pada dokumen.
+- `bun run lint` dan `bun run build` lokal berhenti sebelum berjalan karena Bun tidak ditemukan. Lihat **Lint and build demo** di PR. Build biasa belum diuji. Aplikasi tidak berubah sehingga uji layar aplikasi tidak berlaku untuk perubahan dokumen. Uji akun baru belum dilakukan. Tidak ada izin S9, pemasangan, biaya atau data karyawan.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.

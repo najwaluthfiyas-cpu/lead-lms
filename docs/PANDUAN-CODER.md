@@ -67,7 +67,6 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 - Validasi semua baris dan cocokkan 10 sampel acak dengan API repo asli. Lanjut [S6](tugas/S6-riset.md), [S7](sesi/A-tampilan.md#s7), dan [S8](sesi/A-tampilan.md#s8) hanya berurutan menurut PETA-SESI. Jangan memasang atau menjalankan kandidat riset sebelum persetujuan M1.
 - Di [katalog](riset/katalog.csv), filter kelas F2 lalu baca catatan. Misalnya `k` pada F2k menunjukkan [pencarian](riset/STATUS.md#s6-r2-dan-r3), sedangkan F2d setelah titik koma berarti uji browser. Hitung satu repo hanya sekali.
 - Buka [indeks S7](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan cek gerbang sebelum melihat skor. Bedakan rilis dari push, serta lisensi dokumen dari lisensi repo. Contohnya, spesifikasi Agent Skills memakai CC BY 4.0 sedangkan kodenya Apache-2.0.
-
 - Untuk S8 buka [daftar bernomor](riset/USULAN-M1.md). [Kerangka](riset/KERANGKA.md) dan [draf](riset/SKILL-USULAN.md) belum memberi izin pemasangan. Periksa catatan M1 di [OTOMASI](OTOMASI.md#jawaban-titik-manusia) sebelum S9. Ikuti PETA-SESI dan satu cabang aktif meski panduan lama menyebut pekerjaan paralel.
 
 ## Peta kode
