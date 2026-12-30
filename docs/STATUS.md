@@ -1,7 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S7 di `riset-s7`** dari `17dc4f3` sesudah #7. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) menunggu pemeriksaan Dot. 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv). [S8](sesi/A-tampilan.md#s8) setelah S7 digabung.
+- **[S8](sesi/A-tampilan.md#s8) di `riset-s8`** dari `9b7f2cc`. [V01 berlapis](riset/HASIL-VISUAL.md#v01--25d-berlapis) dinilai cadangan, 56/100. Berhenti sementara. Setelah arahan Dot, lanjutkan [R4c dari V02](riset/STATUS.md#s8-r4c) di cabang yang sama. Belum ada PR S8 atau persetujuan M1.
+- **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
 - **Uji S7** — Hitungan 42 skor, 169 berkas sumber dan 10 sampel katalog cocok. Cek lint dan build demo di Actions pada PR. Bun tidak tersedia lokal. Uji akun baru belum dilakukan. Kandidat belum diuji atau dipasang. M1 belum dijawab.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
@@ -19,8 +20,9 @@
 | S4 | Pratinjau GitHub Pages | Selesai | Codex | #5 |
 | S5 | [Katalog A dan B](tugas/S5-riset.md) | Selesai | Codex / Dot | #6 |
 | S6 | [Katalog C sampai F](tugas/S6-riset.md) | Selesai | Codex / Dot | #7 |
-| S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Menunggu diperiksa | Codex | [PR S7](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3Ariset-s7) |
-| S8–S9 | Riset dan galeri sesuai antrean | Belum | | |
+| S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Selesai | Codex / Dot | #8 |
+| S8 | [Teknik visual, kerangka dan usulan](sesi/A-tampilan.md#s8) | Dikerjakan | Codex | |
+| S9 | Galeri setelah M1 | Belum | | |
 | T3 (S10) | Isi contoh dan thumbnail | Belum | | |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |
