@@ -40,4 +40,4 @@ Gunakan tabel tahap dan bagian Jawaban pemilik di `docs/riset/STATUS.md`. Cocokk
 - [ ] Hitungan tiap kelas dan status kedua berkas sesuai. S6 menunggu penggabungan PR.
 
 ## Catatan pengerja
-R0 selesai dari jawaban pemilik. R1 berjalan: A1 12/12, A2 13/13, A3 12/12, B1 18/18 (55/89), lanjut B2. Sumber dan batas pemanfaatan di docs/riset/STATUS.md.
+R0 selesai dari jawaban pemilik. R1 berjalan: A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7 (62/89), lanjut B3. Sumber dan batas pemanfaatan di docs/riset/STATUS.md.

@@ -2,14 +2,14 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R1 berjalan: A1–A3 dan B1 lengkap (55), berikutnya B2
+- **Tahap sekarang:** R1 berjalan: A1–A3, B1–B2 lengkap (62), berikutnya B3
 - **Cabang:** `riset-s5`
-- **Baris katalog:** 55 dari minimal 215 (55/89 S5)
+- **Baris katalog:** 62 dari minimal 215 (62/89 S5)
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
-| R1 | Dikerjakan | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18; lanjut B2 |
+| R1 | Dikerjakan | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7; lanjut B3 |
 | R2 | Belum | | | |
 | R3 | Belum | | | |
 | R4a | Belum | | | |
@@ -28,7 +28,7 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-Lanjutkan B2 di cabang yang sama.
+Lanjutkan B3 di cabang yang sama.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
@@ -58,3 +58,9 @@ Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal 
 - [B1c](https://api.github.com/search/repositories?q=react+design+system+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E200+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
 - [B1d](https://api.github.com/search/repositories?q=shadcn+in%3Aname%2Cdescription+stars%3A%3E1000+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
 - **B1 18/18**: Button saat ini sudah memakai Radix Slot, CVA, cn, focus-visible dan ukuran sentuh 44 px. Pertahankan komponen dan token yang ada; shadcn dan Dice UI menjadi rujukan pola bila ada celah, bukan instalasi ulang. Dashboard Vite dapat dibandingkan untuk S18. Tidak perlu mengganti sistem desain.
+
+- [B2a](https://api.github.com/search/repositories?q=accessibility+checker+wcag+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E25+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B2b](https://api.github.com/search/repositories?q=react+internationalization+i18n+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E50+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B2c](https://api.github.com/search/repositories?q=keyboard+accessibility+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E50+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B2d](https://api.github.com/search/repositories?q=axe+accessibility+testing+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- **B2 7/7**: audit otomatis axe dan kontras dapat melengkapi uji keyboard manual. Tanpa paket baru: uji fokus, kontras dan navigasi yang sudah ada serta gunakan Intl bawaan untuk Bahasa Indonesia. Tidak perlu mesin penerjemahan jika hanya satu bahasa. Lisensi MPL/LGPL baru ditelaah saat baca dalam.
