@@ -2,14 +2,14 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R1 berjalan: A1–A3, B1–B2 lengkap (62), berikutnya B3
+- **Tahap sekarang:** R1 berjalan: A1–A3, B1–B3 lengkap (74), berikutnya B4
 - **Cabang:** `riset-s5`
-- **Baris katalog:** 62 dari minimal 215 (62/89 S5)
+- **Baris katalog:** 74 dari minimal 215 (74/89 S5)
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
 | R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
-| R1 | Dikerjakan | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7; lanjut B3 |
+| R1 | Dikerjakan | Dot | 2026-12-30 | A1 12/12, A2 13/13, A3 12/12, B1 18/18, B2 7/7, B3 12/12; lanjut B4 |
 | R2 | Belum | | | |
 | R3 | Belum | | | |
 | R4a | Belum | | | |
@@ -28,7 +28,7 @@ Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
 - Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-Lanjutkan B3 di cabang yang sama.
+Lanjutkan B4 di cabang yang sama.
 
 ## Pencarian R1 (data GitHub per 30 Desember 2026)
 Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal push, arsip, fork dan ukuran diperiksa dari hasil Search API; penilaian kecocokan masih ringan, bukan persetujuan pemasangan. NOASSERTION berarti lisensi belum jelas.
@@ -64,3 +64,10 @@ Tautan pencarian sesuai kode awal kolom catatan. Bintang, lisensi SPDX, tanggal 
 - [B2c](https://api.github.com/search/repositories?q=keyboard+accessibility+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E50+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
 - [B2d](https://api.github.com/search/repositories?q=axe+accessibility+testing+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
 - **B2 7/7**: audit otomatis axe dan kontras dapat melengkapi uji keyboard manual. Tanpa paket baru: uji fokus, kontras dan navigasi yang sudah ada serta gunakan Intl bawaan untuk Bahasa Indonesia. Tidak perlu mesin penerjemahan jika hanya satu bahasa. Lisensi MPL/LGPL baru ditelaah saat baca dalam.
+
+- [B3a](https://api.github.com/search/repositories?q=react+chart+library+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B3b](https://api.github.com/search/repositories?q=react+rich+text+editor+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B3c](https://api.github.com/search/repositories?q=react+pdf+viewer+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B3d](https://api.github.com/search/repositories?q=react+table+data+grid+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- [B3e](https://api.github.com/search/repositories?q=react+video+player+in%3Aname%2Cdescription%2Ctopics+stars%3A%3E100+is%3Apublic+archived%3Afalse+fork%3Afalse+-user%3Asaalwamohamad-rgb&per_page=60)
+- **B3 12/12:** grafik, tabel, editor, PDF dan video masing-masing memiliki pembanding. Tanpa paket baru: pakai grafik CSS/SVG, tabel HTML, textarea, iframe PDF terkontrol dan video HTML dulu. Tidak perlu spreadsheet lengkap atau editor kolaboratif. Uji aksesibilitas, keamanan konten dan ukuran bundel sebelum pilihan final.
