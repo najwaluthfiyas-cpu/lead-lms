@@ -4,7 +4,7 @@
 - **Prompt siap tempel dan pagar merge:** [OTOMASI.md](OTOMASI.md)
 - **Posisi sekarang:** [STATUS.md](STATUS.md)
 
-S1 sampai S4 sudah digabung. Berikutnya S5.
+S1 sampai S7 sudah digabung. Lihat [posisi S8](STATUS.md#sekarang). Sebelum S9, tunggu keputusan pemilik di [M1](riset/USULAN-M1.md).
 
 ## Aturan untuk semua sesi
 - Satu sesi berarti satu percakapan Codex baru, satu cabang, dan satu pull request. Kerjakan berurutan.

@@ -21,6 +21,7 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 5. Tes dua keadaan: database kosong, dan database yang dibuat langsung dari skema lama dengan `db:push` berisi data rekaan.
 6. Pisahkan pembuatan `app` dari `listen` di `server.ts` supaya bisa diuji. Pemeriksa token diganti oleh tes lewat parameter kode, **bukan** lewat variabel lingkungan, karena saklar seperti itu bisa membuka pintu di produksi.
 7. Tambah pekerjaan `server-tests` di GitHub Actions dengan layanan PostgreSQL. Jangan mengubah pekerjaan penerbitan demo.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Bandingkan hasil akhir dua jalur awal dalam satu daftar selisih skema. Catat jumlah baris rekaan sebelum dan sesudah pengulangan migrasi untuk bukti pemulihan S34.
 - **Lulus bila:** database kosong menjadi 35 tabel ditambah tabel pencatat, menjalankan migrasi dua kali tidak berubah apa pun, data rekaan tidak hilang, dan `/api/health` menjawab 200.
 - **Bila M3 menjawab sudah ada database berisi data:** jangan menjalankan apa pun di sana. Siapkan langkah pencadangan untuk S34.
 
@@ -36,6 +37,7 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 4. Buat layar yang ramah untuk kedua keadaan itu, dengan tombol keluar dan pesan "hubungi admin".
 5. Catat penolakan di audit dengan email disamarkan, dan jangan membuat baris pengguna.
 - **Tes wajib:** email tak terdaftar, email belum terverifikasi, akun `pending:`, akun aktif, akun nonaktif, token palsu, token kedaluwarsa, dan admin pertama kedua kali.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Pakai matriks status akun dan hasil yang diharapkan. Bandingkan jumlah akun sebelum dan sesudah tiap penolakan. Rekam kode hasil saja dalam bukti PR.
 - **Lulus bila:** semua tes benar, dan tidak ada baris baru di `users` setelah penolakan.
 - **Bila P-04 bukan akun Google:** tetap kerjakan aturan daftar ini, lalu ajukan cara masuknya sebagai usulan. Jangan mengganti Firebase sendiri.
 
@@ -49,6 +51,7 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 6. `PATCH /api/profile` tidak lagi menerima `department` dan `jobTitle` dari karyawan. Halaman Profile menampilkannya sebagai bacaan.
 7. Bila P-01 dijawab ya, tulis usulan terpisah untuk peran atasan. Jangan menambahkannya di sesi ini.
 - **Tes wajib:** Employee dan Learning Academy ditolak, email ganda, dua admin terakhir dinonaktifkan bersamaan, CSV dengan baris salah, dan sel yang berawalan `=`, `+`, `-`, atau `@`.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Gunakan ulang contoh pratinjau S18. Cocokkan nomor baris gagal dengan berkas rekaan dan pastikan tidak ada penulisan parsial atau perubahan riwayat belajar.
 - **Lulus bila:** orang yang baru ditambah bisa masuk, dan orang yang dinonaktifkan langsung ditolak.
 
 ## S23
@@ -61,5 +64,6 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 6. Pasang header keamanan, termasuk CSP yang mengizinkan Firebase dan sumber video yang dipakai. Uji masuk dan video sesudahnya.
 7. Pesan galat ke pengguna umum saja. Log memakai nomor permintaan dan tidak memuat token, isi jawaban, atau email lengkap.
 8. Jalankan pemeriksa paket rentan dan pemindai rahasia pilihan S7. Bila belum ada yang disetujui, pakai `bun audit` dan pencarian pola.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Petakan peran dan kepemilikan per rute. Uji konsistensi batas permintaan saat proses berbeda menangani pengguna sama. Tanpa izin alat baru gunakan jalur bawaan langkah 8. Simpan ringkasan hasil tanpa nilai sensitif.
 - **Lulus bila:** semua baris daftar alamat punya tes, tidak ada celah berat atau kritis terbuka, dan server berhenti dengan rapi saat menerima `SIGTERM`.
 - **Jangan** menonaktifkan pemeriksaan supaya tes lulus.

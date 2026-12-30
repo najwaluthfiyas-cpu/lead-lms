@@ -10,6 +10,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md). Pada sesi berje
 4. Karyawan bisa mengunduh datanya sendiri. Admin memproses permintaan penghapusan dengan pratinjau dampak, lalu data pribadi disamarkan dan angka laporan tetap utuh.
 5. Masa simpan log dan audit bisa diatur. Jangan menjalankan penghapusan otomatis sebelum lamanya disetujui.
 - **Tes wajib:** unduhan tidak memuat data orang lain, dan penyamaran mencakup semua tabel yang memuat nama, email, atau tulisan bebas.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Petakan tiap kolom ke tujuan, penerima, masa simpan, bukti ekspor dan dampak penyamaran. Pisahkan hal yang masih menunggu keputusan manusia dan gunakan data rekaan selama uji.
 - **Lulus bila:** tiap kolom data pribadi di skema tercatat di dokumen.
 
 ## S33
@@ -19,6 +20,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md). Pada sesi berje
 3. Kecepatan: di produksi lokal dengan 1.000 materi, 95% permintaan baca di bawah 500 ms. Uji 30 pengguna bersamaan selama 5 menit tanpa galat 5xx dan tanpa XP ganda.
 4. Uji keadaan buruk: database mati, jaringan lambat, sesi habis, dan dua tab.
 5. Buat `docs/MATRIKS-UJI.md`: tiap aturan di `PRODUK.md`, tes yang membuktikannya, dan hasilnya. Yang belum terbukti ditulis apa adanya.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Rencana M1 tidak menambah paket uji. Pakai jalur alat lingkungan sesuai langkah 1 jika tidak ada alat tambahan yang disetujui. Catat bukti per aturan, termasuk langkah pemulihan dan hasil ukur di perangkat yang benar-benar tersedia.
 - **Lulus bila:** tidak ada temuan berat, dan semua aturan nilai, XP, dan akses punya tes.
 
 ## S34
@@ -28,6 +30,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md). Pada sesi berje
 3. Tulis `docs/OPERASI.md`: memasang, memperbarui, mundur ke versi lama, memulihkan cadangan, membuat admin pertama, dan yang dilakukan bila aplikasi mati.
 4. Bandingkan 3 pilihan hosting dari halaman resmi pada hari itu: biaya, lokasi data, batas paket gratis, tidur otomatis, cadangan, dan boleh tidaknya dipakai perusahaan. Beri satu saran. Sertakan pilihan server milik perusahaan. Jangan memilih yang gratisnya melarang pemakaian komersial.
 5. Tulis langkah klik M4 untuk orang awam: membuat proyek Firebase, menyalakan masuk dengan Google, menambah alamat situs, dan memasukkan tiap variabel. Sebutkan nama variabel saja, tanpa nilainya.
+- [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Susun satu latihan dari deteksi gangguan hingga pemulihan dan kembali ke versi yang cocok. Catat penanggung jawab, waktu, pemeriksaan kesehatan dan perbandingan isi rekaan. Pisahkan bukti demo Pages dari kesiapan server.
 - **Lulus bila:** pemulihan cadangan benar-benar pernah berhasil, dan orang lain bisa mengikuti `OPERASI.md` tanpa bertanya.
 - **Berhenti di M4.** GitHub Pages hanya untuk mode contoh, karena tidak bisa menjalankan server atau database.
 

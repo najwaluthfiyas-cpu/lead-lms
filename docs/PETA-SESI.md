@@ -89,3 +89,5 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 30 Des 2026 | Semua | ChatGPT boleh meningkatkan rencana dan mengulang sampai standar lulus | Permintaan pemilik |
 | 30 Des 2026 | S5 | Gunakan jawaban R0 yang tersedia dan kaitkan baris dengan pencarian | Hindari pertanyaan berulang dan mudahkan pemeriksaan sumber |
 | 30 Des 2026 | S6 | Pertahankan 145 sebagai pemeriksaan R2, lanjutkan R3 hingga 215 dalam PR yang sama | Kartu lama berhenti sebelum E dan F yang diperlukan untuk S7 menurut peta dan panduan riset |
+| 31 Des 2026 | S8, S11 sampai S19 | Bedakan telaah sumber dari pengukuran. Kaitkan [calon galeri](riset/HASIL-VISUAL.md#lima-calon-galeri) dengan versi datar, pemulihan fokus dan kesamaan angka | Efek belum teruji dan pilihan M1 harus bisa dilewati |
+| 31 Des 2026 | S20 sampai S34 | Tambahkan contoh pemeriksaan data rekaan, akses, laporan, AI mati dan pemulihan dari [18 kelas](riset/KERANGKA.md) | Lengkapi bukti tanpa bergantung pada paket baru. S35–S38 tetap mengikuti M4–M6 |
