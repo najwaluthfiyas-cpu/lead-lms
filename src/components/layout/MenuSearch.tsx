@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '../ui/dialog'
 import { cn } from '../../lib/utils';
 import type { AppRoute, NavItem } from './AppShell';
 
+const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+
 export function MenuSearch({ items, onSelect }: {
   items: NavItem[];
   onSelect: (route: AppRoute) => void;
@@ -46,7 +48,7 @@ export function MenuSearch({ items, onSelect }: {
           className="sm:w-56 sm:justify-start sm:border sm:bg-background sm:px-3 text-muted-foreground">
           <Search className="size-5" />
           <span className="hidden sm:inline">Cari menu</span>
-          <kbd className="ml-auto hidden rounded border bg-card px-1.5 text-xs sm:inline">Ctrl K</kbd>
+          <kbd className="ml-auto hidden rounded border bg-card px-1.5 text-xs sm:inline">{shortcutLabel}</kbd>
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined}

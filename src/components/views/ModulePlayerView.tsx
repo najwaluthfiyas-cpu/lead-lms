@@ -405,7 +405,7 @@ export function ModulePlayerView({
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Explore Learning</span>
+          <span>Kembali</span>
         </Button>
         <Card>
           <LoadingState label="Loading module stages and your saved progress..." rows={6} />
@@ -419,7 +419,7 @@ export function ModulePlayerView({
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Explore Learning</span>
+          <span>Kembali</span>
         </Button>
         <EmptyState
           icon={AlertCircle}
@@ -444,7 +444,7 @@ export function ModulePlayerView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Catalog</span>
+          <span>Kembali</span>
         </Button>
         <div className="flex flex-wrap items-center gap-2">
           <Button

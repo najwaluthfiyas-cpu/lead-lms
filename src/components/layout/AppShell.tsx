@@ -1,5 +1,5 @@
-import { NotificationPanel } from "./NotificationPanel";
-import { MenuSearch } from "./MenuSearch";
+import { NotificationPanel } from './NotificationPanel';
+import { MenuSearch } from './MenuSearch';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   Award,
@@ -294,40 +294,40 @@ export function AppShell({
               {item.id === 'notifications' && !collapsed && (
                 <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Akun</p>
               )}
-            <button
-              aria-current={isActive ? 'page' : undefined}
-              type="button"
-              aria-label={collapsed ? item.label : undefined}
-              aria-describedby={
-                collapsed && collapsedTooltip?.id === tooltipId ? tooltipId : undefined
-              }
-              onClick={() => handleNavClick(item.id)}
-              onMouseEnter={(e) =>
-                showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
-              }
-              onFocus={(e) =>
-                showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
-              }
-              onMouseLeave={() => setCollapsedTooltip(null)}
-              onBlur={() => setCollapsedTooltip(null)}
-              className={cn(
-                'group relative flex min-h-11 w-full focus-visible:ring-2 focus-visible:ring-ring items-center rounded-xl text-left text-sm font-medium transition-all duration-150 cursor-pointer',
-                collapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5',
-                isActive
-                  ? 'bg-primary text-primary-foreground font-semibold'
-                  : 'text-muted-foreground hover:bg-muted hover:text-primary',
-              )}
-            >
-              <Icon
+              <button
+                aria-current={isActive ? 'page' : undefined}
+                type="button"
+                aria-label={collapsed ? item.label : undefined}
+                aria-describedby={
+                  collapsed && collapsedTooltip?.id === tooltipId ? tooltipId : undefined
+                }
+                onClick={() => handleNavClick(item.id)}
+                onMouseEnter={(e) =>
+                  showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
+                }
+                onFocus={(e) =>
+                  showCollapsedTooltip(collapsed, tooltipId, item.label, e.currentTarget)
+                }
+                onMouseLeave={() => setCollapsedTooltip(null)}
+                onBlur={() => setCollapsedTooltip(null)}
                 className={cn(
-                  'h-[18px] w-[18px] shrink-0 transition-colors',
+                  'group relative flex min-h-11 w-full focus-visible:ring-2 focus-visible:ring-ring items-center rounded-xl text-left text-sm font-medium transition-all duration-150 cursor-pointer',
+                  collapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5',
                   isActive
-                    ? 'text-primary-foreground'
-                    : 'text-muted-foreground group-hover:text-primary',
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-muted-foreground hover:bg-muted hover:text-primary',
                 )}
-              />
-              {!collapsed && <span className="leading-5">{item.label}</span>}
-            </button>
+              >
+                <Icon
+                  className={cn(
+                    'h-[18px] w-[18px] shrink-0 transition-colors',
+                    isActive
+                      ? 'text-primary-foreground'
+                      : 'text-muted-foreground group-hover:text-primary',
+                  )}
+                />
+                {!collapsed && <span className="leading-5">{item.label}</span>}
+              </button>
             </Fragment>
           );
         })}
