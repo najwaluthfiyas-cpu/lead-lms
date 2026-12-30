@@ -54,7 +54,7 @@ Ganti bila kenyataannya berbeda. Catat ke `docs/riset/STATUS.md`, jangan ditanya
 AI mencatat jawaban pemilik di sini supaya akun lain tidak bertanya ulang. Jangan menulis rahasia, nama perusahaan, atau nama peserta.
 | Titik | Tanggal | Jawaban |
 |---|---|---|
-| M1 | | Belum dijawab |
+| M1 | 31 Des 2026, 06.03 WIB | “ya semua” — [1–7](riset/USULAN-M1.md), hanya dua panduan dan lima uji galeri contoh. Rp0, tanpa paket baru, layanan luar, perubahan halaman asli, data asli, AI atau pengiriman materi. |
 | M2 | | Belum dijawab |
 | M3 | | Belum dijawab |
 | M4 | | Belum dijawab |
