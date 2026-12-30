@@ -77,8 +77,8 @@ Data karyawan asli, kunci rahasia, dan nama perusahaan tidak pernah masuk repo i
 5. Pembagian token: baca maksimal 8 berkas sebelum mulai menulis kode, jalankan tes yang terkait dulu, lalu seluruh pemeriksaan sekali di akhir.
 
 ## Memperbarui rencana tanpa kembali ke Claude
-Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri yang memperbarui, dengan batas ini:
-- **Kapan:** hanya di akhir S8, S19, dan S36, atau saat sebuah langkah terbukti tidak mungkin.
+Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri yang memperbarui, dengan alur dan standar di [ITERASI.md](ITERASI.md):
+- **Kapan:** perbaikan kecil di awal tiap sesi. Peninjauan seluruh sisa rencana di akhir S8, S19, dan S36.
 - **Boleh langsung:** mengganti cara, menambah berkas rujukan, memecah sesi, dan memperjelas langkah.
 - **Harus bertanya:** menghapus kriteria lulus, menambah fitur, mengganti teknologi, menambah biaya, atau memindahkan titik manusia.
 - **Cara mencatat:** ubah bagian sesinya, lalu tambah satu baris di bawah.
@@ -86,3 +86,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | Tanggal | Sesi | Yang berubah | Sebab |
 |---|---|---|---|
 | 30 Des 2026 | S5 sampai S38 | Rencana lengkap dibuat | Permintaan pemilik |
+| 30 Des 2026 | Semua | ChatGPT boleh meningkatkan rencana dan mengulang sampai standar lulus | Permintaan pemilik |

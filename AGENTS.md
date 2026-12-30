@@ -15,7 +15,7 @@ Jangan membaca `docs/arsip/` kecuali perlu sejarahnya. Kalau arsip berbeda dari 
 2. **Satu tugas kecil sampai selesai.** Selesai berarti bisa dibuka dan dicoba, bukan sekadar kodenya tertulis.
 3. **Bukti, bukan klaim.** Tulis perintah yang dijalankan dan hasilnya. Kalau tidak bisa diuji, katakan "belum diuji".
 4. **Sederhana menang.** Pilih cara dengan berkas dan paket paling sedikit.
-5. **Ada cara lebih baik?** Usulkan dengan alasan di `docs/KEPUTUSAN.md` bagian "Usulan". Jangan mengganti keputusan diam-diam.
+5. **Ada cara lebih baik?** Perbaiki rencana dan hasilnya sendiri mengikuti alur, standar, dan batas di `docs/ITERASI.md`. Yang perlu izin ditulis di `docs/KEPUTUSAN.md` bagian "Usulan". Jangan mengganti keputusan diam-diam.
 
 ## Aturan tetap
 - Sampai S19 hanya front end. Jangan mengubah `server.ts`, `src/db/`, `src/middleware/`, atau `drizzle/`. Alasannya: tampilan harus bisa disetujui dulu tanpa merusak logika yang sudah ada. Mulai S20, berkas itu boleh diubah hanya di sesi berjenis **server** atau **rilis** pada `docs/PETA-SESI.md`.

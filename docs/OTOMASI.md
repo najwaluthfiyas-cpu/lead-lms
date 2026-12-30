@@ -6,9 +6,9 @@ Akun Salwa mengerjakan S5 sampai akhir. Akun Fauzan berhenti setelah S4. Dua aku
 ```
 Jadilah pengatur antrean untuk repo najwaluthfiyas-cpu/lead-lms, dari S5 sampai S38.
 
-Sebelum mulai: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/PETA-SESI.md, dan docs/OTOMASI.md. Pastikan akun GitHub saya bisa push. Cari sesi pertama yang belum digabung, lalu periksa cabang dan pull request yang sudah ada agar tidak mengulang. Bila akses ditolak, berhenti dan beri tahu saya caranya memperbaiki.
+Sebelum mulai: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/PETA-SESI.md, docs/ITERASI.md, dan docs/OTOMASI.md. Pastikan akun GitHub saya bisa push. Cari sesi pertama yang belum digabung, lalu periksa cabang dan pull request yang sudah ada agar tidak mengulang. Bila akses ditolak, berhenti dan beri tahu saya caranya memperbaiki.
 
-Untuk tiap sesi: satu tugas Codex baru, satu cabang, satu pull request, dan effort sesuai tabel bila tersedia. Kerjakan sampai semua "Lulus bila" di bagian sesi itu benar. Setelah pull request jadi, periksa ulang dengan membaca perubahannya dari awal sebagai pemeriksa, perbaiki temuannya, lalu gabungkan hanya bila semua pagar merge di docs/OTOMASI.md benar. Setelah itu ambil main terbaru dan mulai sesi berikutnya.
+Untuk tiap sesi: satu tugas Codex baru, satu cabang, satu pull request, dan effort sesuai tabel bila tersedia. Kerjakan sampai semua "Lulus bila" di bagian sesi itu benar. Kamu boleh meningkatkan rencana sesuai docs/ITERASI.md. Setelah pull request jadi, periksa sebagai orang lain, perbaiki, dan ulangi sampai standarnya lulus, paling banyak 3 putaran. Lalu gabungkan hanya bila semua pagar merge di docs/OTOMASI.md benar. Setelah itu ambil main terbaru dan mulai sesi berikutnya.
 
 Berhenti dan tanya saya di titik M1 sampai M6 pada docs/PETA-SESI.md. Tanyakan dalam satu pesan berisi hal yang diputuskan, tautan untuk dilihat, saranmu, dan jawaban singkat yang bisa saya kirim. Jangan menganggap diam sebagai setuju, dan jangan menjawab sendiri.
 
@@ -20,7 +20,7 @@ Laporkan tiap sesi selesai dalam paling banyak 5 baris dengan bahasa sehari-hari
 ## Prompt tanpa automasi
 Buka percakapan Codex baru untuk tiap sesi, lalu tempel prompt yang sama.
 ```
-Di repo najwaluthfiyas-cpu/lead-lms: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/PETA-SESI.md, dan docs/OTOMASI.md. Kerjakan SATU sesi berikutnya yang belum digabung. Bila sesi itu bertanda M dan jawaban saya belum tercatat, jangan mengerjakannya; ajukan pertanyaan titik M itu dalam satu pesan. Selain itu, kerjakan sampai semua kriterianya lulus, commit dan push tiap bagian, buat pull request, periksa pagar merge, laporkan apa adanya dalam 5 baris, lalu berhenti tanpa menggabungkan.
+Di repo najwaluthfiyas-cpu/lead-lms: ambil main terbaru, baca AGENTS.md, docs/STATUS.md, docs/PETA-SESI.md, docs/ITERASI.md, dan docs/OTOMASI.md. Kerjakan SATU sesi berikutnya yang belum digabung. Bila sesi itu bertanda M dan jawaban saya belum tercatat, jangan mengerjakannya; ajukan pertanyaan titik M itu dalam satu pesan. Selain itu, kerjakan dan ulangi sesuai docs/ITERASI.md sampai semua kriterianya lulus, commit dan push tiap bagian, buat pull request, periksa pagar merge, laporkan apa adanya dalam 5 baris, lalu berhenti tanpa menggabungkan.
 ```
 Bila laporannya menyatakan semua pagar terpenuhi, buka pull request-nya dan klik **Merge pull request**.
 
