@@ -2,13 +2,13 @@
 
 Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 
-- **Tahap sekarang:** R0, belum dimulai
-- **Cabang:** `riset-repo` (dibuat di R0)
+- **Tahap sekarang:** R0 selesai, berikutnya R1 A1
+- **Cabang:** `riset-s5`
 - **Baris katalog:** 0 dari minimal 215
 
 | Tahap | Status | Pengerja | Tanggal | Catatan |
 |---|---|---|---|---|
-| R0 | Belum | | | |
+| R0 | Selesai | Codex | 2026-12-30 | Empat jawaban tersimpan |
 | R1 | Belum | | | |
 | R2 | Belum | | | |
 | R3 | Belum | | | |
@@ -20,7 +20,12 @@ Terpisah dari `docs/STATUS.md` supaya tidak bentrok dengan sesi pembuatan.
 | R7 | Menunggu persetujuan | | | |
 
 ## Jawaban pemilik
-(diisi di R0)
+Sumber [OTOMASI.md](../OTOMASI.md#jawaban-r0-untuk-s5).
+
+- Uji coba pertama sampai 30 orang.
+- Gunakan layanan awan dengan data contoh. Tanya tim IT sebelum memakai data karyawan asli.
+- Anggaran Rp0 per bulan.
+- Materi internal belum boleh dikirim ke AI luar.
 
 ## Catatan untuk akun berikutnya
-(kosong)
+Lanjutkan A1 di cabang yang sama.
