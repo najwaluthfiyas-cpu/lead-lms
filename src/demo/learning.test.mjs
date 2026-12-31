@@ -74,3 +74,18 @@ test('Saved and interests stay private per demo learner and never award XP', asy
   assert.deepEqual(await personal(), []);
   assert.equal(learningRecord().summary.totalXp, 0);
 });
+
+test('only newly completed stages count as weekly activities', async () => {
+  selectDemoLearner('new');
+  const post = path => demoFetch('/api/learning/modules/4/' + path, { method: 'POST' });
+  assert.ok(post('enroll').ok);
+  assert.equal(learningRecord().summary.streak.currentStreakWeeks, 0);
+  for (const step of [4, 4, 1]) assert.ok(post('stages/M04-' + step + '/complete').ok);
+  const { dashboard } = learningRecord();
+  assert.equal(dashboard.gamification.streak.currentStreakWeeks, 1);
+  assert.equal(dashboard.gamification.streak.recentWeeks.at(-1).activities, 2);
+  assert.equal(dashboard.gamification.totalXp, 0);
+  const { myLearning } = await demoFetch('/api/employee/my-learning?status=in_progress', {}).json();
+  assert.deepEqual(myLearning.records.map(record => record.moduleId), [4]);
+  assert.equal(myLearning.records[0].progressPercent, 50);
+});

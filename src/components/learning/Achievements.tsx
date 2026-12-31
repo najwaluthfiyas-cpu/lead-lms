@@ -13,7 +13,7 @@ export function WeeklyTarget({ streak }: { streak: EmployeeHomeDashboardData['ga
   const currentWeek = weeks.at(-1);
   const met = currentWeek?.active;
   return (
-    <Card className="flex flex-col gap-3 p-5 @[36rem]:p-6">
+    <Card className="flex flex-col gap-3 p-3 @[16rem]:p-5 @[36rem]:p-6">
       <h3 className={cn(heading, 'flex items-center gap-2')}>
         <Target aria-hidden className="size-5 shrink-0 text-brand-blue" /> Target minggu ini
       </h3>
@@ -28,7 +28,7 @@ export function WeeklyTarget({ streak }: { streak: EmployeeHomeDashboardData['ga
           {streak.currentStreakWeeks ? `Aktif ${streak.currentStreakWeeks} minggu berturut-turut` : 'Belum ada minggu aktif'}
         </p>
         {weeks.length > 0 && (
-          <ol className="mt-3 flex justify-between gap-1 text-xs text-muted-foreground" aria-label="Riwayat mingguan">
+          <ol className="mt-3 grid grid-cols-2 gap-1 @[16rem]:grid-cols-4 text-xs text-muted-foreground" aria-label="Riwayat mingguan">
             {weeks.map((week, i) => (
               <li key={week.isoWeek} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center [overflow-wrap:anywhere]">
                 <span className={cn('grid size-6 place-items-center rounded-full',
@@ -50,7 +50,7 @@ export function Achievement({ gamification, snapshot }: EmployeeHomeDashboardDat
   const { totalXp, level } = gamification;
   const goal = level.next?.minXp;
   return (
-    <Card className="space-y-3 p-5 @[36rem]:p-6">
+    <Card className="space-y-3 p-3 @[16rem]:p-5 @[36rem]:p-6">
       <h3 className={cn(heading, 'flex items-center gap-2')}>
         <Award aria-hidden className="size-5 shrink-0 text-brand-blue" /> {level.current?.title ?? 'Pencapaian'}
       </h3>
@@ -78,12 +78,12 @@ export function Achievements({ data }: { data: EmployeeHomeDashboardData }) {
   ];
   return (
     <section aria-label="Pencapaian" className="space-y-4">
-      <div className="grid gap-4 @[38rem]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @[38rem]:grid-cols-2">
         <Achievement {...data} />
         <WeeklyTarget streak={gamification.streak} />
       </div>
       <h2 className={heading}>Lencana</h2>
-      <ul className="grid gap-4 @[42rem]:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 @[42rem]:grid-cols-3">
         {badges.map(({ title, rule, earned }) => (
           <li key={title} className="flex items-start gap-3">
             <Award aria-hidden className={cn('size-10 shrink-0 rounded-full p-2',

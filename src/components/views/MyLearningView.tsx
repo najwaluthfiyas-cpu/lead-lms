@@ -51,13 +51,14 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
   if (failed) return <ErrorState onRetry={retry} />;
   if (!data) return <LoadingState label="Memuat My Learning…" />;
   const tabs = Object.keys(labels) as (keyof typeof labels)[];
+  const previous = tabs.find(tab => tab === history.state?.learningTab);
   return (
     <div className="@container space-y-6 [overflow-wrap:anywhere]">
       <h1 className="font-display text-[28px] font-bold text-primary">My Learning</h1>
-      <Tabs defaultValue={data.active.length ? 'active' : data.pending.length ? 'pending' : 'completed'}>
-        <TabsList aria-label="Daftar belajar" className="grid grid-cols-2 gap-1 @[38rem]:grid-cols-4">
+      <Tabs defaultValue={previous ?? (data.active.length ? 'active' : data.pending.length ? 'pending' : 'completed')}>
+        <TabsList aria-label="Daftar belajar" className="grid grid-cols-1 gap-1 @[16rem]:grid-cols-2 @[38rem]:grid-cols-4">
           {tabs.map(tab => (
-            <TabsTrigger className="min-w-0 whitespace-normal px-1" key={tab} value={tab}>
+            <TabsTrigger autoFocus={previous === tab} className="min-w-0 whitespace-normal px-1" key={tab} value={tab}>
               {labels[tab]} ({data[tab].length})
             </TabsTrigger>
           ))}
@@ -88,7 +89,7 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
                             <>
                               {item.completedStagesCount}/{item.requiredStagesCount} tahap · {item.progressPercent}% · {item.awardedXp} XP
                               {item.latestEvaluationScore != null && (
-                                <> · Nilai terakhir {item.latestEvaluationScore}% · {item.evaluationPassed ? 'Lulus' : 'Belum lulus'}</>
+                                <> · Nilai terakhir {item.latestEvaluationScore}% · {item.evaluationPassed ? 'Sudah lulus' : 'Belum lulus'}</>
                               )}
                             </>
                           ) : <>{item.estimatedMinutes} menit · {item.baseXp} XP saat selesai</>}
@@ -96,7 +97,11 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
                       </div>
                       <Button variant="outline" className="h-auto max-w-full whitespace-normal"
                         aria-label={action + ' ' + item.title}
-                        onClick={() => saved ? onOpenKnowledgeResource(id) : onOpenModule(id)}>{action}</Button>
+                        onClick={() => {
+                          history.replaceState({ ...history.state, learningTab: tab }, '');
+                          if (saved) onOpenKnowledgeResource(id);
+                          else onOpenModule(id);
+                        }}>{action}</Button>
                     </div>
                   );
                 })}
