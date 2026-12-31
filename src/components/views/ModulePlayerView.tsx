@@ -417,10 +417,10 @@ export function ModulePlayerView({
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          <span>Kembali</span>
+          <span>Back</span>
         </Button>
         <Card>
-          <LoadingState label="Memuat tahap dan kemajuan belajar…" rows={6} />
+          <LoadingState label="Loading stages and progress…" rows={6} />
         </Card>
       </div>
     );
@@ -431,16 +431,16 @@ export function ModulePlayerView({
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          <span>Kembali</span>
+          <span>Back</span>
         </Button>
         <EmptyState
           icon={AlertCircle}
-          title="Modul belum bisa dibuka"
-          description="Coba muat ulang atau kembali untuk memilih modul lain."
+          title="Could not open module"
+          description="Try again or go back and choose another module."
           action={
             <Button variant="default" size="sm" onClick={() => void loadModule()}>
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Coba lagi</span>
+              <span>Try again</span>
             </Button>
           }
         />
@@ -454,7 +454,7 @@ export function ModulePlayerView({
 
   if (StudyRoom) {
     return (
-      <Suspense fallback={<LoadingState label="Memuat ruang belajar…" />}>
+      <Suspense fallback={<LoadingState label="Loading study room…" />}>
         <StudyRoom initial={detail} onBack={onBack} />
       </Suspense>
     );
@@ -468,7 +468,7 @@ export function ModulePlayerView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
-          <span>Kembali</span>
+          <span>Back</span>
         </Button>
         <div className="flex flex-wrap items-center gap-2">
           <ContextualTutorDrawer title={mod.title} />

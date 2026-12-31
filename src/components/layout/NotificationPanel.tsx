@@ -12,8 +12,8 @@ type Summary = EmployeeHomeDashboardData['notifications'];
 function relativeTime(timestamp: string) {
   const seconds = Math.floor((Date.now() - Date.parse(timestamp)) / 1000);
   if (!Number.isFinite(seconds)) return '';
-  if (seconds < 60) return 'Baru saja';
-  const format = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
+  if (seconds < 60) return 'Just now';
+  const format = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
   if (seconds < 3600) return format.format(-Math.floor(seconds / 60), 'minute');
   if (seconds < 86400) return format.format(-Math.floor(seconds / 3600), 'hour');
   return format.format(-Math.floor(seconds / 86400), 'day');
@@ -43,17 +43,17 @@ function Inbox({ onSelect }: { onSelect: (id: number) => void }) {
 
   if (failed) return (
     <div className="rounded-lg border p-6 text-center">
-      <p role="alert" className="mb-4">Notifikasi gagal dimuat.</p>
-      <Button onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Coba lagi</Button>
+      <p role="alert" className="mb-4">Could not load notifications.</p>
+      <Button onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Try again</Button>
     </div>
   );
-  if (!summary) return <LoadingState label="Memuat notifikasi…" />;
+  if (!summary) return <LoadingState label="Loading notifications…" />;
 
   return (
     <Tabs defaultValue="all">
-      <TabsList aria-label="Filter notifikasi" className="grid w-full grid-cols-[2fr_3fr]">
-        <TabsTrigger value="all">Semua</TabsTrigger>
-        <TabsTrigger value="unread" className="gap-2 px-1">Belum dibaca
+      <TabsList aria-label="Filter notifications" className="grid w-full grid-cols-[2fr_3fr]">
+        <TabsTrigger value="all">All</TabsTrigger>
+        <TabsTrigger value="unread" className="gap-2 px-1">Unread
           <span className="min-w-5 rounded-full bg-secondary px-1 text-xs text-primary">{summary.unreadCount}</span>
         </TabsTrigger>
       </TabsList>
@@ -61,14 +61,14 @@ function Inbox({ onSelect }: { onSelect: (id: number) => void }) {
         const items = summary.items.filter(item => filter === 'all' || !item.isRead);
         return (
           <TabsContent className="mt-5" key={filter} value={filter}>
-            {!items.length && <EmptyState icon={Bell} title="Belum ada notifikasi"
-              description="Pembaruan kegiatan belajar akan muncul di sini." />}
+            {!items.length && <EmptyState icon={Bell} title="No notifications yet"
+              description="Your learning updates will appear here." />}
             <ul className="divide-y">
               {items.map(item => (
                 <li key={item.id} className="space-y-2 py-4">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {!item.isRead && <span className="flex items-center gap-2 font-semibold text-destructive">
-                      <span className="size-2 rounded-full bg-destructive" />Belum dibaca
+                      <span className="size-2 rounded-full bg-destructive" />Unread
                     </span>}
                     <time dateTime={item.createdAt}>{relativeTime(item.createdAt)}</time>
                   </div>
@@ -77,7 +77,7 @@ function Inbox({ onSelect }: { onSelect: (id: number) => void }) {
                   {item.relatedModuleId != null && (
                     <Button variant="outline" size="sm" onClick={() => {
                       if (item.relatedModuleId != null) onSelect(item.relatedModuleId);
-                    }}><BookOpen className="size-4" />Buka modul</Button>
+                    }}><BookOpen className="size-4" />Open module</Button>
                   )}
                 </li>
               ))}
@@ -97,14 +97,14 @@ export function NotificationPanel({ onOpenModule, onOpenAll }: {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Notifikasi"><Bell className="size-5" /></Button>
+        <Button variant="ghost" size="icon" aria-label="Notifications"><Bell className="size-5" /></Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined}
         className="left-auto right-0 top-0 block h-dvh w-full max-w-md translate-x-0 translate-y-0 overflow-y-auto rounded-none p-5 transition-transform duration-200 starting:translate-x-full [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:top-2">
-        <DialogTitle className="mb-6 text-section">Notifikasi</DialogTitle>
+        <DialogTitle className="mb-6 text-section">Notifications</DialogTitle>
         <Inbox onSelect={id => { setOpen(false); onOpenModule(id); }} />
         <Button className="mt-4 w-full" onClick={() => { setOpen(false); onOpenAll(); }}>
-          Lihat semua notifikasi
+          View all notifications
         </Button>
       </DialogContent>
     </Dialog>

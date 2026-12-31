@@ -43,9 +43,9 @@ export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpe
         <section key={id} aria-labelledby={`shelf-${id}`}>
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
             <h3 id={`shelf-${id}`} className="font-display text-xl font-bold text-primary">
-              {items[0].resourceTypeName || 'Materi lain'}
+              {items[0].resourceTypeName || 'Other resources'}
             </h3>
-            <span className="text-sm text-muted-foreground">{items.length} materi</span>
+            <span className="text-sm text-muted-foreground">{items.length} {items.length === 1 ? 'resource' : 'resources'}</span>
           </div>
           <div className={cn('grid', listView ? 'grid-cols-1 gap-2'
             : 'grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4')}>
@@ -64,7 +64,7 @@ export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpe
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Button variant="outline" size="icon" aria-pressed={item.isBookmarked}
-                    aria-label={`${item.isBookmarked ? 'Hapus dari Saved' : 'Simpan'} · ${item.title}`}
+                    aria-label={`${item.isBookmarked ? 'Remove from Saved' : 'Save'} · ${item.title}`}
                     aria-disabled={busyId !== null}
                     className={cn('z-10', listView && 'absolute top-3 right-3 sm:static',
                       item.isBookmarked && 'bg-secondary text-primary')}
@@ -72,9 +72,9 @@ export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpe
                     {item.isBookmarked ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
                   </Button>
                   <Button variant="ghost" size="sm" className="text-brand-blue-ink after:absolute after:inset-0"
-                    aria-label={`Buka materi ${item.title}`}
+                    aria-label={`Open resource ${item.title}`}
                     onClick={(event) => onOpen(item.id, event.currentTarget)}>
-                    Buka materi <ArrowRight aria-hidden />
+                    Open resource <ArrowRight aria-hidden />
                   </Button>
                 </div>
               </Card>

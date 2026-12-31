@@ -20,11 +20,11 @@ export function withExploreCategory(url: URL, category: string): URL {
 }
 
 export const options = {
-  level: { all: 'Semua level', L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4' },
-  duration: { all: 'Semua durasi', short: '≤ 15 menit', medium: '16–30 menit', long: '> 30 menit' },
-  mode: { all: 'Semua cara', sequential: 'Berurutan', guided_flexible: 'Fleksibel terpandu', hybrid: 'Gabungan' },
-  tier: { all: 'Semua beban', light: 'Ringan', standard: 'Standar', extended: 'Intensif' },
-  sort: { all: 'Urutan katalog', title: 'Judul A–Z', time: 'Tersingkat', xp: 'XP tertinggi' },
+  level: { all: 'All levels', L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4' },
+  duration: { all: 'Any duration', short: '≤ 15 min', medium: '16–30 min', long: '> 30 min' },
+  mode: { all: 'All navigation modes', sequential: 'Sequential Learning', guided_flexible: 'Guided Flexible Learning', hybrid: 'Hybrid Navigation' },
+  tier: { all: 'All tiers', light: 'Light', standard: 'Standard', extended: 'Extended' },
+  sort: { all: 'Catalog order', title: 'Title A–Z', time: 'Shortest first', xp: 'Highest XP' },
 } as const;
 
 export const optionKeys = Object.keys(options) as (keyof typeof options)[];

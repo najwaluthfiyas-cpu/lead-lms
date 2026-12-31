@@ -292,16 +292,16 @@ export function KnowledgeHubView({
         prev && prev.id === resourceId ? { ...prev, isBookmarked: nextState } : prev,
       );
       notify({
-        title: nextState ? 'Materi disimpan' : 'Materi dihapus dari Saved',
+        title: nextState ? 'Resource saved' : 'Resource removed from Saved',
         description: nextState
-          ? 'Lihat kembali di Saved atau My Learning.'
-          : 'Materi tetap tersedia di Knowledge Hub.',
+          ? 'Find it in My Learning under Saved.'
+          : 'You can still find it in Knowledge Hub.',
         tone: 'success',
       });
     } catch (err) {
       notify({
-        title: 'Gagal memperbarui Saved',
-        description: 'Silakan coba lagi.',
+        title: 'Could not update Saved',
+        description: 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -320,7 +320,7 @@ export function KnowledgeHubView({
       }
       if (json.downloadUrl) {
         const download = sourceUrl(json.downloadUrl);
-        if (!download) throw new Error('Tautan unduhan tidak tersedia.');
+        if (!download) throw new Error('Download link unavailable.');
         setDownloadUrlReady(download.href);
         notify({
           title: 'Download ready',
@@ -356,8 +356,8 @@ export function KnowledgeHubView({
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
         notify({
-          title: 'Tautan disalin',
-          description: 'Bagikan kepada rekan yang memiliki akses.',
+          title: 'Link copied',
+          description: 'Share with colleagues who have access.',
           tone: 'success',
         });
       } else {
@@ -388,7 +388,7 @@ export function KnowledgeHubView({
       if (!open) onClearInitialResource?.();
     }}>
       <DialogContent
-        closeLabel="Tutup detail"
+        closeLabel="Close details"
         className="[&>button]:grid [&>button]:min-h-11 [&>button]:min-w-11 [&>button]:place-items-center [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto left-auto right-0 top-0 block h-dvh w-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-3 sm:p-6 motion-reduce:transition-none"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -408,20 +408,20 @@ export function KnowledgeHubView({
           else searchInput.current?.focus();
         }}
       >
-        <DialogTitle ref={panelTitle} tabIndex={-1} className="mr-10 px-1 py-2">Detail materi</DialogTitle>
-        <DialogDescription className="mb-4 px-1">Bahan rujukan ini tidak menambah XP.</DialogDescription>
+        <DialogTitle ref={panelTitle} tabIndex={-1} className="mr-10 px-1 py-2">Resource details</DialogTitle>
+        <DialogDescription className="mb-4 px-1">Reading resources does not earn XP.</DialogDescription>
         {!detail && failedId !== selectedId ? (
           <Card>
-            <LoadingState label="Memuat detail materi…" rows={5} />
+            <LoadingState label="Loading resource details…" rows={5} />
           </Card>
         ) : !detail ? (
           <EmptyState
             icon={Library}
-            title="Materi tidak tersedia"
-            description="Kembali ke Knowledge Hub untuk memilih materi lain."
+            title="Resource unavailable"
+            description="Return to Knowledge Hub and choose another resource."
             action={
               <Button variant="secondary" size="sm" onClick={onClearInitialResource}>
-                Kembali ke Knowledge Hub
+                Back to Knowledge Hub
               </Button>
             }
           />
@@ -430,7 +430,7 @@ export function KnowledgeHubView({
             <Card>
               <CardHeader className="min-w-0 space-y-4 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2 [&>span]:max-w-full [&>span]:whitespace-normal">
-                  <Badge variant="blue">{detail.categoryName ?? 'Umum'}</Badge>
+                  <Badge variant="blue">{detail.categoryName ?? 'General'}</Badge>
                   {detail.resourceTypeName && (
                     <Badge variant="cream">{detail.resourceTypeName}</Badge>
                   )}
@@ -453,7 +453,7 @@ export function KnowledgeHubView({
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                   <span>
-                    <strong className="text-foreground">Sumber</strong> {detail.authorSource}
+                    <strong className="text-foreground">Source</strong> {detail.authorSource}
                   </span>
                   {detail.topics.length > 0 && (
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5 [&>span]:max-w-full [&>span]:whitespace-normal">
@@ -481,7 +481,7 @@ export function KnowledgeHubView({
                     ) : (
                       <Bookmark className="h-3.5 w-3.5" />
                     )}
-                    <span>{detail.isBookmarked ? 'Hapus dari Saved' : 'Simpan'}</span>
+                    <span>{detail.isBookmarked ? 'Remove from Saved' : 'Save'}</span>
                   </Button>
 
                   {detail.allowDownload && detail.hasDownloadSource && (
@@ -491,7 +491,7 @@ export function KnowledgeHubView({
                       onClick={() => void handleDownload(detail.id)}
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Unduh</span>
+                      <span>Download</span>
                     </Button>
                   )}
 
@@ -501,7 +501,7 @@ export function KnowledgeHubView({
                     onClick={() => void handleShare(detail.id)}
                   >
                     <Share2 className="h-3.5 w-3.5" />
-                    <span>Bagikan</span>
+                    <span>Share</span>
                   </Button>
 
                   <ContextualTutorDrawer title={detail.title} hint="Read the resource description. Identify the main idea and find an example that illustrates it." open={tutorOpen} onOpenChange={setTutorOpen} />
@@ -520,7 +520,7 @@ export function KnowledgeHubView({
                       className="inline-flex items-center gap-1.5 font-semibold text-brand-blue-ink underline"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Unduh berkas</span>
+                      <span>Download file</span>
                     </a>
                   </div>
                 )}
@@ -536,8 +536,8 @@ export function KnowledgeHubView({
                 {detail.relatedResources.length > 0 && (
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Materi terkait</CardTitle>
-                      <CardDescription>Bacaan lain di Knowledge Hub</CardDescription>
+                      <CardTitle className="text-base">Related resources</CardTitle>
+                      <CardDescription>More from Knowledge Hub</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                       {detail.relatedResources.map((rel) => (
@@ -561,8 +561,8 @@ export function KnowledgeHubView({
                 {detail.relatedModules.length > 0 && (
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Modul terkait</CardTitle>
-                      <CardDescription>Lanjut belajar di Explore Learning</CardDescription>
+                      <CardTitle className="text-base">Related modules</CardTitle>
+                      <CardDescription>Continue in Explore Learning</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                       {detail.relatedModules.map((mod) => (
@@ -590,17 +590,17 @@ export function KnowledgeHubView({
         )}
 
         <Dialog open={shareModalUrl !== null} onOpenChange={() => setShareModalUrl(null)}>
-          <DialogContent closeLabel="Tutup">
+          <DialogContent closeLabel="Close">
             <DialogHeader>
-              <DialogTitle>Bagikan materi</DialogTitle>
+              <DialogTitle>Share resource</DialogTitle>
               <DialogDescription>
-                Salin tautan untuk rekan yang memiliki akses.
+                Copy the link for colleagues who have access.
               </DialogDescription>
             </DialogHeader>
             <Input value={shareModalUrl ?? ''} readOnly onFocus={(e) => e.currentTarget.select()} />
             <DialogFooter>
               <Button variant="secondary" size="sm" onClick={() => setShareModalUrl(null)}>
-                Tutup
+                Close
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -616,21 +616,21 @@ export function KnowledgeHubView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-1">
-            Perpustakaan
+            Library
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Knowledge Hub
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cari bahan belajar atau simpan untuk dibaca kembali di Saved.
+            Find resources or save them for later.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">{isDemo ? 'Contoh' : 'Katalog'}</Badge>
+          <Badge variant="lime">{isDemo ? 'Demo' : 'Catalog'}</Badge>
           {onManageContent && (
             <Button variant="outline" size="sm" onClick={onManageContent}>
               <Plus className="h-3.5 w-3.5" />
-              <span>Kelola materi</span>
+              <span>Manage content</span>
             </Button>
           )}
           <Button
@@ -640,50 +640,50 @@ export function KnowledgeHubView({
             disabled={loading}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Muat ulang</span>
+            <span>Reload</span>
           </Button>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Koleksi" className="flex flex-wrap gap-1">
+        <div role="group" aria-label="Collection" className="flex flex-wrap gap-1">
           <Button className="max-sm:px-2" variant={tab === 'all' ? 'default' : 'ghost'} aria-pressed={tab === 'all'}
-            onClick={() => setTab('all')}>Semua materi</Button>
+            onClick={() => setTab('all')}>All resources</Button>
           <Button className="max-sm:px-2" variant={tab === 'saved' ? 'default' : 'ghost'} aria-pressed={tab === 'saved'}
             onClick={() => setTab('saved')}>Saved</Button>
         </div>
-        <div role="group" aria-label="Tampilan materi" className="flex gap-1">
+        <div role="group" aria-label="Resource view" className="flex gap-1">
           <Button className="max-sm:px-2" variant={listView ? 'outline' : 'secondary'} aria-pressed={!listView}
             onClick={() => setListView(false)}>
-            <LayoutGrid aria-hidden="true" /><span className="sr-only sm:not-sr-only">Kisi</span>
+            <LayoutGrid aria-hidden="true" /><span className="sr-only sm:not-sr-only">Grid</span>
           </Button>
           <Button className="max-sm:px-2" variant={listView ? 'secondary' : 'outline'} aria-pressed={listView}
             onClick={() => setListView(true)}>
-            <List aria-hidden="true" /><span className="sr-only sm:not-sr-only">Daftar</span>
+            <List aria-hidden="true" /><span className="sr-only sm:not-sr-only">List</span>
           </Button>
         </div>
       </div>
       <Card className="space-y-3 p-4 [&_button]:px-2">
         <Input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)}
-          aria-label="Cari materi Knowledge Hub" placeholder="Cari judul, topik, atau sumber" className="h-11 min-w-0" />
+          aria-label="Search Knowledge Hub" placeholder="Search titles, topics or sources" className="h-11 min-w-0" />
         <Button className="sm:hidden" variant="outline" aria-expanded={filtersOpen}
           aria-controls="knowledge-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
-          {filtersOpen ? 'Tutup filter' : 'Tampilkan filter'}
+          {filtersOpen ? 'Close filters' : 'Show filters'}
         </Button>
         <div id="knowledge-filters"
           className={`${filtersOpen ? 'grid' : 'hidden'} gap-2 sm:grid sm:grid-cols-2 xl:grid-cols-4`}>
-          <select aria-label="Kategori" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}
+          <select aria-label="Category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}
             className={filterClass}>
-            <option value="all">Semua kategori</option>
+            <option value="all">All categories</option>
             {categories.map((cat) => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
           </select>
           <select
-            aria-label="Jenis materi"
+            aria-label="Resource type"
             value={resourceTypeFilter}
             onChange={(e) => setResourceTypeFilter(e.target.value)}
             className={filterClass}
           >
-            <option value="all">Semua jenis</option>
+            <option value="all">All types</option>
             {resourceTypes.map((rt) => (
               <option key={rt.slug} value={rt.slug}>
                 {rt.name}
@@ -692,12 +692,12 @@ export function KnowledgeHubView({
           </select>
 
           <select
-            aria-label="Format materi"
+            aria-label="Resource format"
             value={formatFilter}
             onChange={(e) => setFormatFilter(e.target.value as 'all' | KnowledgeContentFormat)}
             className={filterClass}
           >
-            <option value="all">Semua format</option>
+            <option value="all">All formats</option>
             {(['article', 'video', 'pdf', 'presentation'] as KnowledgeContentFormat[]).map((fmt) => (
               <option key={fmt} value={fmt}>
                 {KNOWLEDGE_CONTENT_FORMAT_LABELS[fmt]}
@@ -706,12 +706,12 @@ export function KnowledgeHubView({
           </select>
 
           <select
-            aria-label="Topik"
+            aria-label="Topic"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value)}
             className={filterClass}
           >
-            <option value="all">Semua topik</option>
+            <option value="all">All topics</option>
             {topics.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -720,13 +720,13 @@ export function KnowledgeHubView({
           </select>
         </div>
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={resetFilters}>Hapus filter</Button>
+          <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button>
         )}
       </Card>
 
       {loading ? (
         <Card>
-          <LoadingState label="Memuat materi…" rows={4} />
+          <LoadingState label="Loading content…" rows={4} />
         </Card>
       ) : listStatus === 'error' ? (
         <ErrorState onRetry={() => void loadResources()} />
@@ -735,25 +735,25 @@ export function KnowledgeHubView({
           icon={Library}
           title={
             hasActiveFilters
-              ? 'Tidak ada materi yang cocok'
-              : tab === 'saved' ? 'Belum ada materi tersimpan' : 'Belum ada materi'
+              ? 'No matching resources'
+              : tab === 'saved' ? 'No saved resources yet' : 'No resources yet'
           }
           description={
             hasActiveFilters
-              ? 'Coba kata kunci lain atau hapus filter.'
+              ? 'Try another search or clear filters.'
               : tab === 'saved'
-                ? 'Simpan materi dari Knowledge Hub untuk membacanya lagi di sini.'
-                : 'Materi akan muncul di sini setelah diterbitkan.'
+                ? 'Save resources from Knowledge Hub to see them here.'
+                : 'Resources will appear here once published.'
           }
           action={
             hasActiveFilters ? (
               <Button variant="secondary" size="sm" onClick={resetFilters}>
-                Hapus filter
+                Clear filters
               </Button>
             ) : tab === 'all' && onManageContent ? (
               <Button variant="outline" size="sm" onClick={onManageContent}>
                 <Plus className="h-3.5 w-3.5" />
-                <span>Buat materi pertama</span>
+                <span>Create first resource</span>
               </Button>
             ) : undefined
           }

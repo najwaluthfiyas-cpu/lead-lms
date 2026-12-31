@@ -21,7 +21,7 @@ function Steps({ detail, current, choose, busy }: Props) {
       <p className="text-sm text-muted-foreground">
         {options.mode[detail.module.navigationMode]} · {detail.progress.progressPercent}%
       </p>
-      <Progress value={detail.progress.progressPercent} label="Kemajuan modul" />
+      <Progress value={detail.progress.progressPercent} label="Module progress" />
       <ol className="space-y-1 text-sm">
         {detail.stages.map((s, index) => {
           const Icon = s.isLocked ? Lock : s.isCompleted ? CheckCircle2 : Circle;
@@ -33,7 +33,7 @@ function Steps({ detail, current, choose, busy }: Props) {
                   current === index && 'bg-secondary font-bold text-primary', s.isLocked && 'text-muted-foreground')}>
                 <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
-                  <span className="sr-only">{s.isLocked ? 'Terkunci' : s.isCompleted ? 'Selesai' : 'Terbuka'} · </span>
+                  <span className="sr-only">{s.isLocked ? 'Locked' : s.isCompleted ? 'Complete' : 'Open'} · </span>
                   {index + 1}. {s.title}
                   {s.isLocked && <span className="mt-1 block text-xs">{s.lockReason}</span>}
                 </span>
@@ -49,7 +49,7 @@ function Steps({ detail, current, choose, busy }: Props) {
 export function Sidebar(props: Props) {
   return (
     <Card className="hidden space-y-2 p-4 @[46rem]:block">
-      <h2 className="text-lg font-bold text-primary">Tahap belajar</h2>
+      <h2 className="text-lg font-bold text-primary">Learning stages</h2>
       <Steps {...props} />
     </Card>
   );
@@ -61,7 +61,7 @@ export function Drawer(props: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="@[46rem]:hidden" variant="outline"><List aria-hidden size={18} />Daftar tahap</Button>
+        <Button className="@[46rem]:hidden" variant="outline"><List aria-hidden size={18} />Stage list</Button>
       </DialogTrigger>
       <DialogContent className="left-auto right-0 top-0 block h-dvh w-full max-w-sm translate-x-0 translate-y-0 space-y-4 overflow-y-auto rounded-none p-5 [overflow-wrap:anywhere] [&>button]:grid [&>button]:size-11 [&>button]:place-items-center"
         onCloseAutoFocus={event => {
@@ -71,7 +71,7 @@ export function Drawer(props: Props) {
             pending.current = null;
           }
         }}>
-        <DialogTitle className="mr-12 pt-2">Tahap belajar</DialogTitle>
+        <DialogTitle className="mr-12 pt-2">Learning stages</DialogTitle>
         <DialogDescription>{props.detail.module.title}</DialogDescription>
         <Steps {...props} choose={i => {
           pending.current = i;
