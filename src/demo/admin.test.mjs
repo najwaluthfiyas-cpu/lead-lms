@@ -110,6 +110,10 @@ test('admin references match employee tiers, levels and inventory', async () => 
   assert.equal(sample.resources.length, 80);
   assert.equal(new Set(sample.resources.map(r => r.type)).size, 8);
   assert.ok(sample.messages.length > 0);
+  assert.deepEqual(sample.messages.map(([category]) => category), [
+    'Learning Reminder', 'To Learn Reminder', 'Weekly Consistency', 'Milestone', 'Achievement Notification',
+    'New Learning Content', 'Community Interaction', 'Learning Reinforcement', 'Reward Notification',
+  ]);
 });
 
 test('system sample is read-only and unavailable to Academy', async () => {

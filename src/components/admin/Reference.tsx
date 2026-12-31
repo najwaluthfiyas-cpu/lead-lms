@@ -33,8 +33,9 @@ export function Reference({ route, sample }: { route: AdminRoute; sample: Academ
     </Card>
   </>;
   if (route === 'notification-management') return <>
-    <h2 className={heading}>In-app notifications</h2>
-    <p>Preview the messages learners might see. No messages will be sent.</p>
+    <h2 className={heading}>Notification types</h2>
+    <p>Preview nine sample messages. No messages will be sent.</p>
+    <p className="text-muted-foreground">Email delivery and in-app read status are separate. Neither is tracked in this preview.</p>
     <Card className="divide-y">{sample.messages.map(([title, body]) => <article className="space-y-1 p-5" key={title}>
       <h3 className="font-display text-base font-bold text-primary">{title}</h3>
       <p>{body}</p>
