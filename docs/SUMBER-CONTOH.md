@@ -107,3 +107,20 @@ Dibuka gratis, 31 Desember 2026 WIB. Materi pelatihan web. Akun bisa diperlukan 
 | 60 | [Menemukan analisis data](https://learn.microsoft.com/id-id/training/modules/data-analytics-microsoft/) | Microsoft Learn | Tautan saja |
 | 61 | [Akses dan persiapkan data untuk Power BI Desktop - Lokakarya daring](https://learn.microsoft.com/id-id/training/modules/access-prepare-power-bi/) | Microsoft Learn | Tautan saja |
 | 62 | [Configure a semantic model](https://learn.microsoft.com/id-id/training/modules/model-data-power-bi/) | Microsoft Learn | Tautan saja |
+
+## E-book
+
+Dibuka gratis, 31 Desember 2026 WIB. Lisensi mengikuti halaman buku, dengan pengecualian yang ditandai penerbit. Bacaan dalam format web, tanpa salinan PDF atau sampul penerbit.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 3 | [Principles of Management](https://openstax.org/books/principles-management/pages/preface) | OpenStax | CC BY-NC-SA 4.0 |
+| 63 | [Organizational Behavior](https://openstax.org/books/organizational-behavior/pages/preface) | OpenStax | CC BY-NC-SA 4.0 |
+| 64 | [Project Management – 2nd Edition](https://opentextbc.ca/projectmanagement/) | BCcampus | CC BY 4.0 |
+| 65 | [Professional Writing in the Digital Age](https://pressbooks.bccampus.ca/communicating/) | BCcampus Pressbooks | CC BY-NC-SA 4.0 |
+| 66 | [Introduction to Professional Communications](https://pressbooks.bccampus.ca/professionalcomms/) | BCcampus Pressbooks | CC BY-NC-SA 4.0 |
+| 67 | [Workplace Software and Skills](https://openstax.org/books/workplace-software-skills/pages/preface) | OpenStax | CC BY-NC-SA 4.0 |
+| 68 | [Introductory Statistics 2e](https://openstax.org/books/introductory-statistics-2e/pages/preface) | OpenStax | CC BY-NC-SA 4.0 |
+| 69 | [Pengantar R](https://bookdown.org/datagood_id/pengantarr/) | DataGood.id | Tautan saja |
+| 70 | [Pengantar Statistik untuk Sains Data](https://bookdown.org/dsciencelabs/statistika_dasar/_book/) | Data Science Labs di Bookdown | Tautan saja |
+| 71 | [Metode Numerik Menggunakan R Untuk Teknik Lingkungan](https://bookdown.org/moh_rosidi2610/Metode_Numerik/) | Bookdown | CC BY-SA 4.0 |
