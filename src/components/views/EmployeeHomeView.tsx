@@ -41,8 +41,8 @@ function LearningRow({ title, description, icon: Icon, onClick }: {
 }) {
   return (
     <button type="button" onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-md p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:p-4">
-      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-brand-blue-soft text-brand-blue">
+      className="flex w-full items-center gap-3 rounded-md p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring @[36rem]:p-4">
+      <span className="hidden @[18rem]:grid size-11 shrink-0 place-items-center rounded-md bg-brand-blue-soft text-brand-blue">
         <Icon aria-hidden className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
@@ -57,16 +57,17 @@ function LearningRow({ title, description, icon: Icon, onClick }: {
 function WeeklyTarget({ streak }: { streak: EmployeeHomeDashboardData['gamification']['streak'] }) {
   // Urutan dari minggu paling lama ke minggu ini.
   const weeks = streak.recentWeeks.slice(-4);
-  const met = weeks.at(-1)?.active;
+  const currentWeek = weeks.at(-1);
+  const met = currentWeek?.active;
   return (
-    <Card className="flex flex-col gap-3 p-5 sm:p-6">
+    <Card className="flex flex-col gap-3 p-5 @[36rem]:p-6">
       <h3 className={cn(heading, 'flex items-center gap-2')}>
         <Target aria-hidden className="size-5 shrink-0 text-brand-blue" /> Target minggu ini
       </h3>
       <div>
         <p className="font-semibold">{met ? 'Target tercapai' : 'Selesaikan satu aktivitas'}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {met ? 'Kamu sudah menyelesaikan satu aktivitas atau lebih.' : 'Mulai dari satu tahap di modul pilihanmu.'}
+          {met ? `${currentWeek.activities} aktivitas selesai minggu ini.` : 'Mulai dari satu tahap di modul pilihanmu.'}
         </p>
       </div>
       <div className="mt-auto border-t pt-4">
@@ -94,17 +95,16 @@ function WeeklyTarget({ streak }: { streak: EmployeeHomeDashboardData['gamificat
 
 function Achievement({ gamification, snapshot }: EmployeeHomeDashboardData) {
   const { totalXp, level } = gamification;
-  const start = level.current?.minXp;
   const goal = level.next?.minXp;
   return (
-    <Card className="space-y-3 p-5 sm:p-6">
+    <Card className="space-y-3 p-5 @[36rem]:p-6">
       <h3 className={cn(heading, 'flex items-center gap-2')}>
         <Award aria-hidden className="size-5 shrink-0 text-brand-blue" /> Pencapaian terdekat
       </h3>
       <p className="text-sm">{snapshot.completedTotal} modul selesai · {totalXp} XP</p>
-      {level.next && goal != null && start != null && goal > start ? (
+      {level.next && goal != null && goal > 0 ? (
         <>
-          <Progress label="Kemajuan ke level berikutnya" value={100 * (totalXp - start) / (goal - start)} />
+          <Progress label="XP terkumpul dari syarat level berikutnya" value={100 * totalXp / goal} />
           <p className="text-sm text-muted-foreground">
             <strong className="text-primary">{Math.max(0, goal - totalXp)} XP lagi</strong> untuk menjadi {level.next.title}.
             {isDemo && goal === 1750 && ' Batas level ini masih sementara.'}
@@ -135,26 +135,26 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
   };
 
   return (
-    <div className="space-y-5 [overflow-wrap:anywhere] [&_button]:scroll-my-24">
+    <div className="@container space-y-5 [overflow-wrap:anywhere] [&_button]:scroll-my-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-section font-bold text-primary sm:text-title">{name ? `Halo, ${name}!` : 'Halo!'}</h2>
+        <h2 className="text-section font-bold text-primary @[36rem]:text-title">{name ? `Halo, ${name}!` : 'Halo!'}</h2>
         <span className="text-sm font-semibold text-brand-blue">
-          {gamification.level.current?.title} · {gamification.totalXp} XP
+          {gamification.level.current && gamification.level.current.title + ' · '}{gamification.totalXp} XP
         </span>
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 @[60rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {empty ? (
           <EmptyState icon={BookOpen} title="Belum ada materi di Home"
             description="Lihat modul yang tersedia di Explore Learning."
             action={<Button onClick={() => onNavigate('explore')}>Buka Explore Learning</Button>} />
         ) : (
-          <Card className="grid overflow-hidden sm:grid-cols-[3fr_2fr]">
-            <div className="flex min-w-0 flex-col justify-center gap-4 p-5 sm:p-7">
+          <Card className="grid overflow-hidden @[36rem]:grid-cols-[3fr_2fr]">
+            <div className="flex min-w-0 flex-col justify-center gap-4 p-5 @[36rem]:p-7">
               <div>
                 <p className="mb-2 text-sm font-semibold text-brand-blue">
-                  {finished ? 'Semua modul selesai' : active ? 'Lanjutkan belajar' : 'Mulai belajar'}
+                  {finished ? 'Semua modul selesai' : active ? 'Modul aktif' : 'Modul pilihan'}
                 </p>
-                <h3 className="text-section font-bold leading-tight text-primary sm:text-title">
+                <h3 className="text-section font-bold leading-tight text-primary @[36rem]:text-title">
                   {finished ? `${data.snapshot.completedTotal} modul tuntas` : featured ? coverTitle(featured.title) : 'Temukan modul berikutnya'}
                 </h3>
               </div>
@@ -171,11 +171,11 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
                     : recommendedLearning[0]?.reason || 'Pilih topik yang ingin kamu pelajari di Explore Learning.'}
                 </p>
               )}
-              <Button className="h-auto w-full whitespace-normal sm:w-fit" onClick={open}>
+              <Button className="h-auto w-full whitespace-normal @[36rem]:w-fit" onClick={open}>
                 {action} <ArrowRight aria-hidden className="size-4 shrink-0" />
               </Button>
             </div>
-            <div className="relative order-first grid h-24 place-items-center bg-secondary sm:order-last sm:h-auto">
+            <div className="relative order-first grid h-24 place-items-center bg-secondary @[36rem]:order-last @[36rem]:h-auto">
               {imageFailed ? <BookOpen aria-hidden className="size-12 text-brand-blue" /> : (
                 <img src={hero} onError={() => setImageFailed(true)} alt="" width={1200} height={896}
                   loading="lazy" className="absolute inset-0 size-full object-cover" />
@@ -216,7 +216,7 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
         </div>
         <div className="space-y-3">
           <Achievement {...data} />
-          <Button variant="ghost" className="w-full text-brand-blue" onClick={() => onNavigate('profile')}>
+          <Button variant="ghost" className="h-auto w-full whitespace-normal text-brand-blue" onClick={() => onNavigate('profile')}>
             Lihat profil <ArrowRight aria-hidden className="size-4" />
           </Button>
         </div>
@@ -237,7 +237,10 @@ export function EmployeeHomeView(props: HomeProps) {
         const response = await authFetch('/api/employee/home-dashboard', { signal: controller.signal });
         if (!response.ok) throw new Error();
         const { dashboard } = await response.json();
-        if (!dashboard?.gamification?.streak || !dashboard.snapshot || !dashboard.continueLearning) throw new Error();
+        if (!dashboard?.gamification?.level || !Array.isArray(dashboard.gamification.streak?.recentWeeks)
+          || !dashboard.snapshot || !Array.isArray(dashboard.continueLearning)
+          || !Array.isArray(dashboard.recommendedLearning) || !Array.isArray(dashboard.recommendedResources)
+          || !Array.isArray(dashboard.newLearningContent)) throw new Error();
         if (!controller.signal.aborted) setData(dashboard);
       } catch {
         if (!controller.signal.aborted) setFailed(true);

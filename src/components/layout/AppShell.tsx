@@ -444,7 +444,7 @@ export function AppShell({
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 min-h-16 bg-card border-b px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+        <header className="@container sticky top-0 z-30 min-h-16 bg-card border-b px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             {workspace === 'admin' && (
               <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -459,8 +459,8 @@ export function AppShell({
                 </DialogContent>
               </Dialog>
             )}
-            {employeeView && <span className="sm:hidden"><LeadLogo compact /></span>}
-            <h1 className="py-2 font-display text-sm sm:text-lg font-bold text-primary leading-tight">
+            {employeeView && <span className="sm:hidden @max-[16rem]:hidden"><LeadLogo compact /></span>}
+            <h1 className="@max-[13rem]:sr-only py-2 font-display text-sm sm:text-lg font-bold text-primary leading-tight">
               {activeItemLabel}
             </h1>
           </div>
@@ -526,14 +526,14 @@ export function AppShell({
           {children}
         </main>
         {employeeView && (
-          <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] lg:hidden">
+          <nav aria-label="Menu bawah" className="@container fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] lg:hidden">
             {bottomItems.map(({ id, icon: Icon }) => (
               <button key={id} aria-current={activeRoute === id ? 'page' : undefined}
                 onClick={() => handleNavClick(id)}
                 className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 aria-[current=page]:text-primary aria-[current=page]:font-bold focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                <span className={cn('grid h-7 w-12 place-items-center rounded-full',
+                <span className={cn('grid h-7 w-12 max-w-full place-items-center rounded-full',
                   activeRoute === id && 'bg-primary text-primary-foreground')}><Icon className="size-5" /></span>
-                {bottomLabels[id]}
+                <span className="@max-[18rem]:sr-only">{bottomLabels[id]}</span>
               </button>
             ))}
           </nav>
