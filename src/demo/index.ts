@@ -6,7 +6,7 @@ import { interests, interestResponse } from './interests';
 import { submit } from './submit';
 import { historyFor, learnerStreak } from './progress';
 import { communityResponse, learnerNotifications } from './community';
-import { catalogResponse, materials, modules } from './catalog';
+import { catalogResponse, materials, modules, recentResources } from './catalog';
 import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardData, type MyLearningRecordItem } from '../shared/types';
 
 const now = new Date().toISOString();
@@ -129,7 +129,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [] });
     if (url.pathname === '/api/employee/knowledge-personal') {
       const savedResources = materials.filter(m => m.isBookmarked).map(m => ({ ...m, resourceId: m.id }));
-      return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: [], dataSource: 'demo' } });
+      return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: recentResources(), dataSource: 'demo' } });
     }
   }
   if (url.pathname === '/api/employee/learning-interests' && (method === 'GET' || method === 'PUT')) {

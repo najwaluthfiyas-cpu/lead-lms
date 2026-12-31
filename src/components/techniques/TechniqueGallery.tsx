@@ -76,7 +76,7 @@ export default function TechniqueGallery() {
       </div>
       <article className="space-y-4">
         <header className="space-y-2">
-          <p className="text-sm font-semibold text-accent">{destination} · Example source {bytes} byte</p>
+          <p className="text-sm font-semibold text-accent">{destination} · Example source {bytes} bytes</p>
           <h3 className="text-section font-bold text-primary">{title}</h3>
           <p>{purpose}</p>
         </header>

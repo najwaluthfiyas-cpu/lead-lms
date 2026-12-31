@@ -56,7 +56,7 @@ function Detail({ modules, motion }: Sample) {
 }
 
 export default {
-  title: 'Cover transition', destination: 'Explore Learning and module details', bytes: 2576,
+  title: 'Cover transition', destination: 'Explore Learning and module details', bytes: 2536,
   purpose: 'Open details and return to the same card. The flat view changes instantly.',
   Example: Detail,
 } satisfies Technique;

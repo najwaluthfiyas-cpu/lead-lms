@@ -4,7 +4,7 @@ import { enrollmentFor } from './progress';
 import { lessons, moduleDetail } from './lessons';
 import { kinds, sources } from './sources';
 import type {
-  CatalogModuleItem, KnowledgeCatalogItem, KnowledgeResourceDetail, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
+  CatalogModuleItem, KnowledgeAccessHistoryItem, KnowledgeCatalogItem, KnowledgeResourceDetail, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
   ModuleCategorySummary, LearningTier, CompetencyLevel, NavigationMode,
 } from '../shared/types';
 
@@ -86,6 +86,13 @@ export const materials = sources.map(([id, type, field, level, language, provide
     thumbnailSource: thumbnailUrl ? 'Project illustration' : 'Article icon' };
 });
 
+const recent = new Map<DemoLearner, KnowledgeAccessHistoryItem[]>();
+let eventId = 0;
+
+export function recentResources() {
+  return recent.get(demoLearner) ?? [];
+}
+
 export function catalogResponse({ pathname, searchParams: params }: URL, method: string) {
   const bookmark = pathname.match(/^\/api\/knowledge\/resources\/(\d+)\/bookmark$/);
   if (bookmark && (method === 'POST' || method === 'DELETE')) {
@@ -110,6 +117,12 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
       ...item, contentBody: null, resourceUrl: item.url, hasDownloadSource: false,
       relatedResources: [], relatedModules: [],
     };
+    const { id, title, categoryName, resourceTypeName, contentFormat } = item;
+    recent.set(demoLearner, [
+      { eventId: ++eventId, resourceId: id, title, categoryName, resourceTypeName, contentFormat,
+        eventType: 'access', occurredAt: new Date().toISOString() },
+      ...recentResources().filter(entry => entry.resourceId !== id),
+    ]);
     return Response.json({ resource });
   }
   const matches = (key: string, value: string | null) => !params.has(key) || params.get(key) === value;

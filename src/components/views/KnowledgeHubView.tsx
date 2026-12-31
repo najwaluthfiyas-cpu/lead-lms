@@ -172,6 +172,7 @@ export function KnowledgeHubView({
   const searchInput = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const [resource, setDetail] = useState<KnowledgeResourceDetail | null>(null);
+  const [previewAttempt, setPreviewAttempt] = useState(0);
   const [failedId, setFailedId] = useState<number | null>(null);
   const detail = resource?.id === selectedId ? resource : null;
   const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
@@ -265,7 +266,7 @@ export function KnowledgeHubView({
     }
     void loadDetail(selectedId);
     return () => { current = false; };
-  }, [selectedId]);
+  }, [selectedId, previewAttempt]);
 
   const handleToggleBookmark = async (resourceId: number, currentlyBookmarked: boolean) => {
     if (bookmarkBusyId !== null) return;
@@ -418,11 +419,12 @@ export function KnowledgeHubView({
           <EmptyState
             icon={Library}
             title="Resource unavailable"
-            description="Return to Knowledge Hub and choose another resource."
+            description="Try again or choose another resource in Knowledge Hub."
             action={
-              <Button variant="secondary" size="sm" onClick={onClearInitialResource}>
-                Back to Knowledge Hub
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button onClick={() => setPreviewAttempt(n => n + 1)}>Try again</Button>
+                <Button variant="secondary" size="sm" onClick={onClearInitialResource}>Back to Knowledge Hub</Button>
+              </div>
             }
           />
         ) : (
@@ -468,6 +470,9 @@ export function KnowledgeHubView({
                 </div>
 
                 <ResourceMedia key={detail.id} item={detail} />
+                {isDemo && !detail.allowDownload && (
+                  <p className="text-sm text-muted-foreground">Preview only. Downloads are unavailable in this demo.</p>
+                )}
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <Button
                     variant={detail.isBookmarked ? 'secondary' : 'outline'}

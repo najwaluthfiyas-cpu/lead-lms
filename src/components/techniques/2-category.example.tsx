@@ -38,7 +38,7 @@ function Category({ modules }: Sample) {
 }
 
 export default {
-  title: 'Category filters', destination: 'Explore Learning', bytes: 1992,
+  title: 'Category filters', destination: 'Explore Learning', bytes: 1949,
   purpose: 'Choose a category, then return to All. Both views update together.',
   Example: Category,
 } satisfies Technique;

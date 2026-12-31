@@ -33,7 +33,7 @@ function Book({ modules }: Sample) {
 }
 
 export default {
-  title: 'Book cover', destination: 'Explore Learning catalog', bytes: 1546,
+  title: 'Book cover', destination: 'Explore Learning catalog', bytes: 1500,
   purpose: 'Compare the spine and edges. Both covers stay still for readability.',
   Example: Book,
 } satisfies Technique;

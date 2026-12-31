@@ -38,7 +38,7 @@ function Color({ modules, motion }: Sample) {
 }
 
 export default {
-  title: 'Category colors', destination: 'Home and Explore Learning', bytes: 1844,
+  title: 'Category colors', destination: 'Home and Explore Learning', bytes: 1812,
   purpose: 'Switch categories to compare cover colors. The category name stays visible.',
   Example: Color,
 } satisfies Technique;

@@ -40,7 +40,7 @@ function Ring() {
 }
 
 export default {
-  title: 'Progress ring', destination: 'Home and Explore Learning', bytes: 2069,
+  title: 'Progress ring', destination: 'Home and Explore Learning', bytes: 2025,
   purpose: 'Change the stage count to compare the ring with the bar.',
   Example: Ring,
 } satisfies Technique;

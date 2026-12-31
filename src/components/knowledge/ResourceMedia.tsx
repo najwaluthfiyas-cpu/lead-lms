@@ -24,7 +24,10 @@ export function ResourceMedia({ item }: { item: KnowledgeResourceDetail }) {
         <div className="space-y-2">
           {practice && <p className="text-sm font-semibold">LEAD practice · 14 seconds · No audio</p>}
           {failed ? (
-            <p role="alert">Could not load the video. {practice ? 'Read the exercise below.' : 'Try opening the source.'}</p>
+            <div role="alert">
+              <p>Could not load the video. {practice ? 'Read the exercise below.' : 'Try opening the source.'}</p>
+              <Button variant="outline" onClick={() => setFailed(false)}>Try again</Button>
+            </div>
           ) : playing ? (
             <video controls autoPlay playsInline aria-label={item.title}
               className="aspect-video w-full rounded-lg bg-primary" src={video}
@@ -36,8 +39,8 @@ export function ResourceMedia({ item }: { item: KnowledgeResourceDetail }) {
             </Button>
           )}
           {practice && (
-            <details>
-              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Exercise transcript</summary>
+            <details lang="id">
+              <summary lang="en-US" className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Exercise transcript</summary>
               <p>{practice.question}</p>
               <p className="mt-2">{practice.answer}</p>
             </details>

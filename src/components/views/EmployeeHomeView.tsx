@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dashboardFor, useEmployeeData } from '../learning/data';
+import { dashboardFor, readEmployee, useEmployeeData } from '../learning/data';
 import { Achievement, WeeklyTarget } from '../learning/Achievements';
 import { ArrowRight, BookOpen, ChevronRight, FileText, type LucideIcon } from 'lucide-react';
 import hero from '@/src/assets/images/hero_lms_navy_1798540183409.jpg';
@@ -9,7 +9,7 @@ import { Card } from '@/src/components/ui/card';
 import { EmptyState, ErrorState, LoadingState } from '@/src/components/ui/feedback';
 import { Progress } from '@/src/components/ui/progress';
 import { isDemo } from '@/src/lib/firebase';
-import type { AuthUserProfile, EmployeeHomeDashboardData, HomeContinueModuleItem } from '@/src/shared/types';
+import type { AuthUserProfile, EmployeeHomeDashboardData, EmployeeKnowledgePersonalData, HomeContinueModuleItem } from '@/src/shared/types';
 
 interface HomeProps {
   user: AuthUserProfile;
@@ -52,6 +52,29 @@ function LearningRow({ title, description, icon: Icon, onClick }: {
       </span>
       <ChevronRight aria-hidden className="size-5 shrink-0 text-brand-blue" />
     </button>
+  );
+}
+
+async function loadRecent(userId: number, signal: AbortSignal) {
+  const { knowledgePersonal } = await readEmployee<{ knowledgePersonal: EmployeeKnowledgePersonalData }>(
+    'knowledge-personal', signal);
+  if (knowledgePersonal?.userId !== userId || !Array.isArray(knowledgePersonal.accessHistory)) throw new Error();
+  return knowledgePersonal.accessHistory.filter(item => item.eventType === 'access').slice(0, 3);
+}
+
+function RecentResources({ userId, open }: { userId: number; open: (id: number) => void }) {
+  const { data, failed, retry } = useEmployeeData(userId, loadRecent);
+  if (failed) return <ErrorState onRetry={retry} message="Could not load recent resources." />;
+  if (!data) return <LoadingState label="Loading recent resources…" rows={1} />;
+  return (
+    <section>
+      <h3 className={heading}>Recently viewed in Knowledge Hub</h3>
+      <Card className="mt-2 divide-y">
+        {data.map(item => <LearningRow key={item.eventId} title={item.title} icon={FileText}
+          description={item.resourceTypeName} onClick={() => open(item.resourceId)} />)}
+        {!data.length && <p className="p-4 text-sm text-muted-foreground">Open a resource in Knowledge Hub to see it here.</p>}
+      </Card>
+    </section>
   );
 }
 
@@ -134,6 +157,7 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
               </Card>
             </section>
           )}
+          {isDemo && <RecentResources userId={user.id} open={onOpenKnowledgeResource} />}
           <section>
             <h3 className={heading}>Recommended for you</h3>
             <Card className="mt-2 divide-y">
