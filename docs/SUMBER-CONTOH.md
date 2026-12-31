@@ -56,3 +56,20 @@ Dibuka gratis, 31 Desember 2026 WIB. Hanya referensi untuk belajar.
 | 33 | [Pintasan keyboard untuk Google Spreadsheet](https://support.google.com/docs/answer/181110?hl=id) | Google | Tautan saja |
 | 34 | [Membuat dokumen, presentasi, spreadsheet & video Anda lebih mudah diakses](https://support.google.com/docs/answer/6199477?hl=id) | Google | Tautan saja |
 | 35 | [Tips untuk berbagi file](https://support.google.com/a/users/answer/13004062?hl=id) | Google | Tautan saja |
+
+## Article & Short Reads
+
+Dibuka gratis, 31 Desember 2026 WIB. Bacaan terakhir dapat menampilkan ajakan berlangganan. Isi artikel bisa dibaca langsung.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 1 | [How to Motivate and Lead Teams During Times of Change](https://extension.harvard.edu/blog/how-to-motivate-and-lead-teams-during-times-of-change/) | Harvard Extension School | Tautan saja |
+| 36 | [5 Truths About Time Management: A Conversation with Oliver Burkeman](https://extension.harvard.edu/blog/going-back-to-school/5-truths-about-time-management-a-conversation-with-oliver-burkeman/) | Harvard Extension School | Tautan saja |
+| 37 | [Using Your New Skills for Internal Job Mobility](https://extension.harvard.edu/blog/using-your-new-skills-for-internal-job-mobility/) | Harvard Extension School | Tautan saja |
+| 38 | [Setting Yourself Up for Success at Harvard Extension School](https://extension.harvard.edu/blog/setting-yourself-up-for-success-at-harvard-extension-school/) | Harvard Extension School | Tautan saja |
+| 39 | [How to build a kick-ass agile team](https://www.atlassian.com/agile/teams) | Atlassian | Tautan saja |
+| 40 | [What Is Data Visualization? Definition, Examples, And Learning Resources](https://www.tableau.com/learn/articles/data-visualization) | Tableau | Tautan saja |
+| 41 | [Business intelligence: A complete overview](https://www.tableau.com/learn/articles/business-intelligence) | Tableau | Tautan saja |
+| 42 | [Apa itu Analitik Data?](https://aws.amazon.com/id/what-is/data-analytics/) | AWS | Tautan saja |
+| 43 | [Apa itu Penambangan Data?](https://aws.amazon.com/id/what-is/data-mining/) | AWS | Tautan saja |
+| 44 | [Apa Itu Data Quality? Menilai Akurasi dan Keandalan Data](https://www.ibm.com/id-id/think/topics/data-quality) | IBM | Tautan saja |
