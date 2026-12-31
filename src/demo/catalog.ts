@@ -73,6 +73,42 @@ const faqs = [
     summary: 'Di Google Dokumen, buka menu Pengeditan dan pilih Pemberian saran. Ketik revisi agar pemilik dokumen bisa meninjaunya sebelum menerima perubahan.',
     url: 'https://support.google.com/docs/answer/6033474?hl=id',
   },
+  {
+    id: 12, category: communication, topic: 'Riwayat tim',
+    title: 'Bagaimana meninjau perubahan yang dibuat tim?',
+    summary: 'Jika punya izin edit, buka dokumen di komputer dan klik Terakhir diedit di kanan atas. Pilih versi sebelumnya untuk membandingkan perubahan.',
+    url: 'https://support.google.com/docs/answer/190843?hl=id',
+  },
+  {
+    id: 13, category: communication, topic: 'Pembagian tugas',
+    title: 'Bagaimana meminta rekan meninjau sel tertentu?',
+    summary: 'Tambahkan komentar pada sel. Ketik tanda tambah diikuti alamat email rekan agar ia menerima pesan dan tautan ke lembar kerja.',
+    url: 'https://support.google.com/docs/answer/9331169?hl=id',
+  },
+  {
+    id: 14, category: communication, topic: 'Tanya jawab',
+    title: 'Bagaimana menampung pertanyaan saat presentasi?',
+    summary: 'Di Google Slide, buka menu di samping Slideshow dan pilih Tampilan Presenter. Di Alat audiens, pilih Mulai sesi baru.',
+    url: 'https://support.google.com/docs/answer/6386827?hl=id',
+  },
+  {
+    id: 15, category: analysis, topic: 'Validasi data',
+    title: 'Bagaimana menyeragamkan isian status tugas?',
+    summary: 'Buat dropdown pada sel status. Di aturan validasi, masukkan pilihan seperti Baru dan Selesai atau ambil daftar dari rentang sel.',
+    url: 'https://support.google.com/docs/answer/186103?hl=id',
+  },
+  {
+    id: 16, category: analysis, topic: 'Analisis data',
+    title: 'Mengapa sebagian nilai hilang dari hasil QUERY?',
+    summary: 'Cek tipe data tiap kolom. Jika teks dan angka bercampur, QUERY mengikuti tipe yang paling banyak muncul dan menganggap nilai tipe lain kosong.',
+    url: 'https://support.google.com/docs/answer/3093343?hl=id',
+  },
+  {
+    id: 17, category: analysis, topic: 'Tabel',
+    title: 'Bagaimana membuat tabel di slide?',
+    summary: 'Di komputer, buka slide lalu pilih Sisipkan → Tabel. Tentukan jumlah kolom dan baris sesuai data yang akan dibandingkan.',
+    url: 'https://support.google.com/docs/answer/1696711?hl=id',
+  },
 ].map(item => ({
   ...item, type: faqType.name, provider: 'Bantuan Editor Google Dokumen',
   language: 'id', level: 'L1', checkedAt: '2026-12-31',

@@ -1,10 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S10 sebagian** di `s10-isi` dari `7a43780` setelah S9 digabung lewat #10. Berhenti untuk cek kuota oleh Dot. Belum ada PR. Lanjut di cabang yang sama setelah cek kuota.
-- **Inventaris** — 4/80 materi terverifikasi, semuanya FAQ. Tujuh kartu lama belum bersumber. Demo memiliki 6 modul dalam 3 kategori, profil Nara (Contoh), 1 notifikasi Home dan belum ada daftar diskusi. [Sumber dan rencana](SUMBER-CONTOH.md).
-- **Coba** — Mode contoh → Knowledge Hub → FAQ → buka pertanyaan → Open Resource. Uji Node 24 melalui `demoFetch` lulus untuk 11 ID unik, 8 jenis, filter FAQ, pencarian, panjang jawaban, keempat URL detail dan tambah/hapus bookmark. `git diff --check` lulus. Bun dan node_modules tidak tersedia. Lint, build, tampilan, gambar dan uji akun baru belum diuji.
-- **Berikutnya** — Lengkapi 6 FAQ lalu tujuh jenis lain, sampul dan skrip jumlah/ID. Sesuaikan katalog menjadi 12 modul dalam dua kategori, selaraskan profil dan Home, lengkapi diskusi, notifikasi dan dua modul untuk S13 sesuai [kartu S10](sesi/A-tampilan.md#s10). Tetap di S10 sampai seluruh kriteria lulus.
+- **S10** di `s10-isi` dari `7a43780` setelah #10. 10/80 materi, FAQ lengkap. [Daftar sumber](SUMBER-CONTOH.md).
+- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya panduan praktis. Build dan uji layar akhir menunggu.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
@@ -43,7 +41,7 @@ Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 ## Menjalankan contoh
 Dari folder yang berisi `package.json`, jalankan `bun install --frozen-lockfile --ignore-scripts` lalu `bun run demo`. Buka alamat Local dari Vite di lingkungan yang sama. Tidak perlu .env, server API atau login. Gunakan pilihan peran di bawah bilah atas.
 
-Home, Explore Learning (6 modul) dan Knowledge Hub (7 kartu awal dan 4 FAQ) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
+Home, Explore Learning (6 modul) dan Knowledge Hub (7 kartu awal dan 10 FAQ) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
 
 ## Catatan serah terima
 - 30 Des 2026 | Codex | Linux cloud, Bun 1.5.0, Node v24.24.0. Instalasi di atas berhasil (405 paket). Lint dan build lulus, peringatan bundel 784,95 kB. Chromium di 127.0.0.1 membuka Home pada 390, 768 dan 1.440 px tanpa login, permintaan /api atau luapan horizontal. Tidak ada perubahan aplikasi.
