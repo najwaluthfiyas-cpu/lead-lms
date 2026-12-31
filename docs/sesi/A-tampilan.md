@@ -81,6 +81,7 @@ Bandingkan setiap pasangan dengan data sama dan catat ukuran per contoh. Ukur ju
 - **Lulus bila:** kedelapan jenis tampil benar, dan materi yang disimpan muncul di Saved.
 
 ## S15
+Periksa tahap selesai per minggu ISO, gunakan dashboard yang sama di tiga halaman dan pisahkan Saved serta minat per peserta contoh.
 **My Learning, pencapaian, Profile.** Cabang `s15-my-learning`. Tugas T9 dan halaman Profile.
 1. Empat tab, streak mingguan, XP menuju level berikut, dan lencana dengan syaratnya.
 2. Profile: minat belajar bisa diubah, sedangkan departemen dan jabatan hanya bisa dibaca karena nanti diatur admin (S22).

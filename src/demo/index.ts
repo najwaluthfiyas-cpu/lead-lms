@@ -1,7 +1,8 @@
+import { interests, interestResponse } from './interests';
 import { submit } from './submit';
-import { historyFor } from './progress';
+import { historyFor, learnerStreak } from './progress';
 import { communityResponse, learnerNotifications } from './community';
-import { catalogResponse, categories, materials, modules } from './catalog';
+import { catalogResponse, materials, modules } from './catalog';
 import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardData, type MyLearningRecordItem } from '../shared/types';
 
 const now = new Date().toISOString();
@@ -21,21 +22,19 @@ const levels = [
   { title: 'Lifelong Learner', minXp: 2500 },
 ].map((level, i) => ({ ...level, levelNumber: i + 1 }));
 
-export function learningRecord() {
-  const completed = modules.filter(m => m.enrollment.status === 'completed');
-  const active = modules.filter(m => m.enrollment.status === 'in_progress');
+export function achievements(completed: { baseXp: number }[]) {
   const totalXp = completed.reduce((sum, m) => sum + m.baseXp, 0);
   const current = levels.filter(level => level.minXp <= totalXp).at(-1)!;
   const next = levels[current.levelNumber] ?? null;
-  const weeks = completed.length || active.length ? 3 : 0;
-  const streak = {
-    currentStreakWeeks: weeks, longestStreakWeeks: weeks, totalActiveWeeks: weeks,
-    lastActiveIsoWeek: weeks ? '2026-W53' : null,
-    recentWeeks: [50, 51, 52, 53].map(week => ({
-      week: String(week), isoWeek: '2026-W' + week,
-      activities: week > 53 - weeks ? 2 : 0, active: week > 53 - weeks,
-    })),
-  };
+  return { totalXp, level: { configured: true, configuredCount: levels.length, status: 'active' as const,
+    current: { ...current, maxXp: next ? next.minXp - 1 : null }, next } };
+}
+
+export function learningRecord() {
+  const completed = modules.filter(m => m.enrollment.status === 'completed');
+  const active = modules.filter(m => m.enrollment.status === 'in_progress');
+  const { totalXp, level } = achievements(completed);
+  const streak = learnerStreak();
   const notifications = learnerNotifications();
   const unreadCount = notifications.filter(n => !n.isRead).length;
   const [first, second] = modules;
@@ -49,8 +48,7 @@ export function learningRecord() {
     },
     gamification: {
       totalXp, xpRules: [], streak,
-      level: { configured: true, configuredCount: levels.length, status: 'active',
-        current: { ...current, maxXp: next ? next.minXp - 1 : null }, next },
+      level,
     },
     continueLearning: active.map(m => ({
       ...m, moduleId: m.id, requiredStagesCount: m.stageCount,
@@ -66,7 +64,7 @@ export function learningRecord() {
       reason: item.id === 22 ? 'Latih cara mengubah data mingguan menjadi grafik.'
         : 'Pelajari kapan grafik lebih jelas daripada tabel.',
     })),
-    hasSavedInterests: true, newLearningContent: [{ ...second, moduleId: second.id }],
+    hasSavedInterests: interests().length > 0, newLearningContent: [{ ...second, moduleId: second.id }],
     notifications: { unreadCount, items: notifications.slice(0, 3) },
   };
   const summary = {
@@ -109,7 +107,7 @@ function myLearning(status: string | null) {
     counts: { totalEnrolled: records.length, inProgress: records.length - completed.length,
       completed: completed.length, worksheetsSubmitted: 0,
       evaluationsAttempted: records.filter(r => r.evaluationAttemptsCount > 0).length },
-    records: records.filter(r => !status || r.status === status),
+    records: records.filter(r => status !== 'completed' && status !== 'in_progress' || r.status === status),
   };
 }
 
@@ -130,13 +128,11 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [] });
     if (url.pathname === '/api/employee/knowledge-personal') {
       const savedResources = materials.filter(m => m.isBookmarked).map(m => ({ ...m, resourceId: m.id }));
-      return Response.json({ knowledgePersonal: { savedResources, accessHistory: [], dataSource: 'demo' } });
+      return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: [], dataSource: 'demo' } });
     }
-    if (url.pathname === '/api/employee/learning-interests') {
-      return Response.json({ options: { categories, topics: [] },
-        savedInterests: [{ id: 1, interestType: 'category', categoryId: categories[0].id,
-          topic: null, label: categories[0].name, createdAt: now }] });
-    }
+  }
+  if (url.pathname === '/api/employee/learning-interests' && (method === 'GET' || method === 'PUT')) {
+    return interestResponse(method, init.body);
   }
   const route = url.pathname.match(/^\/api\/learning\/modules\/(\d+)\/(.+)$/);
   if (method === 'POST' && route) {

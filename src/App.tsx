@@ -15,10 +15,8 @@ import {
   SystemSettingsView,
   UserManagementView,
 } from '@/src/components/views/AdminViews';
-import {
-  MyLearningView,
-  NotificationsView,
-} from '@/src/components/views/EmployeeViews';
+import { MyLearningView } from '@/src/components/views/MyLearningView';
+import { NotificationsView } from '@/src/components/views/EmployeeViews';
 import { defaults, withExplore } from '@/src/lib/exploreUrl';
 import { ExploreLearningView } from '@/src/components/views/ExploreLearningView';
 import { EmployeeHomeView } from '@/src/components/views/EmployeeHomeView';
@@ -320,7 +318,7 @@ export default function App() {
 
   const renderContent = () => {
     if (activeRoute === 'profile') {
-      return <ProfileView user={profile} onUserUpdated={setProfile} />;
+      return <ProfileView key={profile.id} user={profile} />;
     }
 
     const canAdmin = isStaffRole(profile.roles);
@@ -407,7 +405,7 @@ export default function App() {
           );
         case 'my-learning':
           return (
-            <MyLearningView
+            <MyLearningView userId={profile.id}
               onOpenModule={openModule}
               onOpenKnowledgeResource={openResource}
               onNavigate={handleRouteChange}
@@ -462,7 +460,7 @@ export default function App() {
       return <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />;
     }
 
-    return <ProfileView user={profile} onUserUpdated={setProfile} />;
+    return <ProfileView key={profile.id} user={profile} />;
   };
 
   return (
