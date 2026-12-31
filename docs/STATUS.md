@@ -2,7 +2,8 @@
 
 ## Sekarang
 - **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
-- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya build dan pemeriksaan demo. Uji layar akhir menunggu.
+- **[Uji S10](UJI-S10.md)** — Lint, kedua build, pemeriksa data dan Chromium 390/768/1.440 px lulus. Semua 82 sampul dimuat. Sepuluh FAQ memakai ikon. JS awal demo +5,66%. Peringatan bundel tetap ada. HP fisik, akun baru dan pemutaran penuh video belum diuji.
+- **Menunggu tinjauan** — Kunci dan latihan M01/M02 siap sebagai data untuk S13. Hanya setelah S10 digabung, lanjut [S11 Home](sesi/A-tampilan.md#s11), lalu berhenti di M2.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
@@ -26,7 +27,7 @@
 | S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Selesai | Codex / Dot | #8 |
 | S8 | [Teknik visual, kerangka dan usulan](sesi/A-tampilan.md#s8) | Selesai | Codex / Dot | #9 |
 | S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Selesai | Codex | #10 |
-| T3 (S10) | Isi contoh dan thumbnail | Dikerjakan | Codex | |
+| T3 (S10) | Isi contoh dan thumbnail | Menunggu diperiksa | Codex | [PR S10](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As10-isi) |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |
 | T7 | Ruang belajar | Belum | | |
@@ -41,7 +42,7 @@ Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 ## Menjalankan contoh
 Dari folder yang berisi `package.json`, jalankan `bun install --frozen-lockfile --ignore-scripts` lalu `bun run demo`. Buka alamat Local dari Vite di lingkungan yang sama. Tidak perlu .env, server API atau login. Gunakan pilihan peran di bawah bilah atas.
 
-Home, Explore Learning (12 modul) dan Knowledge Hub (materi terverifikasi, lihat daftar sumber) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
+Home, Explore Learning (12 modul) dan Knowledge Hub (80 materi terverifikasi) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
 
 ## Catatan serah terima
 - 30 Des 2026 | Codex | Linux cloud, Bun 1.5.0, Node v24.24.0. Instalasi di atas berhasil (405 paket). Lint dan build lulus, peringatan bundel 784,95 kB. Chromium di 127.0.0.1 membuka Home pada 390, 768 dan 1.440 px tanpa login, permintaan /api atau luapan horizontal. Tidak ada perubahan aplikasi.

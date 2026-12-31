@@ -4,7 +4,7 @@
 
 Sepuluh halaman bantuan resmi dibuka pada 31 Desember 2026 WIB. Teks dapat dibaca gratis tanpa masuk. Pertanyaan dan jawaban ditulis sendiri. Lisensi penggunaan ulang isi tidak teridentifikasi, jadi hanya tautan yang dipakai. Kartu memakai ikon format artikel bawaan proyek (Lucide, lisensi ISC dan MIT), tanpa foto atau unduhan gambar.
 
-| ID | Halaman asli | Praktik yang dicoba | Bidang |
+| ID | Halaman asli | Topik FAQ | Bidang |
 |---|---|---|---|
 | 8 | [Mengurutkan & memfilter data Anda](https://support.google.com/docs/answer/3540681?hl=id) | Menjaga judul kolom saat mengurutkan data | Supporting Technical Skills |
 | 9 | [Menggunakan komentar, item tindakan & reaksi emoji](https://support.google.com/docs/answer/65129?hl=id) | Menautkan masukan ke kalimat yang dimaksud | Soft Skills |
@@ -19,9 +19,9 @@ Sepuluh halaman bantuan resmi dibuka pada 31 Desember 2026 WIB. Teks dapat dibac
 
 ## Cara membaca daftar
 
-Setiap tautan berikut dibuka pada 31 Desember 2026 WIB. Judul sumber tercantum di tautan. Kartu memakai judul belajar dan ringkasan sendiri. Lisensi kosong berarti tidak ada izin penggunaan ulang yang kami pastikan. Kami hanya menautkan sumber. Semua sampul selain FAQ berupa ilustrasi SVG buatan proyek di atas token primary dan brand-blue, tanpa aset penerbit. Ikon format memakai Lucide. Bidang dan level adalah pilihan penyusun contoh. Durasi tidak ditaksir.
+Setiap tautan berikut dibuka pada 31 Desember 2026 WIB. Judul sumber tercantum di tautan. Kartu memakai judul belajar dan ringkasan sendiri. Tanda “Tautan saja” berarti tidak ada izin penggunaan ulang yang kami pastikan. Kami hanya menautkan sumber. Semua sampul selain FAQ berupa ilustrasi SVG buatan proyek di atas token primary dan brand-blue, tanpa aset penerbit. Ikon format memakai Lucide. Bidang dan level adalah pilihan penyusun contoh. Durasi tidak ditaksir.
 
-Urutan pemeriksaan setelah FAQ adalah panduan, tips, artikel, alat, pelatihan, buku dan video. Target tiap jenis lima keterampilan interpersonal dan lima teknis. Pilih minimal tiga sumber Indonesia jika tersedia.
+Urutan pemeriksaan setelah FAQ adalah panduan, tips, artikel, alat, pelatihan, buku dan video. Setiap jenis memuat lima materi interpersonal dan lima teknis, termasuk sedikitnya tiga halaman berbahasa Indonesia.
 
 ## Practical Guide
 
@@ -64,7 +64,7 @@ Dibuka gratis, 31 Desember 2026 WIB. Bacaan terakhir dapat menampilkan ajakan be
 | ID | Sumber | Penerbit | Lisensi atau penggunaan |
 |---|---|---|---|
 | 1 | [How to Motivate and Lead Teams During Times of Change](https://extension.harvard.edu/blog/how-to-motivate-and-lead-teams-during-times-of-change/) | Harvard Extension School | Tautan saja |
-| 36 | [5 Truths About Time Management: A Conversation with Oliver Burkeman](https://extension.harvard.edu/blog/going-back-to-school/5-truths-about-time-management-a-conversation-with-oliver-burkeman/) | Harvard Extension School | Tautan saja |
+| 36 | [5 Truths About Time Management](https://extension.harvard.edu/blog/going-back-to-school/5-truths-about-time-management-a-conversation-with-oliver-burkeman/) | Harvard Extension School | Tautan saja |
 | 37 | [Using Your New Skills for Internal Job Mobility](https://extension.harvard.edu/blog/using-your-new-skills-for-internal-job-mobility/) | Harvard Extension School | Tautan saja |
 | 38 | [Setting Yourself Up for Success at Harvard Extension School](https://extension.harvard.edu/blog/setting-yourself-up-for-success-at-harvard-extension-school/) | Harvard Extension School | Tautan saja |
 | 39 | [How to build a kick-ass agile team](https://www.atlassian.com/agile/teams) | Atlassian | Tautan saja |

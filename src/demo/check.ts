@@ -3,12 +3,23 @@ import { strict as assert } from 'node:assert';
 import { materials, catalogResponse, modules } from './catalog';
 import { kinds } from './sources';
 
+import { lessons } from './lessons';
+import { posts, notifications } from './community';
+import { readFileSync } from 'node:fs';
+
+const references = readFileSync(new URL('../../docs/SUMBER-CONTOH.md', import.meta.url), 'utf8');
+const links = new Map([...references.matchAll(/^\| (\d+) \| \[.+?\]\((https:\/\/[^)]+)\)/gm)]
+  .map(match => [Number(match[1]), match[2]]));
+assert.equal(links.size, materials.length);
+assert.equal(kinds.length, 8);
+
 function unique(values: (number | string)[], name: string) {
   assert.equal(new Set(values).size, values.length, name + ' ganda');
 }
 unique(materials.map(m => m.id), 'ID materi');
 unique(materials.map(m => m.url), 'URL');
 for (const m of materials) {
+  assert.equal(links.get(m.id), m.url, m.title);
   assert(m.description.length <= 160 && m.description.trim() && m.title.includes('Contoh'), m.title);
   assert(new URL(m.url).protocol === 'https:' && m.checkedAt && m.authorSource);
   if (m.resourceTypeName !== 'FAQ') assert(m.thumbnailUrl?.startsWith('data:image/svg+xml,'));
@@ -19,6 +30,7 @@ for (const kind of kinds) {
   const rows = materials.filter(m => m.resourceTypeName === kind);
   console.log(kind, rows.length, 'Bahasa Indonesia', rows.filter(m => m.language === 'id').length);
   assert(rows.length >= 10, kind);
+  assert(rows.filter(m => m.language === 'id').length >= 3, kind);
   assert.equal(rows.filter(m => m.categorySlug === 'soft-skills').length * 2, rows.length, kind);
 }
 
@@ -32,12 +44,11 @@ for (const slug of ['supporting-technical-skills', 'soft-skills']) {
   assert(group.every(m => m.imageUrl?.startsWith('data:image/svg+xml,')));
 }
 
-import { lessons } from './lessons';
 const questions = Object.values(lessons).flatMap(l => l ? [l.check, l.scenario, ...l.evaluation] : []);
 unique(questions.map(q => q.id), 'ID soal');
 assert(Object.keys(lessons).length >= 2);
 for (const [id, lesson] of Object.entries(lessons)) {
-  assert(lesson, "Isi modul " + id);
+  assert(lesson, 'Isi modul ' + id);
   const response = catalogResponse(new URL('/api/learning/modules/' + id, 'https://localhost'), 'GET');
   const { detail } = await response!.json();
   const stages: { id: number, contentBody: string, practice?: { kind: string }, estimatedMinutes: number }[] = detail.stages;
@@ -52,7 +63,6 @@ for (const [id, lesson] of Object.entries(lessons)) {
 }
 for (const q of questions) assert(q.options[q.correctIndex] && q.explanation.trim());
 
-import { posts, notifications } from './community';
 unique(posts.map(p => p.id), 'ID diskusi');
 unique(notifications.map(n => n.id), 'ID notifikasi');
 assert.equal(posts.length, 8);

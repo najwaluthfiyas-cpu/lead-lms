@@ -2280,8 +2280,8 @@ export function NotificationsView({
             Notifications
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Real-time in-app alerts generated automatically when modules are published, completed,
-            or when you reach weekly learning streak milestones.
+            {isDemo ? 'Notifikasi rekaan. Status dibaca kembali seperti semula saat halaman dimuat ulang.'
+              : 'Real-time in-app alerts generated automatically when modules are published, completed, or when you reach weekly learning streak milestones.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -2436,7 +2436,7 @@ export function NotificationsView({
         </CardContent>
       </Card>
 
-      <Card>
+      {!isDemo && <Card>
         <CardHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-brand-blue-soft text-brand-blue-ink flex items-center justify-center">
@@ -2444,7 +2444,7 @@ export function NotificationsView({
             </div>
             <div>
               <CardTitle className="text-base text-foreground">
-                {isDemo ? 'Notifikasi contoh tanpa pengiriman email' : 'Configured Notification Events (PostgreSQL)'}
+                Configured Notification Events (PostgreSQL)
               </CardTitle>
               <CardDescription>
                 Supports Personalized Learning Digest (weekly), Learning Reinforcement, and
@@ -2487,7 +2487,7 @@ export function NotificationsView({
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

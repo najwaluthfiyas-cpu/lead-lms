@@ -36,7 +36,7 @@ Jalankan dari folder berisi `package.json` dan `bun.lock`. Perintah berikut dico
 
 **Di cloud** gunakan langkah 1–2 saat penyiapan dan 3–5 di ruang kerja yang sama. Bila Bun belum ada, gunakan lingkungan yang menyediakannya. Sesi ini memakai salinan sementara dari cache cloud. Perintah penyiapan global di [alur kerja](ALUR-KERJA.md) **belum dicoba** di sesi ini. Buka alamat Local dari browser di lingkungan yang sama. Jika perlu, hentikan proses sebelumnya dan jalankan `bun run demo --host 127.0.0.1`. Cara ini sudah diuji di Chromium. Alamat lokal cloud tidak bisa dikirim sebagai pratinjau publik.
 
-**Hasil awal** tanpa `.env` atau login, Home menampilkan Nara, 100 XP dan pemilih “Mode contoh” Karyawan/Admin. Buka Explore Learning (6 modul), lalu Knowledge Hub (7 materi). Ketik “Grafik”, coba filter dan bookmark. Muat ulang menghapus bookmark. Ini patokan sebelum T3. Periksa jaringan untuk memastikan tidak ada permintaan ke `/api` atau layanan autentikasi. Font eksternal bisa dimuat terpisah.
+**Hasil awal** tanpa `.env` atau login, Home menampilkan Nara, 100 XP dan pemilih “Mode contoh” Karyawan/Admin. Buka Explore Learning (12 modul), lalu Knowledge Hub (80 materi). Ketik “Grafik”, coba filter dan bookmark. Muat ulang menghapus bookmark. Lihat [bukti S10](UJI-S10.md). Periksa jaringan untuk memastikan tidak ada permintaan ke `/api` atau layanan autentikasi. Font eksternal bisa dimuat terpisah.
 
 ### Galeri S2
 
@@ -97,7 +97,7 @@ Contoh nyata — `ExploreLearningView` di `src/components/views/EmployeeViews.ts
 
 ### 2. Menambah data contoh
 
-Contoh nyata — `moduleItem` di `src/demo/catalog.ts` membentuk `CatalogModuleItem`. Modul 1 sedang berjalan 50%, modul 3 sudah selesai.
+Contoh nyata — `moduleItem` di `src/demo/catalog.ts` membentuk `CatalogModuleItem`. Modul 1 sedang berjalan 50%, modul 3 sudah selesai. `moduleDetail` di `src/demo/lessons.ts` menyediakan tahap M01 dan M02. S13 bisa membaca `practice` untuk empat jenis latihan. Jangan mengirim kunci dalam respons detail.
 
 1. Tambah ID unik di daftar `modules`. Gunakan kategori yang tersedia serta nilai level, tier dan cara belajar dari `src/shared/types.ts`. Periksa kode modul setelah ID dua digit.
 2. Selaraskan ID, judul, XP dan progres yang muncul juga di `dashboard` pada `src/demo/index.ts`. Jangan memakai daftar lama di `src/data/demoData.ts` sebagai sumber untuk demo ini.
@@ -127,7 +127,7 @@ Contoh nyata — `Button` memakai `bg-primary` dan `hover:bg-accent`. `Progress`
 
 ### 6. Menambah tautan belajar
 
-Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.tsx`. `loadDetail` membaca `json.resource`. Tautan “Open Resource” memakai `detail.resourceUrl`. Detail demo masih 501 sebelum T3.
+Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.tsx`. `loadDetail` membaca `json.resource`. Tautan “Open Resource” memakai `detail.resourceUrl`. Data berasal dari `sources` di `src/demo/sources.ts`. Periksa tanggal dan ID terhadap [daftar sumber](SUMBER-CONTOH.md) dengan `bun src/demo/check.ts`.
 
 1. Ikuti [aturan sumber](KONTEN-CONTOH.md). Buka halaman resmi HTTPS dan gambarnya, cek akses gratis dan judul. Catat hasil, tanggal serta sumber gambar di daftar sumber yang dibuat pada T3. Gunakan ringkasan sendiri.
 2. Bedakan penanda `hasResourceUrl` pada daftar dari `resourceUrl` yang benar-benar dibuka di detail. Sediakan jawaban detail sesuai resep 3. Uji sumber dari tombol, bukan hanya dengan menyalin alamatnya.
