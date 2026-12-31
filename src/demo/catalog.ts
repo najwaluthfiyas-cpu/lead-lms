@@ -1,4 +1,4 @@
-import { demoLearner } from '../lib/demoLearner';
+import { enrollmentFor } from './progress';
 import { lessons, moduleDetail } from './lessons';
 import { kinds, sources } from './sources';
 import type {
@@ -22,14 +22,7 @@ function moduleItem(id: number, title: string, summary: string, category: Module
     baseXp: { light: 50, standard: 100, extended: 150 }[learningTier],
     imageUrl: cover(id), stageCount: lessons[id] ? 6 : 4, publishedAt,
     get enrollment(): CatalogModuleItem['enrollment'] {
-      const completed = demoLearner === 'finished' || (demoLearner === 'learning' && id === 3);
-      const active = demoLearner === 'learning' && id === 1;
-      return {
-        status: completed ? 'completed' : active ? 'in_progress' : 'not_started',
-        progressPercent: completed ? 100 : active ? 50 : 0,
-        completedAt: completed ? publishedAt : null,
-        lastAccessedAt: completed || active ? publishedAt : null,
-      };
+      return enrollmentFor(id, this.stageCount);
     },
   };
 }

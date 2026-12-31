@@ -1,0 +1,93 @@
+import type { CatalogModuleItem } from '../shared/types';
+import type { Practice, PracticeResult, QuizResult } from '../lib/roomTypes';
+import { lessons, moduleDetail } from './lessons';
+import { historyFor, recordStage } from './progress';
+
+const reject = (error: string, status = 400) => Response.json({ error }, { status });
+const valid = (value: unknown, limit: number): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < limit;
+
+function gradePractice(id: number, practice: Practice, choices: unknown): PracticeResult | undefined {
+  const lesson = lessons[id];
+  if (!lesson || !Array.isArray(choices)) return;
+  if ('question' in practice) {
+    const question = practice.kind === 'scenario' ? lesson.scenario : lesson.check;
+    if (choices.length !== 1 || !valid(choices[0], question.options.length)) return;
+    return { choices, correct: choices[0] === question.correctIndex, explanation: question.explanation };
+  }
+  const matching = practice.kind === 'matching';
+  const options = matching ? practice.right : practice.steps;
+  if (choices.length !== options.length || new Set(choices).size !== choices.length ||
+      !choices.every(value => valid(value, options.length))) return;
+  const expected = matching ? lesson.pairs.map(pair => pair[1]) : lesson.order;
+  const correct = choices.every((value, i) => options[value] === expected[i]);
+  const explanation = matching
+    ? lesson.pairs.map(pair => pair.join(' → ')).join(' · ')
+    : lesson.order.join(' → ');
+  return { choices, correct, explanation };
+}
+
+// Only called by demoFetch. Production keeps grading on the server.
+export function submit(item: CatalogModuleItem, action: string, body: RequestInit['body']) {
+  const detail = moduleDetail(item);
+  if (!detail) return reject('Modul tidak ditemukan.', 404);
+  const history = historyFor(item.id, item.stageCount);
+  const now = new Date().toISOString();
+  if (action === 'enroll') {
+    history.startedAt ??= now;
+    history.lastAccessedAt = now;
+    return Response.json({ detail: moduleDetail(item) });
+  }
+  if (!history.startedAt) return reject('Mulai modul terlebih dahulu.', 403);
+
+  let data: { answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
+  try {
+    data = JSON.parse(typeof body === 'string' ? body : '{}');
+  } catch {
+    return reject('Jawaban tidak terbaca.');
+  }
+  const quiz = action === 'evaluation/attempt';
+  const index = detail.stages.findIndex(s => quiz ? s.stageType === 'evaluation'
+    : action === 'stages/' + s.stageKey + '/complete');
+  const stage = detail.stages[index];
+  if (!stage) return reject('Tahap tidak ditemukan.', 404);
+  if (stage.isLocked) return reject(stage.lockReason ?? 'Tahap terkunci.', 403);
+
+  if (!quiz) {
+    if (stage.stageType === 'evaluation') return reject('Kirim evaluasi untuk mendapatkan nilai.', 403);
+    if (stage.practice) {
+      const result = gradePractice(item.id, stage.practice, data?.activityResponse?.choices);
+      if (!result) return reject('Lengkapi setiap pilihan tanpa pengulangan.');
+      history.submissions.set(stage.stageKey, result);
+      if (result.correct) recordStage(item, index);
+    } else {
+      recordStage(item, index);
+    }
+    return Response.json({ detail: moduleDetail(item) });
+  }
+
+  const questions = lessons[item.id]?.evaluation;
+  const answers = data?.answers;
+  if (!questions?.length || !answers || typeof answers !== 'object' || Array.isArray(answers) ||
+    Object.keys(answers).length !== questions.length) return reject('Jawab semua soal terlebih dahulu.');
+  const review: QuizResult['review'] = [];
+  let correctCount = 0;
+  for (const q of questions) {
+    const choice = answers[q.id];
+    if (!valid(choice, q.options.length)) return reject('Periksa pilihan jawabanmu.');
+    if (choice === q.correctIndex) correctCount++;
+    review.push({ selected: q.options[choice], expected: q.options[q.correctIndex], explanation: q.explanation });
+  }
+  const passingScore = detail.module.evaluationPassingScore;
+  const scorePercent = Math.round(100 * correctCount / questions.length);
+  const passed = scorePercent >= passingScore;
+  if (passed) recordStage(item, index);
+  const updated = moduleDetail(item)!;
+  const result: QuizResult = {
+    attempt: { id: (history.quiz?.attempt.id ?? 0) + 1, scorePercent, passed, attemptedAt: now },
+    review, passingScore, correctCount, totalQuestions: questions.length,
+    moduleProgress: updated.progress, completion: updated.completion,
+  };
+  history.quiz = result;
+  return Response.json({ result, detail: moduleDetail(item) });
+}

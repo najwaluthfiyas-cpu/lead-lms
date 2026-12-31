@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **[S13](sesi/A-tampilan.md#s13)** · Codex di `s13-ruang-belajar` dari `f4fd12c` sesudah #13. Lint dan kedua build awal lulus dengan npm dan dependensi dari bun.lock. Berikutnya aturan progres dan tes demo.
+- **[S13](sesi/A-tampilan.md#s13)** · Codex di `s13-ruang-belajar` dari `f4fd12c` sesudah #13. Lint dan kedua build awal lulus dengan npm dan dependensi dari bun.lock. Aturan progres dan penilaian demo per peserta lulus lint dan pemeriksa data. Berikutnya tes akses, nilai dan XP.
 - **[S12](sesi/A-tampilan.md#s12)** · `s12-explore` dari `6e40471` setelah #12. Katalog dengan filter di URL, detail 12 modul dan pemulihan posisi serta fokus. Respons lambat S9 sudah diuji ulang. [Gambar dan bukti uji](UJI-S12.md).
 - **Pemeriksaan S12** · Lint, uji Node 6/6, data, kedua build dan Chromium 390/768/1.440 px lulus. JS awal demo +1,21%. Peringatan bundel tetap ada. Belum diuji pada HP fisik, akun baru atau pembaca layar. Periksa Actions pada PR sebelum penggabungan.
 - **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. [Pratinjau tiga keadaan dan bukti](UJI-S11.md). Lint, pemeriksa data dan kedua build lulus. JS awal demo turun 1,50%. Peringatan bundel tetap ada. Chromium 390/768/1.440 px, tanpa luapan setelah pemilih dan menu disesuaikan. XP 0, 100 dan 1.250 cocok dengan Profile.

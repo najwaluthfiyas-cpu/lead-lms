@@ -1,3 +1,5 @@
+import { submit } from './submit';
+import { historyFor } from './progress';
 import { communityResponse, learnerNotifications } from './community';
 import { catalogResponse, categories, materials, modules } from './catalog';
 import type { AuthUserProfile, EmployeeHomeDashboardData } from '../shared/types';
@@ -52,7 +54,7 @@ export function learningRecord() {
     },
     continueLearning: active.map(m => ({
       ...m, moduleId: m.id, requiredStagesCount: m.stageCount,
-      completedStagesCount: m.stageCount * m.enrollment.progressPercent / 100,
+      completedStagesCount: historyFor(m.id, m.stageCount).done.size,
       progressPercent: m.enrollment.progressPercent, lastAccessedAt: m.enrollment.lastAccessedAt,
       worksheetSubmitted: false, evaluationPassed: false,
     })),
@@ -94,6 +96,12 @@ export function demoFetch(input: string, init: RequestInit): Response {
         savedInterests: [{ id: 1, interestType: 'category', categoryId: categories[0].id,
           topic: null, label: categories[0].name, createdAt: now }] });
     }
+  }
+  const route = url.pathname.match(/^\/api\/learning\/modules\/(\d+)\/(.+)$/);
+  if (method === 'POST' && route) {
+    const item = modules.find(m => m.id === Number(route[1]));
+    if (!item) return Response.json({ error: 'Modul tidak ditemukan.' }, { status: 404 });
+    return submit(item, route[2], init.body);
   }
   const community = communityResponse(url, method, user.id);
   if (community) return community;
