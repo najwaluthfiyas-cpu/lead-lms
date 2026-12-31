@@ -62,7 +62,7 @@ Automasi **berhenti** di titik ini dan bertanya dalam satu pesan. AI tidak boleh
 |---|---|---|---|
 | M1, sebelum S9 | Skill, paket, dan teknik visual mana yang dipasang | Pemilik | Daftar maksimal 12 barang: nama, guna, lisensi, risiko, saran ya atau tidak |
 | M2, setelah S11 | Arah tampilan Home cocok atau tidak. Halaman lain mengikutinya | Pemilik | Tautan pratinjau dan 3 hal yang perlu dilihat |
-| M3, setelah S19 | Seluruh tampilan disetujui, jawaban P-01 sampai P-05, dan apakah sudah ada database berisi data | Pemilik | Lima pertanyaan beserta saran dari `KEPUTUSAN.md` |
+| M3, setelah S19 | Persetujuan visual dan teknis, status database, P-05 dan batas kebijakan | Pemilik | [Ringkasan M3](KEPUTUSAN.md#ringkasan-m3) dengan keputusan bisnis P-01–04 yang sudah berlaku |
 | M4, sebelum S35 | Tempat hosting, biaya, dan akun Firebase. Rahasia dimasukkan sendiri oleh orang itu | Pemilik dan tim IT | Perbandingan hosting dari S34 dan langkah klik |
 | M5, sebelum S36 | Izin memakai data karyawan asli, daftar peserta maksimal 30 orang, dan modul asli yang dipakai | Pemilik dan perusahaan | Draf pemberitahuan peserta, contoh CSV kosong |
 | M6, sebelum S38 | Aplikasi boleh dirilis, dan siapa penanggung jawab harian | Pemilik dan perusahaan | Hasil uji coba, daftar risiko tersisa |
@@ -102,3 +102,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 1 Jan 2027 | S17 | Uji dua pintu tutor, pemulihan posisi dan isolasi riwayat | Pemutar demo memakai StudyRoom terpisah. |
 | 1 Jan 2027 | S18 | Pisahkan uji peran, periode laporan dan terbit ulang | Profil awal merangkap admin dan laporan belum ada. |
 | 1 Jan 2027 | S19 | Uji en-US, pemulihan dan XP. Pisahkan keputusan teknis M3 dari P-01–04 | Arahan PO setelah Checkpoint B |
+| 1 Jan 2027 | Tinjauan akhir S19 | Perjelas bukti S20–34, pemisahan akses, umpan balik, privasi dan portabilitas. S35–38 tetap | Menyelaraskan kartu dengan hasil demo dan keputusan PO tanpa memulai tahap server |

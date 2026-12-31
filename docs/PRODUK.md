@@ -10,10 +10,12 @@ Belajar di perusahaan masih bergantung pada jadwal pelatihan. Materi tersebar da
 | Learning Academy | Membuat materi, memoderasi komunitas, melihat laporan |
 | System Admin | Mengatur pengguna dan sistem |
 
+Supervisor adalah izin Employee untuk tim yang ditugaskan. Lihat [keputusan PO](KEPUTUSAN.md#ringkasan-m3).
+
 ## Menu karyawan
 | Menu | Isi wajib |
 |---|---|
-| Home | Lanjutkan belajar, rekomendasi, konten baru, ringkasan XP dan level, streak mingguan, pencapaian |
+| Home | Lanjutkan belajar, akses Knowledge Hub terbaru, rekomendasi, konten baru, ringkasan XP dan level, streak mingguan, pencapaian |
 | Explore Learning | Katalog modul: kategori, level, durasi, cara belajar, pencarian, filter |
 | Knowledge Hub | Materi rujukan 7 jenis ditambah e-book, pencarian, simpan, pratinjau |
 | Learning Community | Diskusi dengan tab Latest dan For You, tulis, balas, suka, simpan, laporkan |
@@ -26,10 +28,11 @@ Belajar di perusahaan masih bergantung pada jadwal pelatihan. Materi tersebar da
 - Kategori: **Soft Skills** dan **Supporting Technical Skills**.
 - Level: L1, L2, L3, L4.
 - Urutan belajar per modul:
-  - *Sequential*: tahap berikutnya terkunci sampai tahap sekarang selesai.
-  - *Guided Flexible*: ada urutan yang disarankan, tetapi boleh melompat.
-  - *Hybrid*: sebagian tahap terkunci, sisanya bebas.
+  - *Sequential Learning*: tahap berikutnya terkunci sampai tahap sekarang selesai.
+  - *Guided Flexible Learning*: ada urutan yang disarankan, tetapi boleh melompat.
+  - *Hybrid Navigation*: sebagian tahap terkunci, sisanya bebas.
 - Worksheet: None, Optional, atau Required. Bila Required, modul belum selesai sebelum worksheet dikirim.
+- Feedback akhir modul mengikuti konfigurasi.
 - Evaluasi: Optional atau Required. Bila Required, harus ada minimal satu soal.
 - Aktivitas (8): knowledge check, matching, sequencing, interactive video, guided practice, scenario, case analysis, simulation.
 
@@ -46,7 +49,7 @@ Presentation & Training Materials, Video, Template & Tools, Article & Short Read
 | Explorer | 100 |
 | Active Learner | 500 |
 | Dedicated Learner | 1.000 |
-| Learning Enthusiast | 1.750 (menunggu konfirmasi, P-03) |
+| Learning Enthusiast | 1.750 |
 | Lifelong Learner | 2.500 |
 
 - Streak bertambah bila ada minimal satu aktivitas belajar selesai dalam satu minggu kalender.

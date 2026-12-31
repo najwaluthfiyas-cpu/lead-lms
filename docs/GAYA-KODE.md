@@ -15,7 +15,7 @@ src/
 ## Aturan
 - TypeScript tanpa `any` baru. Pakai tipe di `src/shared/types.ts`; jangan membuat tipe kembar.
 - Berkas baru maksimal sekitar 300 baris. `EmployeeViews.tsx` sudah 2.550 baris: pecah hanya bagian yang sedang dikerjakan.
-- Komponen `PascalCase`, fungsi dan variabel `camelCase`, kode berbahasa Inggris. Teks untuk pengguna berbahasa Indonesia.
+- Komponen `PascalCase`, fungsi dan variabel `camelCase`, kode berbahasa Inggris. Teks antarmuka memakai en-US sesuai keputusan PO.
 - Warna hanya dari token di `src/index.css`. Jangan menulis `#041562` langsung di komponen; kode lama banyak melakukannya, rapikan di halaman yang sedang dikerjakan.
 - Gabungkan kelas dengan `cn()` dari `src/lib/utils.ts`. Varian memakai `class-variance-authority`. Ikon dari `lucide-react`.
 - Data diambil lewat `authFetch`. Komponen tidak boleh mengimpor data contoh langsung, supaya nanti bisa disambungkan ke server.

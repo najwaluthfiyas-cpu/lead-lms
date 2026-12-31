@@ -51,7 +51,7 @@ Nomor R merujuk ke 42 gambar yang diunggah pemilik langsung ke ChatGPT, diurutka
 Ditunda, jadi referensinya belum dipakai: R3 dan R39 (tema gelap), R5, R8, R24, R18 (pohon keahlian), R29, R30, R34 (kalender dan booking), R33 (flashcard), R36, R37 (fokus), R38 (portofolio), R42 (graf pengetahuan).
 
 ## Tulisan di layar
-- Nama menu tetap bahasa Inggris seperti di `PRODUK.md`. Kalimat lain Bahasa Indonesia.
-- Tombol memakai kata kerja: "Lanjutkan belajar", "Simpan", "Kirim jawaban".
+- Gunakan en-US untuk antarmuka dan data rekaan, termasuk label aksesibilitas. Pertahankan judul dan bahasa sumber asli.
+- Tombol memakai kata kerja: "Continue learning", "Save", "Submit answer".
 - Pesan galat menyebut apa yang terjadi dan apa yang bisa dilakukan.
 - Hindari jargon, kalimat promosi, dan emoji sebagai ikon.
