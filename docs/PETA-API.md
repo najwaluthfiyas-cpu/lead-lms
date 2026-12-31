@@ -2,7 +2,21 @@
 
 Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](../src/lib/firebase.ts). Tiga panggilan memilih satu dari dua alamat. Parameter pencarian tidak ditampilkan. Kolom terakhir menunjuk pemakai respons di tampilan.
 
-Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** berarti mode contoh membalas 501. Bookmark hanya berlaku sampai halaman dimuat ulang.
+Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
+
+## S18 · Ruang kerja admin
+
+[Penjawab demo](../src/demo/admin.ts) hanya berjalan di memori. GET `/api/admin/overview` sudah ada. Hanya mode demo yang membaca properti lokal `sample` untuk prioritas, laporan, inventaris, gamifikasi, pesan atau daftar akun dan pengaturan sesuai peran. Mode biasa memakai kontrak lama. Baris Knowledge Management, Pengguna dan Pengaturan sesi awal di bawah mencatat pemanggil mode biasa. Demo S18 tidak mengaktifkan pengelolaan peran, sinkronisasi atau layanan baru.
+
+| Rencana | Batas |
+|---|---|
+| Rencana S22 | Registri dan impor milik Learning Academy. Penyediaan akun dan pengaturan peran milik System Admin. Pemisahan menunggu Checkpoint B. |
+| Rencana S26 | Validasi dan penyimpanan tahap, soal, pilihan umpan balik dan publikasi nyata. Simulasi modul tidak menulis katalog peserta. |
+| Rencana S29 | Laporan dari data peserta, periode dan penyebut terdefinisi per metrik. Demo memakai dua bulan rekaan. |
+
+Ketiga rencana belum memiliki alamat baru yang disetujui. Tidak ada perubahan kontrak server.
+
+## Daftar pemanggil
 
 | Halaman | Alamat | Metode | Data contoh | Pemakai |
 |---|---|---|---|---|
@@ -13,13 +27,13 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | AI Learning Companion | `/api/ai/conversations` | GET | Belum | [AiCompanionView:134](../src/components/views/AiCompanionView.tsx#L134) |
 | AI Learning Companion | `/api/ai/conversations` | POST | Belum | [AiCompanionView:267](../src/components/views/AiCompanionView.tsx#L267) |
 | AI Learning Companion | `/api/employee/learning-interests` | GET | Belum | [AiCompanionView:148](../src/components/views/AiCompanionView.tsx#L148) |
-| Dashboard admin | `/api/admin/overview` | GET | Belum | [AdminViews:71](../src/components/views/AdminViews.tsx#L71) |
+| Dashboard admin | `/api/admin/overview` | GET | Sampel S18 sesuai peran | [SampleAdmin](../src/components/admin/SampleAdmin.tsx) |
 | Explore Learning | `/api/learning/categories` | GET | Sudah | [ExploreLearningView](../src/components/views/ExploreLearningView.tsx) |
 | Explore Learning | `/api/learning/modules` | GET | Sudah | [ExploreLearningView](../src/components/views/ExploreLearningView.tsx) |
-| Gamifikasi | `/api/reference/gamification` | GET | Belum | [AdminViews:592](../src/components/views/AdminViews.tsx#L592) |
+| Gamifikasi | `/api/reference/gamification` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
 | Panel notifikasi | `/api/employee/home-dashboard` | GET | Sudah | [NotificationPanel:31](../src/components/layout/NotificationPanel.tsx#L31) |
 | Home, My Learning, Profile | `/api/employee/home-dashboard` | GET | Sudah | [dashboardFor](../src/components/learning/data.ts) |
-| Kelola notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [AdminViews:735](../src/components/views/AdminViews.tsx#L735) |
+| Kelola notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [AdminViews](../src/components/views/AdminViews.tsx) |
 | Knowledge Hub | `/api/knowledge/categories` | GET | Sudah | [KnowledgeHubView:185](../src/components/views/KnowledgeHubView.tsx#L185) |
 | Knowledge Hub | `/api/knowledge/topics` | GET | Sudah | [KnowledgeHubView:187](../src/components/views/KnowledgeHubView.tsx#L187) |
 | Knowledge Hub | `/api/knowledge/resource-types` | GET | Sudah | [KnowledgeHubView:186](../src/components/views/KnowledgeHubView.tsx#L186) |
@@ -36,7 +50,7 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Knowledge Management | `/api/admin/knowledge/resources` | GET | Belum | [KnowledgeManagementView:171](../src/components/views/KnowledgeManagementView.tsx#L171) |
 | Knowledge Management | `/api/admin/knowledge/resources` | GET | Belum | [KnowledgeManagementView:172](../src/components/views/KnowledgeManagementView.tsx#L172) |
 | Knowledge Management | `/api/admin/knowledge/resources` | POST | Belum | [KnowledgeManagementView:281](../src/components/views/KnowledgeManagementView.tsx#L281) |
-| Knowledge Management | `/api/admin/modules` | GET | Belum | [KnowledgeManagementView:176](../src/components/views/KnowledgeManagementView.tsx#L176) |
+| Knowledge Management | `/api/admin/modules` | GET | Dibaca dari editor S18 | [KnowledgeManagementView:176](../src/components/views/KnowledgeManagementView.tsx#L176) |
 | Knowledge Management | `/api/knowledge/categories` | GET | Sudah | [KnowledgeManagementView:173](../src/components/views/KnowledgeManagementView.tsx#L173) |
 | Knowledge Management | `/api/knowledge/resource-types` | GET | Sudah | [KnowledgeManagementView:174](../src/components/views/KnowledgeManagementView.tsx#L174) |
 | Learning Community | `/api/community/posts/{id}/comments` | POST | Sudah | [LearningCommunityView:523](../src/components/views/LearningCommunityView.tsx#L523) |
@@ -50,17 +64,16 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Learning Community | `/api/knowledge/categories` | GET | Sudah | [LearningCommunityView:271](../src/components/views/LearningCommunityView.tsx#L271) |
 | Learning Community | `/api/learning/modules` | GET | Sudah | [LearningCommunityView:273](../src/components/views/LearningCommunityView.tsx#L273) |
 | Learning Community | `/api/knowledge/resources` | GET | Sudah | [LearningCommunityView:272](../src/components/views/LearningCommunityView.tsx#L272) |
-| Moderasi komunitas | `/api/admin/community/comments/{id}/moderate` | POST | Belum | [CommunityModerationView:138](../src/components/views/CommunityModerationView.tsx#L138) |
-| Moderasi komunitas | `/api/admin/community/posts/{id}/moderate` | POST | Belum | [CommunityModerationView:138](../src/components/views/CommunityModerationView.tsx#L138) |
-| Moderasi komunitas | `/api/admin/community/reports/{id}/resolve` | POST | Belum | [CommunityModerationView:181](../src/components/views/CommunityModerationView.tsx#L181) |
-| Moderasi komunitas | `/api/admin/community/reports` | GET | Belum | [CommunityModerationView:110](../src/components/views/CommunityModerationView.tsx#L110) |
-| Module Management | `/api/admin/modules/{id}/status` | POST | Belum | [ModuleManagementView:267](../src/components/views/ModuleManagementView.tsx#L267) |
-| Module Management | `/api/admin/modules/{id}` | GET | Belum | [ModuleManagementView:161](../src/components/views/ModuleManagementView.tsx#L161) |
-| Module Management | `/api/admin/modules/{id}` | PATCH | Belum | [ModuleManagementView:234](../src/components/views/ModuleManagementView.tsx#L234) |
-| Module Management | `/api/admin/modules` | GET | Belum | [ModuleManagementView:124](../src/components/views/ModuleManagementView.tsx#L124) |
-| Module Management | `/api/admin/modules` | GET | Belum | [ModuleManagementView:125](../src/components/views/ModuleManagementView.tsx#L125) |
-| Module Management | `/api/admin/modules` | POST | Belum | [ModuleManagementView:234](../src/components/views/ModuleManagementView.tsx#L234) |
-| Module Management | `/api/learning/categories` | GET | Sudah | [ModuleManagementView:126](../src/components/views/ModuleManagementView.tsx#L126) |
+| Moderasi komunitas | `/api/admin/community/comments/{id}/moderate` | POST | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
+| Moderasi komunitas | `/api/admin/community/posts/{id}/moderate` | POST | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
+| Moderasi komunitas | `/api/admin/community/reports/{id}/resolve` | POST | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
+| Moderasi komunitas | `/api/admin/community/reports` | GET | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
+| Module Management | `/api/admin/modules/{id}/status` | POST | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules/{id}` | GET | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules/{id}` | PATCH | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules` | GET | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules` | POST | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/learning/categories` | GET | Sudah | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
 | My Learning | `/api/employee/my-learning` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
 | My Learning | `/api/learning/modules` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
 | My Learning | `/api/employee/knowledge-personal` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
@@ -68,12 +81,12 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Notifikasi | `/api/employee/notifications/{id}/read` | POST | Sudah | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
 | Notifikasi | `/api/employee/notifications` | GET | Sudah | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
 | Notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
-| Pengaturan (demo) | `/api/health` | GET | Belum | [AdminViews:825](../src/components/views/AdminViews.tsx#L825) |
-| Pengaturan | `/api/admin/audit-logs` | GET | Belum | [AdminViews:826](../src/components/views/AdminViews.tsx#L826) |
-| Pengaturan | `/api/admin/reference/sync` | POST | Belum | [AdminViews:853](../src/components/views/AdminViews.tsx#L853) |
-| Pengguna | `/api/admin/users/{id}/learning-summary` | GET | Belum | [AdminViews:300](../src/components/views/AdminViews.tsx#L300) |
-| Pengguna | `/api/admin/users/{id}/roles` | PUT | Belum | [AdminViews:323](../src/components/views/AdminViews.tsx#L323) |
-| Pengguna | `/api/admin/users` | GET | Belum | [AdminViews:275](../src/components/views/AdminViews.tsx#L275) |
+| Pengaturan (biasa) | `/api/health` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengaturan | `/api/admin/audit-logs` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengaturan | `/api/admin/reference/sync` | POST | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengguna | `/api/admin/users/{id}/learning-summary` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengguna | `/api/admin/users/{id}/roles` | PUT | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengguna | `/api/admin/users` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
 | Profil saat masuk | `/api/auth/me` | GET | Sudah | [App:214](../src/App.tsx#L214) |
 | Profile | `/api/employee/learning-interests` | GET | Kategori per peserta | [ProfileView](../src/components/views/ProfileView.tsx) |
 | Profile | `/api/employee/learning-interests` | PUT | Kategori per peserta | [ProfileView](../src/components/views/ProfileView.tsx) |
