@@ -1,3 +1,4 @@
+import { authoringResponse } from './authoring';
 import { moderationResponse, pendingReports } from './moderation';
 import { demoRole, type Cohort } from '../lib/demoAdmin';
 
@@ -20,6 +21,9 @@ export function adminResponse(url: URL, method: string, body: RequestInit['body'
   if (method === 'GET' && url.pathname === '/api/admin/overview') {
     const sample = role === 'learning_academy' ? { cohorts, pending: pendingReports() } : {};
     return Response.json({ sample });
+  }
+  if (role === 'learning_academy' && url.pathname.startsWith('/api/admin/modules')) {
+    return authoringResponse(url, method, body);
   }
   if (role === 'learning_academy' && url.pathname.startsWith('/api/admin/community/')) {
     return moderationResponse(url, method, body);

@@ -13,3 +13,5 @@
 **Dashboard dan laporan.** `bun run lint` dan `node --import tsx --test src/demo/admin.test.mjs` 2/2. Lewat `bun run demo --host 127.0.0.1`, Chromium mengembalikan Employee ke Home dari 11 hash admin. Academy ditolak di dua alamat sistem, System Admin ditolak di modul. Kembali setelah menjadi Employee tetap di Home. Review scores → October 2026 menghasilkan 8/14 (57%), 7/9 (78%) dan 0/0 (N/A).
 
 **Moderasi.** Lint dan tes admin 3/3. Di Chromium 320 px, Learning Academy → Review reports → Hide Content dengan Enter lalu Esc memulihkan fokus. Confirm Hide → Mark Action Taken dan Dismiss pada komentar menghasilkan antrean kosong. View all reports menampilkan dua hasil, lebar dokumen 320 px. Antrean ini terpisah dari Community S16.
+
+**Data modul.** Lint dan tes admin 4/4. Publikasi dua kali tetap satu modul tanpa XP tambahan. Kode ganda, opsi jawaban kembar dan evaluasi wajib tanpa soal ditolak. Data ini terpisah dari katalog peserta.

@@ -60,3 +60,33 @@ test('moderation is a separate sample queue with repeatable resolution', async (
   assert.equal((await overview().json()).sample.pending, 1);
   assert.equal(post('reports/1/resolve', 'dismissed').status, 400);
 });
+
+test('stage order, validation, duplicate codes and repeat publication never affect XP', async () => {
+  const { reorder, moduleIssue } = await import('../lib/sampleModule.ts');
+  const { learningRecord } = await import('./index.ts');
+  const xp = () => learningRecord().summary.totalXp;
+  const start = xp();
+  const call = (path, body, method = 'POST') => demoFetch('/api/admin/modules' + path,
+    { method, body: JSON.stringify(body) });
+  selectDemoRole('learning_academy');
+  const draft = (await call('/101', undefined, 'GET').json()).module;
+  const stages = reorder(draft.stages, 1, 0);
+  assert.equal(stages[0].title, draft.stages[1].title);
+  assert.deepEqual(stages.map(s => s.sortOrder), [0, 1]);
+  assert.match(moduleIssue({ ...draft, requiresMandatoryEvaluation: true }), /question/);
+  const quiz = { ...stages[0], stageType: 'evaluation', stageKey: 'quiz',
+    activityConfig: { questions: [{ prompt: 'Who?', options: ['A', ' a '], correctIndex: 0 }] } };
+  assert.match(moduleIssue({ ...draft, stages: [...stages, quiz] }), /distinct/);
+  const input = { ...draft, code: 'TEST', stages };
+  assert.equal(call('', input).status, 201);
+  assert.equal(call('', input).status, 400);
+  for (let i = 0; i < 2; i++) {
+    assert.equal((await call('/102/status', { status: 'published' }).json()).module.status, 'published');
+  }
+  assert.equal((await call('', undefined, 'GET').json()).modules.length, 2);
+  for (const role of ['employee', 'system_admin']) {
+    selectDemoRole(role);
+    assert.equal(call('', input).status, 403);
+  }
+  assert.equal(xp(), start);
+});
