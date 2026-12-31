@@ -1,7 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **[S13](sesi/A-tampilan.md#s13)** · Codex di `s13-ruang-belajar` dari `f4fd12c` sesudah #13. Lint dan kedua build awal lulus dengan npm dan dependensi dari bun.lock. Aturan progres dan penilaian demo per peserta lulus lint dan pemeriksa data. Tes akses, nilai dan XP serta Explore 9/9 lulus. Pemutar S13b lulus lint dan build demo. Chromium tiga lebar menuntaskan kedua modul dan pengulangan dengan total 200 XP. Uji ulang 200% lulus. Completed mencatat dua nilai dan XP yang sama. Tes kirim ulang setelah respons hilang lulus, berikutnya uji akhir browser.
+- **[S13](sesi/A-tampilan.md#s13)** · `s13-ruang-belajar` dari `f4fd12c` setelah #13. [PR #14](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/14) menunggu pemeriksaan. [Cara mencoba, gambar dan hasil](UJI-S13.md). Berikutnya S14 setelah penggabungan.
+- **Pemeriksaan S13** · M01 dan M02 dari peserta Baru, 60 → 80 → 100%, total tetap 200 XP. Chromium tiga lebar, lint, data, 9/9 tes dan dua build lulus. JS awal demo +0,91%. Peringatan bundel tetap ada. Progres contoh hilang saat muat ulang. HP fisik, pembaca layar, akun baru dan server produksi belum diuji.
 - **[S12](sesi/A-tampilan.md#s12)** · `s12-explore` dari `6e40471` setelah #12. Katalog dengan filter di URL, detail 12 modul dan pemulihan posisi serta fokus. Respons lambat S9 sudah diuji ulang. [Gambar dan bukti uji](UJI-S12.md).
 - **Pemeriksaan S12** · Lint, uji Node 6/6, data, kedua build dan Chromium 390/768/1.440 px lulus. JS awal demo +1,21%. Peringatan bundel tetap ada. Belum diuji pada HP fisik, akun baru atau pembaca layar. Periksa Actions pada PR sebelum penggabungan.
 - **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. [Pratinjau tiga keadaan dan bukti](UJI-S11.md). Lint, pemeriksa data dan kedua build lulus. JS awal demo turun 1,50%. Peringatan bundel tetap ada. Chromium 390/768/1.440 px, tanpa luapan setelah pemilih dan menu disesuaikan. XP 0, 100 dan 1.250 cocok dengan Profile.
@@ -15,7 +16,7 @@
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
-- **Masih terbatas** — Lonceng memakai ringkasan Home. Pengiriman jawaban, penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
+- **Masih terbatas** — Lonceng memakai ringkasan Home. Penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
 - **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
 ## Papan tugas
@@ -34,7 +35,7 @@
 | T3 (S10) | Isi contoh dan thumbnail | Selesai | Codex | #11 |
 | T5 (S11) | Home | Selesai | Codex | #12 |
 | T6 (S12) | Explore Learning dan detail modul | Selesai | Codex | #13 |
-| T7 (S13) | Ruang belajar | Dikerjakan | Codex | |
+| T7 (S13) | Ruang belajar | Menunggu diperiksa | Codex | #14 |
 | T8 | Knowledge Hub | Belum | | |
 | T9 | My Learning dan pencapaian | Belum | | |
 | T10 | Learning Community dan notifikasi | Belum | | |
