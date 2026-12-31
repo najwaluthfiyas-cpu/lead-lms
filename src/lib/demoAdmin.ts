@@ -42,3 +42,8 @@ export interface AcademySample {
   messages: string[][];
   resources: { id: number; title: string; category: string; type: string }[];
 }
+
+export interface SystemSample {
+  users: Array<Pick<import('../shared/types').AdminUserRow, 'id' | 'fullName' | 'employeeCode' | 'isActive' | 'roles'> &
+    Pick<import('../shared/types').UserLearningSummary, 'totalXp' | 'completedModules' | 'inProgressModules'>>;
+}

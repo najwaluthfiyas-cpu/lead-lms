@@ -12,7 +12,6 @@ import {
 } from '@/src/components/layout/AppShell';
 import {
   AdminDashboardView,
-  AdminPlaceholderView,
   GamificationConfigView,
   NotificationManagementView,
   SystemSettingsView,
@@ -43,6 +42,8 @@ import {
   SYSTEM_ADMIN_ONLY_ROUTES,
   type AuthUserProfile,
 } from '@/src/shared/types';
+import { EmptyState } from './components/ui/feedback';
+import { BarChart3 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
 
@@ -343,8 +344,7 @@ export default function App() {
 
     if (workspace === 'admin' && canAdmin) {
       if (SampleAdmin && isAdminRoute(activeRoute) &&
-        ['admin-dashboard', 'learning-evaluation', 'activity-monitoring', 'learning-analytics',
-          'gamification-config', 'notification-management', 'content-management'].includes(activeRoute)) {
+        activeRoute !== 'module-management' && activeRoute !== 'community-moderation') {
         return <Suspense fallback={<p role="status">Loading sample data…</p>}>
           <SampleAdmin key={profile.primaryRole + activeRoute} route={activeRoute}
             role={profile.primaryRole} navigate={handleRouteChange} />
@@ -378,21 +378,9 @@ export default function App() {
         case 'learning-evaluation':
         case 'activity-monitoring':
         case 'learning-analytics':
-          return (
-            <AdminPlaceholderView
-              route={
-                activeRoute as Exclude<
-                  AdminRoute,
-                  | 'admin-dashboard'
-                  | 'user-management'
-                  | 'gamification-config'
-                  | 'notification-management'
-                  | 'system-settings'
-                  | 'community-moderation'
-                >
-              }
-            />
-          );
+          return <EmptyState icon={BarChart3} title="No learning report connected"
+            description="Open the admin dashboard to check the available account and configuration totals."
+            action={<Button onClick={() => handleRouteChange('admin-dashboard')}>Open dashboard</Button>} />;
         default:
           return <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />;
       }

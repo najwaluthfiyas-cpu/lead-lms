@@ -3,7 +3,7 @@ import { materials, modules } from './catalog';
 import { LEARNING_TIER_LABELS } from '../shared/types';
 import { authoringResponse } from './authoring';
 import { moderationResponse, pendingReports } from './moderation';
-import { demoRole, type AcademySample, type Cohort } from '../lib/demoAdmin';
+import { demoRole, type AcademySample, type Cohort, type SystemSample } from '../lib/demoAdmin';
 
 const cohorts: Record<string, Cohort[]> = {
   'November 2026': [
@@ -36,11 +36,24 @@ function academySample(): AcademySample {
   };
 }
 
+function systemSample(): SystemSample {
+  return { users: [
+    { id: 11, employeeCode: 'EX-11', fullName: 'Mika Awan (Contoh)', roles: ['employee'], isActive: true,
+      completedModules: 2, inProgressModules: 1, totalXp: 150 },
+    { id: 12, employeeCode: 'EX-12', fullName: 'Laras Pagi (Contoh)', roles: ['employee'], isActive: false,
+      completedModules: 0, inProgressModules: 1, totalXp: 0 },
+    { id: 13, employeeCode: 'EX-13', fullName: 'Sora Senja (Contoh)', roles: ['learning_academy'], isActive: true,
+      completedModules: 0, inProgressModules: 0, totalXp: 0 },
+    { id: 14, employeeCode: 'EX-14', fullName: 'Banyu Reka (Contoh)', roles: ['system_admin'], isActive: true,
+      completedModules: 0, inProgressModules: 0, totalXp: 0 },
+  ] };
+}
+
 export function adminResponse(url: URL, method: string, body: RequestInit['body']) {
   const role = demoRole();
   if (role === 'employee') return Response.json({ error: 'Staff only.' }, { status: 403 });
   if (method === 'GET' && url.pathname === '/api/admin/overview') {
-    const sample = role === 'learning_academy' ? academySample() : {};
+    const sample = role === 'learning_academy' ? academySample() : systemSample();
     return Response.json({ sample });
   }
   if (role === 'learning_academy' && url.pathname.startsWith('/api/admin/modules')) {

@@ -1,8 +1,9 @@
+import { SystemSampleView } from './SystemSampleView';
 import { Reference } from './Reference';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Inbox } from 'lucide-react';
 import type { AdminRoute } from '../layout/AppShell';
-import type { AcademySample, Cohort } from '../../lib/demoAdmin';
+import type { AcademySample, Cohort, SystemSample } from '../../lib/demoAdmin';
 import type { RoleCode } from '../../shared/types';
 import { authFetch } from '../../lib/firebase';
 import { Button } from '../ui/button';
@@ -49,7 +50,7 @@ function Dashboard({ cohorts, pending, navigate }: Pick<AcademySample, 'cohorts'
 }
 
 export default function SampleAdmin({ route, role, navigate }: Props) {
-  const [sample, setSample] = useState<AcademySample | null>();
+  const [sample, setSample] = useState<AcademySample | SystemSample | null>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -68,16 +69,16 @@ export default function SampleAdmin({ route, role, navigate }: Props) {
   const refresh = () => retry(n => n + 1);
   if (failed) return <ErrorState onRetry={refresh} message="Couldn’t load the sample data." retryLabel="Try again" />;
   if (sample === undefined) return <LoadingState label="Loading sample data…" />;
-  if (!sample || (role === 'learning_academy' && !Object.keys(sample.cohorts ?? {}).length)) {
+  if (!sample || (role === 'system_admin'
+    ? !('users' in sample && sample.users?.length)
+    : !('cohorts' in sample && Object.keys(sample.cohorts ?? {}).length))) {
     return <EmptyState icon={Inbox} title="No sample data" description="Refresh to check for records."
       action={<Button onClick={refresh}>Refresh</Button>} />;
   }
   return <section lang="en-US" className="space-y-5 text-sm [overflow-wrap:anywhere]">
     <p className="font-semibold text-brand-blue">Sample data · Changes reset on reload</p>
-    {role === 'system_admin' ? <Card className="space-y-4 p-5">
-      <h2 className="text-lg font-semibold text-primary">Today’s priorities</h2>
-      <Button onClick={() => navigate('user-management')}>Review user access</Button>
-    </Card> : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
+    {'users' in sample ? <SystemSampleView users={sample.users} route={route} navigate={navigate} />
+       : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
       ? <Reports route={route} cohorts={sample.cohorts} />
       : route === 'admin-dashboard' ? <Dashboard pending={sample.pending} cohorts={sample.cohorts} navigate={navigate} />
       : <Reference sample={sample} route={route} />}

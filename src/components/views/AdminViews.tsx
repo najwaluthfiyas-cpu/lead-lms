@@ -4,11 +4,7 @@ import {
   Award,
   BarChart3,
   Bell,
-  BookMarked,
-  ClipboardCheck,
   Database,
-  FolderKanban,
-  MonitorPlay,
   RefreshCw,
   ShieldCheck,
   Users,
@@ -1007,78 +1003,6 @@ export function SystemSettingsView() {
               </table>
             </div>
           )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-export function AdminPlaceholderView({
-  route,
-}: {
-  route:
-    | 'content-management'
-    | 'module-management'
-    | 'learning-evaluation'
-    | 'activity-monitoring'
-    | 'learning-analytics';
-}) {
-  const map = {
-    'content-management': {
-      title: 'Learning Content Management',
-      icon: FolderKanban,
-      badge: 'Content Authoring',
-      desc: 'Authoring and organizing learning assets, media, and module categories stored in module_categories.',
-    },
-    'module-management': {
-      title: 'Module Management',
-      icon: BookMarked,
-      badge: 'Curriculum Structure',
-      desc: 'Configure Light/Standard/Extended modules, required stages, worksheets, and mandatory evaluation rules (with optional end-of-module feedback).',
-    },
-    'learning-evaluation': {
-      title: 'Learning Evaluation',
-      icon: ClipboardCheck,
-      badge: 'Assessments',
-      desc: 'Manage mandatory assessments, worksheet review queues, and completion verification rules.',
-    },
-    'activity-monitoring': {
-      title: 'Learning Activity Monitoring',
-      icon: MonitorPlay,
-      badge: 'Activity Feed',
-      desc: 'Audit qualifying learning activities feeding weekly streaks and idempotent XP awards.',
-    },
-    'learning-analytics': {
-      title: 'Learning Analytics',
-      icon: BarChart3,
-      badge: 'Reporting',
-      desc: 'Cross-department completion, competency coverage, and engagement reporting backed by PostgreSQL.',
-    },
-  }[route];
-
-  const Icon = map.icon;
-
-  return (
-    <div className="space-y-6 max-w-2xl">
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <Badge variant="cream">{map.badge}</Badge>
-          <span className="text-xs text-muted-foreground">Scheduled for next stage</span>
-        </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          {map.title}
-        </h2>
-      </div>
-      <Card>
-        <CardContent className="p-8 space-y-4">
-          <div className="h-12 w-12 rounded-xl bg-brand-blue-soft text-brand-blue-ink flex items-center justify-center">
-            <Icon className="h-5 w-5" />
-          </div>
-          <p className="text-sm text-foreground leading-relaxed">{map.desc}</p>
-          <div className="rounded-xl bg-background border border-[#E3E8F1] px-4 py-3 text-xs text-muted-foreground">
-            The underlying PostgreSQL tables and RBAC middleware are active. Full CRUD workflows
-            will be implemented in subsequent milestones.
-          </div>
         </CardContent>
       </Card>
     </div>
