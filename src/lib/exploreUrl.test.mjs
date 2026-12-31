@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readExploreCategory, withExploreCategory, withExploreSearch } from '../src/lib/exploreUrl.ts';
+import { defaults, readExplore, withExplore, readExploreCategory, withExploreCategory, withExploreSearch } from './exploreUrl.ts';
 
 test('search survives sharing without changing the original URL', () => {
   const original = new URL('https://example.org/lead-lms/#/explore');
@@ -39,4 +39,18 @@ test('category survives sharing and resets without losing the search or route', 
   const reset = withExploreCategory(shared, 'all');
   assert.equal(readExploreCategory(reset), 'all');
   assert.equal(reset.href, original.href);
+});
+
+test('all filters survive sharing, reset independently and leave unrelated parameters alone', () => {
+  const url = new URL('https://example.org/?keep=yes#/explore');
+  const filters = { search: 'Grafik', category: 'supporting-technical-skills', level: 'L2',
+    duration: 'medium', mode: 'sequential', tier: 'standard', sort: 'title' };
+  const shared = new URL(withExplore(url, filters).href);
+  assert.deepEqual(readExplore(shared), filters);
+  for (const key of Object.keys(filters)) {
+    const changed = { ...filters, [key]: defaults[key] };
+    assert.deepEqual(readExplore(withExplore(shared, changed)), changed);
+  }
+  assert.equal(withExplore(shared, defaults).href, url.href);
+  assert.deepEqual(readExplore(new URL('https://example.org/?mode=constructor&duration=bad&level=L5')), defaults);
 });

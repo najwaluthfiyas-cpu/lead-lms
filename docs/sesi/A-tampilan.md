@@ -57,6 +57,7 @@ Bandingkan setiap pasangan dengan data sama dan catat ukuran per contoh. Ukur ju
 1. Pencarian, filter kategori, level, durasi, cara belajar, dan urutan. Filter tersimpan di alamat halaman supaya bisa dibagikan.
 2. Detail modul: tujuan, daftar tahap dengan kunci, syarat worksheet dan evaluasi, XP, waktu, dan satu tombol utama yang berubah menjadi Mulai, Lanjutkan, atau Ulas.
 - [Catatan S8](../riset/HASIL-VISUAL.md#lima-calon-galeri) · Bila dipilih, uji I03 dengan label panjang dan opsi Semua. V02, V11 dan V12 hanya alternatif pada sampul. Ulangi alur tanpa efek. Kembali dari detail harus memulihkan kata kunci, posisi dan fokus kartu, termasuk setelah pencarian cepat.
+- Uji tautan tempel, respons pencarian terbalik dan kembali dari masing-masing status. Periksa juga sepuluh kartu di luar M01/M02 agar tidak berakhir di halaman gagal.
 - **Lulus bila:** filter bisa digabung, dihapus satu per satu atau sekaligus, dan bertahan setelah tombol kembali.
 
 ## S13

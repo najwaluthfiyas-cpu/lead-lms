@@ -1,0 +1,211 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, RefreshCw, X } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
+import { Input } from '@/src/components/ui/input';
+import { LoadingState } from '@/src/components/ui/feedback';
+import { Progress } from '@/src/components/ui/progress';
+import { authFetch, isDemo } from '@/src/lib/firebase';
+import { defaults, options, optionKeys, readExplore, withExplore, type ExploreFilters } from '@/src/lib/exploreUrl';
+import type { CatalogModuleItem, ModuleCategorySummary } from '@/src/shared/types';
+
+function catalogUrl(filters: ExploreFilters) {
+  const params = new URLSearchParams();
+  if (filters.search.trim()) params.set('search', filters.search.trim());
+  if (filters.category !== 'all') params.set('category', filters.category);
+  if (filters.level !== 'all') params.set('competencyLevel', filters.level);
+  if (filters.tier !== 'all') params.set('learningTier', filters.tier);
+  if (filters.mode !== 'all') params.set('navigationMode', filters.mode);
+  return '/api/learning/modules' + (params.size ? '?' + params : '');
+}
+
+function selectModules(items: CatalogModuleItem[], { duration, sort }: ExploreFilters) {
+  const result = items.filter(({ estimatedMinutes: time }) => {
+    if (duration === 'all') return true;
+    if (time === null) return false;
+    return duration === 'short' ? time <= 15 : duration === 'medium' ? time > 15 && time <= 30 : time > 30;
+  });
+  if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title, 'id'));
+  if (sort === 'time') result.sort((a, b) => (a.estimatedMinutes ?? Infinity) - (b.estimatedMinutes ?? Infinity));
+  if (sort === 'xp') result.sort((a, b) => b.baseXp - a.baseXp);
+  return result;
+}
+
+const labels = { level: 'Level', duration: 'Durasi', mode: 'Cara belajar', tier: 'Beban belajar', sort: 'Urutkan' };
+const status = { not_started: 'Belum mulai', in_progress: 'Sedang belajar', completed: 'Selesai' };
+
+function ModuleCard({ item, open }: { item: CatalogModuleItem; open: () => void }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <button id={'module-' + item.id} onClick={open} type="button"
+      className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-brand-blue focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 cursor-pointer scroll-my-32">
+      <span className="relative grid h-24 w-full place-items-center bg-primary text-primary-foreground">
+        {item.imageUrl && !failed ?
+          <img src={item.imageUrl} width={320} height={100} loading="lazy" alt=""
+            onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" /> :
+          <BookOpen aria-hidden />}
+        <span className="absolute left-3 top-3 rounded-md bg-card px-2 py-1 text-xs font-bold text-primary">{item.code}</span>
+      </span>
+      <span className="flex w-full flex-1 flex-col gap-2 p-5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <span className="text-xs font-semibold text-brand-blue-ink">{item.categoryName} · {item.competencyLevel}</span>
+        <span className="font-display text-lg font-bold text-primary">{item.title}</span>
+        <span>{item.summary}</span>
+        <span className="mt-auto pt-2 font-semibold text-foreground">
+          {item.estimatedMinutes === null ? 'Durasi belum tersedia' : item.estimatedMinutes + ' menit'} · {item.stageCount} tahap · {item.baseXp} XP
+        </span>
+        <span>{options.mode[item.navigationMode]} · {options.tier[item.learningTier]}</span>
+        <Progress size="sm" value={item.enrollment.progressPercent} label={'Kemajuan ' + item.code} />
+        <span className="flex items-center justify-between gap-1 text-primary">
+          {status[item.enrollment.status]} · {item.enrollment.progressPercent}% <ArrowRight size={18} aria-hidden />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+export function ExploreLearningView({ onOpenModule, onCreateModule }: {
+  onOpenModule: (id: number) => void;
+  onCreateModule?: () => void;
+}) {
+  const [filters, setFilters] = useState(() => readExplore(new URL(location.href)));
+  const [categories, setCategories] = useState<ModuleCategorySummary[]>([]);
+  const [items, setItems] = useState<CatalogModuleItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [attempt, retry] = useState(0);
+  const restore = useRef(history.state?.exploreCard);
+  const search = useRef<HTMLInputElement>(null);
+  const endpoint = catalogUrl(filters);
+
+  useEffect(() => {
+    const back = () => setFilters(readExplore(new URL(location.href)));
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const response = await authFetch('/api/learning/categories');
+        if (!response.ok) return;
+        const data = await response.json();
+        if (active) setCategories(data.categories ?? []);
+      } catch {
+        // Keep the two original category choices available offline.
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [attempt]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(false);
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await authFetch(endpoint);
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (active) setItems(data.modules ?? []);
+      } catch {
+        if (active) setError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, 180);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [endpoint, attempt]);
+
+  useLayoutEffect(() => {
+    const saved = restore.current;
+    if (!saved || loading || error) return;
+    const card = document.getElementById('module-' + saved.id);
+    if (card) {
+      card.focus({ preventScroll: true });
+      window.scrollTo(0, saved.y);
+    } else search.current?.focus();
+    restore.current = null;
+  }, [loading, error]);
+
+  function update(change: Partial<ExploreFilters>) {
+    const next = { ...filters, ...change };
+    restore.current = null;
+    history.replaceState({ ...history.state, exploreCard: null }, '', withExplore(new URL(location.href), next));
+    setFilters(next);
+  }
+
+  function open(id: number) {
+    history.replaceState({ ...history.state, exploreCard: { id, y: window.scrollY } }, '');
+    onOpenModule(id);
+  }
+
+  const modules = selectModules(items, filters);
+  const choices = categories.length ? categories : [
+    { slug: 'supporting-technical-skills', name: 'Supporting Technical Skills' },
+    { slug: 'soft-skills', name: 'Soft Skills' },
+  ];
+  const active = (Object.keys(defaults) as (keyof ExploreFilters)[]).filter(key => defaults[key] !== filters[key]);
+  const reset = () => { update(defaults); search.current?.focus(); };
+
+  return (
+    <section aria-label="Explore Learning" className="space-y-5 text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-sm font-semibold text-brand-blue-ink">Katalog modul{isDemo && ' · Contoh'}</p>
+          <h1 className="font-display text-2xl font-bold text-primary">Explore Learning</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {onCreateModule && <Button variant="outline" onClick={onCreateModule}>Buat modul</Button>}
+          <Button variant="ghost" aria-label="Muat ulang katalog" onClick={() => retry(n => n + 1)} disabled={loading}>
+            <RefreshCw size={16} aria-hidden />
+          </Button>
+        </div>
+      </div>
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <Input ref={search} type="search" aria-label="Cari modul" placeholder="Cari judul, kode, atau topik"
+          className="h-11 text-base" value={filters.search} onChange={e => update({ search: e.target.value })} />
+        <div role="group" aria-label="Kategori" className="flex flex-wrap gap-2">
+          {[{ slug: 'all', name: 'Semua kategori' }, ...choices].map(({ slug, name }) => (
+            <Button key={slug} variant={filters.category === slug ? 'blue' : 'outline'}
+              className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]" aria-pressed={filters.category === slug}
+              onClick={() => update({ category: slug })}>{name}</Button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          {optionKeys.map(key => (
+            <label key={key} className="min-w-0 text-sm font-semibold last:col-span-full md:last:col-span-1">
+              {labels[key]}
+              <select value={filters[key]} onChange={e => update({ [key]: e.target.value })}
+                className="mt-1 block h-11 w-full rounded-lg border border-input bg-card px-1 text-sm font-normal focus-visible:ring-2 focus-visible:ring-brand-blue">
+                {Object.entries(options[key]).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+        {!!active.length && <div className="flex flex-wrap gap-2">
+          {active.map(key => (
+            <Button key={key} variant="outline" size="sm" className="h-auto max-w-full whitespace-normal"
+              onClick={() => { update({ [key]: defaults[key] }); search.current?.focus(); }}>
+              <X size={14} aria-hidden className="shrink-0" />
+              Hapus {key === 'search' ? 'pencarian' : key === 'category' ? 'kategori' : labels[key].toLowerCase()}
+            </Button>
+          ))}
+          <Button variant="ghost" size="sm" onClick={reset}>Reset semua</Button>
+        </div>}
+      </div>
+      {loading ? <LoadingState label="Memuat modul…" rows={3} /> : error ?
+        <div role="alert">Katalog belum bisa dimuat. <Button onClick={() => retry(n => n + 1)}>Coba lagi</Button></div> :
+        <>
+          <p role="status" className="font-semibold text-primary">{modules.length} modul ditemukan</p>
+          {!modules.length && <p>Coba kata kunci yang lebih pendek atau hapus salah satu filter.</p>}
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {modules.map(item => <ModuleCard key={item.id} item={item} open={() => open(item.id)} />)}
+          </div>
+        </>}
+    </section>
+  );
+}
