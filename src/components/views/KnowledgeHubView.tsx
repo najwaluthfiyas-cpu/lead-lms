@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -38,7 +38,7 @@ import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
   type KnowledgeCatalogItem,
@@ -47,6 +47,19 @@ import {
   type KnowledgeResourceTypeSummary,
   type ModuleCategorySummary,
 } from '@/src/shared/types';
+
+function ResourceCover({ item }: { item: KnowledgeCatalogItem | KnowledgeResourceDetail }) {
+  const [failed, setFailed] = useState(false);
+  if (!('thumbnailUrl' in item) || typeof item.thumbnailUrl !== 'string') return null;
+  const Icon = formatIcon(item.contentFormat);
+  return (
+    <div className="relative h-24 overflow-hidden rounded-xl bg-gradient-to-br from-primary to-brand-blue text-white">
+      {!failed && <img src={item.thumbnailUrl} alt="" width={320} height={100} loading="lazy"
+        onError={() => setFailed(true)} className="size-full object-cover" />}
+      <Icon aria-hidden className="absolute bottom-3 left-3 size-7 rounded-md bg-primary p-1" />
+    </div>
+  );
+}
 
 function formatIcon(format: KnowledgeContentFormat) {
   switch (format) {
@@ -215,7 +228,9 @@ export function KnowledgeHubView({
     }
   }, []);
 
+  const latestList = useRef(0);
   const loadResources = useCallback(async () => {
+    const request = ++latestList.current;
     setLoading(true);
     setError(null);
     try {
@@ -233,11 +248,12 @@ export function KnowledgeHubView({
       if (!res.ok) {
         throw new Error(json.error || 'Failed to load Knowledge Hub resources.');
       }
+      if (request !== latestList.current) return;
       setResources((json.resources ?? []) as KnowledgeCatalogItem[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load Knowledge Hub.');
+      if (request === latestList.current) setError(err instanceof Error ? err.message : 'Unable to load Knowledge Hub.');
     } finally {
-      setLoading(false);
+      if (request === latestList.current) setLoading(false);
     }
   }, [categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
 
@@ -270,7 +286,10 @@ export function KnowledgeHubView({
     const handle = window.setTimeout(() => {
       void loadResources();
     }, 180);
-    return () => window.clearTimeout(handle);
+    return () => {
+      window.clearTimeout(handle);
+      latestList.current++;
+    };
   }, [loadResources]);
 
   useEffect(() => {
@@ -443,7 +462,8 @@ export function KnowledgeHubView({
                   </Badge>
                 </div>
 
-                <div>
+                <div className="space-y-2">
+                  <ResourceCover key={detail.id} item={detail} />
                   <CardTitle className="font-display text-2xl sm:text-3xl font-bold text-foreground leading-tight">
                     {detail.title}
                   </CardTitle>
@@ -685,7 +705,7 @@ export function KnowledgeHubView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           {onManageContent && (
             <Button variant="default" size="sm" onClick={onManageContent}>
               <Plus className="h-3.5 w-3.5" />
@@ -771,7 +791,8 @@ export function KnowledgeHubView({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search title, description, topic, source, or format..."
+          aria-label="Search Knowledge Hub"
+          placeholder={isDemo ? 'Cari judul, topik, atau sumber' : 'Search title, description, topic, source, or format...'}
           className="xl:max-w-sm"
         />
 
@@ -780,9 +801,9 @@ export function KnowledgeHubView({
             aria-label="Filter by resource type"
             value={resourceTypeFilter}
             onChange={(e) => setResourceTypeFilter(e.target.value)}
-            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
-            <option value="all">All Resource Types (7)</option>
+            <option value="all">All Resource Types ({resourceTypes.length})</option>
             {resourceTypes.map((rt) => (
               <option key={rt.slug} value={rt.slug}>
                 {rt.name}
@@ -794,7 +815,7 @@ export function KnowledgeHubView({
             aria-label="Filter by content format"
             value={formatFilter}
             onChange={(e) => setFormatFilter(e.target.value as 'all' | KnowledgeContentFormat)}
-            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="all">All Formats</option>
             {(['article', 'video', 'pdf', 'presentation'] as KnowledgeContentFormat[]).map((fmt) => (
@@ -808,7 +829,7 @@ export function KnowledgeHubView({
             aria-label="Filter by topic"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value)}
-            className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="all">All Topics</option>
             {topics.map((t) => (
@@ -873,7 +894,7 @@ export function KnowledgeHubView({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
           {resources.map((item) => {
             const Icon = formatIcon(item.contentFormat);
             return (
@@ -884,7 +905,8 @@ export function KnowledgeHubView({
                 onClick={() => onSelectResource(item.id)}
               >
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
+                  <ResourceCover item={item} />
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="blue">{item.categoryName ?? 'General'}</Badge>
                       <Badge variant={formatBadgeVariant(item.contentFormat)}>
@@ -943,7 +965,7 @@ export function KnowledgeHubView({
                 </div>
 
                 <div className="pt-3 border-t border-border space-y-3">
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-xs text-muted-foreground break-words">
                     Source: <span className="text-foreground font-medium">{item.authorSource}</span>
                   </p>
                   <Button
@@ -965,7 +987,7 @@ export function KnowledgeHubView({
         </div>
       )}
 
-      {/* Official 7 Resource Types Reference (Draft LMS 5.1) */}
+      {/* Resource Types Reference (Draft LMS 5.1) */}
       {resourceTypes.length > 0 && (
         <Card>
           <CardHeader className="border-b border-border pb-4">

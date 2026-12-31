@@ -1,10 +1,12 @@
+import { lessons, moduleDetail } from './lessons';
+import { kinds, sources } from './sources';
 import type {
-  CatalogModuleItem, KnowledgeCatalogItem, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
+  CatalogModuleItem, KnowledgeCatalogItem, KnowledgeResourceDetail, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
   ModuleCategorySummary, LearningTier, CompetencyLevel, NavigationMode,
 } from '../shared/types';
 
-const categories: ModuleCategorySummary[] = ['Analisis', 'Komunikasi', 'Produktivitas'].map((name, i) => ({
-  id: i + 1, name, slug: name.toLowerCase(), description: null, sortOrder: i,
+export const categories: ModuleCategorySummary[] = ['Supporting Technical Skills', 'Soft Skills'].map((name, i) => ({
+  id: i + 1, name, slug: name.toLowerCase().replaceAll(' ', '-'), description: null, sortOrder: i,
 }));
 const publishedAt = new Date().toISOString();
 
@@ -12,57 +14,93 @@ function moduleItem(id: number, title: string, summary: string, category: Module
   learningTier: LearningTier, competencyLevel: CompetencyLevel, navigationMode: NavigationMode): CatalogModuleItem {
   const progressPercent = id === 1 ? 50 : id === 3 ? 100 : 0;
   return {
-    id, code: 'M0' + id, title: 'Contoh ' + title, summary,
+    id, code: 'M' + String(id).padStart(2, '0'), title: 'Contoh ' + title, summary,
     categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
     learningTier, competencyLevel, navigationMode, worksheetRequirement: 'none',
-    requiresWorksheet: false, requiresMandatoryEvaluation: false, feedbackIsMandatory: false,
+    requiresWorksheet: false, requiresMandatoryEvaluation: Boolean(lessons[id]), feedbackIsMandatory: false,
     estimatedMinutes: { light: 10, standard: 20, extended: 40 }[learningTier],
     baseXp: { light: 50, standard: 100, extended: 150 }[learningTier],
-    imageUrl: null, stageCount: 4, publishedAt,
+    imageUrl: cover(id), stageCount: lessons[id] ? 6 : 4, publishedAt,
     enrollment: { progressPercent, status: id === 1 ? 'in_progress' : id === 3 ? 'completed' : 'not_started',
       completedAt: id === 3 ? publishedAt : null, lastAccessedAt: progressPercent ? publishedAt : null },
   };
 }
-const [analysis, communication, productivity] = categories;
-const modules = [
+const [analysis, communication] = categories;
+export const modules = [
   moduleItem(1, 'Membaca Grafik', 'Kenali tren dari data mingguan.', analysis, 'standard', 'L2', 'sequential'),
   moduleItem(2, 'Menyusun Laporan', 'Ubah hasil analisis menjadi laporan singkat.', communication, 'standard', 'L2', 'hybrid'),
-  moduleItem(3, 'Mengatur Waktu', 'Susun prioritas harian.', productivity, 'light', 'L1', 'sequential'),
+  moduleItem(3, 'Mengatur Waktu', 'Susun prioritas harian.', communication, 'standard', 'L1', 'sequential'),
   moduleItem(4, 'Validasi Data', 'Telusuri sumber angka yang tidak konsisten.', analysis, 'extended', 'L4', 'guided_flexible'),
   moduleItem(5, 'Umpan Balik', 'Latih percakapan evaluasi tim.', communication, 'light', 'L1', 'guided_flexible'),
-  moduleItem(6, 'Rapat Efektif', 'Tentukan agenda dan tindak lanjut.', productivity, 'extended', 'L3', 'hybrid'),
+  moduleItem(6, 'Rapat Efektif', 'Tentukan agenda dan tindak lanjut.', communication, 'extended', 'L3', 'hybrid'),
+  moduleItem(7, 'Tabel Rapi', 'Pisahkan judul kolom, satuan dan isi tabel.', analysis, 'light', 'L1', 'guided_flexible'),
+  moduleItem(8, 'Mengolah Rekap', 'Pilih rentang dan buat ringkasan dengan tabel pivot.', analysis, 'standard', 'L2', 'hybrid'),
+  moduleItem(9, 'Presentasi Aksesibel', 'Periksa kontras dan teks alternatif pada slide.', analysis, 'standard', 'L3', 'sequential'),
+  moduleItem(10, 'Audit Laporan', 'Cocokkan agregat dengan data sumber dan jelaskan selisihnya.', analysis, 'extended', 'L4', 'hybrid'),
+  moduleItem(11, 'Mendengarkan Aktif', 'Ulangi inti pesan sebelum menawarkan saran.', communication, 'light', 'L1', 'guided_flexible'),
+  moduleItem(12, 'Memimpin Perubahan', 'Susun langkah komunikasi saat dua tim berbeda prioritas.', communication, 'extended', 'L4', 'sequential'),
 ];
 
-const materials: [string, string, KnowledgeContentFormat, ModuleCategorySummary, string, string][] = [
-  ['Artikel', 'Memilih Grafik', 'article', analysis, 'Grafik', 'Batang atau garis?'],
-  ['Video', 'Presentasi Data', 'video', communication, 'Grafik', 'Latihan menjelaskan perubahan angka.'],
-  ['E-book', 'Manajemen Waktu', 'pdf', productivity, 'Prioritas', 'Panduan membagi waktu kerja.'],
-  ['Presentation & Training Materials', 'Rapat Tim', 'presentation', communication, 'Rapat', 'Urutan pembahasan agenda.'],
-  ['Template & Tools', 'Tabel Prioritas', 'pdf', productivity, 'Prioritas', 'Lembar kerja untuk membagi tugas.'],
-  ['Practical Guide', 'Pemeriksaan Data', 'pdf', analysis, 'Validasi', 'Langkah mengecek duplikasi.'],
-  ['Tips & Best Practices', 'Meringkas Notulen', 'article', communication, 'Rapat', 'Catat keputusan dan penanggung jawab.'],
-];
-const resourceTypes: KnowledgeResourceTypeSummary[] = materials.map(([name], i) => ({
+const resourceTypes: KnowledgeResourceTypeSummary[] = kinds.map((name, i) => ({
   id: i + 1, slug: name.toLowerCase().replace(/[^a-z]+/g, '-'), name, description: name, sortOrder: i,
 }));
-const resources: KnowledgeCatalogItem[] = materials.map(([, title, contentFormat, category, topic, description], i) => ({
-  id: i + 1, title: 'Contoh ' + title, description, contentFormat, topics: [topic],
-  categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
-  resourceTypeId: resourceTypes[i].id, resourceTypeSlug: resourceTypes[i].slug, resourceTypeName: resourceTypes[i].name,
-  authorSource: 'Tim Contoh', allowDownload: false, hasContentBody: false, hasResourceUrl: false,
-  hasDownloadUrl: false, isBookmarked: false, bookmarkedAt: null, updatedAt: publishedAt,
-}));
+
+// Ilustrasi geometris lokal di atas warna token kartu. Tanpa permintaan ke penerbit.
+function cover(id: number) {
+  const x = 50 + (id * 47 % 210);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100">
+    <g fill="none" stroke="white" stroke-width="2" opacity=".6">
+      <circle cx="${x}" cy="50" r="36"/><circle cx="${x}" cy="50" r="25"/>
+      <path d="M0 80 L${x} 25 L320 75 M0 100 L${x} 45 L320 95"/>
+    </g><circle cx="${x}" cy="25" r="6" fill="white"/></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
+export const materials = sources.map(([id, type, field, level, language, provider, topic,
+  title, summary, url, checkedAt, license = null, format]) => {
+  const category = field === 'technical' ? analysis : communication;
+  const kind = resourceTypes[kinds.indexOf(type)];
+  const contentFormat: KnowledgeContentFormat = format ?? (type === 'Video' ? 'video'
+    : type === 'Presentation & Training Materials' ? 'presentation' : 'article');
+  const thumbnailUrl = type === 'FAQ' ? null : cover(id);
+  const item: KnowledgeCatalogItem = {
+    id, title: (type === 'FAQ' ? 'Contoh FAQ · ' : 'Contoh · ') + title, description: summary,
+    categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
+    resourceTypeId: kind.id, resourceTypeSlug: kind.slug, resourceTypeName: type,
+    contentFormat, topics: [topic], authorSource: provider, allowDownload: false,
+    hasContentBody: false, hasResourceUrl: true, hasDownloadUrl: false, isBookmarked: false,
+    bookmarkedAt: null, updatedAt: publishedAt,
+  };
+  return { ...item, level, language, checkedAt, license, url, thumbnailUrl,
+    thumbnailSource: thumbnailUrl ? 'Ilustrasi proyek' : 'Ikon artikel proyek' };
+});
 
 export function catalogResponse({ pathname, searchParams: params }: URL, method: string) {
   const bookmark = pathname.match(/^\/api\/knowledge\/resources\/(\d+)\/bookmark$/);
   if (bookmark && (method === 'POST' || method === 'DELETE')) {
-    const item = resources.find(r => r.id === Number(bookmark[1]));
+    const item = materials.find(r => r.id === Number(bookmark[1]));
     if (!item) return Response.json({ error: 'Materi tidak ditemukan' }, { status: 404 });
     item.isBookmarked = method === 'POST';
     item.bookmarkedAt = item.isBookmarked ? new Date().toISOString() : null;
     return Response.json({ isBookmarked: item.isBookmarked });
   }
   if (method !== 'GET') return;
+  const learning = pathname.match(/^\/api\/learning\/modules\/(\d+)$/);
+  if (learning) {
+    const item = modules.find(m => m.id === Number(learning[1]));
+    const detail = item && moduleDetail(item);
+    if (detail) return Response.json({ detail });
+  }
+  const detail = pathname.match(/^\/api\/knowledge\/resources\/(\d+)$/);
+  if (detail) {
+    const item = materials.find(entry => entry.id === Number(detail[1]));
+    if (!item) return Response.json({ error: 'Materi contoh tidak ditemukan' }, { status: 404 });
+    const resource: KnowledgeResourceDetail = {
+      ...item, contentBody: null, resourceUrl: item.url, hasDownloadSource: false,
+      relatedResources: [], relatedModules: [],
+    };
+    return Response.json({ resource });
+  }
   const matches = (key: string, value: string | null) => !params.has(key) || params.get(key) === value;
   const query = params.get('search')?.trim().toLowerCase() ?? '';
   const contains = (...fields: (string | null)[]) => fields.join(' ').toLowerCase().includes(query);
@@ -78,9 +116,9 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
     case '/api/knowledge/resource-types':
       return Response.json({ resourceTypes });
     case '/api/knowledge/topics':
-      return Response.json({ topics: [...new Set(resources.flatMap(r => r.topics))] });
+      return Response.json({ topics: [...new Set(materials.flatMap(r => r.topics))] });
     case '/api/knowledge/resources':
-      return Response.json({ resources: resources.filter(r =>
+      return Response.json({ resources: materials.filter(r =>
         matches('category', r.categorySlug) && matches('resourceType', r.resourceTypeSlug) &&
         matches('format', r.contentFormat) && matches('bookmarked', String(r.isBookmarked)) &&
         r.topics.some(t => matches('topic', t)) &&

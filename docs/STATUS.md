@@ -1,7 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **S9** di `s9-tanam` dari `ac49576`. M1 disetujui untuk uji saja. S8 digabung melalui #9. Lima teknik dan dua panduan menunggu tinjauan Dot. [S10](sesi/A-tampilan.md#s10) hanya sesudah S9 digabung.
+- **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
+- **[Uji S10](UJI-S10.md)** — Lint, kedua build, pemeriksa data dan Chromium 390/768/1.440 px lulus. Semua 82 sampul dimuat. Sepuluh FAQ memakai ikon. JS awal demo +5,66%. Peringatan bundel tetap ada. HP fisik, akun baru dan pemutaran penuh video belum diuji.
+- **Menunggu tinjauan** — Kunci dan latihan M01/M02 siap sebagai data untuk S13. Hanya setelah S10 digabung, lanjut [S11 Home](sesi/A-tampilan.md#s11), lalu berhenti di M2.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
@@ -9,7 +11,7 @@
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
-- **Masih terbatas** — Lonceng memakai ringkasan Home. Halaman Notifications lengkap, detail materi, modul, diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
+- **Masih terbatas** — Lonceng memakai ringkasan Home. Detail selain M01 dan M02, pengiriman jawaban, penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
 - **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
 ## Papan tugas
@@ -24,8 +26,8 @@
 | S6 | [Katalog C sampai F](tugas/S6-riset.md) | Selesai | Codex / Dot | #7 |
 | S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Selesai | Codex / Dot | #8 |
 | S8 | [Teknik visual, kerangka dan usulan](sesi/A-tampilan.md#s8) | Selesai | Codex / Dot | #9 |
-| S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Menunggu diperiksa | Codex | [PR S9](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As9-tanam) |
-| T3 (S10) | Isi contoh dan thumbnail | Belum | | |
+| S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Selesai | Codex | #10 |
+| T3 (S10) | Isi contoh dan thumbnail | Menunggu diperiksa | Codex | [PR S10](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As10-isi) |
 | T5 | Home | Belum | | |
 | T6 | Explore Learning dan detail modul | Belum | | |
 | T7 | Ruang belajar | Belum | | |
@@ -40,7 +42,7 @@ Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 ## Menjalankan contoh
 Dari folder yang berisi `package.json`, jalankan `bun install --frozen-lockfile --ignore-scripts` lalu `bun run demo`. Buka alamat Local dari Vite di lingkungan yang sama. Tidak perlu .env, server API atau login. Gunakan pilihan peran di bawah bilah atas.
 
-Home, Explore Learning (6 modul) dan Knowledge Hub (7 materi) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
+Home, Explore Learning (12 modul) dan Knowledge Hub (80 materi terverifikasi) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
 
 ## Catatan serah terima
 - 30 Des 2026 | Codex | Linux cloud, Bun 1.5.0, Node v24.24.0. Instalasi di atas berhasil (405 paket). Lint dan build lulus, peringatan bundel 784,95 kB. Chromium di 127.0.0.1 membuka Home pada 390, 768 dan 1.440 px tanpa login, permintaan /api atau luapan horizontal. Tidak ada perubahan aplikasi.

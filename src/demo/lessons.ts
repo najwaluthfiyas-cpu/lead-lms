@@ -1,0 +1,134 @@
+import type {
+  CatalogModuleItem, EvaluationQuestionAdmin, LearningStagePublic, ModuleDetailPayload,
+} from '../shared/types';
+
+type Question = EvaluationQuestionAdmin & { explanation: string };
+type Lesson = {
+  objectives: string[];
+  topic: string;
+  reading: string;
+  check: Question;
+  pairs: [string, string][];
+  order: string[];
+  scenario: Question;
+  evaluation: Question[];
+};
+
+function question(id: string, prompt: string, options: string[], correctIndex: number,
+  explanation: string): Question {
+  return { id, prompt, options, correctIndex, explanation };
+}
+
+// Kunci dan pembahasan hanya untuk penilaian lokal pada mode contoh.
+export const lessons: Partial<Record<number, Lesson>> = {
+  1: {
+    objectives: ['Membedakan tren dan perbandingan', 'Menghitung perubahan tanpa menyimpulkan sebab'],
+    topic: 'Grafik',
+    reading: 'Tim Contoh menuntaskan 20, 25, 23 dan 30 tiket dalam empat pekan berturut-turut. '
+      + 'Untuk melihat arah perubahan, buat grafik garis dengan pekan pada sumbu mendatar dan jumlah tiket pada sumbu tegak. '
+      + 'Untuk membandingkan beberapa tim dalam satu pekan, gunakan batang dengan titik awal nol.\n\n'
+      + 'Selisih akhir dan awal adalah 30 − 20 = 10 tiket. Dibandingkan 20 tiket awal, kenaikannya 10 ÷ 20 × 100% = 50%. '
+      + 'Ada penurunan pada pekan ketiga. Kenaikan keseluruhan tidak membuktikan penyebabnya.',
+    check: question('grafik-cek', 'Kapan jumlah tiket turun?', ['Pekan 1 ke 2', 'Pekan 2 ke 3', 'Pekan 3 ke 4'], 1,
+      'Dari 25 menjadi 23 berarti turun dua tiket.'),
+    pairs: [['Sumbu mendatar', 'Pekan'], ['Sumbu tegak', 'Tiket selesai'], ['Selisih awal dan akhir', '10 tiket']],
+    order: ['Pastikan satuan dan periode', 'Urutkan catatan menurut pekan', 'Gambar garis perubahan', 'Tulis kesimpulan beserta batasannya'],
+    scenario: question('grafik-kasus', 'Rekan menyebut jadwal baru sebagai penyebab kenaikan. Apa tanggapanmu?',
+      ['Setuju karena garis naik', 'Abaikan pekan ketiga', 'Periksa waktu perubahan jadwal dan faktor lain'], 2,
+      'Grafik hanya mencatat hasil. Perlu informasi lain untuk menilai dampak jadwal.'),
+    evaluation: [
+      question('grafik-1', 'Grafik apa yang menunjukkan tren mingguan?', ['Garis', 'Lingkaran', 'Peta'], 0,
+        'Garis menghubungkan nilai menurut urutan waktu.'),
+      question('grafik-2', 'Berapa kenaikan dari 20 ke 30 tiket dalam persen?', ['10%', '50%', '150%'], 1,
+        'Selisih 10 dibagi nilai awal 20 adalah 0,5.'),
+      question('grafik-3', 'Apa satuan untuk sumbu tegak dalam contoh?', ['Hari', 'Pekan', 'Tiket selesai'], 2,
+        'Tinggi titik menunjukkan banyaknya tiket yang selesai.'),
+      question('grafik-4', 'Bagaimana membandingkan empat tim pada pekan yang sama?', ['Batang dari nol', 'Garis per hari', 'Batang dari 19'], 0,
+        'Panjang batang dari nol menunjukkan perbandingan antarjumlah secara proporsional.'),
+      question('grafik-5', 'Kesimpulan mana sesuai dengan 20, 25, 23 dan 30 tiket?',
+        ['Selalu naik', 'Naik secara keseluruhan, sempat turun', 'Jadwal baru pasti berhasil'], 1,
+        'Nilai akhir lebih tinggi dari awal, tetapi pekan ketiga lebih rendah dari pekan kedua.'),
+    ],
+  },
+  2: {
+    objectives: ['Memisahkan temuan dan dugaan', 'Menyusun permintaan tindakan yang bisa diperiksa'],
+    topic: 'Pelaporan',
+    reading: 'Koordinator Tim Contoh perlu memutuskan apakah alur peninjauan laporan perlu diubah. '
+      + 'Dari 12 laporan pekan ini, sembilan tepat waktu dan tiga terlambat. Penyebabnya belum tercatat.\n\n'
+      + 'Mulai dari kebutuhan pembaca. Sampaikan temuan dengan periode dan pembanding, lalu tandai hal yang belum pasti. '
+      + 'Akhiri dengan tindakan, penanggung jawab dan tenggat. Misalnya, minta koordinator memeriksa waktu masuk ketiga laporan sebelum Jumat. '
+      + 'Jangan menyalahkan orang berdasarkan dugaan.',
+    check: question('laporan-cek', 'Manakah temuan yang bisa diverifikasi?',
+      ['Peninjau terlalu lambat', 'Semua laporan terlambat', 'Tiga dari 12 laporan terlambat'], 2,
+      'Angka tersebut tercantum di catatan pekan ini.'),
+    pairs: [['Temuan', 'Sembilan laporan tepat waktu'], ['Dugaan', 'Antrean mungkin panjang'], ['Tenggat', 'Sebelum Jumat']],
+    order: ['Tentukan keputusan yang diperlukan', 'Periksa angka sumber', 'Ringkas temuan dan ketidakpastian', 'Usulkan tindakan dengan tenggat'],
+    scenario: question('laporan-kasus', 'Koordinator meminta penyebab sebelum data waktu masuk tersedia. Apa yang kamu kirim?',
+      ['Sampaikan data yang ada dan rencana pemeriksaan', 'Tuduh peninjau', 'Tulis semua tepat waktu'], 0,
+      'Laporan tetap berguna ketika membedakan hal yang diketahui dan yang perlu diperiksa.'),
+    evaluation: [
+      question('laporan-1', 'Apa yang ditentukan sebelum memilih angka laporan?', ['Jenis huruf', 'Kebutuhan pembaca', 'Warna judul'], 1,
+        'Keputusan pembaca menentukan informasi yang relevan.'),
+      question('laporan-2', 'Berapa bagian laporan yang terlambat?', ['25%', '9%', '75%'], 0,
+        'Tiga dari dua belas sama dengan seperempat.'),
+      question('laporan-3', 'Kalimat mana menandai ketidakpastian?', ['Tim pasti lalai', 'Tiga laporan terlambat', 'Penyebab masih diperiksa'], 2,
+        'Penyebab belum tersedia di data awal.'),
+      question('laporan-4', 'Usulan mana paling mudah ditindaklanjuti?', ['Segera perbaiki', 'Koordinator mengecek tiga waktu masuk sebelum Jumat', 'Semua harus lebih cepat'], 1,
+        'Pembaca mengetahui siapa melakukan apa dan kapan.'),
+      question('laporan-5', 'Ringkasan mana memberi konteks lengkap?', ['Pekan ini 9 dari 12 laporan tepat waktu', 'Ada sembilan', 'Hasil cukup baik'], 0,
+        'Periode, hasil dan jumlah keseluruhan tersedia untuk diperiksa.'),
+    ],
+  },
+};
+
+function publicQuestion({ id, prompt, options }: Question) {
+  return { id, prompt, options };
+}
+
+// S13 dapat memakai practice untuk kontrol interaktif. Pemutar lama tetap menampilkan instruksi teks.
+export function moduleDetail(item: CatalogModuleItem): ModuleDetailPayload | undefined {
+  const lesson = lessons[item.id];
+  if (!lesson) return;
+  const { check, pairs, order, scenario, evaluation } = lesson;
+  const choices = (q: Question) => [q.prompt, ...q.options].join('\n• ');
+  const right = pairs.map(pair => pair[1]).reverse();
+  const steps = [order[2], order[0], order[3], order[1]];
+  const parts = [
+    { title: 'Bacaan awal', body: lesson.reading, minutes: 4 },
+    { title: 'Cek pemahaman', body: choices(check), minutes: 2,
+      practice: { kind: 'knowledge_check', question: publicQuestion(check) } },
+    { title: 'Pasangkan istilah', body: pairs.map(pair => pair[0]).join(' · ') + '\nPilihan: ' + right.join(' · '), minutes: 3,
+      practice: { kind: 'matching', left: pairs.map(pair => pair[0]), right } },
+    { title: 'Urutkan langkah', body: steps.join('\n'), minutes: 3, practice: { kind: 'sequencing', steps } },
+    { title: 'Ambil keputusan', body: choices(scenario), minutes: 3,
+      practice: { kind: 'scenario', question: publicQuestion(scenario) } },
+    { title: 'Evaluasi', body: 'Jawab lima soal. Empat jawaban benar memenuhi batas lulus 80%.', minutes: 5 },
+  ];
+  const { enrollment } = item;
+  const done = enrollment.progressPercent * parts.length / 100;
+  const stages = parts.map(({ title, body, minutes, practice }, i): LearningStagePublic & { practice?: typeof parts[number]["practice"] } => {
+    const last = i === parts.length - 1;
+    const locked = item.navigationMode === 'sequential' ? i > done : last && i > done;
+    return {
+      id: item.id * 100 + i, stageKey: item.code + '-' + (i + 1), sortOrder: i, title,
+      stageType: last ? 'evaluation' : practice ? 'activity' : 'content',
+      contentBody: body, estimatedMinutes: minutes, isRequired: true, practice,
+      activityConfig: last ? { questions: evaluation.map(publicQuestion) }
+        : practice ? { prompt: 'Tulis jawaban dan jelaskan alasanmu.' } : {},
+      isCompleted: i < done, isLocked: locked,
+      lockReason: locked ? 'Selesaikan tahap sebelumnya sebelum melanjutkan.' : null,
+    };
+  });
+  return {
+    module: { ...item, learningObjectives: lesson.objectives, topics: [lesson.topic],
+      worksheetPrompt: null, evaluationPassingScore: 80 },
+    stages, progress: {
+      ...enrollment, enrolled: enrollment.status !== 'not_started', startedAt: enrollment.lastAccessedAt,
+      completedStages: stages.filter(s => s.isCompleted).map(s => s.stageKey),
+      worksheetSubmitted: false, evaluationPassed: false, mandatoryRequirementsMet: false, feedbackSubmitted: false,
+    },
+    worksheet: null, latestEvaluationAttempt: null, feedback: null,
+    completion: { completed: false, completedAt: null, awardedXp: 0, streakUpdated: false,
+      currentStreakWeeks: 3, remainingRequirements: ['Selesaikan semua tahap dan lulus evaluasi.'] },
+  };
+}

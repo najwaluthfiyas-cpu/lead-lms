@@ -92,3 +92,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 31 Des 2026 | S8, S11 sampai S19 | Bedakan telaah sumber dari pengukuran. Kaitkan [calon galeri](riset/HASIL-VISUAL.md#lima-calon-galeri) dengan versi datar, pemulihan fokus dan kesamaan angka | Efek belum teruji dan pilihan M1 harus bisa dilewati |
 | 31 Des 2026 | S20 sampai S34 | Tambahkan contoh pemeriksaan data rekaan, akses, laporan, AI mati dan pemulihan dari [18 kelas](riset/KERANGKA.md) | Lengkapi bukti tanpa bergantung pada paket baru. S35–S38 tetap mengikuti M4–M6 |
 | 31 Des 2026 | S9 | Ukur dua mode dan tiap contoh dengan pembanding | Pisahkan beban awal dari galeri yang dibuka kemudian |
+| 31 Des 2026 | S10 | Pisahkan hitungan sumber terverifikasi dari kartu awal dan mulai dengan FAQ | Tujuh kartu awal belum memiliki tautan dan FAQ belum ada |

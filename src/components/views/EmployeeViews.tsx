@@ -30,7 +30,7 @@ import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { Progress } from '@/src/components/ui/progress';
 import { useToast } from '@/src/components/ui/toast';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   COMPETENCY_LEVEL_LABELS,
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
@@ -96,10 +96,11 @@ function ModuleImage({
   return (
     <img
       src={src}
+      width={320} height={180} loading="lazy"
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`${className} object-cover`}
+      className={`${className} h-auto bg-gradient-to-br from-primary to-brand-blue object-cover`}
     />
   );
 }
@@ -1328,7 +1329,7 @@ export function MyLearningView({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           <Button
             variant="outline"
             size="sm"
@@ -1883,7 +1884,7 @@ export function ExploreLearningView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           {onCreateModule && (
             <Button variant="default" size="sm" onClick={onCreateModule}>
               <Plus className="h-3.5 w-3.5" />
@@ -2279,12 +2280,12 @@ export function NotificationsView({
             Notifications
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Real-time in-app alerts generated automatically when modules are published, completed,
-            or when you reach weekly learning streak milestones.
+            {isDemo ? 'Notifikasi rekaan. Status dibaca kembali seperti semula saat halaman dimuat ulang.'
+              : 'Real-time in-app alerts generated automatically when modules are published, completed, or when you reach weekly learning streak milestones.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           <Button
             variant="outline"
             size="sm"
@@ -2354,7 +2355,7 @@ export function NotificationsView({
         </CardHeader>
         <CardContent className="divide-y divide-border p-0">
           {loading && !inbox ? (
-            <LoadingState label="Loading your notifications from PostgreSQL..." rows={3} />
+            <LoadingState label={isDemo ? 'Memuat notifikasi contoh…' : 'Loading your notifications from PostgreSQL...'} rows={3} />
           ) : visibleItems.length === 0 ? (
             <div className="p-8">
               <EmptyState
@@ -2435,7 +2436,7 @@ export function NotificationsView({
         </CardContent>
       </Card>
 
-      <Card>
+      {!isDemo && <Card>
         <CardHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-brand-blue-soft text-brand-blue-ink flex items-center justify-center">
@@ -2486,7 +2487,7 @@ export function NotificationsView({
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card>}
     </div>
   );
 }

@@ -34,7 +34,7 @@ Bandingkan setiap pasangan dengan data sama dan catat ukuran per contoh. Ukur ju
 
 ## S10
 **Isi contoh.** Cabang `s10-isi`. Ikuti T3 di `RENCANA.md`, `KONTEN-CONTOH.md`, dan skill `cari-sumber-belajar`.
-1. Isi minimal 10 materi untuk tiap jenis dari 8 jenis Knowledge Hub, dengan tautan yang benar-benar dibuka hari itu.
+1. Mulai dari FAQ. Hitung hanya entri bersumber di [daftar pemeriksaan](../SUMBER-CONTOH.md), bukan tujuh kartu awal tanpa tautan. Isi minimal 10 materi untuk tiap jenis dari 8 jenis Knowledge Hub, dengan tautan yang benar-benar dibuka hari itu.
 2. Tambah 12 modul (6 per kategori, mencakup L1 sampai L4 dan tiga cara belajar), 8 diskusi, 10 notifikasi, dan 1 profil rekaan.
 3. Dua modul dibuat lengkap: isi tiap tahap, minimal 5 soal evaluasi, dan 4 jenis aktivitas. Modul inilah yang dipakai S13.
 4. Gambar: pakai thumbnail resmi yang boleh ditampilkan atau sampul buatan sendiri dengan token warna. Catat sumber dan lisensi di `SUMBER-CONTOH.md`.

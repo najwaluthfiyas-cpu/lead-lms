@@ -1,0 +1,71 @@
+// Jalankan dengan bun src/demo/check.ts
+import { strict as assert } from 'node:assert';
+import { materials, catalogResponse, modules } from './catalog';
+import { kinds } from './sources';
+
+import { lessons } from './lessons';
+import { posts, notifications } from './community';
+import { readFileSync } from 'node:fs';
+
+const references = readFileSync(new URL('../../docs/SUMBER-CONTOH.md', import.meta.url), 'utf8');
+const links = new Map([...references.matchAll(/^\| (\d+) \| \[.+?\]\((https:\/\/[^)]+)\)/gm)]
+  .map(match => [Number(match[1]), match[2]]));
+assert.equal(links.size, materials.length);
+assert.equal(kinds.length, 8);
+
+function unique(values: (number | string)[], name: string) {
+  assert.equal(new Set(values).size, values.length, name + ' ganda');
+}
+unique(materials.map(m => m.id), 'ID materi');
+unique(materials.map(m => m.url), 'URL');
+for (const m of materials) {
+  assert.equal(links.get(m.id), m.url, m.title);
+  assert(m.description.length <= 160 && m.description.trim() && m.title.includes('Contoh'), m.title);
+  assert(new URL(m.url).protocol === 'https:' && m.checkedAt && m.authorSource);
+  if (m.resourceTypeName !== 'FAQ') assert(m.thumbnailUrl?.startsWith('data:image/svg+xml,'));
+  const detail = catalogResponse(new URL('/api/knowledge/resources/' + m.id, 'https://localhost'), 'GET');
+  assert.equal((await detail!.json()).resource.resourceUrl, m.url);
+}
+for (const kind of kinds) {
+  const rows = materials.filter(m => m.resourceTypeName === kind);
+  console.log(kind, rows.length, 'Bahasa Indonesia', rows.filter(m => m.language === 'id').length);
+  assert(rows.length >= 10, kind);
+  assert(rows.filter(m => m.language === 'id').length >= 3, kind);
+  assert.equal(rows.filter(m => m.categorySlug === 'soft-skills').length * 2, rows.length, kind);
+}
+
+unique(modules.map(m => m.id), 'ID modul');
+unique(modules.map(m => m.code), 'Kode modul');
+for (const slug of ['supporting-technical-skills', 'soft-skills']) {
+  const group = modules.filter(m => m.categorySlug === slug);
+  assert.equal(group.length, 6);
+  assert.equal(new Set(group.map(m => m.competencyLevel)).size, 4);
+  assert.equal(new Set(group.map(m => m.navigationMode)).size, 3);
+  assert(group.every(m => m.imageUrl?.startsWith('data:image/svg+xml,')));
+}
+
+const questions = Object.values(lessons).flatMap(l => l ? [l.check, l.scenario, ...l.evaluation] : []);
+unique(questions.map(q => q.id), 'ID soal');
+assert(Object.keys(lessons).length >= 2);
+for (const [id, lesson] of Object.entries(lessons)) {
+  assert(lesson, 'Isi modul ' + id);
+  const response = catalogResponse(new URL('/api/learning/modules/' + id, 'https://localhost'), 'GET');
+  const { detail } = await response!.json();
+  const stages: { id: number, contentBody: string, practice?: { kind: string }, estimatedMinutes: number }[] = detail.stages;
+  unique(stages.map(s => s.id), 'ID tahap');
+  assert.equal(stages.length, detail.module.stageCount);
+  assert(stages.every(s => s.contentBody.trim()));
+  assert.equal(stages.reduce((sum, s) => sum + s.estimatedMinutes, 0), detail.module.estimatedMinutes);
+  assert.deepEqual(stages.flatMap(s => s.practice ? [s.practice.kind] : []),
+    ['knowledge_check', 'matching', 'sequencing', 'scenario']);
+  assert(lesson.evaluation.length >= 5 && !JSON.stringify(detail).includes('correctIndex'));
+  assert(lesson.pairs.length >= 2 && lesson.order.length >= 2);
+}
+for (const q of questions) assert(q.options[q.correctIndex] && q.explanation.trim());
+
+unique(posts.map(p => p.id), 'ID diskusi');
+unique(notifications.map(n => n.id), 'ID notifikasi');
+assert.equal(posts.length, 8);
+assert.equal(notifications.length, 10);
+assert(posts.every(p => p.author.fullName.includes('Contoh') && p.body.trim()));
+assert(notifications.every(n => n.title.includes('Contoh') && n.body.trim()));

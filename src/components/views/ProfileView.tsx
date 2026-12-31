@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { useToast } from '@/src/components/ui/toast';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   canAccessEmployeeWorkspace,
   ROLE_LABELS,
@@ -193,8 +193,8 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
           Profile
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage your employee information stored in PostgreSQL. Role assignments are controlled
-          exclusively by System Administrators.
+          {isDemo ? 'Profil rekaan. Perubahan tidak disimpan dalam mode contoh.'
+            : 'Manage your employee information stored in PostgreSQL. Role assignments are controlled exclusively by System Administrators.'}
         </p>
       </div>
 
@@ -288,7 +288,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
             )}
 
             <div className="flex items-center justify-end gap-3 pt-2">
-              <Button type="submit" variant="default" disabled={saving}>
+              <Button type="submit" variant="default" disabled={isDemo || saving}>
                 {saving ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
@@ -363,7 +363,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
                 </div>
                 <div>
                   <CardTitle className="text-base text-foreground">
-                    Live Learning Record (PostgreSQL)
+                    {isDemo ? 'Riwayat belajar contoh' : 'Live Learning Record (PostgreSQL)'}
                   </CardTitle>
                   <CardDescription>
                     Bound to unified User ID <span className="font-mono">#{user.id}</span> across
@@ -416,8 +416,8 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
                 <div>
                   <CardTitle className="text-base text-foreground">Learning Interests</CardTitle>
                   <CardDescription>
-                    Saved to PostgreSQL and used by Employee Home recommendations and the AI
-                    Learning Advisor.
+                    {isDemo ? 'Minat belajar contoh, tanpa penyimpanan.'
+                      : 'Saved to PostgreSQL and used by Employee Home recommendations and the AI Learning Advisor.'}
                   </CardDescription>
                 </div>
               </div>
@@ -570,7 +570,7 @@ export function ProfileView({ user, onUserUpdated }: ProfileViewProps) {
                   <Button
                     type="button"
                     variant="default"
-                    disabled={savingInterests}
+                    disabled={isDemo || savingInterests}
                     onClick={() => void handleSaveInterests()}
                   >
                     {savingInterests ? 'Saving...' : 'Save Learning Interests'}
