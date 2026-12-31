@@ -97,6 +97,12 @@ for (const [id, topic, check, scenario, key] of [
     assert.equal(dashboard.gamification.totalXp, prior + 100);
     assert.equal(summary.totalXp, prior + 100);
     assert.equal(summary.recentXpTransactions.filter(tx => tx.id === id).length, 1);
+    const { myLearning } = await demoFetch('/api/employee/my-learning?status=completed', {}).json();
+    assert.ok(myLearning.records.every(r => r.status === 'completed'));
+    assert.equal(myLearning.records.reduce((sum, r) => sum + r.awardedXp, 0), summary.totalXp);
+    const record = myLearning.records.find(r => r.moduleId === id);
+    assert.equal(record.latestEvaluationScore, 100);
+    assert.equal(record.completedStagesCount, 6);
     selectDemoLearner('learning');
     assert.equal((await get(id)).progress.progressPercent, id === 1 ? 50 : 0);
     selectDemoLearner('new');

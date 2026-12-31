@@ -149,8 +149,8 @@ export function MyLearningView({
             My Learning
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Live PostgreSQL records of your enrolled modules, worksheet submissions, evaluation
-            attempts, and tier distribution.
+            {isDemo ? 'Kemajuan dan nilai contoh berlaku sampai halaman dimuat ulang.'
+              : 'Live PostgreSQL records of your enrolled modules, worksheet submissions, evaluation attempts, and tier distribution.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export function MyLearningView({
           <p className="mt-2 font-display text-3xl font-bold text-foreground tabular-nums">
             {data?.counts.completed ?? 0}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">Verified in PostgreSQL</p>
+          <p className="mt-1 text-xs text-muted-foreground">{isDemo ? 'Modul contoh' : 'Verified in PostgreSQL'}</p>
         </Card>
         <Card className="p-5">
           <div className="flex items-center justify-between">
@@ -221,7 +221,7 @@ export function MyLearningView({
           <p className="mt-2 font-display text-3xl font-bold text-foreground tabular-nums">
             {data?.counts.evaluationsAttempted ?? 0}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">Server-graded</p>
+          <p className="mt-1 text-xs text-muted-foreground">{isDemo ? 'Penilaian contoh' : 'Server-graded'}</p>
         </Card>
       </div>
 
@@ -235,7 +235,7 @@ export function MyLearningView({
                 Completed modules balanced across Light, Standard, and Extended learning tiers.
               </CardDescription>
             </div>
-            <Badge variant="cream">Live completions</Badge>
+            <Badge variant="cream">{isDemo ? 'Contoh' : 'Live completions'}</Badge>
           </div>
         </CardHeader>
         <CardContent className="pt-6 space-y-6">
@@ -303,7 +303,7 @@ export function MyLearningView({
                 module.
               </CardDescription>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1 self-start">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1 self-start">
               {(
                 [
                   { id: 'all', label: `All (${data?.counts.totalEnrolled ?? 0})` },
@@ -315,7 +315,7 @@ export function MyLearningView({
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`min-h-11 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     statusFilter === tab.id
                       ? 'bg-card text-brand-blue-ink shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -329,7 +329,7 @@ export function MyLearningView({
         </CardHeader>
         <CardContent className="p-0">
           {loading && !data ? (
-            <LoadingState label="Loading your learning records from PostgreSQL..." rows={4} />
+            <LoadingState label={isDemo ? 'Memuat kemajuan contoh…' : 'Loading your learning records from PostgreSQL...'} rows={4} />
           ) : (data?.records ?? []).length === 0 ? (
             <div className="p-8">
               <EmptyState
@@ -402,10 +402,12 @@ export function MyLearningView({
                         )}
                       </td>
                       <td className="py-4 px-4 text-xs">
-                        {rec.evaluationAttemptsCount > 0 ? (
+                        {isDemo && rec.evaluationPassed && rec.latestEvaluationScore === null ? (
+                          <Badge variant="lime">Lulus</Badge>
+                        ) : rec.evaluationAttemptsCount > 0 ? (
                           <div className="space-y-1">
                             <Badge variant={rec.evaluationPassed ? 'lime' : 'orange'}>
-                              {rec.evaluationPassed ? 'Passed' : 'Not passed'} ·{' '}
+                              {isDemo ? 'Nilai terakhir' : rec.evaluationPassed ? 'Passed' : 'Not passed'} ·{' '}
                               {rec.latestEvaluationScore ?? 0}%
                             </Badge>
                             <p className="text-[11px] text-muted-foreground">

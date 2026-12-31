@@ -2,7 +2,7 @@ import { submit } from './submit';
 import { historyFor } from './progress';
 import { communityResponse, learnerNotifications } from './community';
 import { catalogResponse, categories, materials, modules } from './catalog';
-import type { AuthUserProfile, EmployeeHomeDashboardData } from '../shared/types';
+import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardData, type MyLearningRecordItem } from '../shared/types';
 
 const now = new Date().toISOString();
 const user: AuthUserProfile = {
@@ -80,6 +80,39 @@ export function learningRecord() {
   return { dashboard, summary };
 }
 
+// Project the same completed stages onto the existing My Learning table.
+function myLearning(status: string | null) {
+  const records = modules.filter(m => m.enrollment.status !== 'not_started').map((m): MyLearningRecordItem => {
+    const { done, startedAt, quiz } = historyFor(m.id, m.stageCount);
+    const completed = m.enrollment.status === 'completed';
+    return {
+      ...m, ...m.enrollment, moduleId: m.id, startedAt,
+      completedStagesCount: done.size, requiredStagesCount: m.stageCount,
+      worksheetStatus: 'none', worksheetUpdatedAt: null,
+      hasEvaluationStage: m.requiresMandatoryEvaluation, evaluationAttemptsCount: quiz?.attempt.id ?? 0,
+      evaluationPassed: completed && m.requiresMandatoryEvaluation,
+      latestEvaluationScore: quiz?.attempt.scorePercent ?? null, latestEvaluationAt: quiz?.attempt.attemptedAt ?? null,
+      awardedXp: completed ? m.baseXp : 0, eligibleBaseXp: m.baseXp,
+    };
+  });
+  const completed = records.filter(r => r.status === 'completed');
+  const distribution = (['light', 'standard', 'extended'] as const).map((tier, i) => {
+    const count = completed.filter(r => r.learningTier === tier).length;
+    return {
+      tier, label: LEARNING_TIER_LABELS[tier], baseXp: modules.find(m => m.learningTier === tier)!.baseXp,
+      completedModules: count, sharePercent: completed.length ? Math.round(100 * count / completed.length) : 0,
+      color: ['var(--input)', 'var(--accent)', 'var(--primary)'][i],
+    };
+  });
+  return {
+    userId: user.id, dataSource: 'demo', fetchedAt: now, distribution,
+    counts: { totalEnrolled: records.length, inProgress: records.length - completed.length,
+      completed: completed.length, worksheetsSubmitted: 0,
+      evaluationsAttempted: records.filter(r => r.evaluationAttemptsCount > 0).length },
+    records: records.filter(r => !status || r.status === status),
+  };
+}
+
 export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
   const method = init.method?.toUpperCase() ?? 'GET';
@@ -90,6 +123,14 @@ export function demoFetch(input: string, init: RequestInit): Response {
     }
     if (url.pathname === '/api/employee/learning-summary') {
       return Response.json({ summary: learningRecord().summary });
+    }
+    if (url.pathname === '/api/employee/my-learning') {
+      return Response.json({ myLearning: myLearning(url.searchParams.get('status')) });
+    }
+    if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [] });
+    if (url.pathname === '/api/employee/knowledge-personal') {
+      const savedResources = materials.filter(m => m.isBookmarked).map(m => ({ ...m, resourceId: m.id }));
+      return Response.json({ knowledgePersonal: { savedResources, accessHistory: [], dataSource: 'demo' } });
     }
     if (url.pathname === '/api/employee/learning-interests') {
       return Response.json({ options: { categories, topics: [] },
