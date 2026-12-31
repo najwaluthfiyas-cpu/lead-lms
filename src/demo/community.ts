@@ -6,14 +6,14 @@ import { categories } from './catalog';
 
 const since = (hours: number) => new Date(Date.now() - hours * 3600000).toISOString();
 const conversations = [
-  ['Mika Awan', 'Memilih grafik', 'Untuk rekap empat pekan, kapan kalian memilih batang dibanding garis? Saya ingin menonjolkan perubahan tanpa menyembunyikan penurunan.'],
-  ['Laras Pagi', 'Meringkas laporan', 'Saya menaruh keputusan yang dibutuhkan di paragraf pertama. Bagaimana kalian menyusun bagian angka pendukung?'],
-  ['Banyu Reka', 'Baris ganda', 'Dua baris bisa punya nama sama tetapi kode berbeda. Kolom apa yang kalian cek sebelum menyimpulkan ada duplikasi?'],
-  ['Sora Senja', 'Menutup rapat', 'Kami menyisihkan dua menit untuk membaca ulang keputusan. Apa cara kalian memastikan setiap tugas punya penanggung jawab?'],
-  ['Ranu Bintang', 'Label grafik', 'Saya menulis satuan di judul sumbu. Kapan nilai pada setiap titik juga perlu tampil?'],
-  ['Mika Awan', 'Meminta masukan', 'Saya mendapat jawaban lebih spesifik ketika menanyakan satu bagian draf. Pertanyaan apa yang paling membantu kalian?'],
-  ['Sora Senja', 'Kontras slide', 'Grafik kami sulit dibaca saat diproyeksikan. Selain mengganti warna, bagaimana membedakan dua seri data?'],
-  ['Laras Pagi', 'Waktu fokus', 'Saya memindahkan rapat rutin ke siang hari untuk menjaga waktu fokus. Kapan kalian menjadwalkan pekerjaan yang butuh konsentrasi?'],
+  ['Mika Awan', 'Choosing a chart', 'When would you use bars instead of lines for a four-week summary? I want to show change without hiding a dip.'],
+  ['Laras Pagi', 'Summarizing reports', 'I put the decision in the first paragraph. How do you organize supporting figures?'],
+  ['Banyu Reka', 'Duplicate rows', 'Two rows can have the same name but different codes. Which columns do you check for duplicates?'],
+  ['Sora Senja', 'Closing a meeting', 'We spend two minutes reviewing decisions. How do you make sure every task has an owner?'],
+  ['Ranu Bintang', 'Chart labels', 'I put units on the axis. When should each point also show a value?'],
+  ['Mika Awan', 'Requesting feedback', 'I get more specific feedback by asking about one part of a draft. What questions help you?'],
+  ['Sora Senja', 'Slide contrast', 'Our projected chart is hard to read. How can we distinguish two series without relying on color?'],
+  ['Laras Pagi', 'Focus time', 'I moved recurring meetings to the afternoon. When do you schedule focused work?'],
 ];
 
 export const posts: CommunityPostItem[] = conversations.map(([name, title, body], i) => {
@@ -31,16 +31,16 @@ export const posts: CommunityPostItem[] = conversations.map(([name, title, body]
 });
 
 const messages = [
-  ['Modul baru', 'Menyusun Laporan sudah tersedia. Ubah tiga angka menjadi satu usulan tindakan.'],
-  ['Lanjutkan belajar', 'Tiga tahap Membaca Grafik sudah selesai. Berikutnya, urutkan langkah analisis.'],
-  ['Modul selesai', 'Kamu menyelesaikan Mengatur Waktu dan memperoleh 100 XP.'],
-  ['Diskusi baru', 'Bagikan caramu menutup rapat dengan daftar tindakan yang jelas.'],
-  ['Panduan baru', 'Lihat cara membuat grafik dari tabel di Knowledge Hub.'],
-  ['Latihan komunikasi', 'Pelajari cara mendengar dari video pilihan di Knowledge Hub.'],
-  ['Templat pilihan', 'Gunakan kerangka notulen untuk mencatat keputusan dan tenggat.'],
-  ['Bacaan pilihan', 'Pelajari alasan memeriksa kualitas data sebelum menyusun laporan.'],
-  ['FAQ baru', 'Temukan cara menjaga judul kolom tetap terlihat saat menggulir tabel.'],
-  ['Selamat datang', 'Mulai dari Explore Learning dan pilih modul sesuai tujuan belajarmu.'],
+  ['New module', 'Writing Reports is available. Turn three numbers into an action plan.'],
+  ['Continue learning', 'You finished three stages of Reading Charts. Next, put the steps in order.'],
+  ['Module complete', 'You completed Time Management and earned 100 XP.'],
+  ['New discussion', 'Share how you end a meeting with clear next steps.'],
+  ['New guide', 'Learn to create a chart from a table in Knowledge Hub.'],
+  ['Communication practice', 'Explore listening techniques in Knowledge Hub.'],
+  ['Featured template', 'Use a meeting template to record decisions and deadlines.'],
+  ['Featured reading', 'Learn why data quality checks matter before reporting.'],
+  ['New FAQ', 'Keep column headers visible as you scroll.'],
+  ['Welcome', 'Choose a module in Explore Learning that fits your goals.'],
 ];
 const destinations: HomeNotificationItem['destination'][] = [
   undefined, undefined, undefined, { type: 'post', id: 4 },
@@ -90,10 +90,10 @@ function discussionState(): DiscussionState {
 function publish(state: DiscussionState, user: AuthUserProfile, postId: number | null | 'report', init: RequestInit) {
   const fail = (error: string, status = 400) => Response.json({ error }, { status });
   const key = new Headers(init.headers).get('Idempotency-Key');
-  if (!key || typeof init.body !== 'string') return fail('Permintaan tidak lengkap.');
+  if (!key || typeof init.body !== 'string') return fail('Incomplete request. Try again.');
   const request = JSON.stringify([postId, init.body]);
   const previous = state.receipts.get(key);
-  if (previous && previous.request !== request) return fail('Isi kiriman berubah.', 409);
+  if (previous && previous.request !== request) return fail('The post changed. Review it and submit again.', 409);
   const respond = (result: string) => new Response(result, {
     status: 201, headers: { 'Content-Type': 'application/json' },
   });
@@ -103,7 +103,7 @@ function publish(state: DiscussionState, user: AuthUserProfile, postId: number |
   try {
     input = JSON.parse(init.body);
   } catch {
-    return fail('Isi kiriman tidak valid.');
+    return fail('Check the post and try again.');
   }
   const body = typeof input?.body === 'string' ? input.body.trim() : '';
   const { id, fullName, avatarUrl, department, jobTitle } = user;
@@ -117,19 +117,19 @@ function publish(state: DiscussionState, user: AuthUserProfile, postId: number |
         typeof targetId !== 'number' || !Number.isSafeInteger(targetId) || targetId < 1 ||
         !COMMUNITY_REPORT_REASONS.some(item => item.label === reason) ||
         (details != null && (typeof details !== 'string' || details.trim().length > 1000))) {
-      return fail('Periksa tujuan, alasan dan keterangan laporan.');
+      return fail('Check what you reported, the reason and the details.');
     }
     const found = targetType === 'post'
       ? state.feed.some(post => post.id === targetId)
       : [...state.replies.values()].some(items => items.some(reply => reply.id === targetId));
-    if (!found) return fail('Kiriman tidak ditemukan.', 404);
+    if (!found) return fail('Post unavailable. Return to the feed.', 404);
     result = JSON.stringify({ report: {
       id: nextReportId++, targetType, targetId, reason, details, createdAt: now, status: 'pending',
     } });
   } else if (postId !== null) {
     const post = state.feed.find(item => item.id === postId);
-    if (!post) return fail('Diskusi tidak ditemukan.', 404);
-    if (!body || body.length > 2000) return fail('Tulis balasan 1–2.000 karakter.');
+    if (!post) return fail('Discussion unavailable. Return to the feed.', 404);
+    if (!body || body.length > 2000) return fail('Enter a reply of 1–2,000 characters.');
     const comment = { ...common, id: nextCommentId++, postId };
     const replies = state.replies.get(postId) ?? [];
     replies.push(comment);
@@ -137,16 +137,16 @@ function publish(state: DiscussionState, user: AuthUserProfile, postId: number |
     post.commentCount = replies.length;
     result = JSON.stringify({ comment });
   } else {
-    if (body.length < 3 || body.length > 5000) return fail('Tulis pesan 3–5.000 karakter.');
+    if (body.length < 3 || body.length > 5000) return fail('Enter a message of 3–5,000 characters.');
     const { postType, categoryId, title } = input;
     if (postType !== 'discussion' && postType !== 'question') {
-      return fail('Demo baru mendukung diskusi dan pertanyaan.');
+      return fail('Choose Discussion or Question for the demo.');
     }
     if (title != null && (typeof title !== 'string' || title.trim().length > 180)) {
-      return fail('Gunakan judul maksimal 180 karakter.');
+      return fail('Use up to 180 characters in the title.');
     }
     const category = categories.find(item => item.id === categoryId);
-    if (categoryId != null && !category) return fail('Kategori tidak ditemukan.');
+    if (categoryId != null && !category) return fail('Choose an available category.');
     const post: CommunityPostItem = {
       ...common, id: nextPostId++, postType, title: typeof title === 'string' ? title.trim() || null : null,
       categoryId: category?.id ?? null, categoryName: category?.name ?? null,
@@ -165,13 +165,13 @@ export function communityResponse(url: URL, method: string, user: AuthUserProfil
   const { pathname, searchParams } = url;
   const employeeOnly = pathname.startsWith('/api/community/') || pathname.startsWith('/api/employee/notifications');
   if (employeeOnly && (!user.isActive || !user.roles.includes('employee'))) {
-    return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+    return Response.json({ error: 'Access denied. Check your role.' }, { status: 403 });
   }
   const notifications = learnerNotifications();
   const mark = pathname.match(/^\/api\/employee\/notifications\/(?:read-all|(\d+)\/read)$/);
   if (method === 'POST' && mark) {
     const targets = notifications.filter(n => !mark[1] || n.id === Number(mark[1]));
-    if (!targets.length) return Response.json({ error: 'Pesan tidak ditemukan' }, { status: 404 });
+    if (!targets.length) return Response.json({ error: 'Message unavailable. Reload the inbox.' }, { status: 404 });
     targets.forEach(n => { n.isRead = true; });
     return Response.json({ ok: true });
   }
@@ -186,9 +186,9 @@ export function communityResponse(url: URL, method: string, user: AuthUserProfil
   if (action) {
     const reaction = action[2] === 'reaction';
     const enable = method === (reaction ? 'PUT' : 'POST');
-    if (!enable && method !== 'DELETE') return Response.json({ error: 'Metode tidak sesuai.' }, { status: 405 });
+    if (!enable && method !== 'DELETE') return Response.json({ error: 'Refresh and try again.' }, { status: 405 });
     const post = discussionState().feed.find(item => item.id === Number(action[1]));
-    if (!post) return Response.json({ error: 'Diskusi tidak ditemukan.' }, { status: 404 });
+    if (!post) return Response.json({ error: 'Discussion unavailable. Return to the feed.' }, { status: 404 });
     if (reaction) {
       post.likeCount += Number(enable) - Number(post.likedByMe);
       post.likedByMe = enable;
@@ -220,6 +220,6 @@ export function communityResponse(url: URL, method: string, user: AuthUserProfil
     const { feed, replies } = discussionState();
     const post = feed.find(p => p.id === Number(detail[1]));
     return post ? Response.json({ post: { ...post, comments: replies.get(post.id) ?? [] } })
-      : Response.json({ error: 'Diskusi tidak ditemukan' }, { status: 404 });
+      : Response.json({ error: 'Discussion unavailable. Return to the feed.' }, { status: 404 });
   }
 }

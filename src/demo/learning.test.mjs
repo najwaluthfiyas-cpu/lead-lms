@@ -59,8 +59,8 @@ test('Saved and interests stay private per demo learner and never award XP', asy
   assert.equal(call(interests, 'PUT', { categoryIds: [999] }).status, 400);
   assert.equal(learningRecord().dashboard.hasSavedInterests, false);
   const { user } = await call('auth/me').json();
-  assert.equal(user.department, 'Operasional');
-  assert.equal(user.jobTitle, 'Analis');
+  assert.equal(user.department, 'Operations');
+  assert.equal(user.jobTitle, 'Analyst');
   for (const learner of ['learning', 'finished']) {
     selectDemoLearner(learner);
     assert.deepEqual(await personal(), []);

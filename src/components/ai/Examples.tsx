@@ -65,7 +65,7 @@ function Answer({ item, open }: { item: Example; open?: (id: number) => void }) 
         <Button lang="id" variant="outline" className="w-full justify-start text-left" onClick={() => open(id)}>
           <BookOpen aria-hidden size={16} />{item.title}
         </Button>
-      ) : <p lang="id" className="text-sm">{item.title}</p>}
+      ) : <p lang={id == null ? "en-US" : "id"} className="text-sm">{item.title}</p>}
     </div>
   );
 }

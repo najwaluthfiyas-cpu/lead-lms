@@ -22,61 +22,61 @@ function question(id: string, prompt: string, options: string[], correctIndex: n
 // Kunci dan pembahasan hanya untuk penilaian lokal pada mode contoh.
 export const lessons: Partial<Record<number, Lesson>> = {
   1: {
-    objectives: ['Membedakan tren dan perbandingan', 'Menghitung perubahan tanpa menyimpulkan sebab'],
-    topic: 'Grafik',
-    reading: 'Tim Contoh menuntaskan 20, 25, 23 dan 30 tiket dalam empat pekan berturut-turut. '
-      + 'Untuk melihat arah perubahan, buat grafik garis dengan pekan pada sumbu mendatar dan jumlah tiket pada sumbu tegak. '
-      + 'Untuk membandingkan beberapa tim dalam satu pekan, gunakan batang dengan titik awal nol.\n\n'
-      + 'Selisih akhir dan awal adalah 30 − 20 = 10 tiket. Dibandingkan 20 tiket awal, kenaikannya 10 ÷ 20 × 100% = 50%. '
-      + 'Ada penurunan pada pekan ketiga. Kenaikan keseluruhan tidak membuktikan penyebabnya.',
-    check: question('grafik-cek', 'Kapan jumlah tiket turun?', ['Pekan 1 ke 2', 'Pekan 2 ke 3', 'Pekan 3 ke 4'], 1,
-      'Dari 25 menjadi 23 berarti turun dua tiket.'),
-    pairs: [['Sumbu mendatar', 'Pekan'], ['Sumbu tegak', 'Tiket selesai'], ['Selisih awal dan akhir', '10 tiket']],
-    order: ['Pastikan satuan dan periode', 'Urutkan catatan menurut pekan', 'Gambar garis perubahan', 'Tulis kesimpulan beserta batasannya'],
-    scenario: question('grafik-kasus', 'Rekan menyebut jadwal baru sebagai penyebab kenaikan. Apa tanggapanmu?',
-      ['Setuju karena garis naik', 'Abaikan pekan ketiga', 'Periksa waktu perubahan jadwal dan faktor lain'], 2,
-      'Grafik hanya mencatat hasil. Perlu informasi lain untuk menilai dampak jadwal.'),
+    objectives: ['Distinguish trends from comparisons', 'Measure change without assuming a cause'],
+    topic: 'Charts',
+    reading: 'A sample team closed 20, 25, 23 and 30 tickets over four consecutive weeks. '
+      + 'To show change over time, plot weeks on the horizontal axis and tickets closed on the vertical axis. '
+      + 'To compare several teams in one week, use bars starting at zero.\n\n'
+      + 'The difference is 30 − 20 = 10 tickets. Compared with the initial 20 tickets, the increase is 10 ÷ 20 × 100% = 50%. '
+      + 'The count fell in week three. The overall increase does not tell us what caused it.',
+    check: question('grafik-cek', 'When did the number of tickets closed fall?', ['Week 1 to 2', 'Week 2 to 3', 'Week 3 to 4'], 1,
+      'The count fell by two, from 25 to 23.'),
+    pairs: [['Horizontal axis', 'Week'], ['Vertical axis', 'Tickets closed'], ['Change from start to finish', '10 tickets']],
+    order: ['Check units and dates', 'Sort records by week', 'Plot the trend line', 'Write a conclusion and state its limits'],
+    scenario: question('grafik-kasus', 'A colleague credits a new schedule for the increase. How do you respond?',
+      ['Agree because the line goes up', 'Ignore week three', 'Check when the schedule changed and consider other factors'], 2,
+      'The chart shows outcomes. You need more evidence to assess the effect of the schedule.'),
     evaluation: [
-      question('grafik-1', 'Grafik apa yang menunjukkan tren mingguan?', ['Garis', 'Lingkaran', 'Peta'], 0,
-        'Garis menghubungkan nilai menurut urutan waktu.'),
-      question('grafik-2', 'Berapa kenaikan dari 20 ke 30 tiket dalam persen?', ['10%', '50%', '150%'], 1,
-        'Selisih 10 dibagi nilai awal 20 adalah 0,5.'),
-      question('grafik-3', 'Apa satuan untuk sumbu tegak dalam contoh?', ['Hari', 'Pekan', 'Tiket selesai'], 2,
-        'Tinggi titik menunjukkan banyaknya tiket yang selesai.'),
-      question('grafik-4', 'Bagaimana membandingkan empat tim pada pekan yang sama?', ['Batang dari nol', 'Garis per hari', 'Batang dari 19'], 0,
-        'Panjang batang dari nol menunjukkan perbandingan antarjumlah secara proporsional.'),
-      question('grafik-5', 'Kesimpulan mana sesuai dengan 20, 25, 23 dan 30 tiket?',
-        ['Selalu naik', 'Naik secara keseluruhan, sempat turun', 'Jadwal baru pasti berhasil'], 1,
-        'Nilai akhir lebih tinggi dari awal, tetapi pekan ketiga lebih rendah dari pekan kedua.'),
+      question('grafik-1', 'Which chart shows the weekly trend?', ['Line chart', 'Pie chart', 'Map'], 0,
+        'A line connects values in chronological order.'),
+      question('grafik-2', 'What is the percentage increase from 20 to 30 tickets?', ['10%', '50%', '150%'], 1,
+        'Divide the increase of 10 by the initial 20 to get 0.5.'),
+      question('grafik-3', 'What does the vertical axis measure?', ['Day', 'Week', 'Tickets closed'], 2,
+        'The height of each point shows how many tickets were closed.'),
+      question('grafik-4', 'How would you compare four teams in the same week?', ['Bars starting at zero', 'Daily lines', 'Bars starting at 19'], 0,
+        'Bars starting at zero keep lengths proportional to totals.'),
+      question('grafik-5', 'Which statement fits 20, 25, 23 and 30 tickets?',
+        ['The count always increased', 'It rose overall with a temporary dip', 'The new schedule definitely worked'], 1,
+        'The final count was higher than the first, but week three was lower than week two.'),
     ],
   },
   2: {
-    objectives: ['Memisahkan temuan dan dugaan', 'Menyusun permintaan tindakan yang bisa diperiksa'],
-    topic: 'Pelaporan',
-    reading: 'Koordinator Tim Contoh perlu memutuskan apakah alur peninjauan laporan perlu diubah. '
-      + 'Dari 12 laporan pekan ini, sembilan tepat waktu dan tiga terlambat. Penyebabnya belum tercatat.\n\n'
-      + 'Mulai dari kebutuhan pembaca. Sampaikan temuan dengan periode dan pembanding, lalu tandai hal yang belum pasti. '
-      + 'Akhiri dengan tindakan, penanggung jawab dan tenggat. Misalnya, minta koordinator memeriksa waktu masuk ketiga laporan sebelum Jumat. '
-      + 'Jangan menyalahkan orang berdasarkan dugaan.',
-    check: question('laporan-cek', 'Manakah temuan yang bisa diverifikasi?',
-      ['Peninjau terlalu lambat', 'Semua laporan terlambat', 'Tiga dari 12 laporan terlambat'], 2,
-      'Angka tersebut tercantum di catatan pekan ini.'),
-    pairs: [['Temuan', 'Sembilan laporan tepat waktu'], ['Dugaan', 'Antrean mungkin panjang'], ['Tenggat', 'Sebelum Jumat']],
-    order: ['Tentukan keputusan yang diperlukan', 'Periksa angka sumber', 'Ringkas temuan dan ketidakpastian', 'Usulkan tindakan dengan tenggat'],
-    scenario: question('laporan-kasus', 'Koordinator meminta penyebab sebelum data waktu masuk tersedia. Apa yang kamu kirim?',
-      ['Sampaikan data yang ada dan rencana pemeriksaan', 'Tuduh peninjau', 'Tulis semua tepat waktu'], 0,
-      'Laporan tetap berguna ketika membedakan hal yang diketahui dan yang perlu diperiksa.'),
+    objectives: ['Separate findings from assumptions', 'Request a verifiable action'],
+    topic: 'Reporting',
+    reading: 'A team lead is deciding whether to change the review process. '
+      + 'Of 12 reports this week, nine arrived on time and three arrived late. The cause is unknown.\n\n'
+      + 'Start with the decision your reader needs to make. Give the findings, time frame and comparison. Flag uncertainties. '
+      + 'End with an action, owner and deadline. For example, ask the team lead to check when the three reports arrived before Friday. '
+      + 'Avoid assigning blame based on assumptions.',
+    check: question('laporan-cek', 'Which finding can you verify?',
+      ['The reviewer was too slow', 'All reports were late', 'Three of 12 reports were late'], 2,
+      'The weekly records confirm that number.'),
+    pairs: [['Finding', 'Nine reports were on time'], ['Assumption', 'The queue may be long'], ['Deadline', 'Before Friday']],
+    order: ['Identify the decision', 'Verify the source numbers', 'Summarize findings and uncertainties', 'Propose an action with a deadline'],
+    scenario: question('laporan-kasus', 'The lead asks why before arrival times are available. What do you send?',
+      ['Known facts and a plan to investigate', 'Blame the reviewer', 'Report that everything arrived on time'], 0,
+      'A useful report distinguishes facts from questions that need more work.'),
     evaluation: [
-      question('laporan-1', 'Apa yang ditentukan sebelum memilih angka laporan?', ['Jenis huruf', 'Kebutuhan pembaca', 'Warna judul'], 1,
-        'Keputusan pembaca menentukan informasi yang relevan.'),
-      question('laporan-2', 'Berapa bagian laporan yang terlambat?', ['25%', '9%', '75%'], 0,
-        'Tiga dari dua belas sama dengan seperempat.'),
-      question('laporan-3', 'Kalimat mana menandai ketidakpastian?', ['Tim pasti lalai', 'Tiga laporan terlambat', 'Penyebab masih diperiksa'], 2,
-        'Penyebab belum tersedia di data awal.'),
-      question('laporan-4', 'Usulan mana paling mudah ditindaklanjuti?', ['Segera perbaiki', 'Koordinator mengecek tiga waktu masuk sebelum Jumat', 'Semua harus lebih cepat'], 1,
-        'Pembaca mengetahui siapa melakukan apa dan kapan.'),
-      question('laporan-5', 'Ringkasan mana memberi konteks lengkap?', ['Pekan ini 9 dari 12 laporan tepat waktu', 'Ada sembilan', 'Hasil cukup baik'], 0,
-        'Periode, hasil dan jumlah keseluruhan tersedia untuk diperiksa.'),
+      question('laporan-1', 'What should you consider before choosing numbers for a report?', ['Font', 'Reader needs', 'Title color'], 1,
+        'The decision determines which information matters.'),
+      question('laporan-2', 'What share of reports were late?', ['25%', '9%', '75%'], 0,
+        'Three of twelve is one quarter.'),
+      question('laporan-3', 'Which statement signals uncertainty?', ['The team must be careless', 'Three reports were late', 'The cause is under review'], 2,
+        'Initial records do not show the cause.'),
+      question('laporan-4', 'Which proposal is easiest to act on?', ['Fix it soon', 'The lead checks the three arrival times before Friday', 'Everyone should work faster'], 1,
+        'The reader knows who will do what and when.'),
+      question('laporan-5', 'Which summary gives complete context?', ['This week 9 of 12 reports arrived on time', 'There were nine', 'Results were good'], 0,
+        'The time frame, result and total are clear.'),
     ],
   },
 };
@@ -87,16 +87,16 @@ function publicQuestion({ id, prompt, options }: Question) {
 
 // Four short reading stages for the other catalog cards. These are original demo examples.
 const outlines: Record<number, [string, string, string, string]> = {
-  3: ['Catat tenggat semua tugas hari ini.', 'Tandai pekerjaan yang ditunggu rekan.', 'Sisihkan satu jam untuk prioritas pertama.', 'Bandingkan rencana dengan waktu yang terpakai.'],
-  4: ['Temukan selisih jumlah pada dua rekap.', 'Periksa satuan dan periode di setiap sumber.', 'Cari baris dengan nomor transaksi ganda.', 'Catat penyebab selisih dan bukti koreksinya.'],
-  5: ['Pilih satu kejadian yang bisa diamati.', 'Jelaskan dampaknya pada tugas tim.', 'Minta rekan menyampaikan sudut pandangnya.', 'Sepakati satu perubahan dan waktu tinjauan.'],
-  6: ['Rumuskan keputusan yang dibutuhkan.', 'Alokasikan waktu untuk setiap usulan.', 'Catat hasil diskusi dan alasan pilihan.', 'Kirim daftar tugas, penanggung jawab dan tenggat.'],
-  7: ['Gunakan satu baris untuk nama kolom.', 'Pisahkan angka dari satuan pengukuran.', 'Isi satu catatan per baris.', 'Uji pengurutan pada kolom angka.'],
-  8: ['Pilih rentang termasuk kepala tabel.', 'Tempatkan kategori pada baris tabel pivot.', 'Jumlahkan nilai per kategori.', 'Cocokkan hasil dengan total tabel asal.'],
-  9: ['Tulis inti pesan pada judul slide.', 'Ukur kontras tulisan terhadap latarnya.', 'Tambahkan keterangan tren untuk grafik.', 'Periksa urutan baca setiap elemen.'],
-  10: ['Pilih satu angka ringkasan untuk ditelusuri.', 'Hitung ulang dari baris sumber.', 'Uji pengaruh filter tanggal terhadap total.', 'Laporkan selisih beserta jejak perhitungannya.'],
-  11: ['Dengarkan satu keluhan sampai selesai.', 'Sebutkan kembali inti kendalanya.', 'Minta konfirmasi atas pemahamanmu.', 'Tanyakan jenis bantuan yang diharapkan.'],
-  12: ['Petakan kepentingan kedua tim.', 'Cari hasil yang dibutuhkan bersama.', 'Uji satu perubahan kecil dengan wakil tim.', 'Tetapkan waktu untuk meninjau masukan.'],
+  3: ['List deadlines for today.', 'Mark tasks that others are waiting for.', 'Set aside an hour for your top priority.', 'Compare your plan with time spent.'],
+  4: ['Find a difference between two totals.', 'Check the units and dates in each source.', 'Look for duplicate transaction IDs.', 'Record the cause and evidence of the correction.'],
+  5: ['Choose an observable event.', 'Explain its impact on team tasks.', 'Ask your colleague for their perspective.', 'Agree on one change and a review date.'],
+  6: ['Define the decision needed.', 'Allocate time to each proposal.', 'Record decisions and reasons.', 'Share actions, owners and deadlines.'],
+  7: ['Use one row for column headings.', 'Separate values from units.', 'Enter one record per row.', 'Test sorting a numeric column.'],
+  8: ['Select a range including the header.', 'Put categories in pivot table rows.', 'Sum values by category.', 'Compare the result with the original total.'],
+  9: ['Use the main point as the slide title.', 'Measure text contrast against the background.', 'Describe the chart trend.', 'Check the reading order.'],
+  10: ['Pick a total to trace.', 'Recalculate from source rows.', 'Check how date filters affect the total.', 'Report the difference and show your calculations.'],
+  11: ['Listen to the full concern.', 'Restate the main issue.', 'Confirm your understanding.', 'Ask what help is needed.'],
+  12: ['Map the priorities of both teams.', 'Identify a shared outcome.', 'Test one small change with team representatives.', 'Set a time to review feedback.'],
 };
 
 export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
@@ -121,14 +121,14 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
       id: item.id * 100 + i, stageKey, sortOrder: i, title,
       stageType: evaluation ? 'evaluation' : practice ? 'activity' : 'content',
       video: item.id === 1 && i === 0 ? {
-        title: 'Tiket selesai per pekan', url: new URL('./grafik.webm', import.meta.url).href,
+        title: 'Tickets closed per week', url: new URL('./grafik.webm', import.meta.url).href,
       } : undefined,
       contentBody: body, estimatedMinutes: minutes, isRequired: true, practice,
       activityConfig: evaluation && lesson ? { questions: lesson.evaluation.map(publicQuestion) }
-        : practice ? { prompt: 'Tulis jawaban dan jelaskan alasanmu.' } : {},
+        : practice ? { prompt: 'Write your answer and explain your reasoning.' } : {},
       submission: submissions.get(stageKey), isCompleted: done.has(i), isLocked: locked,
-      lockReason: locked ? item.navigationMode === 'hybrid' ? 'Selesaikan semua tahap sebelumnya.'
-        : 'Selesaikan “' + parts[missing].title + '” terlebih dahulu.' : null,
+      lockReason: locked ? item.navigationMode === 'hybrid' ? 'Complete all earlier stages.'
+        : 'Complete “' + parts[missing].title + '” first.' : null,
     };
   });
   return {
@@ -141,7 +141,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
     },
     worksheet: null, quiz, latestEvaluationAttempt: quiz?.attempt ?? null, feedback: null,
     completion: { completed, completedAt: enrollment.completedAt, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
-      currentStreakWeeks: learnerStreak().currentStreakWeeks, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Selesaikan semua tahap dan lulus evaluasi.' : 'Selesaikan semua tahap.'] },
+      currentStreakWeeks: learnerStreak().currentStreakWeeks, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Complete every stage and pass the quiz.' : 'Complete every stage.'] },
   };
 }
 
@@ -150,14 +150,14 @@ function lessonParts({ check, pairs, order, scenario, reading }: Lesson) {
   const right = pairs.map(pair => pair[1]).reverse();
   const steps = [order[2], order[0], order[3], order[1]];
   return [
-    { title: 'Bacaan awal', body: reading, minutes: 4 },
-    { title: 'Cek pemahaman', body: choices(check), minutes: 2,
+    { title: 'Introduction', body: reading, minutes: 4 },
+    { title: 'Knowledge check', body: choices(check), minutes: 2,
       practice: { kind: 'knowledge_check' as const, question: publicQuestion(check) } },
-    { title: 'Pasangkan istilah', body: pairs.map(pair => pair[0]).join(' · ') + '\nPilihan: ' + right.join(' · '), minutes: 3,
+    { title: 'Match the terms', body: pairs.map(pair => pair[0]).join(' · ') + '\nOptions ' + right.join(' · '), minutes: 3,
       practice: { kind: 'matching' as const, left: pairs.map(pair => pair[0]), right } },
-    { title: 'Urutkan langkah', body: steps.join('\n'), minutes: 3, practice: { kind: 'sequencing' as const, steps } },
-    { title: 'Ambil keputusan', body: choices(scenario), minutes: 3,
+    { title: 'Order the steps', body: steps.join('\n'), minutes: 3, practice: { kind: 'sequencing' as const, steps } },
+    { title: 'Make a decision', body: choices(scenario), minutes: 3,
       practice: { kind: 'scenario' as const, question: publicQuestion(scenario) } },
-    { title: 'Evaluasi', body: 'Jawab lima soal. Empat jawaban benar memenuhi batas lulus 80%.', minutes: 5 },
+    { title: 'Quiz', body: 'Answer five questions. Four correct answers meet the passing score of 80%.', minutes: 5 },
   ];
 }

@@ -57,7 +57,7 @@ test('every demo destination exists and matches the intended content', async () 
   selectDemoLearner('learning');
   const { notifications } = await demoFetch(inbox, {}).json();
   assert.equal(notifications.items.length, 10);
-  const titles = ['Menyusun Laporan', 'Membaca Grafik', 'Mengatur Waktu', 'Menutup rapat',
+  const titles = ['Writing Reports', 'Reading Charts', 'Time Management', 'Closing a meeting',
     'Membuat grafik dari tabel', 'Menyesuaikan cara mendengar', 'Format notulen rapat',
     'Menilai mutu data laporan', 'judul kolom'];
   for (const item of notifications.items) {

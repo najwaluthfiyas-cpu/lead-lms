@@ -23,7 +23,7 @@ export function ContextualTutorDrawer({ title, hint, open, onOpenChange }: {
         onOpenAutoFocus={event => { event.preventDefault(); heading.current?.focus(); }}
         onCloseAutoFocus={event => { event.preventDefault(); trigger.current?.focus({ preventScroll: true }); }}>
         <DialogTitle ref={heading} tabIndex={-1} className="mr-10">Learning Tutor</DialogTitle>
-        <DialogDescription lang="id">{title}</DialogDescription>
+        <DialogDescription>{title}</DialogDescription>
         {enabled ? <Questions items={[
           { mode: 'tutor', title, question: 'What should I focus on?',
             answer: hint || "Pick one term from this resource. Explain it in your own words, then compare your explanation with the original." },

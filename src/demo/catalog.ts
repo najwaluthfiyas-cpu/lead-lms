@@ -30,18 +30,18 @@ function moduleItem(id: number, title: string, summary: string, category: Module
 }
 const [analysis, communication] = categories;
 export const modules = [
-  moduleItem(1, 'Membaca Grafik', 'Kenali tren dari data mingguan.', analysis, 'standard', 'L2', 'sequential'),
-  moduleItem(2, 'Menyusun Laporan', 'Ubah hasil analisis menjadi laporan singkat.', communication, 'standard', 'L2', 'hybrid'),
-  moduleItem(3, 'Mengatur Waktu', 'Susun prioritas harian.', communication, 'standard', 'L1', 'sequential'),
-  moduleItem(4, 'Validasi Data', 'Telusuri sumber angka yang tidak konsisten.', analysis, 'extended', 'L4', 'guided_flexible'),
-  moduleItem(5, 'Umpan Balik', 'Latih percakapan evaluasi tim.', communication, 'light', 'L1', 'guided_flexible'),
-  moduleItem(6, 'Rapat Efektif', 'Tentukan agenda dan tindak lanjut.', communication, 'extended', 'L3', 'hybrid'),
-  moduleItem(7, 'Tabel Rapi', 'Pisahkan judul kolom, satuan dan isi tabel.', analysis, 'light', 'L1', 'guided_flexible'),
-  moduleItem(8, 'Mengolah Rekap', 'Pilih rentang dan buat ringkasan dengan tabel pivot.', analysis, 'standard', 'L2', 'hybrid'),
-  moduleItem(9, 'Presentasi Aksesibel', 'Periksa kontras dan teks alternatif pada slide.', analysis, 'standard', 'L3', 'sequential'),
-  moduleItem(10, 'Audit Laporan', 'Cocokkan agregat dengan data sumber dan jelaskan selisihnya.', analysis, 'extended', 'L4', 'hybrid'),
-  moduleItem(11, 'Mendengarkan Aktif', 'Ulangi inti pesan sebelum menawarkan saran.', communication, 'light', 'L1', 'guided_flexible'),
-  moduleItem(12, 'Memimpin Perubahan', 'Susun langkah komunikasi saat dua tim berbeda prioritas.', communication, 'extended', 'L4', 'sequential'),
+  moduleItem(1, 'Reading Charts', 'Spot trends in weekly data.', analysis, 'standard', 'L2', 'sequential'),
+  moduleItem(2, 'Writing Reports', 'Turn findings into a concise report.', communication, 'standard', 'L2', 'hybrid'),
+  moduleItem(3, 'Time Management', 'Set priorities for the day.', communication, 'standard', 'L1', 'sequential'),
+  moduleItem(4, 'Data Validation', 'Trace inconsistent numbers to their source.', analysis, 'extended', 'L4', 'guided_flexible'),
+  moduleItem(5, 'Giving Feedback', 'Practice a team review conversation.', communication, 'light', 'L1', 'guided_flexible'),
+  moduleItem(6, 'Effective Meetings', 'Set an agenda and plan follow-up.', communication, 'extended', 'L3', 'hybrid'),
+  moduleItem(7, 'Clear Tables', 'Separate column headings, units and values.', analysis, 'light', 'L1', 'guided_flexible'),
+  moduleItem(8, 'Summarizing Data', 'Choose a range and create a pivot table.', analysis, 'standard', 'L2', 'hybrid'),
+  moduleItem(9, 'Accessible Presentations', 'Check contrast and alternative text on slides.', analysis, 'standard', 'L3', 'sequential'),
+  moduleItem(10, 'Auditing Reports', 'Compare totals with source data and explain differences.', analysis, 'extended', 'L4', 'hybrid'),
+  moduleItem(11, 'Active Listening', 'Restate the main point before offering advice.', communication, 'light', 'L1', 'guided_flexible'),
+  moduleItem(12, 'Leading Change', 'Plan how to communicate when teams have different priorities.', communication, 'extended', 'L4', 'sequential'),
 ];
 
 const resourceTypes: KnowledgeResourceTypeSummary[] = kinds.map((name, i) => ({
@@ -83,14 +83,14 @@ export const materials = sources.map(([id, type, field, level, language, provide
       else bookmarks.delete(demoLearner);
     },
     level, language, checkedAt, license, url, thumbnailUrl,
-    thumbnailSource: thumbnailUrl ? 'Ilustrasi proyek' : 'Ikon artikel proyek' };
+    thumbnailSource: thumbnailUrl ? 'Project illustration' : 'Article icon' };
 });
 
 export function catalogResponse({ pathname, searchParams: params }: URL, method: string) {
   const bookmark = pathname.match(/^\/api\/knowledge\/resources\/(\d+)\/bookmark$/);
   if (bookmark && (method === 'POST' || method === 'DELETE')) {
     const item = materials.find(r => r.id === Number(bookmark[1]));
-    if (!item) return Response.json({ error: 'Materi tidak ditemukan' }, { status: 404 });
+    if (!item) return Response.json({ error: 'Resource not found. Choose another resource.' }, { status: 404 });
     item.bookmarkedAt = method === 'POST' ? new Date().toISOString() : null;
     return Response.json({ isBookmarked: item.isBookmarked });
   }
@@ -104,7 +104,7 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
   const detail = pathname.match(/^\/api\/knowledge\/resources\/(\d+)$/);
   if (detail) {
     const item = materials.find(entry => entry.id === Number(detail[1]));
-    if (!item) return Response.json({ error: 'Materi contoh tidak ditemukan' }, { status: 404 });
+    if (!item) return Response.json({ error: 'Demo resource not found. Choose another resource.' }, { status: 404 });
     const resource: KnowledgeResourceDetail = {
       practiceVideo: practiceVideos[item.id],
       ...item, contentBody: null, resourceUrl: item.url, hasDownloadSource: false,
