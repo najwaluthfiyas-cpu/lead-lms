@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **[S16](sesi/A-tampilan.md#s16) sebagian** · `s16-community` dari `01fa580`. Status dibaca terpisah per peserta. [Bukti uji](UJI-S16.md). [PR draf #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17). Kirim diskusi, pertanyaan dan balasan demo sudah bisa dicoba. Draf dan kirim ulang saat respons hilang lulus. Setelah cek kuota lanjutkan di cabang ini dengan laporan beralasan. Suka dan simpan demo sudah lulus di daftar, detail dan Saved Posts. Pengelompokan, tautan dan pemeriksaan lengkap belum selesai. Jangan gabungkan.
+- **[S16](sesi/A-tampilan.md#s16) sebagian** · `s16-community` dari `01fa580`. Status dibaca terpisah per peserta. [Bukti uji](UJI-S16.md). [PR draf #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17). Kirim diskusi, pertanyaan dan balasan demo sudah bisa dicoba. Draf dan kirim ulang saat respons hilang lulus. Setelah cek kuota lanjutkan di cabang ini dengan POST laporan demo yang masih 501. Formulir sudah mewajibkan pilihan alasan. Suka dan simpan demo sudah lulus di daftar, detail dan Saved Posts. Pengelompokan, tautan dan pemeriksaan lengkap belum selesai. Jangan gabungkan.
 - **[S15](sesi/A-tampilan.md#s15) sudah digabung** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
 - **Batas S15** · Simulasi lokal saja. PATCH profil server masih menerima kolom kerja (S22). Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka.
 - **[S14](sesi/A-tampilan.md#s14)** · #15 sudah digabung. [Hasil dan gambar](UJI-S14.md).

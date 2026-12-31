@@ -186,7 +186,7 @@ export function LearningCommunityView({
     id: number;
     label: string;
   } | null>(null);
-  const [reportReason, setReportReason] = useState<string>(COMMUNITY_REPORT_REASONS[0].value);
+  const [reportReason, setReportReason] = useState('');
   const [reportDetails, setReportDetails] = useState('');
   const [submittingReport, setSubmittingReport] = useState(false);
 
@@ -519,20 +519,25 @@ export function LearningCommunityView({
     }
   };
 
+  const closeReport = () => {
+    setReportTarget(null);
+    setReportDetails('');
+    setReportReason('');
+  };
+
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reportTarget) return;
+    const reason = COMMUNITY_REPORT_REASONS.find(item => item.value === reportReason);
+    if (!reportTarget || !reason || submittingReport) return;
 
     setSubmittingReport(true);
     try {
-      const reasonLabel =
-        COMMUNITY_REPORT_REASONS.find((r) => r.value === reportReason)?.label ?? reportReason;
       const res = await authFetch('/api/community/reports', {
         method: 'POST',
         body: JSON.stringify({
           targetType: reportTarget.type,
           targetId: reportTarget.id,
-          reason: reasonLabel,
+          reason: reason.label,
           details: reportDetails.trim() || null,
         }),
       });
@@ -545,9 +550,7 @@ export function LearningCommunityView({
         description: 'Learning Academy will review this content.',
         tone: 'success',
       });
-      setReportTarget(null);
-      setReportDetails('');
-      setReportReason(COMMUNITY_REPORT_REASONS[0].value);
+      closeReport();
     } catch (err) {
       notify({
         title: 'Could not submit report',
@@ -934,7 +937,7 @@ export function LearningCommunityView({
         )}
 
         {/* Report Dialog */}
-        <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && setReportTarget(null)}>
+        <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && closeReport()}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Report Content</DialogTitle>
@@ -947,10 +950,12 @@ export function LearningCommunityView({
                 <Label htmlFor="detail-report-reason">Reason</Label>
                 <select
                   id="detail-report-reason"
+                  required
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
                   className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
+                  <option value="" disabled>Pilih alasan laporan</option>
                   {COMMUNITY_REPORT_REASONS.map((r) => (
                     <option key={r.value} value={r.value}>
                       {r.label}
@@ -974,7 +979,7 @@ export function LearningCommunityView({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setReportTarget(null)}
+                  onClick={() => closeReport()}
                 >
                   Cancel
                 </Button>
@@ -1445,7 +1450,7 @@ export function LearningCommunityView({
       </Dialog>
 
       {/* Report Dialog */}
-      <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && setReportTarget(null)}>
+      <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && closeReport()}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Report Content</DialogTitle>
@@ -1458,10 +1463,12 @@ export function LearningCommunityView({
               <Label htmlFor="feed-report-reason">Reason</Label>
               <select
                 id="feed-report-reason"
+                required
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
                 className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
+                <option value="" disabled>Pilih alasan laporan</option>
                 {COMMUNITY_REPORT_REASONS.map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
@@ -1482,7 +1489,7 @@ export function LearningCommunityView({
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setReportTarget(null)}>
+              <Button type="button" variant="outline" onClick={() => closeReport()}>
                 Cancel
               </Button>
               <Button type="submit" disabled={submittingReport}>

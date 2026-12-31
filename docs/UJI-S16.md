@@ -36,3 +36,9 @@ Chromium 156, 390/768/1.440 px, gerakan dikurangi, `bun run demo --host 127.0.0.
 - **Evaluasi** — Perintah di atas lulus untuk data, lint, 19/19 tes dan kedua build. JS utama demo 203,02 kB gzip, peringatan bundel tetap ada. [Tes](../src/demo/community.test.mjs) mengulang keempat aksi dua kali, memeriksa XP tetap, profil terpisah, akses ditolak (403) dan ID tak ditemukan (404).
 
 Chromium 156 dengan gerakan dikurangi, 390/768/1.440 px lulus. Di pratinjau lokal /lead-lms/ buka Home → Community. Tekan Enter pada Like (0) lalu Save di diskusi Memilih grafik. Periksa Like (1) dan Saved aktif. Buka Saved Posts, masuk ke diskusi, batalkan kedua aksi dengan Enter. Jumlah kembali 0 dan Saved Posts kosong setelah kembali. Pembaca layar dan server belum diuji.
+
+## Potongan keempat · Pilihan alasan laporan
+
+Alasan pertama sebelumnya terpilih otomatis. Wajibkan pilihan sadar di daftar dan detail, lalu kosongkan alasan serta catatan saat dialog ditutup agar tidak terbawa ke laporan berikutnya. Skill dan versi sama dengan potongan pertama.
+
+Lint dan kedua build lulus, JS utama demo 203,05 kB gzip, peringatan bundel tetap ada. Chromium 156 pada 390/768/1.440 px lulus lewat Home → Community → Report. Enter pada Submit Report tanpa alasan mengembalikan fokus ke pilihan wajib. Memilih alasan membuat isian valid. Isi catatan rekaan, tekan Esc, buka Memilih grafik → Report dan periksa kedua isian kosong. Ulangi validasi di detail. Hanya validasi formulir diuji. POST laporan demo masih 501, belum ada pengiriman atau moderasi.
