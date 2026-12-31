@@ -38,7 +38,7 @@ import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
   type KnowledgeCatalogItem,
@@ -699,7 +699,7 @@ export function KnowledgeHubView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           {onManageContent && (
             <Button variant="default" size="sm" onClick={onManageContent}>
               <Plus className="h-3.5 w-3.5" />

@@ -51,3 +51,11 @@ for (const [id, lesson] of Object.entries(lessons)) {
   assert(lesson.pairs.length >= 2 && lesson.order.length >= 2);
 }
 for (const q of questions) assert(q.options[q.correctIndex] && q.explanation.trim());
+
+import { posts, notifications } from './community';
+unique(posts.map(p => p.id), 'ID diskusi');
+unique(notifications.map(n => n.id), 'ID notifikasi');
+assert.equal(posts.length, 8);
+assert.equal(notifications.length, 10);
+assert(posts.every(p => p.author.fullName.includes('Contoh') && p.body.trim()));
+assert(notifications.every(n => n.title.includes('Contoh') && n.body.trim()));

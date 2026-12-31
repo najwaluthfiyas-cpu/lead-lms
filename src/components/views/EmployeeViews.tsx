@@ -30,7 +30,7 @@ import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { Progress } from '@/src/components/ui/progress';
 import { useToast } from '@/src/components/ui/toast';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   COMPETENCY_LEVEL_LABELS,
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
@@ -1329,7 +1329,7 @@ export function MyLearningView({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           <Button
             variant="outline"
             size="sm"
@@ -1884,7 +1884,7 @@ export function ExploreLearningView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           {onCreateModule && (
             <Button variant="default" size="sm" onClick={onCreateModule}>
               <Plus className="h-3.5 w-3.5" />
@@ -2285,7 +2285,7 @@ export function NotificationsView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">Live PostgreSQL</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
           <Button
             variant="outline"
             size="sm"
@@ -2355,7 +2355,7 @@ export function NotificationsView({
         </CardHeader>
         <CardContent className="divide-y divide-border p-0">
           {loading && !inbox ? (
-            <LoadingState label="Loading your notifications from PostgreSQL..." rows={3} />
+            <LoadingState label={isDemo ? 'Memuat notifikasi contoh…' : 'Loading your notifications from PostgreSQL...'} rows={3} />
           ) : visibleItems.length === 0 ? (
             <div className="p-8">
               <EmptyState
@@ -2444,7 +2444,7 @@ export function NotificationsView({
             </div>
             <div>
               <CardTitle className="text-base text-foreground">
-                Configured Notification Events (PostgreSQL)
+                {isDemo ? 'Notifikasi contoh tanpa pengiriman email' : 'Configured Notification Events (PostgreSQL)'}
               </CardTitle>
               <CardDescription>
                 Supports Personalized Learning Digest (weekly), Learning Reinforcement, and

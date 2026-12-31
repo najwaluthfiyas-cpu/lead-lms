@@ -5,7 +5,7 @@ import type {
   ModuleCategorySummary, LearningTier, CompetencyLevel, NavigationMode,
 } from '../shared/types';
 
-const categories: ModuleCategorySummary[] = ['Supporting Technical Skills', 'Soft Skills'].map((name, i) => ({
+export const categories: ModuleCategorySummary[] = ['Supporting Technical Skills', 'Soft Skills'].map((name, i) => ({
   id: i + 1, name, slug: name.toLowerCase().replaceAll(' ', '-'), description: null, sortOrder: i,
 }));
 const publishedAt = new Date().toISOString();
