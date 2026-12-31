@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S17 sedang dikerjakan** · `s17-ai-contoh` dari `7a8d490`. Data contoh empat mode dan tes katalog. [Draf #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18) dengan dialog tutor dan keadaan nonaktif. Perbaikan Esc pada panel bertumpuk. Berikutnya regresi Chromium dan CI.
+- **S17 menunggu pemeriksaan** · [PR #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18), `s17-ai-contoh` dari `7a8d490`. [Uji dan gambar](UJI-S17.md). Empat mode contoh, riwayat per peserta, rujukan dan tutor lokal. Lint, data, 25 tes, dua build dan Chromium lima lebar lulus. P-05 tetap terbuka. Login sampai gerbang saja, server belum diuji.
 - **[S16](sesi/A-tampilan.md#s16) sudah digabung** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
 - **Batas S16** · Simulasi lokal terpisah per peserta. Laporan tidak dikirim ke moderator. Berbagi tautan dan lampiran belum tersedia di demo. Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. [CI hijau](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/52991804896) pada `e38fef9`, merge `7a8d490`.
 - **[S15](sesi/A-tampilan.md#s15) sudah digabung** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
@@ -46,7 +46,7 @@
 | T8 (S14) | Knowledge Hub | Selesai | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
 | T9 (S15) | My Learning, pencapaian dan Profile | Digabung | Codex | [#16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16) |
 | T10 | Learning Community dan notifikasi | Digabung | Codex | [S16](UJI-S16.md) |
-| T11 | AI Learning Companion | Dikerjakan | Codex | S17 |
+| T11 | AI Learning Companion | Menunggu diperiksa | Codex | [S17](UJI-S17.md) |
 | T12 | Halaman admin dan pemeriksaan akhir | Belum | | |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
