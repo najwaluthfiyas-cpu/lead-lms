@@ -38,7 +38,7 @@
 | T5 (S11) | Home | Selesai | Codex | #12 |
 | T6 (S12) | Explore Learning dan detail modul | Selesai | Codex | #13 |
 | T7 (S13) | Ruang belajar | Selesai | Codex | #14 |
-| T8 (S14) | Knowledge Hub | Menunggu diperiksa | Codex | [Cabang](https://github.com/najwaluthfiyas-cpu/lead-lms/tree/s14-knowledge) |
+| T8 (S14) | Knowledge Hub | Menunggu diperiksa | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
 | T9 | My Learning dan pencapaian | Belum | | |
 | T10 | Learning Community dan notifikasi | Belum | | |
 | T11 | AI Learning Companion | Belum | | |
