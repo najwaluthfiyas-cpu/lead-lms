@@ -493,7 +493,7 @@ export default function App() {
               </label>
             )}
             <div className="flex flex-wrap justify-center gap-2">
-              {Galleries.map(({ name, description, View }) => (
+              {!selectedModuleId && Galleries.map(({ name, description, View }) => (
                 <Dialog key={name}>
                   <DialogTrigger asChild><Button variant="outline" size="sm">{name}</Button></DialogTrigger>
                   <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">

@@ -52,16 +52,18 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
     return next >= 0 ? next : initial.stages.findIndex(s => !s.isLocked);
   });
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [awarded, setAwarded] = useState(false);
   const [finished, setFinished] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { module: mod, stages, completion } = detail;
   const stage = stages[current];
 
   function focusStage() {
     heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: 'start' });
+    top.current?.scrollIntoView({ block: 'start' });
   }
   useLayoutEffect(focusStage, [current, finished, detail]);
 
@@ -81,8 +83,9 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
   const interactive = stage.practice || evaluation;
   const editing = interactive && !result && !quiz;
   const next = stages.findIndex(s => !s.isCompleted && !s.isLocked);
-  const destination = stage.isCompleted && current + 1 < stages.length && !stages[current + 1].isLocked
-    && (completion.completed || !stages[current + 1].isCompleted) ? current + 1 : next;
+  const following = stages[current + 1];
+  const destination = following && !following.isLocked && (completion.completed || !following.isCompleted)
+    ? current + 1 : next;
   const nav = { detail, current, choose, busy };
 
   function choose(index: number) {
@@ -118,6 +121,7 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
       if (!response.ok) throw new Error();
       const updated: RoomDetail = (await response.json()).detail;
       if (!updated?.stages?.length) throw new Error();
+      setAwarded(!completion.completed && updated.completion.completed);
       setDetail(updated);
       setDrafts(prev => {
         const copy = { ...prev };
@@ -142,13 +146,13 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
   };
 
   return (
-    <section aria-label="Ruang belajar" className="space-y-4 [overflow-wrap:anywhere] [&_button]:scroll-my-24 [&_button]:whitespace-normal [&_button]:h-auto">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section aria-label="Ruang belajar" className="@container space-y-4 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:min-w-11 [&_button]:scroll-my-24 [&_button]:whitespace-normal [&_button]:h-auto">
+      <div ref={top} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden />Kembali</Button>
         {!finished && <Drawer {...nav} />}
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <Card className="min-w-0 space-y-4 p-5 sm:p-7">
+      <div className="grid grid-cols-1 items-start gap-5 @[46rem]:grid-cols-[minmax(0,1fr)_17rem]">
+        <Card className="min-w-0 space-y-4 p-3 @[18rem]:p-5 @[32rem]:p-7">
           <p className="text-sm font-semibold text-brand-blue">{mod.code} · {mod.title}</p>
           <h1 id="module-workspace" tabIndex={-1} ref={heading}
             className="scroll-mt-32 text-section font-bold text-primary focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-title">
@@ -157,13 +161,13 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
           {finished ? (
             <>
               <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary p-5 text-section font-bold text-primary">
-                <Award size={32} aria-hidden />{completion.awardedXp} XP {initial.completion.completed ? 'sudah tercatat' : 'didapat'}
+                <Award size={32} aria-hidden />{completion.awardedXp} XP {!awarded ? 'sudah tercatat' : 'didapat'}
               </div>
               <p>Semua tahap selesai. Mengulang modul ini tidak menambah XP.</p>
               <p className="text-sm text-muted-foreground">Kemajuan contoh berlaku sampai halaman dimuat ulang.</p>
               <div className="flex flex-wrap gap-3">
                 <Button onClick={onBack}>Kembali dan pilih materi <ArrowRight size={16} aria-hidden /></Button>
-                <Button variant="outline" onClick={() => { setFinished(false); choose(0); }}>Ulas modul</Button>
+                <Button variant="outline" onClick={() => { setAwarded(false); setFinished(false); choose(0); }}>Ulas modul</Button>
               </div>
             </>
           ) : (
@@ -179,7 +183,7 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
                 {evaluation ? quiz ? <Review quiz={quiz} questions={questions} /> : (
                   <>
                     <p className="text-sm">Batas lulus {mod.evaluationPassingScore}%. Pembahasan tersedia setelah dikirim.</p>
-                    <Quiz {...{ questions, values, page, change, submit }} turn={i => edit(values, i)} />
+                    <Quiz {...{ questions, values, page, change, submit }} error={error} turn={i => edit(values, i)} />
                   </>
                 ) : stage.practice ? result ? (
                   <div role="status" className="space-y-2 rounded-lg bg-brand-blue-soft p-4">
@@ -188,9 +192,9 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
                   </div>
                 ) : <Exercise practice={stage.practice} values={values} change={change} />
                   : <Reading key={key} stage={stage} />}
-                {error && <p role="alert" className="text-destructive">Pengiriman belum terkonfirmasi. Coba lagi.</p>}
+                {error && !evaluation && <p role="alert" className="text-destructive">Pengiriman belum terkonfirmasi. Coba lagi.</p>}
                 <div className="flex flex-wrap items-center gap-2">
-                  {error ? <Button onClick={submit}>Coba lagi</Button> : (
+                  {error && !evaluation ? <Button onClick={submit}>Coba lagi</Button> : (
                     <>
                       {(!evaluation && !result && (!stage.isCompleted || stage.practice)) && (
                         <Button disabled={!ready(stage, values)} onClick={submit}>

@@ -43,7 +43,7 @@ function Sequence({ steps, values, change }: Choices & { steps: string[] }) {
       <ol className="space-y-2" aria-live="polite">
         {order.map((key, i) => (
           <li className="flex flex-wrap items-center gap-2 rounded-md border p-2" key={key}>
-            <span className="min-w-24 flex-1 pl-1">{i + 1}. {steps[key]}</span>
+            <span className="min-w-0 flex-1 basis-32 pl-1">{i + 1}. {steps[key]}</span>
             <div className="ml-auto flex gap-1">
               {[-1, 1].map(delta => {
                 const Icon = delta === -1 ? ArrowUp : ArrowDown;
@@ -86,7 +86,7 @@ export function Exercise({ practice, values, change }: Choices & { practice: Pra
             <option value={-1}>Pilih pasangan</option>
             {practice.right.map((text, index) => <option key={text} value={index}>{text}</option>)}
           </select>
-          {values[i] >= 0 && <span className="block text-sm text-muted-foreground">{practice.right[values[i]]}</span>}
+          {values[i] >= 0 && <span className="block text-sm text-muted-foreground @[18rem]:hidden">{practice.right[values[i]]}</span>}
         </label>
       ))}
       {values.some((v, i) => v >= 0 && values.indexOf(v) !== i) &&
@@ -95,8 +95,8 @@ export function Exercise({ practice, values, change }: Choices & { practice: Pra
   );
 }
 
-export function Quiz({ questions, values, change, page, turn, submit }: Choices & {
-  questions: EvaluationQuestionPublic[]; page: number; turn: (page: number) => void; submit: () => void;
+export function Quiz({ questions, values, change, page, turn, submit, error }: Choices & {
+  questions: EvaluationQuestionPublic[]; page: number; error: boolean; turn: (page: number) => void; submit: () => void;
 }) {
   const heading = useRef<HTMLParagraphElement>(null);
   const previous = useRef(page);
@@ -116,11 +116,12 @@ export function Quiz({ questions, values, change, page, turn, submit }: Choices 
         next[page] = i;
         change(next);
       }} />
+      {error && <p role="alert" className="text-destructive">Pengiriman belum terkonfirmasi. Coba lagi.</p>}
       <div className="flex flex-wrap justify-between gap-2">
         <Button variant="outline" disabled={!page} onClick={() => turn(page - 1)}>Sebelumnya</Button>
         {page < questions.length - 1
           ? <Button disabled={values[page] == null} onClick={() => turn(page + 1)}>Berikutnya</Button>
-          : <Button disabled={questions.some((_, i) => values[i] == null)} onClick={submit}>Kirim evaluasi</Button>}
+          : <Button disabled={questions.some((_, i) => values[i] == null)} onClick={submit}>{error ? 'Coba lagi' : 'Kirim evaluasi'}</Button>}
       </div>
     </>
   );

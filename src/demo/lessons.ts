@@ -1,7 +1,4 @@
-import type {
-  CatalogModuleItem, EvaluationQuestionAdmin, 
-} from '../shared/types';
-
+import type { CatalogModuleItem, EvaluationQuestionAdmin } from '../shared/types';
 import type { RoomDetail, RoomStage } from '../lib/roomTypes';
 import { historyFor } from './progress';
 

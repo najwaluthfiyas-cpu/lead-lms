@@ -48,7 +48,7 @@ function Steps({ detail, current, choose, busy }: Props) {
 
 export function Sidebar(props: Props) {
   return (
-    <Card className="hidden space-y-2 p-4 lg:block">
+    <Card className="hidden space-y-2 p-4 @[46rem]:block">
       <h2 className="text-lg font-bold text-primary">Tahap belajar</h2>
       <Steps {...props} />
     </Card>
@@ -61,7 +61,7 @@ export function Drawer(props: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="lg:hidden" variant="outline"><List aria-hidden size={18} />Daftar tahap</Button>
+        <Button className="@[46rem]:hidden" variant="outline"><List aria-hidden size={18} />Daftar tahap</Button>
       </DialogTrigger>
       <DialogContent className="left-auto right-0 top-0 block h-dvh w-full max-w-sm translate-x-0 translate-y-0 space-y-4 overflow-y-auto rounded-none p-5 [overflow-wrap:anywhere] [&>button]:grid [&>button]:size-11 [&>button]:place-items-center"
         onCloseAutoFocus={event => {
