@@ -90,3 +90,13 @@ test('stage order, validation, duplicate codes and repeat publication never affe
   }
   assert.equal(xp(), start);
 });
+
+test('admin references match employee tiers, levels and inventory', async () => {
+  selectDemoRole('learning_academy');
+  const { sample } = await overview().json();
+  assert.deepEqual(sample.levels.map(l => l.minXp), [0, 100, 500, 1000, 1750, 2500]);
+  assert.deepEqual(sample.tiers.map(t => t.xp), [50, 100, 150]);
+  assert.equal(sample.resources.length, 80);
+  assert.equal(new Set(sample.resources.map(r => r.type)).size, 8);
+  assert.ok(sample.messages.length > 0);
+});

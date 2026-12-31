@@ -17,3 +17,5 @@
 **Data modul.** Lint dan tes admin 4/4. Publikasi dua kali tetap satu modul tanpa XP tambahan. Kode ganda, opsi jawaban kembar dan evaluasi wajib tanpa soal ditolak. Data ini terpisah dari katalog peserta.
 
 **Editor.** Lint dan Chromium 320 px. Learning Academy → Module Management → Create Module. Formulir tanpa kode lalu evaluasi Required tanpa soal memunculkan dua pesan yang sesuai. Tambah soal dan tiga jawaban. Move stage up dengan Enter, Preview module memperlihatkan urutan baru. Esc kembali ke pemicu. Save draft → Publish menghasilkan Published untuk ABC. Lebar dokumen 320 px. Pemilih tes memakai peran combobox untuk Evaluation karena teks label membungkus opsi.
+
+**Konten dan aturan.** Lint pertama menangkap tipe materi yang bisa kosong. Setelah memberi label cadangan, lint lulus, tes admin 5/5 dan `bun src/demo/check.ts` menghasilkan 8 × 10 materi dan XP 0, 1.250 dan 100. Nama lama dari katalog dipertahankan. Tampilan inventaris dan pratinjau notifikasi hanya baca.

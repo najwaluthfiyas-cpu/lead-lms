@@ -343,7 +343,8 @@ export default function App() {
 
     if (workspace === 'admin' && canAdmin) {
       if (SampleAdmin && isAdminRoute(activeRoute) &&
-        ['admin-dashboard', 'learning-evaluation', 'activity-monitoring', 'learning-analytics'].includes(activeRoute)) {
+        ['admin-dashboard', 'learning-evaluation', 'activity-monitoring', 'learning-analytics',
+          'gamification-config', 'notification-management', 'content-management'].includes(activeRoute)) {
         return <Suspense fallback={<p role="status">Loading sample data…</p>}>
           <SampleAdmin key={profile.primaryRole + activeRoute} route={activeRoute}
             role={profile.primaryRole} navigate={handleRouteChange} />

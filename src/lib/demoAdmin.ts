@@ -33,3 +33,12 @@ export function reportRows(route: ReportRoute, cohorts: Cohort[]) {
     return { module: row.module, count, total, rate: total ? Math.round(100 * count / total) : null };
   });
 }
+
+export interface AcademySample {
+  pending: number;
+  cohorts: Record<string, Cohort[]>;
+  levels: { title: string; minXp: number }[];
+  tiers: { tier: string; xp: number }[];
+  messages: string[][];
+  resources: { id: number; title: string; category: string; type: string }[];
+}

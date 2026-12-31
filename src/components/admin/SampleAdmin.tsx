@@ -1,7 +1,8 @@
+import { Reference } from './Reference';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Inbox } from 'lucide-react';
 import type { AdminRoute } from '../layout/AppShell';
-import type { Cohort } from '../../lib/demoAdmin';
+import type { AcademySample, Cohort } from '../../lib/demoAdmin';
 import type { RoleCode } from '../../shared/types';
 import { authFetch } from '../../lib/firebase';
 import { Button } from '../ui/button';
@@ -9,19 +10,14 @@ import { Card } from '../ui/card';
 import { EmptyState, ErrorState, LoadingState } from '../ui/feedback';
 import { Reports } from './Reports';
 
-interface Sample {
-  pending?: number;
-  cohorts?: Record<string, Cohort[]>;
-}
-
 interface Props {
   route: AdminRoute;
   role: RoleCode;
   navigate: (route: AdminRoute) => void;
 }
 
-function Dashboard({ cohorts, pending, navigate }: Sample & Pick<Props, 'navigate'>) {
-  const [month, rows] = Object.entries(cohorts!)[0];
+function Dashboard({ cohorts, pending, navigate }: Pick<AcademySample, 'cohorts' | 'pending'> & Pick<Props, 'navigate'>) {
+  const [month, rows] = Object.entries(cohorts)[0];
   const total = (key: keyof Omit<Cohort, 'module'>) => rows.reduce((sum, row) => sum + row[key], 0);
   const tasks = [
     [pending, 'Open community reports', 'Review reports', 'community-moderation'],
@@ -53,7 +49,7 @@ function Dashboard({ cohorts, pending, navigate }: Sample & Pick<Props, 'navigat
 }
 
 export default function SampleAdmin({ route, role, navigate }: Props) {
-  const [sample, setSample] = useState<Sample | null>();
+  const [sample, setSample] = useState<AcademySample | null>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -82,7 +78,8 @@ export default function SampleAdmin({ route, role, navigate }: Props) {
       <h2 className="text-lg font-semibold text-primary">Today’s priorities</h2>
       <Button onClick={() => navigate('user-management')}>Review user access</Button>
     </Card> : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
-      ? <Reports route={route} cohorts={sample.cohorts!} />
-      : <Dashboard pending={sample.pending} cohorts={sample.cohorts} navigate={navigate} />}
+      ? <Reports route={route} cohorts={sample.cohorts} />
+      : route === 'admin-dashboard' ? <Dashboard pending={sample.pending} cohorts={sample.cohorts} navigate={navigate} />
+      : <Reference sample={sample} route={route} />}
   </section>;
 }

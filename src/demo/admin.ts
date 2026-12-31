@@ -1,6 +1,9 @@
+import { levels } from './levels';
+import { materials, modules } from './catalog';
+import { LEARNING_TIER_LABELS } from '../shared/types';
 import { authoringResponse } from './authoring';
 import { moderationResponse, pendingReports } from './moderation';
-import { demoRole, type Cohort } from '../lib/demoAdmin';
+import { demoRole, type AcademySample, type Cohort } from '../lib/demoAdmin';
 
 const cohorts: Record<string, Cohort[]> = {
   'November 2026': [
@@ -15,11 +18,29 @@ const cohorts: Record<string, Cohort[]> = {
   ],
 };
 
+function academySample(): AcademySample {
+  return {
+    cohorts, pending: pendingReports(), levels,
+    tiers: (['light', 'standard', 'extended'] as const).map(key => ({
+      tier: LEARNING_TIER_LABELS[key], xp: modules.find(m => m.learningTier === key)!.baseXp,
+    })),
+    messages: [
+      ['New module', 'Explore the new report writing module.'],
+      ['Resume learning', 'Continue where you left off in chart reading.'],
+      ['Module completed', 'Check your updated progress in My Learning.'],
+      ['Community update', 'Your discussion has a new reply.'],
+    ],
+    resources: materials.map(item => ({
+      id: item.id, title: item.title, type: item.resourceTypeName ?? 'Uncategorized', category: item.categoryName ?? '',
+    })),
+  };
+}
+
 export function adminResponse(url: URL, method: string, body: RequestInit['body']) {
   const role = demoRole();
   if (role === 'employee') return Response.json({ error: 'Staff only.' }, { status: 403 });
   if (method === 'GET' && url.pathname === '/api/admin/overview') {
-    const sample = role === 'learning_academy' ? { cohorts, pending: pendingReports() } : {};
+    const sample = role === 'learning_academy' ? academySample() : {};
     return Response.json({ sample });
   }
   if (role === 'learning_academy' && url.pathname.startsWith('/api/admin/modules')) {
