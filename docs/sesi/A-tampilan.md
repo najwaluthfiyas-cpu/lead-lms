@@ -92,6 +92,7 @@ Periksa tahap selesai per minggu ISO, gunakan dashboard yang sama di tiga halama
 **Community dan notifikasi.** Cabang `s16-community`. Tugas T10.
 1. Tab Latest dan For You, tulis, balas, suka, simpan, dan laporkan dengan alasan.
 2. Halaman Notifications: kelompok Hari ini, Minggu ini, dan Lebih lama, tandai dibaca, serta tautan ke hal yang dimaksud.
+3. Uji tanda dibaca per peserta dengan berganti profil di Home, lalu kembali. Ulangi aksi satu pesan dan semua pesan tanpa mengubah XP.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Ulangi kiriman yang gagal dari draf contoh. Periksa hanya satu kiriman muncul dan tanda dibaca sesuai dengan jumlah di lonceng setelah kembali.
 - **Lulus bila:** tulisan yang sedang diketik tidak hilang saat gagal terkirim, dan jumlah di lonceng sama dengan halaman Notifications.
 

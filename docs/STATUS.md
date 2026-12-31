@@ -1,8 +1,10 @@
 # Status proyek
 
 ## Sekarang
-- **[S15](sesi/A-tampilan.md#s15) menunggu pemeriksaan** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
-- **Batas S15** · Simulasi lokal saja. PATCH profil server masih menerima kolom kerja (S22). Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. Tunggu pemeriksaan dan penggabungan sebelum S16.
+- **[S16](sesi/A-tampilan.md#s16) menunggu pemeriksaan** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
+- **Batas S16** · Simulasi lokal terpisah per peserta. Laporan tidak dikirim ke moderator. Berbagi tautan dan lampiran belum tersedia di demo. Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. Periksa CI pada SHA terakhir. S17 belum dimulai.
+- **[S15](sesi/A-tampilan.md#s15) sudah digabung** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
+- **Batas S15** · Simulasi lokal saja. PATCH profil server masih menerima kolom kerja (S22). Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka.
 - **[S14](sesi/A-tampilan.md#s14)** · #15 sudah digabung. [Hasil dan gambar](UJI-S14.md).
 - **Uji S14** · Lint, data, dua build, 9/9 tes, Chromium ukuran utama dan Saved lintas halaman lulus. PDF rekaan, sumber eksternal tidak dibuka. JS awal demo +0,93%, peringatan bundel tetap ada. Belum diuji di HP fisik atau pembaca layar. [Kesiapan serah terima](PORTABILITAS.md) mencatat kendala Pages dan Firebase.
 - **[S13](sesi/A-tampilan.md#s13)** · `s13-ruang-belajar` dari `f4fd12c` setelah #13. [PR #14](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/14) sudah digabung. [Cara mencoba, gambar dan hasil](UJI-S13.md).
@@ -41,8 +43,8 @@
 | T6 (S12) | Explore Learning dan detail modul | Selesai | Codex | #13 |
 | T7 (S13) | Ruang belajar | Selesai | Codex | #14 |
 | T8 (S14) | Knowledge Hub | Selesai | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
-| T9 (S15) | My Learning, pencapaian dan Profile | Menunggu diperiksa | Codex | [#16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16) |
-| T10 | Learning Community dan notifikasi | Belum | | |
+| T9 (S15) | My Learning, pencapaian dan Profile | Digabung | Codex | [#16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16) |
+| T10 | Learning Community dan notifikasi | Menunggu diperiksa | Codex | [S16](UJI-S16.md) |
 | T11 | AI Learning Companion | Belum | | |
 | T12 | Halaman admin dan pemeriksaan akhir | Belum | | |
 

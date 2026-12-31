@@ -180,3 +180,6 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 ### Ruang belajar S13
 - Pilih Peserta → Baru → Mulai belajar. [Ulangi dua alur](UJI-S13.md). Jalankan `node --import tsx --test src/demo/room.test.mjs src/lib/exploreUrl.test.mjs` untuk memeriksa akses, nilai, XP dan URL.
 - Hitung dari tahap yang selesai di `src/demo/progress.ts`. Persentase saja tidak menunjukkan tahap mana yang dilewati. Simulasikan juga balasan yang hilang setelah jawaban dicatat.
+
+### S16 · Community dan notifikasi
+- Saat menguji ulang, putus respons setelah demo menyimpan kiriman. Pertahankan kunci untuk draf yang sama dan buat kunci baru setelah sukses. Periksa minat, Saved dan status dibaca setelah berganti peserta. [Alur, perintah dan batas](UJI-S16.md).

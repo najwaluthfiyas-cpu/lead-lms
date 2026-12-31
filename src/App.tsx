@@ -412,7 +412,7 @@ export default function App() {
             />
           );
         case 'notifications':
-          return <NotificationsView onOpenModule={openModule} />;
+          return <NotificationsView onOpenModule={openModule} onNavigate={navigate} />;
         case 'knowledge-hub':
           return (
             <KnowledgeHubView
