@@ -8,7 +8,9 @@ import {
   ExternalLink,
   FileText,
   Film,
+  LayoutGrid,
   Library,
+  List,
   Plus,
   Presentation,
   RefreshCw,
@@ -37,6 +39,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/src/components/ui/feedba
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
+import { cn } from '@/src/lib/utils';
 import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
@@ -183,6 +186,7 @@ export function KnowledgeHubView({
   const [listStatus, setListStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const loading = listStatus === 'loading';
 
+  const [listView, setListView] = useState(false);
   const [tab, setTab] = useState<'all' | 'saved'>('all');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -841,6 +845,17 @@ export function KnowledgeHubView({
         </div>
       </Card>
 
+      <div role="group" aria-label="Tampilan materi" className="flex justify-end gap-1">
+        <Button variant={listView ? 'outline' : 'default'} aria-pressed={!listView}
+          onClick={() => setListView(false)}>
+          <LayoutGrid aria-hidden="true" /> Kisi
+        </Button>
+        <Button variant={listView ? 'default' : 'outline'} aria-pressed={listView}
+          onClick={() => setListView(true)}>
+          <List aria-hidden="true" /> Daftar
+        </Button>
+      </div>
+
       {loading ? (
         <Card>
           <LoadingState label="Memuat materi…" rows={4} />
@@ -876,21 +891,25 @@ export function KnowledgeHubView({
           }
         />
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
+        <div className={cn('grid', listView
+          ? 'grid-cols-1 gap-2'
+          : 'grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5')}>
           {resources.map((item) => {
             const Icon = formatIcon(item.contentFormat);
             return (
               <Card
                 key={item.id}
                 variant="interactive"
-                className="flex flex-col justify-between p-5 gap-4 cursor-pointer"
+                className={cn('cursor-pointer', listView
+                  ? 'grid grid-cols-1 gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center'
+                  : 'flex flex-col justify-between p-5 gap-4')}
                 onClick={(event) => {
                   opener.current = event.currentTarget.querySelector('button[data-open-resource]');
                   onSelectResource(item.id);
                 }}
               >
-                <div className="space-y-3">
-                  <ResourceCover item={item} />
+                <div className={listView ? 'min-w-0 space-y-1' : 'space-y-3'}>
+                  {!listView && <ResourceCover item={item} />}
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="blue">{item.categoryName ?? 'General'}</Badge>
@@ -928,12 +947,12 @@ export function KnowledgeHubView({
                     <h3 className="mt-1 font-display text-lg font-semibold text-foreground leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    <p className={cn('mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed', listView && 'hidden')}>
                       {item.description}
                     </p>
                   </div>
 
-                  {item.topics.length > 0 && (
+                  {!listView && item.topics.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {item.topics.slice(0, 4).map((t) => (
                         <Badge key={t} variant="neutral">
@@ -949,7 +968,7 @@ export function KnowledgeHubView({
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-border space-y-3">
+                <div className={cn('space-y-3', !listView && 'pt-3 border-t border-border')}>
                   <p className="text-xs text-muted-foreground break-words">
                     Source: <span className="text-foreground font-medium">{item.authorSource}</span>
                   </p>
