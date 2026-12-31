@@ -73,7 +73,7 @@ interface LearningCommunityViewProps {
 }
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
+  const parts = name.replace(/\s*\(Contoh\)$/, '').trim().split(/\s+/);
   if (parts.length === 1) return (parts[0] ?? 'U').slice(0, 2).toUpperCase();
   return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
 }
@@ -153,6 +153,18 @@ export function LearningCommunityView({
 }: LearningCommunityViewProps) {
   const { notify } = useToast();
 
+  const dialogOrigin = useRef<HTMLElement | null>(null);
+  const focusHandlers = {
+    onOpenAutoFocus: () => {
+      dialogOrigin.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    },
+    onCloseAutoFocus: (event: Event) => {
+      if (dialogOrigin.current?.isConnected) {
+        event.preventDefault();
+        dialogOrigin.current.focus();
+      }
+    },
+  };
   const reportRequest = useCommunitySubmit();
   const postRequest = useCommunitySubmit();
   const replyRequest = useCommunitySubmit();
@@ -177,6 +189,7 @@ export function LearningCommunityView({
   const [composerCategoryId, setComposerCategoryId] = useState<string>('');
   const [composerResourceId, setComposerResourceId] = useState<string>('');
   const [composerModuleId, setComposerModuleId] = useState<string>('');
+  const [postError, setPostError] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
 
   // Picker options (loaded lazily when composer opens)
@@ -197,6 +210,7 @@ export function LearningCommunityView({
   } | null>(null);
   const [reportReason, setReportReason] = useState('');
   const [reportDetails, setReportDetails] = useState('');
+  const [reportError, setReportError] = useState(false);
   const [submittingReport, setSubmittingReport] = useState(false);
 
   // Per-post busy tracking
@@ -304,6 +318,7 @@ export function LearningCommunityView({
   };
 
   const resetComposer = () => {
+    setPostError(false);
     postRequest.reset();
     setComposerType('discussion');
     setComposerTitle('');
@@ -341,6 +356,7 @@ export function LearningCommunityView({
       return;
     }
 
+    setPostError(false);
     setSubmittingPost(true);
     try {
       const payload: Record<string, unknown> = {
@@ -369,12 +385,8 @@ export function LearningCommunityView({
       } else {
         await loadFeed(activeTab);
       }
-    } catch (err) {
-      notify({
-        title: 'Kiriman gagal. Draf masih ada, coba lagi.',
-        description: err instanceof Error ? err.message : 'Coba lagi.',
-        tone: 'error',
-      });
+    } catch {
+      setPostError(true);
     } finally {
       setSubmittingPost(false);
     }
@@ -511,7 +523,7 @@ export function LearningCommunityView({
       const data = await replyRequest.send(`/api/community/posts/${postDetail.id}/comments`, { body: trimmed });
       setCommentBody('');
       setPostDetail((prev) =>
-        prev
+        prev && prev.id === postDetail.id && !prev.comments.some(comment => comment.id === data.comment.id)
           ? {
               ...prev,
               commentCount: prev.commentCount + 1,
@@ -537,6 +549,7 @@ export function LearningCommunityView({
   };
 
   const closeReport = () => {
+    setReportError(false);
     reportRequest.reset();
     setReportTarget(null);
     setReportDetails('');
@@ -548,6 +561,7 @@ export function LearningCommunityView({
     const reason = COMMUNITY_REPORT_REASONS.find(item => item.value === reportReason);
     if (!reportTarget || !reason || submittingReport) return;
 
+    setReportError(false);
     setSubmittingReport(true);
     try {
       await reportRequest.send('/api/community/reports', {
@@ -562,12 +576,8 @@ export function LearningCommunityView({
         tone: 'success',
       });
       closeReport();
-    } catch (err) {
-      notify({
-        title: 'Laporan gagal dikirim. Coba lagi.',
-        description: err instanceof Error ? err.message : 'Coba lagi.',
-        tone: 'error',
-      });
+    } catch {
+      setReportError(true);
     } finally {
       setSubmittingReport(false);
     }
@@ -774,8 +784,8 @@ export function LearningCommunityView({
   // -------------------------------------------------------------------------
   const reportDialog = (
       <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && !submittingReport && closeReport()}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent {...focusHandlers} closeLabel="Tutup" className="max-h-[90dvh] overflow-y-auto [overflow-wrap:anywhere] [&>button]:size-11">
+          <DialogHeader className="pr-10">
             <DialogTitle>Laporkan konten</DialogTitle>
             <DialogDescription>
               {reportTarget?.label}. {isDemo ? 'Contoh saja. Laporan tidak dikirim ke moderator.' : 'Tim pembelajaran akan meninjau laporanmu.'}
@@ -786,6 +796,7 @@ export function LearningCommunityView({
               <Label htmlFor="report-reason">Alasan laporan</Label>
               <select
                 id="report-reason"
+                disabled={submittingReport}
                 required
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
@@ -803,6 +814,7 @@ export function LearningCommunityView({
               <Label htmlFor="report-details">Keterangan (opsional)</Label>
               <textarea
                 id="report-details"
+                readOnly={submittingReport}
                 value={reportDetails}
                 onChange={(e) => setReportDetails(e.target.value)}
                 rows={3}
@@ -811,6 +823,9 @@ export function LearningCommunityView({
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               />
             </div>
+            {reportError && <p role="alert" className="text-sm text-destructive">
+              Laporan belum terkonfirmasi. Periksa isian lalu kirim lagi.
+            </p>}
             <DialogFooter>
               <Button type="button" variant="outline" disabled={submittingReport} onClick={closeReport}>
                 Batal
@@ -1045,7 +1060,7 @@ export function LearningCommunityView({
             {isDemo ? 'Contoh · Gunakan data rekaan. Diskusi tidak menambah XP dan akan diatur ulang saat halaman dimuat ulang.' : 'Bagikan pengalaman atau ajukan pertanyaan kepada peserta lain.'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -1200,8 +1215,8 @@ export function LearningCommunityView({
           if (!open) resetComposer();
         }}
       >
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent {...focusHandlers} closeLabel="Tutup" className="max-w-xl max-h-[90dvh] overflow-y-auto [&>button]:size-11">
+          <DialogHeader className="pr-10">
             <DialogTitle>Buat kiriman</DialogTitle>
             <DialogDescription>
               Bagikan pengalaman belajar atau tanyakan hal yang belum jelas.
@@ -1353,6 +1368,7 @@ export function LearningCommunityView({
               </Label>
               <textarea
                 id="composer-body"
+                minLength={3}
                 required
                 value={composerBody}
                 onChange={(e) => setComposerBody(e.target.value)}
@@ -1371,6 +1387,9 @@ export function LearningCommunityView({
               />
             </div>
 
+            {postError && <p role="alert" className="text-sm text-destructive">
+              Kiriman belum terkonfirmasi. Tulisanmu masih di sini. Tekan Kirim untuk mencoba lagi.
+            </p>}
             <DialogFooter>
               <Button
                 type="button"

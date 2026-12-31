@@ -60,3 +60,15 @@ Lint dan enam tes Community lulus. Uji kategori kedua, profil lain, minat kosong
 Dari Home buka lonceng → Lihat semua notifikasi. Hari ini dihitung sejak tengah malam lokal, Minggu ini sejak Senin tanpa hari ini, Lebih lama untuk sisanya. Kelompok kosong tidak ditampilkan, termasuk Minggu ini pada hari Senin. Tautan dan status dibaca tetap terpisah agar membuka tujuan tidak otomatis mengubah status.
 
 Lint, build demo dan tiga tes notifikasi dengan TZ=Asia/Jakarta lulus, termasuk batas tahun dan kecocokan judul. Chromium 156, 390/768/1.440 px, Enter dan Esc. Belum dibaca 1 → 0 setelah Tandai dibaca. Fokus kembali ke filter. Kembali ke Home, lonceng menunjukkan 0. Peserta Baru melihat 1 lalu 0 setelah Tandai semua dibaca. Lulus. Di 1.440 px sepuluh tombol membuka alamat yang tepat dan kembali ke Notifications dengan tombol browser. Modul 2/1/3, diskusi 4, materi 22/2/45/44/10, Explore. Konsol mencatat galat sertifikat eksternal yang perlu diperiksa saat review.
+
+## Tinjauan 1 dan 2
+
+1. Esc menutup dialog tetapi fokus hilang. Inisial avatar menampilkan tanda kurung dari penanda Contoh. Balasan yang terlambat juga perlu diperiksa agar tidak masuk ke diskusi lain. Ketiga masalah diperbaiki.
+2. Fokus kembali ke pemicu Laporkan dan Tulis kiriman setelah Esc. Inisial mengabaikan penanda contoh. Kedua dialog menampilkan galat di formulir agar tetap terbaca. Uji Chromium 156 pada 320, 390, 768 dan 1.440 px serta 1.280 px dengan zoom CSS 200% tanpa luapan horizontal pada kedua halaman dan dialog. Google Fonts gagal dimuat karena sertifikat di lingkungan uji. Huruf cadangan tetap terbaca. Tidak ada galat JavaScript halaman.
+
+Simulasi lokal pada 390 px melalui intersep modul klien seperti potongan kedua. Tahan GET halaman sampai indikator memuat terlihat, jawab 503, pilih Coba lagi, kembalikan daftar kosong lalu Muat ulang memakai jawaban normal. Keempat keadaan lulus pada Community dan Notifications. Tahan respons For You sampai Latest selesai, periksa tidak ada label Sesuai minat di Latest. Putus respons laporan sesudah tersimpan, periksa keterangan tetap ada, kirim lagi sampai berhasil. Tidak ada intersep atau alat uji tambahan di aplikasi.
+
+| Halaman | 390 px | 768 px | 1.440 px |
+|---|---|---|---|
+| Community | [Ponsel](s16/community-390.png) | [Tablet](s16/community-768.png) | [Desktop](s16/community-1440.png) |
+| Notifications | [Ponsel](s16/notifications-390.png) | [Tablet](s16/notifications-768.png) | [Desktop](s16/notifications-1440.png) |
