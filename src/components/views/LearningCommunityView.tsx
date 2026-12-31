@@ -38,7 +38,7 @@ import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
 import { useToast } from '@/src/components/ui/toast';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   COMMUNITY_POST_TYPE_LABELS,
   COMMUNITY_REPORT_REASONS,
@@ -53,6 +53,12 @@ import {
   type KnowledgeCatalogItem,
   type ModuleCategorySummary,
 } from '@/src/shared/types';
+
+const reportLabels: Record<string, string> = {
+  inappropriate: 'Konten tidak pantas atau tidak sopan', spam: 'Spam atau promosi pribadi',
+  misleading: 'Informasi menyesatkan', off_topic: 'Di luar topik pembelajaran',
+  confidential: 'Informasi rahasia atau sensitif', other: 'Alasan lain',
+};
 
 type FeedTab = 'latest' | 'for_you' | 'saved';
 
@@ -145,6 +151,7 @@ export function LearningCommunityView({
 }: LearningCommunityViewProps) {
   const { notify } = useToast();
 
+  const reportRequest = useCommunitySubmit();
   const postRequest = useCommunitySubmit();
   const replyRequest = useCommunitySubmit();
   const [activeTab, setActiveTab] = useState<FeedTab>('latest');
@@ -520,6 +527,7 @@ export function LearningCommunityView({
   };
 
   const closeReport = () => {
+    reportRequest.reset();
     setReportTarget(null);
     setReportDetails('');
     setReportReason('');
@@ -532,28 +540,21 @@ export function LearningCommunityView({
 
     setSubmittingReport(true);
     try {
-      const res = await authFetch('/api/community/reports', {
-        method: 'POST',
-        body: JSON.stringify({
-          targetType: reportTarget.type,
-          targetId: reportTarget.id,
-          reason: reason.label,
-          details: reportDetails.trim() || null,
-        }),
+      await reportRequest.send('/api/community/reports', {
+        targetType: reportTarget.type,
+        targetId: reportTarget.id,
+        reason: reason.label,
+        details: reportDetails.trim() || null,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit report.');
-      }
       notify({
-        title: 'Report submitted',
-        description: 'Learning Academy will review this content.',
+        title: isDemo ? 'Laporan contoh tercatat' : 'Laporan terkirim',
+        description: isDemo ? 'Laporan hanya disimpan selama sesi ini.' : 'Tim pembelajaran akan meninjau laporanmu.',
         tone: 'success',
       });
       closeReport();
     } catch (err) {
       notify({
-        title: 'Could not submit report',
+        title: 'Laporan gagal dikirim. Coba lagi.',
         description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
@@ -747,12 +748,12 @@ export function LearningCommunityView({
             setReportTarget({
               type: 'post',
               id: post.id,
-              label: post.title || `Post by ${post.author.fullName}`,
+              label: post.title || `Kiriman dari ${post.author.fullName}`,
             })
           }
         >
           <Flag className="h-3.5 w-3.5" />
-          <span>Report</span>
+          <span>Laporkan</span>
         </Button>
       </div>
     );
@@ -761,6 +762,58 @@ export function LearningCommunityView({
   // -------------------------------------------------------------------------
   // Post Detail View
   // -------------------------------------------------------------------------
+  const reportDialog = (
+      <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && !submittingReport && closeReport()}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Laporkan konten</DialogTitle>
+            <DialogDescription>
+              {reportTarget?.label}. {isDemo ? 'Contoh saja. Laporan tidak dikirim ke moderator.' : 'Tim pembelajaran akan meninjau laporanmu.'}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmitReport} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="report-reason">Alasan laporan</Label>
+              <select
+                id="report-reason"
+                required
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              >
+                <option value="" disabled>Pilih alasan laporan</option>
+                {COMMUNITY_REPORT_REASONS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {reportLabels[r.value] ?? r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="report-details">Keterangan (opsional)</Label>
+              <textarea
+                id="report-details"
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                rows={3}
+                maxLength={1000}
+                placeholder="Jelaskan bagian yang perlu ditinjau."
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={submittingReport} onClick={closeReport}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={submittingReport}>
+                {submittingReport ? 'Mengirim…' : 'Kirim laporan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+  );
+
   if (selectedPostId !== null) {
     return (
       <div className="space-y-6">
@@ -916,12 +969,12 @@ export function LearningCommunityView({
                               setReportTarget({
                                 type: 'comment',
                                 id: comment.id,
-                                label: `Comment by ${comment.author.fullName}`,
+                                label: `Balasan dari ${comment.author.fullName}`,
                               })
                             }
                           >
                             <Flag className="h-3.5 w-3.5" />
-                            <span>Report</span>
+                            <span>Laporkan</span>
                           </Button>
                         </div>
                         <p className="pl-10 text-sm text-foreground whitespace-pre-wrap leading-relaxed">
@@ -936,60 +989,7 @@ export function LearningCommunityView({
           </div>
         )}
 
-        {/* Report Dialog */}
-        <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && closeReport()}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Report Content</DialogTitle>
-              <DialogDescription>
-                Report {reportTarget?.label} for review by Learning Academy.
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleSubmitReport} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="detail-report-reason">Reason</Label>
-                <select
-                  id="detail-report-reason"
-                  required
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-                >
-                  <option value="" disabled>Pilih alasan laporan</option>
-                  {COMMUNITY_REPORT_REASONS.map((r) => (
-                    <option key={r.value} value={r.value}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="detail-report-details">Additional context (optional)</Label>
-                <textarea
-                  id="detail-report-details"
-                  value={reportDetails}
-                  onChange={(e) => setReportDetails(e.target.value)}
-                  rows={3}
-                  maxLength={1000}
-                  placeholder="Provide any details that help moderators review this report..."
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-                />
-              </div>
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => closeReport()}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={submittingReport}>
-                  {submittingReport ? 'Submitting...' : 'Submit Report'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        {reportDialog}
 
         {/* Share Fallback Dialog */}
         <Dialog
@@ -1449,56 +1449,7 @@ export function LearningCommunityView({
         </DialogContent>
       </Dialog>
 
-      {/* Report Dialog */}
-      <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && closeReport()}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Report Content</DialogTitle>
-            <DialogDescription>
-              Report {reportTarget?.label} for review by Learning Academy.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmitReport} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="feed-report-reason">Reason</Label>
-              <select
-                id="feed-report-reason"
-                required
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                className="w-full h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-              >
-                <option value="" disabled>Pilih alasan laporan</option>
-                {COMMUNITY_REPORT_REASONS.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="feed-report-details">Additional context (optional)</Label>
-              <textarea
-                id="feed-report-details"
-                value={reportDetails}
-                onChange={(e) => setReportDetails(e.target.value)}
-                rows={3}
-                maxLength={1000}
-                placeholder="Provide any details that help moderators review this report..."
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-              />
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => closeReport()}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={submittingReport}>
-                {submittingReport ? 'Submitting...' : 'Submit Report'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {reportDialog}
 
       {/* Share Fallback Dialog */}
       <Dialog

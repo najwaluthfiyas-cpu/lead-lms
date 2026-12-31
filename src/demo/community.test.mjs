@@ -91,3 +91,28 @@ test('repeating likes and saves keeps counts, saved list and XP consistent per l
   assert.equal(demoFetch(path + '/999/reaction', { method: 'PUT' }).status, 404);
   await check('finished', false, 1250);
 });
+
+test('reports require a known reason and visible target, retries keep one receipt', async () => {
+  selectDemoLearner('learning');
+  const { comment } = await send('/2/comments', 'reply-for-report', { body: 'Contoh' }).json();
+  const url = '/api/community/reports';
+  const report = (data, key = 'case') => demoFetch(url, {
+    method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(data),
+  });
+  const input = { targetType: 'post', targetId: 1, reason: 'Spam or self-promotion', details: null };
+  for (const change of [{ reason: '' }, { reason: 'invalid' }, { targetType: 'unknown' }, { details: 'x'.repeat(1001) }]) {
+    assert.equal(report({ ...input, ...change }).status, 400);
+  }
+  assert.equal(report({ ...input, targetId: 999 }).status, 404);
+  const first = report(input);
+  assert.equal(first.status, 201);
+  assert.deepEqual(await first.json(), await report(input).json());
+  const reply = { ...input, targetType: 'comment', targetId: comment.id };
+  assert.equal(report(reply).status, 409);
+  assert.equal(report(reply, 'other-case').status, 201);
+  assert.equal(learningRecord().summary.totalXp, 100);
+  selectDemoLearner('new');
+  assert.equal(report(reply, 'other-case').status, 404);
+  const { user } = await demoFetch('/api/auth/me', {}).json();
+  assert.equal(communityResponse(new URL(url, window.location.origin), 'POST', { ...user, roles: [] }, {}).status, 403);
+});

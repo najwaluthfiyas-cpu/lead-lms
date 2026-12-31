@@ -1,4 +1,5 @@
 import { demoLearner, type DemoLearner } from '../lib/demoLearner';
+import { COMMUNITY_REPORT_REASONS } from '../shared/types';
 import type { AuthUserProfile, CommunityCommentItem, CommunityPostItem, HomeNotificationItem } from '../shared/types';
 import { categories } from './catalog';
 
@@ -68,6 +69,7 @@ interface DiscussionState {
 const discussions = new Map<DemoLearner, DiscussionState>();
 let nextPostId = posts.length + 1;
 let nextCommentId = 1;
+let nextReportId = 1;
 
 function discussionState(): DiscussionState {
   if (!discussions.has(demoLearner)) {
@@ -78,7 +80,7 @@ function discussionState(): DiscussionState {
   return discussions.get(demoLearner)!;
 }
 
-function publish(state: DiscussionState, user: AuthUserProfile, postId: number | null, init: RequestInit) {
+function publish(state: DiscussionState, user: AuthUserProfile, postId: number | null | 'report', init: RequestInit) {
   const fail = (error: string, status = 400) => Response.json({ error }, { status });
   const key = new Headers(init.headers).get('Idempotency-Key');
   if (!key || typeof init.body !== 'string') return fail('Permintaan tidak lengkap.');
@@ -102,7 +104,22 @@ function publish(state: DiscussionState, user: AuthUserProfile, postId: number |
   const now = new Date().toISOString();
   const common = { body, author, createdAt: now, updatedAt: now };
   let result: string;
-  if (postId !== null) {
+  if (postId === 'report') {
+    const { targetType, targetId, reason, details } = input ?? {};
+    if ((targetType !== 'post' && targetType !== 'comment') ||
+        typeof targetId !== 'number' || !Number.isSafeInteger(targetId) || targetId < 1 ||
+        !COMMUNITY_REPORT_REASONS.some(item => item.label === reason) ||
+        (details != null && (typeof details !== 'string' || details.trim().length > 1000))) {
+      return fail('Periksa tujuan, alasan dan keterangan laporan.');
+    }
+    const found = targetType === 'post'
+      ? state.feed.some(post => post.id === targetId)
+      : [...state.replies.values()].some(items => items.some(reply => reply.id === targetId));
+    if (!found) return fail('Kiriman tidak ditemukan.', 404);
+    result = JSON.stringify({ report: {
+      id: nextReportId++, targetType, targetId, reason, details, createdAt: now, status: 'pending',
+    } });
+  } else if (postId !== null) {
     const post = state.feed.find(item => item.id === postId);
     if (!post) return fail('Diskusi tidak ditemukan.', 404);
     if (!body || body.length > 2000) return fail('Tulis balasan 1–2.000 karakter.');
@@ -149,6 +166,9 @@ export function communityResponse(url: URL, method: string, user: AuthUserProfil
     if (!targets.length) return Response.json({ error: 'Pesan tidak ditemukan' }, { status: 404 });
     targets.forEach(n => { n.isRead = true; });
     return Response.json({ ok: true });
+  }
+  if (method === 'POST' && pathname === '/api/community/reports') {
+    return publish(discussionState(), user, 'report', init);
   }
   const reply = pathname.match(/^\/api\/community\/posts\/(\d+)\/comments$/);
   if (method === 'POST' && (pathname === '/api/community/posts' || reply)) {

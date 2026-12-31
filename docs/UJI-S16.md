@@ -42,3 +42,9 @@ Chromium 156 dengan gerakan dikurangi, 390/768/1.440 px lulus. Di pratinjau loka
 Alasan pertama sebelumnya terpilih otomatis. Wajibkan pilihan sadar di daftar dan detail, lalu kosongkan alasan serta catatan saat dialog ditutup agar tidak terbawa ke laporan berikutnya. Skill dan versi sama dengan potongan pertama.
 
 Lint dan kedua build lulus, JS utama demo 203,05 kB gzip, peringatan bundel tetap ada. Chromium 156 pada 390/768/1.440 px lulus lewat Home → Community → Report. Enter pada Submit Report tanpa alasan mengembalikan fokus ke pilihan wajib. Memilih alasan membuat isian valid. Isi catatan rekaan, tekan Esc, buka Memilih grafik → Report dan periksa kedua isian kosong. Ulangi validasi di detail. Hanya validasi formulir diuji. POST laporan demo masih 501, belum ada pengiriman atau moderasi.
+
+## Potongan kelima · Laporan diskusi dan balasan
+
+Pengujian ini menggantikan batas 501 di atas. Satu dialog untuk daftar dan detail. POST menyimpan bukti hanya dalam memori profil contoh hingga muat ulang. Tidak ada pengiriman ke moderator. Kunci yang sama mengembalikan laporan yang sama. Data berbeda dengan kunci lama ditolak.
+
+Lint dan lima tes Community lulus, termasuk sasaran balasan, alasan tidak dikenal, batas keterangan, 403, 404, 409, profil terpisah dan XP tetap. Chromium 156 pada 390/768/1.440 px dari Home → Community → Laporkan. Enter tanpa alasan mengarahkan fokus ke pilihan wajib. Pilih alasan dan isi catatan contoh, kirim, periksa pesan “Laporan contoh tercatat”, ulangi dari detail dengan formulir kosong. Lulus. Skill engineering-debug, web-quality dan visual-product-design v1.0.0 dari revisi di atas, serta periksa-tampilan S9.

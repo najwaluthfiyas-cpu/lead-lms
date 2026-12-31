@@ -46,7 +46,7 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Learning Community | `/api/community/posts/{id}` | GET | Sudah | [LearningCommunityView:198](../src/components/views/LearningCommunityView.tsx#L198) |
 | Learning Community | `/api/community/posts` | GET | Sudah | [LearningCommunityView:181](../src/components/views/LearningCommunityView.tsx#L181) |
 | Learning Community | `/api/community/posts` | POST | Diskusi dan pertanyaan | [LearningCommunityView:341](../src/components/views/LearningCommunityView.tsx#L341) |
-| Learning Community | `/api/community/reports` | POST | Belum | [LearningCommunityView:522](../src/components/views/LearningCommunityView.tsx#L522) |
+| Learning Community | `/api/community/reports` | POST | Sudah | [LearningCommunityView:541](../src/components/views/LearningCommunityView.tsx#L541) |
 | Learning Community | `/api/knowledge/categories` | GET | Sudah | [LearningCommunityView:217](../src/components/views/LearningCommunityView.tsx#L217) |
 | Learning Community | `/api/knowledge/categories` | GET | Sudah | [LearningCommunityView:218](../src/components/views/LearningCommunityView.tsx#L218) |
 | Learning Community | `/api/knowledge/resources` | GET | Sudah | [LearningCommunityView:219](../src/components/views/LearningCommunityView.tsx#L219) |
