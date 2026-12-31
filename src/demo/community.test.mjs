@@ -57,9 +57,37 @@ test('invalid drafts do not create posts or replies', async () => {
 test('inactive and non-employee demo users cannot read or write discussions', async () => {
   const { user } = await demoFetch('/api/auth/me', {}).json();
   for (const profile of [{ ...user, isActive: false }, { ...user, roles: ['system_admin'] }]) {
-    for (const [method, suffix] of [['GET', ''], ['POST', ''], ['POST', '/1/comments']]) {
+    for (const [method, suffix] of [['GET', ''], ['POST', ''], ['POST', '/1/comments'],
+      ['PUT', '/1/reaction'], ['POST', '/1/save'], ['DELETE', '/1/reaction'], ['DELETE', '/1/save']]) {
       const url = new URL(path + suffix, window.location.origin);
       assert.equal(communityResponse(url, method, profile, {}).status, 403);
     }
   }
+});
+
+test('repeating likes and saves keeps counts, saved list and XP consistent per learner', async () => {
+  const update = (action, method) => demoFetch(path + '/1/' + action, { method }).json();
+  const check = async (learner, active, xp) => {
+    selectDemoLearner(learner);
+    const { post } = await get('/1');
+    assert.equal(post.likedByMe, active);
+    assert.equal(post.likeCount, Number(active));
+    assert.equal(post.savedByMe, active);
+    assert.deepEqual((await get('?saved=true')).posts.map(item => item.id), active ? [1] : []);
+    assert.equal(learningRecord().summary.totalXp, xp);
+  };
+  await check('finished', false, 1250);
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await update('reaction', 'PUT'), { liked: true, likeCount: 1 });
+    assert.deepEqual(await update('save', 'POST'), { saved: true });
+  }
+  await check('new', false, 0);
+  await check('finished', true, 1250);
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await update('reaction', 'DELETE'), { liked: false, likeCount: 0 });
+    assert.deepEqual(await update('save', 'DELETE'), { saved: false });
+  }
+  assert.equal(demoFetch(path + '/999/save', { method: 'POST' }).status, 404);
+  assert.equal(demoFetch(path + '/999/reaction', { method: 'PUT' }).status, 404);
+  await check('finished', false, 1250);
 });

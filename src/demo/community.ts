@@ -154,6 +154,21 @@ export function communityResponse(url: URL, method: string, user: AuthUserProfil
   if (method === 'POST' && (pathname === '/api/community/posts' || reply)) {
     return publish(discussionState(), user, reply ? Number(reply[1]) : null, init);
   }
+  const action = pathname.match(/^\/api\/community\/posts\/(\d+)\/(reaction|save)$/);
+  if (action) {
+    const reaction = action[2] === 'reaction';
+    const enable = method === (reaction ? 'PUT' : 'POST');
+    if (!enable && method !== 'DELETE') return Response.json({ error: 'Metode tidak sesuai.' }, { status: 405 });
+    const post = discussionState().feed.find(item => item.id === Number(action[1]));
+    if (!post) return Response.json({ error: 'Diskusi tidak ditemukan.' }, { status: 404 });
+    if (reaction) {
+      post.likeCount += Number(enable) - Number(post.likedByMe);
+      post.likedByMe = enable;
+      return Response.json({ liked: enable, likeCount: post.likeCount });
+    }
+    post.savedByMe = enable;
+    return Response.json({ saved: enable });
+  }
   if (method !== 'GET') return;
   if (pathname === '/api/employee/notifications') {
     return Response.json({ notifications: { userId, items: notifications, dataSource: 'demo',

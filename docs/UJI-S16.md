@@ -27,3 +27,12 @@ Belum diuji untuk seluruh S16 termasuk empat keadaan, akses server, login, HP fi
 - **Evaluasi** — Perintah data, lint, tes dan kedua build di atas lulus. 18/18 tes termasuk profil nonaktif dan tanpa peran karyawan (403), tujuan tak tersedia (404), validasi, pengulangan dan XP tetap. JS awal demo 203,01 kB gzip, peringatan bundel tetap ada.
 
 Chromium 156, 390/768/1.440 px, gerakan dikurangi, `bun run demo --host 127.0.0.1`. Dari Home pilih Community → New Post, isi teks rekaan dan tekan Enter pada Publish Post. Buka tulisan dan ulangi dengan Post Comment. Dalam uji lokal Playwright, intersep modul klien `src/lib/firebase.ts` di browser saja. Untuk POST pertama yang berhasil pada tiap URL Community, jalankan `demoFetch` lalu lempar galat sebelum hasil sampai ke formulir. Periksa nilai textarea tetap utuh sebelum menekan Enter lagi. Satu tulisan dan satu balasan muncul, termasuk setelah kembali ke daftar dan membuka ulang diskusi. Ketiga lebar lulus. Ini uji gangguan lokal, belum menguji jaringan server atau ketahanan draf setelah menutup formulir.
+
+## Potongan ketiga · Suka dan simpan
+
+- **Premis dan riset** — Tombol di daftar dan detail sudah mengirim metode yang menentukan keadaan akhir. Tes awal menerima 501 pada PUT reaction.
+- **Kritik dan prompt operasional** — Membalik status setiap permintaan akan membatalkan aksi saat diulang. Terapkan status tujuan per peserta, tanpa XP, dan pastikan Saved Posts mengikuti perubahan di detail.
+- **Eksekusi** — [Demo](../src/demo/community.ts) menyesuaikan jumlah suka hanya sebesar perubahan status peserta. Kedua tombol menyatakan status lewat `aria-pressed`. Versi dan skill sama dengan potongan pertama.
+- **Evaluasi** — Perintah di atas lulus untuk data, lint, 19/19 tes dan kedua build. JS utama demo 203,02 kB gzip, peringatan bundel tetap ada. [Tes](../src/demo/community.test.mjs) mengulang keempat aksi dua kali, memeriksa XP tetap, profil terpisah, akses ditolak (403) dan ID tak ditemukan (404).
+
+Chromium 156 dengan gerakan dikurangi, 390/768/1.440 px lulus. Di pratinjau lokal /lead-lms/ buka Home → Community. Tekan Enter pada Like (0) lalu Save di diskusi Memilih grafik. Periksa Like (1) dan Saved aktif. Buka Saved Posts, masuk ke diskusi, batalkan kedua aksi dengan Enter. Jumlah kembali 0 dan Saved Posts kosong setelah kembali. Pembaca layar dan server belum diuji.

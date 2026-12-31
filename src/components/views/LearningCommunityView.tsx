@@ -678,6 +678,7 @@ export function LearningCommunityView({
             variant={post.likedByMe ? 'secondary' : 'ghost'}
             size="sm"
             disabled={busy}
+            aria-pressed={post.likedByMe}
             onClick={() => handleToggleLike(post)}
             className={post.likedByMe ? 'text-accent bg-secondary' : ''}
           >
@@ -708,6 +709,7 @@ export function LearningCommunityView({
             variant="ghost"
             size="sm"
             disabled={busy}
+            aria-pressed={post.savedByMe}
             onClick={() => handleToggleSave(post)}
             className={post.savedByMe ? 'text-brand-blue-ink bg-brand-blue-soft' : ''}
           >
