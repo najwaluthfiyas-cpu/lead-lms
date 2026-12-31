@@ -39,13 +39,13 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Knowledge Management | `/api/admin/modules` | GET | Belum | [KnowledgeManagementView:176](../src/components/views/KnowledgeManagementView.tsx#L176) |
 | Knowledge Management | `/api/knowledge/categories` | GET | Sudah | [KnowledgeManagementView:173](../src/components/views/KnowledgeManagementView.tsx#L173) |
 | Knowledge Management | `/api/knowledge/resource-types` | GET | Sudah | [KnowledgeManagementView:174](../src/components/views/KnowledgeManagementView.tsx#L174) |
-| Learning Community | `/api/community/posts/{id}/comments` | POST | Belum | [LearningCommunityView:479](../src/components/views/LearningCommunityView.tsx#L479) |
+| Learning Community | `/api/community/posts/{id}/comments` | POST | Sudah | [LearningCommunityView:494](../src/components/views/LearningCommunityView.tsx#L494) |
 | Learning Community | `/api/community/posts/{id}/reaction` | PUT, DELETE | Belum | [LearningCommunityView:364](../src/components/views/LearningCommunityView.tsx#L364) |
 | Learning Community | `/api/community/posts/{id}/save` | POST, DELETE | Belum | [LearningCommunityView:397](../src/components/views/LearningCommunityView.tsx#L397) |
 | Learning Community | `/api/community/posts/{id}/share` | POST | Belum | [LearningCommunityView:431](../src/components/views/LearningCommunityView.tsx#L431) |
 | Learning Community | `/api/community/posts/{id}` | GET | Sudah | [LearningCommunityView:198](../src/components/views/LearningCommunityView.tsx#L198) |
 | Learning Community | `/api/community/posts` | GET | Sudah | [LearningCommunityView:181](../src/components/views/LearningCommunityView.tsx#L181) |
-| Learning Community | `/api/community/posts` | POST | Belum | [LearningCommunityView:319](../src/components/views/LearningCommunityView.tsx#L319) |
+| Learning Community | `/api/community/posts` | POST | Diskusi dan pertanyaan | [LearningCommunityView:341](../src/components/views/LearningCommunityView.tsx#L341) |
 | Learning Community | `/api/community/reports` | POST | Belum | [LearningCommunityView:522](../src/components/views/LearningCommunityView.tsx#L522) |
 | Learning Community | `/api/knowledge/categories` | GET | Sudah | [LearningCommunityView:217](../src/components/views/LearningCommunityView.tsx#L217) |
 | Learning Community | `/api/knowledge/categories` | GET | Sudah | [LearningCommunityView:218](../src/components/views/LearningCommunityView.tsx#L218) |

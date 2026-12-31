@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
@@ -114,6 +114,28 @@ function postTypeIcon(postType: CommunityPostType) {
   }
 }
 
+// Keep the key when a demo write succeeds but its response is lost.
+function useCommunitySubmit() {
+  const pending = useRef<{ path: string; body: string; key: string } | null>(null);
+  const reset = () => { pending.current = null; };
+  async function send(path: string, payload: object) {
+    const body = JSON.stringify(payload);
+    const init: RequestInit = { method: 'POST', body };
+    if (import.meta.env.MODE === 'demo') {
+      if (pending.current?.path !== path || pending.current.body !== body) {
+        pending.current = { path, body, key: crypto.randomUUID() };
+      }
+      init.headers = { 'Idempotency-Key': pending.current.key };
+    }
+    const response = await authFetch(path, init);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Kirim ulang tulisanmu.');
+    reset();
+    return data;
+  }
+  return { send, reset };
+}
+
 export function LearningCommunityView({
   initialPostId = null,
   onSelectPost,
@@ -123,6 +145,8 @@ export function LearningCommunityView({
 }: LearningCommunityViewProps) {
   const { notify } = useToast();
 
+  const postRequest = useCommunitySubmit();
+  const replyRequest = useCommunitySubmit();
   const [activeTab, setActiveTab] = useState<FeedTab>('latest');
   const [posts, setPosts] = useState<CommunityPostItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -263,6 +287,7 @@ export function LearningCommunityView({
   };
 
   const resetComposer = () => {
+    postRequest.reset();
     setComposerType('discussion');
     setComposerTitle('');
     setComposerBody('');
@@ -273,6 +298,7 @@ export function LearningCommunityView({
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingPost) return;
     if (composerBody.trim().length < 3) {
       notify({
         title: 'Post content required',
@@ -312,14 +338,7 @@ export function LearningCommunityView({
         payload.sharedModuleId = Number(composerModuleId);
       }
 
-      const res = await authFetch('/api/community/posts', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to publish post.');
-      }
+      await postRequest.send('/api/community/posts', payload);
 
       notify({
         title: 'Post published',
@@ -328,14 +347,14 @@ export function LearningCommunityView({
       });
       setComposerOpen(false);
       resetComposer();
-      if (activeTab === 'saved') {
+      if (activeTab === 'saved' || (import.meta.env.MODE === 'demo' && activeTab === 'for_you')) {
         setActiveTab('latest');
       } else {
         await loadFeed(activeTab);
       }
     } catch (err) {
       notify({
-        title: 'Could not publish post',
+        title: 'Kiriman gagal. Draf masih ada, coba lagi.',
         description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
@@ -466,20 +485,13 @@ export function LearningCommunityView({
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!postDetail) return;
+    if (!postDetail || submittingComment) return;
     const trimmed = commentBody.trim();
     if (!trimmed) return;
 
     setSubmittingComment(true);
     try {
-      const res = await authFetch(`/api/community/posts/${postDetail.id}/comments`, {
-        method: 'POST',
-        body: JSON.stringify({ body: trimmed }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to post comment.');
-      }
+      const data = await replyRequest.send(`/api/community/posts/${postDetail.id}/comments`, { body: trimmed });
       setCommentBody('');
       setPostDetail((prev) =>
         prev
@@ -498,7 +510,7 @@ export function LearningCommunityView({
       notify({ title: 'Comment posted', tone: 'success' });
     } catch (err) {
       notify({
-        title: 'Could not post comment',
+        title: 'Balasan gagal. Draf masih ada, coba lagi.',
         description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
@@ -836,6 +848,7 @@ export function LearningCommunityView({
               <CardContent className="space-y-5">
                 <form onSubmit={handleAddComment} className="space-y-3">
                   <textarea
+                    readOnly={submittingComment}
                     value={commentBody}
                     onChange={(e) => setCommentBody(e.target.value)}
                     placeholder="Write a comment..."
@@ -1234,6 +1247,7 @@ export function LearningCommunityView({
       <Dialog
         open={composerOpen}
         onOpenChange={(open) => {
+          if (submittingPost) return;
           setComposerOpen(open);
           if (!open) resetComposer();
         }}
@@ -1245,7 +1259,8 @@ export function LearningCommunityView({
               Share insights, ask peers a question, or recommend published learning content.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreatePost} className="space-y-4">
+          <form onSubmit={handleCreatePost}>
+            <fieldset disabled={submittingPost} className="min-w-0 space-y-4">
             <div className="space-y-1.5">
               <Label>Post Type</Label>
               <div className="grid grid-cols-2 gap-2">
@@ -1422,6 +1437,7 @@ export function LearningCommunityView({
                 {submittingPost ? 'Publishing...' : 'Publish Post'}
               </Button>
             </DialogFooter>
+            </fieldset>
           </form>
         </DialogContent>
       </Dialog>

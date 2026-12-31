@@ -140,7 +140,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (!item) return Response.json({ error: 'Modul tidak ditemukan.' }, { status: 404 });
     return submit(item, route[2], init.body);
   }
-  const community = communityResponse(url, method, user.id);
+  const community = communityResponse(url, method, user, init);
   if (community) return community;
   const catalog = catalogResponse(url, method);
   if (catalog) return catalog;

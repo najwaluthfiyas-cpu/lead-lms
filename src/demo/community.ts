@@ -1,5 +1,5 @@
 import { demoLearner, type DemoLearner } from '../lib/demoLearner';
-import type { CommunityPostItem, HomeNotificationItem } from '../shared/types';
+import type { AuthUserProfile, CommunityCommentItem, CommunityPostItem, HomeNotificationItem } from '../shared/types';
 import { categories } from './catalog';
 
 const since = (hours: number) => new Date(Date.now() - hours * 3600000).toISOString();
@@ -59,8 +59,89 @@ export function learnerNotifications() {
   return inbox;
 }
 
-export function communityResponse(url: URL, method: string, userId: number) {
+interface DiscussionState {
+  feed: CommunityPostItem[];
+  replies: Map<number, CommunityCommentItem[]>;
+  receipts: Map<string, { request: string; result: string }>;
+}
+
+const discussions = new Map<DemoLearner, DiscussionState>();
+let nextPostId = posts.length + 1;
+let nextCommentId = 1;
+
+function discussionState(): DiscussionState {
+  if (!discussions.has(demoLearner)) {
+    discussions.set(demoLearner, {
+      feed: posts.map(post => ({ ...post })), replies: new Map(), receipts: new Map(),
+    });
+  }
+  return discussions.get(demoLearner)!;
+}
+
+function publish(state: DiscussionState, user: AuthUserProfile, postId: number | null, init: RequestInit) {
+  const fail = (error: string, status = 400) => Response.json({ error }, { status });
+  const key = new Headers(init.headers).get('Idempotency-Key');
+  if (!key || typeof init.body !== 'string') return fail('Permintaan tidak lengkap.');
+  const request = JSON.stringify([postId, init.body]);
+  const previous = state.receipts.get(key);
+  if (previous && previous.request !== request) return fail('Isi kiriman berubah.', 409);
+  const respond = (result: string) => new Response(result, {
+    status: 201, headers: { 'Content-Type': 'application/json' },
+  });
+  if (previous) return respond(previous.result);
+
+  let input: Record<string, unknown>;
+  try {
+    input = JSON.parse(init.body);
+  } catch {
+    return fail('Isi kiriman tidak valid.');
+  }
+  const body = typeof input?.body === 'string' ? input.body.trim() : '';
+  const { id, fullName, avatarUrl, department, jobTitle } = user;
+  const author = { id, fullName, avatarUrl, department, jobTitle };
+  const now = new Date().toISOString();
+  const common = { body, author, createdAt: now, updatedAt: now };
+  let result: string;
+  if (postId !== null) {
+    const post = state.feed.find(item => item.id === postId);
+    if (!post) return fail('Diskusi tidak ditemukan.', 404);
+    if (!body || body.length > 2000) return fail('Tulis balasan 1–2.000 karakter.');
+    const comment = { ...common, id: nextCommentId++, postId };
+    const replies = state.replies.get(postId) ?? [];
+    replies.push(comment);
+    state.replies.set(postId, replies);
+    post.commentCount = replies.length;
+    result = JSON.stringify({ comment });
+  } else {
+    if (body.length < 3 || body.length > 5000) return fail('Tulis pesan 3–5.000 karakter.');
+    const { postType, categoryId, title } = input;
+    if (postType !== 'discussion' && postType !== 'question') {
+      return fail('Demo baru mendukung diskusi dan pertanyaan.');
+    }
+    if (title != null && (typeof title !== 'string' || title.trim().length > 180)) {
+      return fail('Gunakan judul maksimal 180 karakter.');
+    }
+    const category = categories.find(item => item.id === categoryId);
+    if (categoryId != null && !category) return fail('Kategori tidak ditemukan.');
+    const post: CommunityPostItem = {
+      ...common, id: nextPostId++, postType, title: typeof title === 'string' ? title.trim() || null : null,
+      categoryId: category?.id ?? null, categoryName: category?.name ?? null,
+      sharedResourceId: null, sharedResource: null, sharedModuleId: null, sharedModule: null,
+      likeCount: 0, commentCount: 0, shareCount: 0, likedByMe: false, savedByMe: false, relevanceScore: 0,
+    };
+    state.feed.unshift(post);
+    result = JSON.stringify({ post });
+  }
+  state.receipts.set(key, { request, result });
+  return respond(result);
+}
+
+export function communityResponse(url: URL, method: string, user: AuthUserProfile, init: RequestInit) {
+  const userId = user.id;
   const { pathname, searchParams } = url;
+  if (pathname.startsWith('/api/community/') && (!user.isActive || !user.roles.includes('employee'))) {
+    return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+  }
   const notifications = learnerNotifications();
   const mark = pathname.match(/^\/api\/employee\/notifications\/(?:read-all|(\d+)\/read)$/);
   if (method === 'POST' && mark) {
@@ -69,6 +150,10 @@ export function communityResponse(url: URL, method: string, userId: number) {
     targets.forEach(n => { n.isRead = true; });
     return Response.json({ ok: true });
   }
+  const reply = pathname.match(/^\/api\/community\/posts\/(\d+)\/comments$/);
+  if (method === 'POST' && (pathname === '/api/community/posts' || reply)) {
+    return publish(discussionState(), user, reply ? Number(reply[1]) : null, init);
+  }
   if (method !== 'GET') return;
   if (pathname === '/api/employee/notifications') {
     return Response.json({ notifications: { userId, items: notifications, dataSource: 'demo',
@@ -76,14 +161,15 @@ export function communityResponse(url: URL, method: string, userId: number) {
   }
   if (pathname === '/api/reference/notifications') return Response.json({ events: [] });
   if (pathname === '/api/community/posts') {
-    const feed = posts.filter(p => searchParams.get('saved') !== 'true' || p.savedByMe);
+    const feed = discussionState().feed.filter(p => searchParams.get('saved') !== 'true' || p.savedByMe);
     if (searchParams.get('feed') === 'for_you') feed.sort((a, b) => b.relevanceScore - a.relevanceScore);
     return Response.json({ posts: feed });
   }
   const detail = pathname.match(/^\/api\/community\/posts\/(\d+)$/);
   if (detail) {
-    const post = posts.find(p => p.id === Number(detail[1]));
-    return post ? Response.json({ post: { ...post, comments: [] } })
+    const { feed, replies } = discussionState();
+    const post = feed.find(p => p.id === Number(detail[1]));
+    return post ? Response.json({ post: { ...post, comments: replies.get(post.id) ?? [] } })
       : Response.json({ error: 'Diskusi tidak ditemukan' }, { status: 404 });
   }
 }

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { communityResponse } from './community.ts';
+import { demoFetch, learningRecord } from './index.ts';
+import { selectDemoLearner } from '../lib/demoLearner.ts';
+
+globalThis.window = { location: { origin: 'https://localhost' } };
+const path = '/api/community/posts';
+const get = suffix => demoFetch(path + suffix, {}).json();
+const send = (suffix, key, data) => demoFetch(path + suffix, {
+  method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(data),
+});
+
+test('lost responses, retries and intentional repeats are distinct per learner', async () => {
+  selectDemoLearner('learning');
+  const draft = { postType: 'discussion', body: ' Contoh pertanyaan ', author: { id: 77 } };
+  assert.equal(send('', 'first', draft).status, 201);
+  const { post } = await send('', 'first', draft).json();
+  assert.equal(post.body, draft.body.trim());
+  assert.equal(post.author.id, -1);
+  assert.equal(send('', 'first', { ...draft, body: 'Isi berubah' }).status, 409);
+  const { posts } = await get('?feed=latest');
+  assert.equal(posts.length, 9);
+  assert.deepEqual(posts[0], post);
+  const comments = '/' + post.id + '/comments';
+  const reply = { body: 'Contoh jawaban' };
+  assert.equal(send(comments, 'reply', reply).status, 201);
+  const { comment } = await send(comments, 'reply', reply).json();
+  const detail = (await get('/' + post.id)).post;
+  assert.deepEqual(detail.comments, [comment]);
+  assert.equal(detail.commentCount, 1);
+  assert.equal((await get('')).posts[0].commentCount, 1);
+  assert.equal(send('', 'second', draft).status, 201);
+  assert.equal((await get('')).posts.length, 10);
+  assert.equal(learningRecord().summary.totalXp, 100);
+  selectDemoLearner('new');
+  assert.equal((await get('')).posts.length, 8);
+  assert.equal(send(comments, 'reply', reply).status, 404);
+  assert.equal(send('', 'first', { ...draft, postType: 'question' }).status, 201);
+  assert.equal(learningRecord().summary.totalXp, 0);
+  selectDemoLearner('learning');
+  assert.deepEqual((await get('/' + post.id)).post, detail);
+});
+
+test('invalid drafts do not create posts or replies', async () => {
+  selectDemoLearner('finished');
+  const draft = { postType: 'question', body: 'Contoh soal' };
+  for (const change of [{ body: ' ab ' }, { title: 'x'.repeat(181) }, { categoryId: 999 }, { body: 42 }]) {
+    assert.equal(send('', 'bad', { ...draft, ...change }).status, 400);
+  }
+  assert.equal(send('/1/comments', 'blank', { body: ' ' }).status, 400);
+  assert.equal(send('', '', draft).status, 400);
+  assert.equal((await get('')).posts.length, 8);
+  assert.deepEqual((await get('/1')).post.comments, []);
+});
+
+test('inactive and non-employee demo users cannot read or write discussions', async () => {
+  const { user } = await demoFetch('/api/auth/me', {}).json();
+  for (const profile of [{ ...user, isActive: false }, { ...user, roles: ['system_admin'] }]) {
+    for (const [method, suffix] of [['GET', ''], ['POST', ''], ['POST', '/1/comments']]) {
+      const url = new URL(path + suffix, window.location.origin);
+      assert.equal(communityResponse(url, method, profile, {}).status, 403);
+    }
+  }
+});

@@ -17,3 +17,13 @@ Node 24.22.3 dan Bun 1.5.0 sementara di cloud. Jalankan dari akar repo.
 4. Ganti Peserta di Home ke Baru, Semua modul selesai, lalu Sedang belajar. Buka lonceng dan halaman Notifications setiap kali. Keduanya menunjukkan 1, 1, 0. Lulus di Chromium 156 dengan gerakan dikurangi pada 390, 768 dan 1.440 px.
 
 Belum diuji untuk seluruh S16 termasuk empat keadaan, akses server, login, HP fisik, pembaca layar dan akun baru. Belum ada tinjauan PR. [Portabilitas](PORTABILITAS.md) tetap terbuka.
+
+## Potongan kedua · Kirim dan balas di demo
+
+- **Premis dan riset** — Formulir lama mengosongkan draf setelah sukses. Kedua POST semula menjawab 501. [Tes baru](../src/demo/community.test.mjs) gagal sebelum perubahan.
+- **Kritik** — Menonaktifkan tombol saja tidak menangani respons hilang sesudah tulisan tersimpan. Membandingkan teks saja akan menolak dua tulisan sama yang sengaja dibuat.
+- **Prompt operasional** — Pertahankan draf saat gagal, gunakan kembali kunci selama tujuan dan isi tetap, lalu uji kirim ulang dan akses per profil.
+- **Eksekusi** — Formulir mengirim `Idempotency-Key` hanya di demo. [Penjawab demo](../src/demo/community.ts) menyimpan hasil per peserta sampai muat ulang. Isi berbeda dengan kunci yang sama mendapat 409. Hanya diskusi, pertanyaan dan balasan teks. Berbagi materi dan modul belum tersedia di demo. Server belum menjamin idempotensi. Versi dan skill sama dengan potongan pertama.
+- **Evaluasi** — Perintah data, lint, tes dan kedua build di atas lulus. 18/18 tes termasuk profil nonaktif dan tanpa peran karyawan (403), tujuan tak tersedia (404), validasi, pengulangan dan XP tetap. JS awal demo 203,01 kB gzip, peringatan bundel tetap ada.
+
+Chromium 156, 390/768/1.440 px, gerakan dikurangi, `bun run demo --host 127.0.0.1`. Dari Home pilih Community → New Post, isi teks rekaan dan tekan Enter pada Publish Post. Buka tulisan dan ulangi dengan Post Comment. Dalam uji lokal Playwright, intersep modul klien `src/lib/firebase.ts` di browser saja. Untuk POST pertama yang berhasil pada tiap URL Community, jalankan `demoFetch` lalu lempar galat sebelum hasil sampai ke formulir. Periksa nilai textarea tetap utuh sebelum menekan Enter lagi. Satu tulisan dan satu balasan muncul, termasuk setelah kembali ke daftar dan membuka ulang diskusi. Ketiga lebar lulus. Ini uji gangguan lokal, belum menguji jaringan server atau ketahanan draf setelah menutup formulir.
