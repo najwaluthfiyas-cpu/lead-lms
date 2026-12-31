@@ -677,29 +677,29 @@ export const KNOWLEDGE_PUBLICATION_CHECKLIST_ITEMS: ReadonlyArray<{
   key: keyof KnowledgePublicationChecklistDto;
   label: string;
 }> = [
-  { key: 'relevantAndUseful', label: 'Materi relevan dan bermanfaat.' },
+  { key: 'relevantAndUseful', label: 'The resource is relevant and useful.' },
   {
     key: 'standaloneComplete',
-    label: 'Lengkap dan dapat dipahami tanpa modul tertentu.',
+    label: 'Learners can use it without a specific module.',
   },
   {
     key: 'accurateAndCurrent',
-    label: 'Informasi, data, prosedur, dan referensi akurat serta terkini.',
+    label: 'Information, data, procedures and references are accurate and current.',
   },
-  { key: 'clearLanguage', label: 'Bahasa dan penyajian mudah dipahami.' },
+  { key: 'clearLanguage', label: 'The content is clear and easy to follow.' },
   {
     key: 'completeMetadata',
-    label: 'Metadata lengkap dan sesuai, termasuk sumber dan pemilik.',
+    label: 'Metadata includes the source and owner.',
   },
   {
     key: 'clearUsageRights',
-    label: 'Hak penggunaan dan distribusi sudah jelas dan berizin.',
+    label: 'Usage and distribution rights are confirmed.',
   },
   {
     key: 'accessAndDownloadConfigured',
-    label: 'Akses, tampilan, dan unduhan sudah diatur.',
+    label: 'Access, preview and download permissions are set.',
   },
-  { key: 'academyReviewedApproved', label: 'Ditinjau dan disetujui Learning Academy.' },
+  { key: 'academyReviewedApproved', label: 'Learning Academy has reviewed and approved this resource.' },
 ];
 
 export const EMPTY_KNOWLEDGE_CHECKLIST: KnowledgePublicationChecklistDto = {

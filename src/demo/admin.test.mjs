@@ -120,7 +120,7 @@ test('system sample is read-only and unavailable to Academy', async () => {
   selectDemoRole('system_admin');
   const { users } = (await overview().json()).sample;
   assert.ok(users.some(u => !u.isActive));
-  assert.ok(users.every(u => u.fullName.includes('Contoh') && !('password' in u)));
+  assert.ok(users.every(u => u.fullName.endsWith(' (Sample)') && !('password' in u)));
   assert.equal(demoFetch('/api/admin/users/11/roles', { method: 'PUT' }).status, 403);
   selectDemoRole('learning_academy');
   assert.equal((await overview().json()).sample.users, undefined);

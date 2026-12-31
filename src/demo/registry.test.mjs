@@ -4,7 +4,7 @@ import { checkRows, header, previewCsv } from '../lib/registry.ts';
 import { applyPeopleAction, peopleSnapshot } from './registry.ts';
 import { allowsDemoRoute, selectDemoRole } from '../lib/demoAdmin.ts';
 
-const record = { employeeCode: 'DEMO-19', fullName: 'Nila (Contoh)', email: 'nila@example.invalid' };
+const record = { employeeCode: 'DEMO-19', fullName: 'Nila (Sample)', email: 'nila@example.invalid' };
 test('CSV classifies each sample row before registration and never reads extra privilege fields', () => {
   const csv = '\uFEFF' + header + '\r\nEX-3,"Sora, ""Blue""",blue@example.invalid\r\n\nex-3,Mika,a@example.invalid\n' +
     'EX-4,Laras,BLUE@EXAMPLE.INVALID\nEX-5,Test,user@bad\nEX-6,Sora\nEX-7,"Unclosed,a@example.invalid\nDEMO-19,Biru,other@example.invalid';

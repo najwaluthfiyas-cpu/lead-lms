@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { achievements, demoFetch, learningRecord } from './index.ts';
+import { demoFetch, learningRecord } from './index.ts';
 import { selectDemoLearner } from '../lib/demoLearner.ts';
 
 globalThis.window = { location: { origin: 'https://localhost' } };

@@ -35,7 +35,7 @@ export function ModuleOverview({ detail, onBack, onEnter }: {
             {isDemo && 'Demo · '}{mod.code} · {mod.categoryName}
           </p>
           <h1 ref={title} tabIndex={-1} className="font-display text-2xl font-bold text-primary outline-none">
-            {isDemo ? mod.title.replace(/^Contoh /, '') : mod.title}
+            {isDemo ? mod.title.replace(/^Sample /, '') : mod.title}
           </h1>
           <p className="text-sm text-muted-foreground">{options.level[mod.competencyLevel]} · {options.mode[mod.navigationMode]}</p>
           <p className="font-semibold">

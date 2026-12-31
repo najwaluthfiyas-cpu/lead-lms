@@ -26,7 +26,7 @@ export function interestResponse(method: string, body: RequestInit['body']) {
           !Array.isArray(topics) || topics.length) throw new Error();
       saved.set(demoLearner, selection(categoryIds));
     } catch {
-      return Response.json({ error: 'Periksa pilihan minat.' }, { status: 400 });
+      return Response.json({ error: 'Check your interests and try again.' }, { status: 400 });
     }
   }
   return Response.json({ options: { categories, topics: [] }, savedInterests: interests() });

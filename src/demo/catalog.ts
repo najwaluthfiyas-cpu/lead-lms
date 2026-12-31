@@ -16,7 +16,7 @@ const publishedAt = new Date().toISOString();
 function moduleItem(id: number, title: string, summary: string, category: ModuleCategorySummary,
   learningTier: LearningTier, competencyLevel: CompetencyLevel, navigationMode: NavigationMode): CatalogModuleItem {
   return {
-    id, code: 'M' + String(id).padStart(2, '0'), title: 'Contoh ' + title, summary,
+    id, code: 'M' + String(id).padStart(2, '0'), title: 'Sample ' + title, summary,
     categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
     learningTier, competencyLevel, navigationMode, worksheetRequirement: 'none',
     requiresWorksheet: false, requiresMandatoryEvaluation: Boolean(lessons[id]), feedbackIsMandatory: false,
@@ -67,7 +67,7 @@ export const materials = sources.map(([id, type, field, level, language, provide
     : type === 'Presentation & Training Materials' ? 'presentation' : 'article');
   const thumbnailUrl = type === 'FAQ' ? null : cover(id);
   const item: KnowledgeCatalogItem = {
-    id, title: (type === 'FAQ' ? 'Contoh FAQ · ' : 'Contoh · ') + title, description: summary,
+    id, title: (type === 'FAQ' ? 'Sample FAQ · ' : 'Sample · ') + title, description: summary,
     categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
     resourceTypeId: kind.id, resourceTypeSlug: kind.slug, resourceTypeName: type,
     contentFormat, topics: [topic], authorSource: provider, allowDownload: false,

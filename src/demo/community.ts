@@ -20,9 +20,9 @@ export const posts: CommunityPostItem[] = conversations.map(([name, title, body]
   const category = categories[i % 2];
   const createdAt = since(i * 3 + 1);
   return {
-    id: i + 1, postType: 'discussion', title: 'Contoh · ' + title, body,
+    id: i + 1, postType: 'discussion', title: 'Sample · ' + title, body,
     categoryId: category.id, categoryName: category.name,
-    author: { id: conversations.findIndex(row => row[0] === name) + 1, fullName: name + ' (Contoh)',
+    author: { id: conversations.findIndex(row => row[0] === name) + 1, fullName: name + ' (Sample)',
       avatarUrl: null, jobTitle: null, department: null },
     sharedResource: null, sharedModule: null, sharedModuleId: null, sharedResourceId: null,
     likeCount: 0, commentCount: 0, shareCount: 0, likedByMe: false, savedByMe: false,
@@ -48,7 +48,7 @@ const destinations: HomeNotificationItem['destination'][] = [
 ];
 
 export const notifications: HomeNotificationItem[] = messages.map(([title, body], i) => ({
-  id: i + 1, title: 'Contoh · ' + title, body, category: 'learning', deliveryMechanism: 'in_app',
+  id: i + 1, title: 'Sample · ' + title, body, category: 'learning', deliveryMechanism: 'in_app',
   isRead: i !== 0, relatedModuleId: [2, 1, 3][i] ?? null, destination: destinations[i],
   createdAt: since([0, 1, 4, 24, 36, 48, 72, 192, 240, 336][i]),
 }));

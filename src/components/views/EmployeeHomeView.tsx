@@ -22,7 +22,7 @@ interface HomeProps {
 const heading = 'font-display text-lg font-bold text-primary';
 
 function coverTitle(title: string) {
-  return isDemo ? title.replace(/^Contoh (· )?/, '') : title;
+  return isDemo ? title.replace(/^Sample (· )?/, '') : title;
 }
 
 function nextStep(item: HomeContinueModuleItem) {

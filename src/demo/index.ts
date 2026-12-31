@@ -11,7 +11,7 @@ import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardD
 
 const now = new Date().toISOString();
 const user: AuthUserProfile = {
-  id: -1, uid: 'demo', fullName: 'Nara Langit (Contoh)', email: 'contoh@example.invalid',
+  id: -1, uid: 'demo', fullName: 'Nara Langit (Sample)', email: 'contoh@example.invalid',
   avatarUrl: null, department: 'Operations', jobTitle: 'Analyst', employeeCode: 'DEMO',
   isActive: true, lastLoginAt: now, createdAt: now, primaryRole: 'employee',
   roles: ['employee'],
