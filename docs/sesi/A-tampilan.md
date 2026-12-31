@@ -113,6 +113,7 @@ Periksa tahap selesai per minggu ISO, gunakan dashboard yang sama di tiga halama
 4. Ganti tampilan sementara Evaluasi, Pemantauan, dan Analitik. Tiap grafik menjawab satu pertanyaan dan punya tabel pengganti. Ini rancangan untuk S29.
 5. Moderasi, gamifikasi, notifikasi, dan pengaturan memakai data contoh.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Mulai laporan dari satu pertanyaan dan tabel. Bila ada grafik, samakan periode dan penyebutnya dengan tabel. Periksa kontrol editor dan pratinjau impor dengan keyboard, tanpa efek galeri.
+- **Uji S18** · Cek tiap alamat admin dari profil Employee murni, lalu dua peran staf secara terpisah. Ganti periode dan cocokkan angka grafik dengan tabel. Ulangi terbitkan dan periksa XP peserta.
 - **Lulus bila:** tidak ada halaman admin yang kosong atau bertuliskan segera hadir, dan peran Employee tidak bisa membukanya lewat alamat.
 - **Catatan:** alamat API baru untuk rancangan ini ditulis di `PETA-API.md` dengan tanda "Rencana S22", "Rencana S26", atau "Rencana S29".
 

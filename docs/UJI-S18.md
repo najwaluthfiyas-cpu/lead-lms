@@ -1,0 +1,11 @@
+# S18 · Admin demo dalam pengerjaan
+
+**Premis.** Dari [kartu S18](sesi/A-tampilan.md#s18), staf perlu mengetahui apa yang perlu ditangani hari ini. Employee tidak boleh masuk lewat alamat.
+
+**Riset.** [Profil awal](https://github.com/najwaluthfiyas-cpu/lead-lms/blob/d6fee31e6900db6df3f0b853a393f0e89c2efbaa/src/demo/index.ts) merangkap System Admin. [App](https://github.com/najwaluthfiyas-cpu/lead-lms/blob/d6fee31e6900db6df3f0b853a393f0e89c2efbaa/src/App.tsx) membatasi User Management dan System Settings ke System Admin. Acuan [grafik dan tabel WAI](https://www.w3.org/WAI/tutorials/images/complex/) dan [dialog APG](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). Smart Skill Router, AI Toolbox `961f0a07fa202d45357a98336066b88064fd9e6b`, baca saja. engineering-debug utama, web-quality dan visual-product-design pendamping v1.0.0.
+
+**Kritik.** Pindah ruang kerja saja masih membawa hak admin. Membuka User Management kepada Academy juga akan membuka pengaturan peran. Pembuatan, penonaktifan dan impor CSV registri harus menunggu pemisahan yang disetujui di Checkpoint B. Tidak menambah izin atau layar. Provisioning dan peran milik System Admin.
+
+**Prompt operasional.** Pakai pemilih demo untuk tiga peran terpisah. Tampilkan prioritas lalu ringkasan. Turunkan grafik dan tabel dari baris yang sama. Uji pengulangan aksi dan pemulihan dari gagal, termasuk lewat keyboard. Hanya data rekaan di memori. Antarmuka S18 en-US.
+
+**Eksekusi dan evaluasi sementara.** Bun 1.5.0 sementara, Node 24.22.3. `bun install --frozen-lockfile --ignore-scripts` memasang 405 paket, tiga postinstall diblokir. `bun run lint` pada dasar lulus. Uji layar belum dilakukan.
