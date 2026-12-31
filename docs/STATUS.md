@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **[S19 dikerjakan](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20)** · `s19-periksa` dari `9cf448f`. Perbaikan pesan Saved `99f9bbf` lulus uji sentuh 320/390/768 px. Pemeriksaan akhir berlanjut. [Ringkasan M3](KEPUTUSAN.md#ringkasan-m3) menunggu keputusan PO.
+- **[S19 dikerjakan](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20)** · `s19-periksa` dari `9cf448f`. Perbaikan pesan Saved `99f9bbf` lulus uji sentuh 320/390/768 px. Uji gangguan pemuatan berkas Home dan Techniques di 390 px lulus. Menu tetap tersedia dan muat ulang memulihkan Home. Pemeriksaan akhir berlanjut. [Ringkasan M3](KEPUTUSAN.md#ringkasan-m3) menunggu keputusan PO.
 - **[S18](sesi/A-tampilan.md#s18) sudah digabung** · `9cf448fe5dfac43ce9b8b97e7d3aba7120531315` · [PR #19](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/19), `s18-admin` dari `d6fee31`. [Kode teruji](https://github.com/najwaluthfiyas-cpu/lead-lms/commit/f1e187487d7702c27ee8b3458d33ae13e089ff81) · [CI lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53011568413) · [Uji dan gambar](UJI-S18.md). Semua 12 halaman demo berisi, Employee kembali ke Home dari semua alamat. Lint, data, 33 tes, dua build, 36 kombinasi akses, 90 pasangan grafik dan tabel serta Chromium lima lebar lulus.
 - **Keputusan PO 1 Jan 2027 pukul 00.39 WIB.** Final Checkpoint B disetujui. Checkpoint C terbatas pada kartu S18. ST43 registri dan impor Learning Academy terpisah dari ST44 akun System Admin. Editor memerlukan tinjauan sebelum terbit. ST60–63 hanya simulasi. Antarmuka baru en-US.
 - **Batas S18** · Muat ulang menghapus perubahan demo. Belum menguji akun asli, hak server atau [portabilitas akun baru](PORTABILITAS.md). Peringatan bundel masih ada.

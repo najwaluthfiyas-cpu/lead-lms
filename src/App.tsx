@@ -1,6 +1,6 @@
 import { allowsDemoRoute, selectDemoRole } from './lib/demoAdmin';
 import { ExampleProvider } from './components/ai/Examples';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { LoginPage } from '@/src/components/auth/LoginPage';
 import {
@@ -24,7 +24,7 @@ import {
   type RoleCode,
   type AuthUserProfile,
 } from '@/src/shared/types';
-import { EmptyState } from './components/ui/feedback';
+import { EmptyState, ErrorState } from './components/ui/feedback';
 import { BarChart3 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
@@ -58,6 +58,27 @@ const Galleries = import.meta.env.MODE === 'demo'
         View: lazy(() => import('./components/techniques/TechniqueGallery')) },
     ]
   : null;
+
+// React caches failed lazy imports. Keep navigation available and let the user
+// decide when to reload the document to get the current asset URLs.
+class PageBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <ErrorState
+      message={isDemo
+        ? 'Could not open this view. Reloading resets demo progress and saved items.'
+        : 'Could not open this view. Check your connection and reload the page.'}
+      retryLabel="Reload page"
+      onRetry={() => window.location.reload()}
+    />;
+  }
+}
 
 function workspaceStorageKey(userId: number): string {
   return `lead_lms_workspace_pref_v1:${userId}`;
@@ -506,7 +527,9 @@ export default function App() {
                       <DialogClose asChild><Button variant="outline">Back</Button></DialogClose>
                       <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">{name}</DialogTitle>
                       <DialogDescription className="mb-8 mt-2">{description}</DialogDescription>
-                      <Suspense fallback={<p role="status">Loading {name}…</p>}><View /></Suspense>
+                      <PageBoundary>
+                        <Suspense fallback={<p role="status">Loading {name}…</p>}><View /></Suspense>
+                      </PageBoundary>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -523,7 +546,9 @@ export default function App() {
         onSignOut={handleSignOut}
       >
         <ExampleProvider>
-          <Suspense fallback={<p role="status">Loading page…</p>}>{renderContent()}</Suspense>
+          <PageBoundary key={selectedModuleId ?? activeRoute}>
+            <Suspense fallback={<p role="status">Loading page…</p>}>{renderContent()}</Suspense>
+          </PageBoundary>
         </ExampleProvider>
       </AppShell>
     </ToastProvider>
