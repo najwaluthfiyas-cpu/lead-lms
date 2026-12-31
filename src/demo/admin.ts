@@ -1,3 +1,4 @@
+import { moderationResponse, pendingReports } from './moderation';
 import { demoRole, type Cohort } from '../lib/demoAdmin';
 
 const cohorts: Record<string, Cohort[]> = {
@@ -13,12 +14,15 @@ const cohorts: Record<string, Cohort[]> = {
   ],
 };
 
-export function adminResponse(url: URL, method: string) {
+export function adminResponse(url: URL, method: string, body: RequestInit['body']) {
   const role = demoRole();
   if (role === 'employee') return Response.json({ error: 'Staff only.' }, { status: 403 });
   if (method === 'GET' && url.pathname === '/api/admin/overview') {
-    const sample = role === 'learning_academy' ? { cohorts } : {};
+    const sample = role === 'learning_academy' ? { cohorts, pending: pendingReports() } : {};
     return Response.json({ sample });
+  }
+  if (role === 'learning_academy' && url.pathname.startsWith('/api/admin/community/')) {
+    return moderationResponse(url, method, body);
   }
   return Response.json({ error: 'Unavailable in this demo.' }, { status: 403 });
 }

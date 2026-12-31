@@ -117,7 +117,7 @@ function myLearning(status: string | null) {
 export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
   const method = init.method?.toUpperCase() ?? 'GET';
-  if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method);
+  if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());
     if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, primaryRole: demoRole(), roles: [demoRole()] } });

@@ -43,3 +43,20 @@ test('last assessment per learner vs enrolled learners, including zero denominat
     }
   }
 });
+
+test('moderation is a separate sample queue with repeatable resolution', async () => {
+  const post = (path, status) => demoFetch('/api/admin/community/' + path, {
+    method: 'POST', body: JSON.stringify({ status }),
+  });
+  for (const role of ['employee', 'system_admin']) {
+    selectDemoRole(role);
+    assert.equal(post('posts/101/moderate', 'hidden').status, 403);
+  }
+  selectDemoRole('learning_academy');
+  assert.equal((await post('posts/101/moderate', 'hidden').json()).post.status, 'hidden');
+  assert.equal((await post('comments/102/moderate', 'hidden').json()).comment.status, 'hidden');
+  const first = await post('reports/1/resolve', 'action_taken').json();
+  assert.deepEqual(await post('reports/1/resolve', 'action_taken').json(), first);
+  assert.equal((await overview().json()).sample.pending, 1);
+  assert.equal(post('reports/1/resolve', 'dismissed').status, 400);
+});

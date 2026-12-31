@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from '../ui/feedback';
 import { Reports } from './Reports';
 
 interface Sample {
+  pending?: number;
   cohorts?: Record<string, Cohort[]>;
 }
 
@@ -19,10 +20,11 @@ interface Props {
   navigate: (route: AdminRoute) => void;
 }
 
-function Dashboard({ cohorts, navigate }: Sample & Pick<Props, 'navigate'>) {
+function Dashboard({ cohorts, pending, navigate }: Sample & Pick<Props, 'navigate'>) {
   const [month, rows] = Object.entries(cohorts!)[0];
   const total = (key: keyof Omit<Cohort, 'module'>) => rows.reduce((sum, row) => sum + row[key], 0);
   const tasks = [
+    [pending, 'Open community reports', 'Review reports', 'community-moderation'],
     [total('assessed') - total('passed'), 'Assessments below the passing score', 'Review scores', 'learning-evaluation'],
     [total('enrolled') - total('started'), 'Enrollments with no activity', 'Check activity', 'activity-monitoring'],
   ] as const;
@@ -34,7 +36,7 @@ function Dashboard({ cohorts, navigate }: Sample & Pick<Props, 'navigate'>) {
         <div className="flex items-center gap-4">
           <span className="font-display text-[22px] font-bold text-primary">{count}</span>
           <div><h3 className="text-base font-semibold">{label}</h3>
-            <p className="text-muted-foreground">{month} cohort</p></div>
+            <p className="text-muted-foreground">{target === 'community-moderation' ? 'Current queue' : month + ' cohort'}</p></div>
         </div>
         <Button variant={i ? 'outline' : 'default'} onClick={() => navigate(target)}>{action}<ArrowRight size={16} /></Button>
       </div>)}
@@ -81,6 +83,6 @@ export default function SampleAdmin({ route, role, navigate }: Props) {
       <Button onClick={() => navigate('user-management')}>Review user access</Button>
     </Card> : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
       ? <Reports route={route} cohorts={sample.cohorts!} />
-      : <Dashboard cohorts={sample.cohorts} navigate={navigate} />}
+      : <Dashboard pending={sample.pending} cohorts={sample.cohorts} navigate={navigate} />}
   </section>;
 }
