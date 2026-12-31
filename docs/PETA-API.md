@@ -6,12 +6,12 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 
 ## S18 · Ruang kerja admin
 
-[Penjawab demo](../src/demo/admin.ts) hanya berjalan di memori. GET `/api/admin/overview` sudah ada. Hanya mode demo yang membaca properti lokal `sample` untuk prioritas, laporan, inventaris, gamifikasi, pesan atau daftar akun dan pengaturan sesuai peran. Mode biasa memakai kontrak lama. Baris Knowledge Management, Pengguna dan Pengaturan sesi awal di bawah mencatat pemanggil mode biasa. Demo S18 tidak mengaktifkan pengelolaan peran, sinkronisasi atau layanan baru.
+[Penjawab demo](../src/demo/admin.ts) hanya berjalan di memori. GET `/api/admin/overview` sudah ada. Hanya mode demo yang membaca properti lokal `sample` untuk prioritas, laporan, inventaris, gamifikasi, pesan atau daftar akun dan pengaturan sesuai peran. Mode biasa memakai kontrak lama. Baris Knowledge Management, Pengguna dan Pengaturan sesi awal di bawah mencatat pemanggil mode biasa. [Aksi lokal](../src/lib/demoActions.ts) mengubah [registri dan akun contoh](../src/demo/registry.ts) tanpa alamat API baru. Learning Academy melihat registri tanpa peran atau status akun. Hanya System Admin menyimulasikan penyediaan akun, perubahan peran dan status. Tidak ada penyimpanan tetap, kata sandi, pengiriman atau sinkronisasi.
 
 | Rencana | Batas |
 |---|---|
-| Rencana S22 | Registri dan impor milik Learning Academy. Penyediaan akun dan pengaturan peran milik System Admin. Pemisahan menunggu Checkpoint B. |
-| Rencana S26 | Validasi dan penyimpanan tahap, soal, pilihan umpan balik dan publikasi nyata. Simulasi modul tidak menulis katalog peserta. |
+| Rencana S22 | Registri dan impor milik Learning Academy. Penyediaan akun dan pengaturan peran milik System Admin. Penegakan hak dan penyimpanan nyata masih direncanakan. |
+| Rencana S26 | Validasi dan penyimpanan tahap, soal, pilihan umpan balik dan publikasi nyata. Tanda tinjauan Academy hanya dipakai pada simulasi lokal. Publikasi contoh tidak menulis katalog peserta atau memberikan XP. |
 | Rencana S29 | Laporan dari data peserta, periode dan penyebut terdefinisi per metrik. Demo memakai dua bulan rekaan. |
 
 Ketiga rencana belum memiliki alamat baru yang disetujui. Tidak ada perubahan kontrak server.

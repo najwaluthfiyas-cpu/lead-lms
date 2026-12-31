@@ -189,4 +189,5 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 
 
 ### S18 · Admin demo
-- Uji alamat dari Employee sebelum memilih peran staf. Muat ulang selalu kembali ke Employee. Gunakan [langkah uji](UJI-S18.md) untuk memeriksa menu, riwayat dan jawaban demo secara terpisah. Jangan membuka User Management kepada Academy untuk mengakali batas registri.
+- Uji alamat dari Employee sebelum memilih peran staf. Muat ulang selalu kembali ke Employee. Gunakan [langkah uji](UJI-S18.md) untuk memeriksa menu, riwayat dan jawaban demo secara terpisah. Di demo, `#/employee-registry` hanya untuk Learning Academy. Coba Import CSV → Use sample CSV → Preview rows. Pindah ke System Admin tanpa memuat ulang untuk memeriksa Pending di User Management. Pakai hanya data rekaan berlabel Contoh dan `@example.invalid`.
+- Periksa juga lebar teks setiap tombol dialog pada 320 px. Aturan ukuran untuk tombol Close bisa memotong label aksi lain meski lebar halaman tetap benar.
