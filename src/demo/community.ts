@@ -1,4 +1,4 @@
-import { demoLearner } from '../lib/demoLearner';
+import { demoLearner, type DemoLearner } from '../lib/demoLearner';
 import type { CommunityPostItem, HomeNotificationItem } from '../shared/types';
 import { categories } from './catalog';
 
@@ -45,12 +45,18 @@ export const notifications: HomeNotificationItem[] = messages.map(([title, body]
   isRead: i !== 0, relatedModuleId: [2, 1][i] ?? null, createdAt: since(i * 4),
 }));
 
+const inboxes = new Map<DemoLearner, HomeNotificationItem[]>();
+
 export function learnerNotifications() {
-  return notifications.filter(n => {
+  const existing = inboxes.get(demoLearner);
+  if (existing) return existing;
+  const inbox = notifications.filter(n => {
     if (n.id === 2) return demoLearner === 'learning';
     if (n.id === 3) return demoLearner !== 'new';
     return true;
-  });
+  }).map(item => ({ ...item }));
+  inboxes.set(demoLearner, inbox);
+  return inbox;
 }
 
 export function communityResponse(url: URL, method: string, userId: number) {
