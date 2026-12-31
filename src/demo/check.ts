@@ -94,3 +94,15 @@ for (const [state, xp, count, level] of [
   assert.equal(learningRecord().summary.totalXp, xp);
   console.log(state, xp, 'XP', count, 'modul selesai');
 }
+
+for (const item of modules) {
+  const response = catalogResponse(new URL('/api/learning/modules/' + item.id, 'https://localhost'), 'GET');
+  const { detail } = await response!.json();
+  assert.equal(detail.progress.status, item.enrollment.status);
+  assert.equal(detail.stages.length, item.stageCount);
+  assert.equal(detail.completion.awardedXp, item.enrollment.status === 'completed' ? item.baseXp : 0);
+  assert(detail.module.learningObjectives.length > 0);
+  assert.equal(detail.stages.reduce((n: number, s: { estimatedMinutes: number }) => n + s.estimatedMinutes, 0), item.estimatedMinutes);
+  assert.equal(detail.stages.filter((s: { isLocked: boolean }) => s.isLocked).length,
+    item.id === 1 ? 2 : item.id === 3 || item.navigationMode === 'guided_flexible' ? 0 : item.navigationMode === 'hybrid' ? 1 : 3);
+}
