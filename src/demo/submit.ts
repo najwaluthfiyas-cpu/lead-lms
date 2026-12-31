@@ -30,7 +30,7 @@ function gradePractice(id: number, practice: Practice, choices: unknown): Practi
 // Only called by demoFetch. Production keeps grading on the server.
 export function submit(item: CatalogModuleItem, action: string, body: RequestInit['body']) {
   const detail = moduleDetail(item);
-  if (!detail) return reject('Modul tidak ditemukan.', 404);
+  if (!detail) return reject('Module not found. Choose another module.', 404);
   const history = historyFor(item.id, item.stageCount);
   const now = new Date().toISOString();
   if (action === 'enroll') {
@@ -38,26 +38,26 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     history.lastAccessedAt = now;
     return Response.json({ detail: moduleDetail(item) });
   }
-  if (!history.startedAt) return reject('Mulai modul terlebih dahulu.', 403);
+  if (!history.startedAt) return reject('Start the module first.', 403);
 
   let data: { attemptNumber?: number; answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
   try {
     data = JSON.parse(typeof body === 'string' ? body : '{}');
   } catch {
-    return reject('Jawaban tidak terbaca.');
+    return reject('Check your answers and try again.');
   }
   const quiz = action === 'evaluation/attempt';
   const index = detail.stages.findIndex(s => quiz ? s.stageType === 'evaluation'
     : action === 'stages/' + s.stageKey + '/complete');
   const stage = detail.stages[index];
-  if (!stage) return reject('Tahap tidak ditemukan.', 404);
-  if (stage.isLocked) return reject(stage.lockReason ?? 'Tahap terkunci.', 403);
+  if (!stage) return reject('Stage not found. Return to the stage list.', 404);
+  if (stage.isLocked) return reject(stage.lockReason ?? 'Stage locked. Complete the previous stage.', 403);
 
   if (!quiz) {
-    if (stage.stageType === 'evaluation') return reject('Kirim evaluasi untuk mendapatkan nilai.', 403);
+    if (stage.stageType === 'evaluation') return reject('Submit the quiz to see your score.', 403);
     if (stage.practice) {
       const result = gradePractice(item.id, stage.practice, data?.activityResponse?.choices);
-      if (!result) return reject('Lengkapi setiap pilihan tanpa pengulangan.');
+      if (!result) return reject('Choose each option once.');
       history.submissions.set(stage.stageKey, result);
       if (result.correct) recordStage(item, index);
     } else {
@@ -69,12 +69,12 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
   const questions = lessons[item.id]?.evaluation;
   const answers = data?.answers;
   if (!questions?.length || !answers || typeof answers !== 'object' || Array.isArray(answers) ||
-    Object.keys(answers).length !== questions.length) return reject('Jawab semua soal terlebih dahulu.');
+    Object.keys(answers).length !== questions.length) return reject('Answer every question first.');
   const review: QuizResult['review'] = [];
   let correctCount = 0;
   for (const q of questions) {
     const choice = answers[q.id];
-    if (!valid(choice, q.options.length)) return reject('Periksa pilihan jawabanmu.');
+    if (!valid(choice, q.options.length)) return reject('Check your selections.');
     if (choice === q.correctIndex) correctCount++;
     review.push({ selected: q.options[choice], expected: q.options[q.correctIndex], explanation: q.explanation });
   }

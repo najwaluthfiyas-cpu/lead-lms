@@ -9,11 +9,11 @@ function Ring() {
 
   return (
     <>
-      <label className="flex flex-wrap items-center gap-3">Tahap selesai
+      <label className="flex flex-wrap items-center gap-3">Completed stages
         <select className="h-11 rounded-md border bg-card px-3" value={done}
           onChange={event => setDone(Number(event.target.value))}>
           {[0, 1, 2, 3, 4].map(n => <option key={n}>{n}</option>)}
-          <option value="-1">Total belum ada</option>
+          <option value="-1">Total unavailable</option>
         </select>
       </label>
       <Comparison>{flat => (
@@ -32,7 +32,7 @@ function Ring() {
               <text x="56" y="63" textAnchor="middle" fontSize="20" fontWeight="bold" fill="currentColor">{percent}%</text>
             </svg>
           ))}
-          <p className="font-semibold">{percent === null ? 'Jumlah tahap belum tersedia' : done + ' dari ' + total + ' tahap selesai · ' + percent + '%'}</p>
+          <p className="font-semibold">{percent === null ? 'Stage count unavailable' : done + ' of ' + total + ' stages complete · ' + percent + '%'}</p>
         </div>
       )}</Comparison>
     </>
@@ -40,7 +40,7 @@ function Ring() {
 }
 
 export default {
-  title: 'Cincin progres', destination: 'Home dan Explore Learning', bytes: 2069,
-  purpose: 'Lihat berapa tahap yang tersisa pada modul contoh. Ubah angka untuk membandingkan cincin dan batang.',
+  title: 'Progress ring', destination: 'Home and Explore Learning', bytes: 2025,
+  purpose: 'Change the stage count to compare the ring with the bar.',
   Example: Ring,
 } satisfies Technique;

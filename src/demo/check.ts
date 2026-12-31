@@ -20,7 +20,7 @@ unique(materials.map(m => m.id), 'ID materi');
 unique(materials.map(m => m.url), 'URL');
 for (const m of materials) {
   assert.equal(links.get(m.id), m.url, m.title);
-  assert(m.description.length <= 160 && m.description.trim() && m.title.includes('Contoh'), m.title);
+  assert(m.description.length <= 160 && m.description.trim() && m.title.startsWith('Sample '), m.title);
   assert(new URL(m.url).protocol === 'https:' && m.checkedAt && m.authorSource);
   if (m.resourceTypeName !== 'FAQ') assert(m.thumbnailUrl?.startsWith('data:image/svg+xml,'));
   const detail = catalogResponse(new URL('/api/knowledge/resources/' + m.id, 'https://localhost'), 'GET');
@@ -74,8 +74,8 @@ unique(posts.map(p => p.id), 'ID diskusi');
 unique(notifications.map(n => n.id), 'ID notifikasi');
 assert.equal(posts.length, 8);
 assert.equal(notifications.length, 10);
-assert(posts.every(p => p.author.fullName.includes('Contoh') && p.body.trim()));
-assert(notifications.every(n => n.title.includes('Contoh') && n.body.trim()));
+assert(posts.every(p => p.author.fullName.endsWith(' (Sample)') && p.body.trim()));
+assert(notifications.every(n => n.title.startsWith('Sample · ') && n.body.trim()));
 
 import { selectDemoLearner } from '../lib/demoLearner';
 import { learningRecord } from './index';

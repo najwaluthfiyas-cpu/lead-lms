@@ -44,12 +44,12 @@ test('calendar groups use local midnight and Monday, newest first across years',
   const item = (day, hour = 0) => ({ createdAt: new Date(2026, 11, day, hour).toISOString() });
   const items = [item(27, 23), item(28), item(31), item(32), item(32, 9)];
   assert.deepEqual(notificationGroups(items, new Date(2027, 0, 1, 10)), [
-    { label: 'Hari ini', items: [items[4], items[3]] },
-    { label: 'Minggu ini', items: [items[2], items[1]] },
-    { label: 'Lebih lama', items: [items[0]] },
+    { label: 'Today', items: [items[4], items[3]] },
+    { label: 'This Week', items: [items[2], items[1]] },
+    { label: 'Older', items: [items[0]] },
   ]);
   assert.deepEqual(notificationGroups(items.slice(0, 2), new Date(2026, 11, 28)).map(g => g.label),
-    ['Hari ini', 'Lebih lama']);
+    ['Today', 'Older']);
   assert.deepEqual(notificationGroups([]), []);
 });
 
@@ -57,7 +57,7 @@ test('every demo destination exists and matches the intended content', async () 
   selectDemoLearner('learning');
   const { notifications } = await demoFetch(inbox, {}).json();
   assert.equal(notifications.items.length, 10);
-  const titles = ['Menyusun Laporan', 'Membaca Grafik', 'Mengatur Waktu', 'Menutup rapat',
+  const titles = ['Writing Reports', 'Reading Charts', 'Time Management', 'Closing a meeting',
     'Membuat grafik dari tabel', 'Menyesuaikan cara mendengar', 'Format notulen rapat',
     'Menilai mutu data laporan', 'judul kolom'];
   for (const item of notifications.items) {

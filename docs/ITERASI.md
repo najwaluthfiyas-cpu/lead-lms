@@ -21,7 +21,7 @@ ChatGPT boleh, dan diharapkan, meningkatkan rencana serta hasilnya sendiri tanpa
 | Data benar | Nilai, XP, dan status sama di semua halaman, dan tidak ganda saat tombol ditekan dua kali |
 | Aman | Hak akses diperiksa di server, tanpa rahasia atau data orang asli di repo |
 | Mudah dirawat | Tidak ada kode ganda atau sisa percobaan, dan tes ada untuk aturan penting |
-| Bahasa | Bahasa Indonesia sehari-hari dan istilah yang seragam |
+| Bahasa | UI en-US dengan istilah seragam. Laporan dalam Bahasa Indonesia sehari-hari |
 
 Standar yang belum relevan ditulis "tidak berlaku" beserta sebabnya. Yang tidak bisa diuji ditulis "belum diuji", bukan lulus.
 

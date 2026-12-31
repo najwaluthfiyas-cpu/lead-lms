@@ -24,14 +24,14 @@ function selectModules(items: CatalogModuleItem[], { duration, sort }: ExploreFi
     if (time === null) return false;
     return duration === 'short' ? time <= 15 : duration === 'medium' ? time > 15 && time <= 30 : time > 30;
   });
-  if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title, 'id'));
+  if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title, 'en-US'));
   if (sort === 'time') result.sort((a, b) => (a.estimatedMinutes ?? Infinity) - (b.estimatedMinutes ?? Infinity));
   if (sort === 'xp') result.sort((a, b) => b.baseXp - a.baseXp);
   return result;
 }
 
-const labels = { level: 'Level', duration: 'Durasi', mode: 'Cara belajar', tier: 'Beban belajar', sort: 'Urutkan' };
-const status = { not_started: 'Belum mulai', in_progress: 'Sedang belajar', completed: 'Selesai' };
+const labels = { level: 'Level', duration: 'Duration', mode: 'Navigation', tier: 'Learning tier', sort: 'Sort by' };
+const status = { not_started: 'Not started', in_progress: 'In progress', completed: 'Complete' };
 
 function ModuleCard({ item, open }: { item: CatalogModuleItem; open: () => void }) {
   const [failed, setFailed] = useState(false);
@@ -50,10 +50,10 @@ function ModuleCard({ item, open }: { item: CatalogModuleItem; open: () => void 
         <span className="font-display text-lg font-bold text-primary">{item.title}</span>
         <span>{item.summary}</span>
         <span className="mt-auto pt-2 font-semibold text-foreground">
-          {item.estimatedMinutes === null ? 'Durasi belum tersedia' : item.estimatedMinutes + ' menit'} · {item.stageCount} tahap · {item.baseXp} XP
+          {item.estimatedMinutes === null ? 'Duration unavailable' : item.estimatedMinutes + ' min'} · {item.stageCount} stages · {item.baseXp} XP
         </span>
         <span>{options.mode[item.navigationMode]} · {options.tier[item.learningTier]}</span>
-        <Progress size="sm" value={item.enrollment.progressPercent} label={'Kemajuan ' + item.code} />
+        <Progress size="sm" value={item.enrollment.progressPercent} label={'Progress ' + item.code} />
         <span className="flex items-center justify-between gap-1 text-primary">
           {status[item.enrollment.status]} · {item.enrollment.progressPercent}% <ArrowRight size={18} aria-hidden />
         </span>
@@ -155,25 +155,25 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
     <section aria-label="Explore Learning" className="space-y-4 text-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-brand-blue-ink">Katalog modul{isDemo && ' · Contoh'}</p>
+          <p className="text-sm font-semibold text-brand-blue-ink">Module catalog{isDemo && ' · Demo'}</p>
           <h1 className="font-display text-2xl font-bold text-primary">Explore Learning</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" aria-label="Muat ulang katalog" onClick={() => retry(n => n + 1)} disabled={loading}>
+          <Button variant="ghost" aria-label="Reload catalog" onClick={() => retry(n => n + 1)} disabled={loading}>
             <RefreshCw size={16} aria-hidden />
           </Button>
         </div>
       </div>
       <div className="@container space-y-3 rounded-2xl border border-border bg-card p-4">
-        <Input ref={search} type="search" aria-label="Cari modul" placeholder="Cari judul, kode, atau topik"
+        <Input ref={search} type="search" aria-label="Search modules" placeholder="Search titles, codes or topics"
           className="h-11 text-base focus-visible:ring-brand-blue" value={filters.search} onChange={e => update({ search: e.target.value })} />
         <select className="h-11 w-full rounded-lg border border-input bg-card px-2 text-sm focus-visible:ring-2 focus-visible:ring-brand-blue @[32rem]:hidden"
-          aria-label="Kategori" value={filters.category} onChange={e => update({ category: e.target.value })}>
-          <option value="all">Semua kategori</option>
+          aria-label="Category" value={filters.category} onChange={e => update({ category: e.target.value })}>
+          <option value="all">All categories</option>
           {choices.map(cat => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
         </select>
-        <div role="group" aria-label="Kategori" className="hidden flex-wrap gap-2 @[32rem]:flex">
-          {[{ slug: 'all', name: 'Semua kategori' }, ...choices].map(({ slug, name }) => (
+        <div role="group" aria-label="Category" className="hidden flex-wrap gap-2 @[32rem]:flex">
+          {[{ slug: 'all', name: 'All categories' }, ...choices].map(({ slug, name }) => (
             <Button key={slug} variant={filters.category === slug ? 'blue' : 'outline'}
               className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]" aria-pressed={filters.category === slug}
               onClick={() => update({ category: slug })}>{name}</Button>
@@ -195,22 +195,22 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
             <Button key={key} variant="outline" size="sm" className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]"
               onClick={() => { update({ [key]: defaults[key] }); search.current?.focus(); }}>
               <X size={14} aria-hidden className="shrink-0" />
-              Hapus {key === 'search' ? 'pencarian' : key === 'category' ? 'kategori' : labels[key].toLowerCase()}
+              Clear {key === 'search' ? 'search' : key === 'category' ? 'category' : labels[key].toLowerCase()}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" onClick={reset}>Reset semua</Button>
+          <Button variant="ghost" size="sm" onClick={reset}>Reset all</Button>
         </div>}
       </div>
-      {loading ? <LoadingState label="Memuat modul…" rows={3} /> : error ?
-        <div role="alert">Katalog belum bisa dimuat. <Button onClick={() => retry(n => n + 1)}>Coba lagi</Button></div> :
+      {loading ? <LoadingState label="Loading modules…" rows={3} /> : error ?
+        <div role="alert">Could not load the catalog. <Button onClick={() => retry(n => n + 1)}>Try again</Button></div> :
         <>
-          <p role="status" className="font-semibold text-primary">{modules.length} modul ditemukan</p>
-          {!modules.length && <p>Coba kata kunci yang lebih pendek atau hapus salah satu filter.</p>}
+          <p role="status" className="font-semibold text-primary">{modules.length} module{modules.length === 1 ? '' : 's'} found</p>
+          {!modules.length && <p>Try a shorter search or remove a filter.</p>}
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {modules.map(item => <ModuleCard key={item.id} item={item} open={() => open(item.id)} />)}
           </div>
         </>}
-      {onCreateModule && <Button variant="outline" onClick={onCreateModule}>Buat modul</Button>}
+      {onCreateModule && <Button variant="outline" onClick={onCreateModule}>Create module</Button>}
     </section>
   );
 }

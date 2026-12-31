@@ -3,13 +3,13 @@ import { checkRows, type Account, type PeopleAction, type RecordSummary } from '
 import { ROLE_LABELS } from '../shared/types';
 
 const accounts: Account[] = [
-  { id: 11, employeeCode: 'EX-11', fullName: 'Mika Awan (Contoh)', email: 'mika@example.invalid',
+  { id: 11, employeeCode: 'EX-11', fullName: 'Mika Awan (Sample)', email: 'mika@example.invalid',
     roles: ['employee'], isActive: true, completedModules: 2, inProgressModules: 1, totalXp: 150 },
-  { id: 12, employeeCode: 'EX-12', fullName: 'Laras Pagi (Contoh)', email: 'laras@example.invalid',
+  { id: 12, employeeCode: 'EX-12', fullName: 'Laras Pagi (Sample)', email: 'laras@example.invalid',
     roles: ['employee'], isActive: false, completedModules: 0, inProgressModules: 1, totalXp: 0 },
-  { id: 13, employeeCode: 'EX-13', fullName: 'Sora Senja (Contoh)', email: 'sora@example.invalid',
+  { id: 13, employeeCode: 'EX-13', fullName: 'Sora Senja (Sample)', email: 'sora@example.invalid',
     roles: ['learning_academy'], isActive: true, completedModules: 0, inProgressModules: 0, totalXp: 0 },
-  { id: 14, employeeCode: 'EX-14', fullName: 'Banyu Reka (Contoh)', email: 'banyu@example.invalid',
+  { id: 14, employeeCode: 'EX-14', fullName: 'Banyu Reka (Sample)', email: 'banyu@example.invalid',
     roles: ['system_admin'], isActive: true, completedModules: 0, inProgressModules: 0, totalXp: 0 },
 ];
 

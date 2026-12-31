@@ -39,7 +39,7 @@ function Sequence({ steps, values, change }: Choices & { steps: string[] }) {
 
   return (
     <>
-      <p>Susun dari langkah pertama hingga terakhir dengan tombol naik dan turun.</p>
+      <p>Use the up and down buttons to put the steps in order.</p>
       <ol className="space-y-2" aria-live="polite">
         {order.map((key, i) => (
           <li className="flex flex-wrap items-center gap-2 rounded-md border p-2" key={key}>
@@ -51,7 +51,7 @@ function Sequence({ steps, values, change }: Choices & { steps: string[] }) {
                   <Button key={delta} size="icon" variant="outline"
                     className="aria-disabled:bg-muted aria-disabled:text-muted-foreground"
                     aria-disabled={!steps[i + delta]} onClick={() => move(i, delta)}
-                    aria-label={(delta === -1 ? 'Naikkan ' : 'Turunkan ') + steps[key]}>
+                    aria-label={(delta === -1 ? 'Move up ' : 'Move down ') + steps[key]}>
                     <Icon size={18} aria-hidden />
                   </Button>
                 );
@@ -73,7 +73,7 @@ export function Exercise({ practice, values, change }: Choices & { practice: Pra
   }
   return (
     <>
-      <p>Pilih satu pasangan untuk setiap istilah. Gunakan setiap pilihan sekali.</p>
+      <p>Match each term to a different answer.</p>
       {practice.left.map((term, i) => (
         <label key={term} className="block space-y-2">
           <span className="font-semibold">{term}</span>
@@ -83,14 +83,14 @@ export function Exercise({ practice, values, change }: Choices & { practice: Pra
               next[i] = Number(event.target.value);
               change(next);
             }}>
-            <option value={-1}>Pilih pasangan</option>
+            <option value={-1}>Choose a match</option>
             {practice.right.map((text, index) => <option key={text} value={index}>{text}</option>)}
           </select>
           {values[i] >= 0 && <span className="block text-sm text-muted-foreground @[18rem]:hidden">{practice.right[values[i]]}</span>}
         </label>
       ))}
       {values.some((v, i) => v >= 0 && values.indexOf(v) !== i) &&
-        <p role="alert" className="text-destructive">Ada pasangan yang sama. Pilih pasangan lain.</p>}
+        <p role="alert" className="text-destructive">Duplicate match. Choose a different answer.</p>}
     </>
   );
 }
@@ -108,20 +108,20 @@ export function Quiz({ questions, values, change, page, turn, submit, error }: C
   return (
     <>
       <p ref={heading} tabIndex={-1} className="scroll-mt-24 text-sm font-semibold text-brand-blue">
-        Soal {page + 1} dari {questions.length}
+        Question {page + 1} of {questions.length}
       </p>
-      <Progress label="Kemajuan evaluasi" value={100 * (page + 1) / questions.length} />
+      <Progress label="Quiz progress" value={100 * (page + 1) / questions.length} />
       <RadioQuestion key={q.id} question={q} selected={values[page]} choose={i => {
         const next = [...values];
         next[page] = i;
         change(next);
       }} />
-      {error && <p role="alert" className="text-destructive">Pengiriman belum terkonfirmasi. Coba lagi.</p>}
+      {error && <p role="alert" className="text-destructive">Could not confirm your submission. Try again.</p>}
       <div className="flex flex-wrap justify-between gap-2">
-        <Button variant="outline" disabled={!page} onClick={() => turn(page - 1)}>Sebelumnya</Button>
+        <Button variant="outline" disabled={!page} onClick={() => turn(page - 1)}>Previous</Button>
         {page < questions.length - 1
-          ? <Button disabled={values[page] == null} onClick={() => turn(page + 1)}>Berikutnya</Button>
-          : <Button disabled={questions.some((_, i) => values[i] == null)} onClick={submit}>{error ? 'Coba lagi' : 'Kirim evaluasi'}</Button>}
+          ? <Button disabled={values[page] == null} onClick={() => turn(page + 1)}>Next</Button>
+          : <Button disabled={questions.some((_, i) => values[i] == null)} onClick={submit}>{error ? 'Try again' : 'Submit quiz'}</Button>}
       </div>
     </>
   );
@@ -132,21 +132,21 @@ export function Review({ quiz, questions }: { quiz: QuizResult; questions: Evalu
   return (
     <>
       <div className="space-y-1 rounded-lg bg-brand-blue-soft p-4" role="status">
-        <p className="text-sm">Evaluasi terkirim · Percobaan {attempt.id}</p>
-        <p className="text-section font-bold text-primary">{attempt.passed ? 'Lulus' : 'Belum lulus'} · {attempt.scorePercent}%</p>
-        <p>{correctCount} dari {totalQuestions} benar · Batas lulus {passingScore}%</p>
-        {!attempt.passed && quiz.completion.completed && <p>Kelulusan sebelumnya dan XP tetap tercatat.</p>}
-        {!attempt.passed && <p>Pelajari pembahasan, lalu coba lagi.</p>}
+        <p className="text-sm">Quiz submitted · Attempt {attempt.id}</p>
+        <p className="text-section font-bold text-primary">{attempt.passed ? 'Passed' : 'Not passed'} · {attempt.scorePercent}%</p>
+        <p>{correctCount} of {totalQuestions} correct · Passing score {passingScore}%</p>
+        {!attempt.passed && quiz.completion.completed && <p>Your previous pass and XP still count.</p>}
+        {!attempt.passed && <p>Review the answers and try again.</p>}
       </div>
-      <h3 className="font-bold text-primary">Pembahasan</h3>
+      <h3 className="font-bold text-primary">Answer review</h3>
       <ol className="space-y-4">
         {quiz.review.map(({ selected, expected, explanation }, i) => (
           <li key={i} className="space-y-1 border-t pt-4">
             <p className="font-semibold">{i + 1}. {questions[i].prompt}</p>
-            <p>Jawabanmu · {selected}</p>
+            <p>Your answer · {selected}</p>
             {selected === expected
-              ? <p className="flex items-center gap-2 font-semibold text-success"><CheckCircle2 size={16} aria-hidden />Benar</p>
-              : <p className="font-semibold text-brand-blue">Jawaban benar · {expected}</p>}
+              ? <p className="flex items-center gap-2 font-semibold text-success"><CheckCircle2 size={16} aria-hidden />Correct</p>
+              : <p className="font-semibold text-brand-blue">Correct answer · {expected}</p>}
             <p className="text-muted-foreground">{explanation}</p>
           </li>
         ))}

@@ -1,6 +1,6 @@
 import { allowsDemoRoute, selectDemoRole } from './lib/demoAdmin';
 import { ExampleProvider } from './components/ai/Examples';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { LoginPage } from '@/src/components/auth/LoginPage';
 import {
@@ -9,27 +9,8 @@ import {
   type AppRoute,
   type WorkspaceMode,
 } from '@/src/components/layout/AppShell';
-import {
-  AdminDashboardView,
-  GamificationConfigView,
-  NotificationManagementView,
-  SystemSettingsView,
-  UserManagementView,
-} from '@/src/components/views/AdminViews';
-import { MyLearningView } from '@/src/components/views/MyLearningView';
-import { NotificationsView } from '@/src/components/views/EmployeeViews';
 import { defaults, withExplore } from '@/src/lib/exploreUrl';
-import { ExploreLearningView } from '@/src/components/views/ExploreLearningView';
-import { EmployeeHomeView } from '@/src/components/views/EmployeeHomeView';
 import { demoLearner, selectDemoLearner, type DemoLearner } from '@/src/lib/demoLearner';
-import { ModulePlayerView } from '@/src/components/views/ModulePlayerView';
-import { ModuleManagementView } from '@/src/components/views/ModuleManagementView';
-import { KnowledgeHubView } from '@/src/components/views/KnowledgeHubView';
-import { KnowledgeManagementView } from '@/src/components/views/KnowledgeManagementView';
-import { LearningCommunityView } from '@/src/components/views/LearningCommunityView';
-import { CommunityModerationView } from '@/src/components/views/CommunityModerationView';
-import { AiCompanionView } from '@/src/components/views/AiCompanionView';
-import { ProfileView } from '@/src/components/views/ProfileView';
 import { LeadLogo } from '@/src/components/brand/LeadLogo';
 import { ToastProvider } from '@/src/components/ui/toast';
 import { auth, authFetch, isDemo, logOut } from '@/src/lib/firebase';
@@ -43,22 +24,61 @@ import {
   type RoleCode,
   type AuthUserProfile,
 } from '@/src/shared/types';
-import { EmptyState } from './components/ui/feedback';
+import { EmptyState, ErrorState } from './components/ui/feedback';
 import { BarChart3 } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
+
+const AdminDashboardView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.AdminDashboardView })));
+const GamificationConfigView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.GamificationConfigView })));
+const NotificationManagementView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.NotificationManagementView })));
+const SystemSettingsView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.SystemSettingsView })));
+const UserManagementView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.UserManagementView })));
+const MyLearningView = lazy(() => import('@/src/components/views/MyLearningView').then(m => ({ default: m.MyLearningView })));
+const NotificationsView = lazy(() => import('@/src/components/views/EmployeeViews').then(m => ({ default: m.NotificationsView })));
+const ExploreLearningView = lazy(() => import('@/src/components/views/ExploreLearningView').then(m => ({ default: m.ExploreLearningView })));
+const EmployeeHomeView = lazy(() => import('@/src/components/views/EmployeeHomeView').then(m => ({ default: m.EmployeeHomeView })));
+const ModulePlayerView = lazy(() => import('@/src/components/views/ModulePlayerView').then(m => ({ default: m.ModulePlayerView })));
+const ModuleManagementView = lazy(() => import('@/src/components/views/ModuleManagementView').then(m => ({ default: m.ModuleManagementView })));
+const KnowledgeHubView = lazy(() => import('@/src/components/views/KnowledgeHubView').then(m => ({ default: m.KnowledgeHubView })));
+const KnowledgeManagementView = lazy(() => import('@/src/components/views/KnowledgeManagementView').then(m => ({ default: m.KnowledgeManagementView })));
+const LearningCommunityView = lazy(() => import('@/src/components/views/LearningCommunityView').then(m => ({ default: m.LearningCommunityView })));
+const CommunityModerationView = lazy(() => import('@/src/components/views/CommunityModerationView').then(m => ({ default: m.CommunityModerationView })));
+const AiCompanionView = lazy(() => import('@/src/components/views/AiCompanionView').then(m => ({ default: m.AiCompanionView })));
+const ProfileView = lazy(() => import('@/src/components/views/ProfileView').then(m => ({ default: m.ProfileView })));
 
 const SampleAdmin = import.meta.env.MODE === 'demo'
   ? lazy(() => import('./components/admin/SampleAdmin')) : null;
 
 const Galleries = import.meta.env.MODE === 'demo'
   ? [
-      { name: 'Komponen', description: 'Coba tampilan materi tanpa mengubah progres belajarmu.',
+      { name: 'Components', description: 'Preview sample content without changing your progress.',
         View: lazy(() => import('./components/views/ComponentGalleryView')) },
-      { name: 'Teknik', description: 'Bandingkan dua tampilan dengan isi yang sama. Pilihanmu hanya berlaku di sini.',
+      { name: 'Techniques', description: 'Compare two views of the same content. Choices apply only here.',
         View: lazy(() => import('./components/techniques/TechniqueGallery')) },
     ]
   : null;
+
+// React caches failed lazy imports. Keep navigation available and let the user
+// decide when to reload the document to get the current asset URLs.
+class PageBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <ErrorState
+      message={isDemo
+        ? 'Could not open this view. Reloading resets demo progress and saved items.'
+        : 'Could not open this view. Check your connection and reload the page.'}
+      retryLabel="Reload page"
+      onRetry={() => window.location.reload()}
+    />;
+  }
+}
 
 function workspaceStorageKey(userId: number): string {
   return `lead_lms_workspace_pref_v1:${userId}`;
@@ -485,16 +505,16 @@ export default function App() {
             </label>
             {activeRoute === 'home' && !selectedModuleId && (
               <label className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
-                Peserta
+                Learner
                 <select className="h-11 rounded-md bg-card px-1 text-primary" value={learner}
                   onChange={event => {
                     const state = event.target.value as DemoLearner;
                     selectDemoLearner(state);
                     setLearner(state);
                   }}>
-                  <option value="new">Baru</option>
-                  <option value="learning">Sedang belajar</option>
-                  <option value="finished">Semua modul selesai</option>
+                  <option value="new">New</option>
+                  <option value="learning">Learning</option>
+                  <option value="finished">All modules complete</option>
                 </select>
               </label>
             )}
@@ -504,10 +524,12 @@ export default function App() {
                   <DialogTrigger asChild><Button variant="outline" size="sm">{name}</Button></DialogTrigger>
                   <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">
                     <div className="mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8">
-                      <DialogClose asChild><Button variant="outline">Kembali</Button></DialogClose>
+                      <DialogClose asChild><Button variant="outline">Back</Button></DialogClose>
                       <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">{name}</DialogTitle>
                       <DialogDescription className="mb-8 mt-2">{description}</DialogDescription>
-                      <Suspense fallback={<p role="status">Memuat {name}…</p>}><View /></Suspense>
+                      <PageBoundary>
+                        <Suspense fallback={<p role="status">Loading {name}…</p>}><View /></Suspense>
+                      </PageBoundary>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -523,7 +545,11 @@ export default function App() {
         onOpenModule={openModule}
         onSignOut={handleSignOut}
       >
-        <ExampleProvider>{renderContent()}</ExampleProvider>
+        <ExampleProvider>
+          <PageBoundary key={selectedModuleId ?? activeRoute}>
+            <Suspense fallback={<p role="status">Loading page…</p>}>{renderContent()}</Suspense>
+          </PageBoundary>
+        </ExampleProvider>
       </AppShell>
     </ToastProvider>
   );

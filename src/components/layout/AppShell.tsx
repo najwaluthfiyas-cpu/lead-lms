@@ -132,7 +132,7 @@ interface AppShellProps {
 }
 
 function getInitials(name: string): string {
-  const parts = name.replace(/\s*\(Contoh\)$/, '').trim().split(/\s+/);
+  const parts = name.replace(/\s*\(Sample\)$/, '').trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
@@ -242,7 +242,7 @@ export function AppShell({
       {canSwitchWorkspace && !collapsed && (
         <div className="px-4 pt-4 space-y-1.5">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Ruang kerja
+            Workspace
           </p>
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
             <button
@@ -258,7 +258,7 @@ export function AppShell({
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              Karyawan
+              Employee
             </button>
             <button
               type="button"
@@ -281,13 +281,13 @@ export function AppShell({
 
       <nav
         className={cn('flex-1 overflow-y-auto py-4 space-y-1', collapsed ? 'px-2.5' : 'px-3')}
-        aria-label="Menu utama"
+        aria-label="Main navigation"
       >
         {!collapsed && (
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {workspace === 'admin' && canAccessAdmin
               ? 'Academy & Admin'
-              : 'Pembelajaran'}
+              : 'Learning'}
           </p>
         )}
         {navItems.map((item) => {
@@ -297,7 +297,7 @@ export function AppShell({
           return (
             <Fragment key={item.id}>
               {item.id === 'notifications' && !collapsed && (
-                <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Akun</p>
+                <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Account</p>
               )}
               <button
                 aria-current={isActive ? 'page' : undefined}
@@ -345,7 +345,7 @@ export function AppShell({
             setCollapsedTooltip(null);
             setSidebarCollapsed((prev) => !prev);
           }}
-          aria-label={collapsed ? 'Perluas menu' : 'Ciutkan menu'}
+          aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
           aria-describedby={
             collapsed && collapsedTooltip?.id === 'sidebar-tooltip-toggle'
               ? 'sidebar-tooltip-toggle'
@@ -355,7 +355,7 @@ export function AppShell({
             showCollapsedTooltip(
               collapsed,
               'sidebar-tooltip-toggle',
-              'Perluas menu',
+              'Expand menu',
               e.currentTarget,
             )
           }
@@ -363,7 +363,7 @@ export function AppShell({
             showCollapsedTooltip(
               collapsed,
               'sidebar-tooltip-toggle',
-              'Perluas menu',
+              'Expand menu',
               e.currentTarget,
             )
           }
@@ -379,7 +379,7 @@ export function AppShell({
           ) : (
             <>
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span>Ciutkan</span>
+              <span>Collapse</span>
             </>
           )}
         </button>
@@ -479,7 +479,7 @@ export function AppShell({
                 <button
                   type="button"
                   className="flex size-11 items-center justify-center gap-2 rounded-full p-0.5 ring-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue cursor-pointer"
-                  aria-label="Menu profil"
+                  aria-label="Profile menu"
                 >
                   <Avatar className="h-8 w-8">
                     {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.fullName} />}
@@ -512,14 +512,14 @@ export function AppShell({
                   >
                     <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
                     <span>
-                      {workspace === 'admin' ? 'Beralih ke karyawan' : 'Beralih ke admin'}
+                      {workspace === 'admin' ? 'Switch to Employee' : 'Switch to Admin'}
                     </span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onSignOut} className="text-destructive focus:bg-[#fef2f2] focus:text-destructive">
                   <LogOut className="h-4 w-4" />
-                  <span>Keluar</span>
+                  <span>Sign out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -532,7 +532,7 @@ export function AppShell({
           {children}
         </main>
         {employeeView && (
-          <nav aria-label="Menu bawah" className="@container fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] lg:hidden">
+          <nav aria-label="Bottom navigation" className="@container fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] lg:hidden">
             {bottomItems.map(({ id, icon: Icon }) => (
               <button key={id} aria-current={activeRoute === id ? 'page' : undefined}
                 onClick={() => handleNavClick(id)}

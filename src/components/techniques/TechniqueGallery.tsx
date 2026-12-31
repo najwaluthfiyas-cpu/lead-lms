@@ -52,9 +52,9 @@ export default function TechniqueGallery() {
     setAttempt(n => n + 1);
   }
 
-  if (result === 'loading') return <div role="status" className="h-32 rounded-lg bg-muted p-4">Memuat contoh…</div>;
+  if (result === 'loading') return <div role="status" className="h-32 rounded-lg bg-muted p-4">Loading example…</div>;
   if (result === 'error') return <ErrorState onRetry={retry} />;
-  if (!result.length || !techniques.length) return <p>Contoh belum tersedia. <Button onClick={retry}>Muat ulang</Button></p>;
+  if (!result.length || !techniques.length) return <p>Example unavailable. <Button onClick={retry}>Reload</Button></p>;
 
   const { Example, destination, purpose, bytes, title } = techniques[selected];
   const motion = !still && !reduced;
@@ -62,7 +62,7 @@ export default function TechniqueGallery() {
     <div className="space-y-6 text-base [overflow-wrap:anywhere] [&_input]:accent-primary [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-accent">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <label className="grid min-w-0 gap-2 font-semibold">
-          Teknik yang dicoba
+          Techniques
           <select className="h-11 min-w-0 rounded-md border bg-card px-2" value={selected}
             onChange={event => setSelected(Number(event.target.value))}>
             {techniques.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
@@ -71,12 +71,12 @@ export default function TechniqueGallery() {
         <label className="flex min-h-11 items-center gap-2">
           <input type="checkbox" className="size-5" checked={!motion} disabled={reduced}
             onChange={event => setStill(event.target.checked)} />
-          Tanpa gerakan{reduced && ' (sesuai perangkat)'}
+          Reduce motion{reduced && ' (device setting)'}
         </label>
       </div>
       <article className="space-y-4">
         <header className="space-y-2">
-          <p className="text-sm font-semibold text-accent">{destination} · Sumber contoh {bytes} byte</p>
+          <p className="text-sm font-semibold text-accent">{destination} · Example source {bytes} bytes</p>
           <h3 className="text-section font-bold text-primary">{title}</h3>
           <p>{purpose}</p>
         </header>

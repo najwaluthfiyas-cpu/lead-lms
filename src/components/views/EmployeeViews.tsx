@@ -16,13 +16,13 @@ interface NotificationActions {
 
 function destination(item: HomeNotificationItem, actions: NotificationActions) {
   const { relatedModuleId, destination: target } = item;
-  if (relatedModuleId) return { label: 'Buka modul', open: () => actions.onOpenModule(relatedModuleId) };
-  if (target?.type === 'post') return { label: 'Buka diskusi', open: () => actions.onNavigate('#/community/' + target.id) };
-  if (target?.type === 'resource') return { label: 'Buka materi', open: () => actions.onNavigate('#/knowledge-hub/' + target.id) };
-  if (target?.type === 'explore') return { label: 'Jelajahi modul', open: () => actions.onNavigate('#/explore') };
+  if (relatedModuleId) return { label: 'Open module', open: () => actions.onOpenModule(relatedModuleId) };
+  if (target?.type === 'post') return { label: 'Open discussion', open: () => actions.onNavigate('#/community/' + target.id) };
+  if (target?.type === 'resource') return { label: 'Open resource', open: () => actions.onNavigate('#/knowledge-hub/' + target.id) };
+  if (target?.type === 'explore') return { label: 'Explore modules', open: () => actions.onNavigate('#/explore') };
 }
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function NotificationsView(actions: NotificationActions) {
   const { notify } = useToast();
@@ -46,7 +46,7 @@ export function NotificationsView(actions: NotificationActions) {
       if (!Array.isArray(notifications?.items)) throw new Error();
       if (current === request.current) setInbox(notifications);
     } catch {
-      if (current === request.current) setError('Notifikasi gagal dimuat.');
+      if (current === request.current) setError('Could not load notifications.');
     } finally {
       if (current === request.current) setLoading(false);
     }
@@ -76,9 +76,9 @@ export function NotificationsView(actions: NotificationActions) {
         return { ...previous, items, unreadCount: items.filter(item => !item.isRead).length };
       });
       filterButton.current?.focus();
-      notify({ title: id === 'all' ? 'Semua notifikasi sudah dibaca' : 'Notifikasi ditandai dibaca', tone: 'success' });
+      notify({ title: id === 'all' ? 'All notifications marked as read' : 'Notification marked as read', tone: 'success' });
     } catch {
-      notify({ title: 'Status belum berubah. Coba lagi.', tone: 'error' });
+      notify({ title: 'Status unchanged. Try again.', tone: 'error' });
     } finally {
       setMarking(null);
     }
@@ -99,33 +99,33 @@ export function NotificationsView(actions: NotificationActions) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h2 className="font-display text-2xl font-semibold text-primary">Notifications</h2>
-          {isDemo && <p className="text-sm text-muted-foreground">Contoh · Status dibaca diatur ulang saat halaman dimuat ulang.</p>}
+          {isDemo && <p className="text-sm text-muted-foreground">Demo · Reloading resets read status.</p>}
         </div>
         <Button variant="outline" disabled={loading || marking !== null} onClick={loadNotifications}>
-          <RefreshCw className="size-4" />Muat ulang
+          <RefreshCw className="size-4" />Reload
         </Button>
       </header>
-      {loading ? <LoadingState label="Memuat notifikasi…" /> : error ? (
-        <EmptyState icon={Bell} title={error} description="Periksa koneksi lalu muat ulang."
-          action={<Button onClick={loadNotifications}>Coba lagi</Button>} />
+      {loading ? <LoadingState label="Loading notifications…" /> : error ? (
+        <EmptyState icon={Bell} title={error} description="Check your connection and reload."
+          action={<Button onClick={loadNotifications}>Try again</Button>} />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div role="group" aria-label="Filter notifikasi" className="flex flex-wrap gap-1">
+            <div role="group" aria-label="Filter notifications" className="flex flex-wrap gap-1">
               <Button variant={filter === 'all' ? 'default' : 'outline'} aria-pressed={filter === 'all'}
-                ref={filter === 'all' ? filterButton : undefined} onClick={() => setFilter('all')}>Semua</Button>
+                ref={filter === 'all' ? filterButton : undefined} onClick={() => setFilter('all')}>All</Button>
               <Button variant={filter === 'unread' ? 'default' : 'outline'} aria-pressed={filter === 'unread'}
                 ref={filter === 'unread' ? filterButton : undefined} onClick={() => setFilter('unread')}>
-                Belum dibaca ({unread})
+                Unread ({unread})
               </Button>
             </div>
             {unread > 0 && <Button variant="ghost" disabled={marking !== null} onClick={() => markRead('all')}>
-              Tandai semua dibaca
+              Mark all as read
             </Button>}
           </div>
           {!groups.length && <EmptyState icon={Bell}
-            title={filter === 'unread' ? 'Semua notifikasi sudah dibaca' : 'Belum ada notifikasi'}
-            description={filter === 'unread' ? 'Pilih Semua untuk melihat pesan sebelumnya.' : 'Kabar tentang kegiatan belajar akan muncul di sini.'} />}
+            title={filter === 'unread' ? 'All notifications marked as read' : 'No notifications yet'}
+            description={filter === 'unread' ? 'Select All to see earlier messages.' : 'Your learning updates will appear here.'} />}
           {groups.map(group => (
             <section key={group.label} className="space-y-3">
               <h3 className="font-display text-lg font-semibold text-primary">{group.label}</h3>
@@ -136,9 +136,9 @@ export function NotificationsView(actions: NotificationActions) {
                     return (
                       <li key={item.id} className="space-y-2 p-4 [overflow-wrap:anywhere] sm:p-5">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          {!item.isRead && <span className="font-semibold text-destructive">Belum dibaca</span>}
+                          {!item.isRead && <span className="font-semibold text-destructive">Unread</span>}
                           <time dateTime={item.createdAt}>
-                            {Number.isFinite(Date.parse(item.createdAt)) ? dateFormat.format(new Date(item.createdAt)) : 'Waktu tidak tersedia'}
+                            {Number.isFinite(Date.parse(item.createdAt)) ? dateFormat.format(new Date(item.createdAt)) : 'Time unavailable'}
                           </time>
                         </div>
                         <h4 className="font-display font-semibold">{item.title}</h4>
@@ -146,7 +146,7 @@ export function NotificationsView(actions: NotificationActions) {
                         <div className="flex flex-wrap gap-2">
                           {link && <Button size="sm" variant="outline" onClick={link.open}>{link.label}</Button>}
                           {!item.isRead && <Button size="sm" variant="ghost" disabled={marking !== null}
-                            onClick={() => markRead(item.id)}>Tandai dibaca</Button>}
+                            onClick={() => markRead(item.id)}>Mark as read</Button>}
                         </div>
                       </li>
                     );

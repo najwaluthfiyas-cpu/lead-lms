@@ -32,7 +32,7 @@ export function EmptyState({
 }
 
 export function LoadingState({
-  label = 'Memuat materi…',
+  label = 'Loading content…',
   rows = 3,
   className,
 }: {
@@ -59,7 +59,7 @@ export function LoadingState({
   );
 }
 
-export function ErrorState({ onRetry, message = 'Materi gagal dimuat', retryLabel = 'Coba lagi' }: {
+export function ErrorState({ onRetry, message = 'Could not load content.', retryLabel = 'Try again' }: {
   onRetry: () => void;
   message?: string;
   retryLabel?: string;

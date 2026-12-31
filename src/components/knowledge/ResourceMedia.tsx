@@ -22,9 +22,12 @@ export function ResourceMedia({ item }: { item: KnowledgeResourceDetail }) {
     <div className="space-y-3">
       {video && (
         <div className="space-y-2">
-          {practice && <p className="text-sm font-semibold">Latihan LEAD · 14 detik · Tanpa suara</p>}
+          {practice && <p className="text-sm font-semibold">LEAD practice · 14 seconds · No audio</p>}
           {failed ? (
-            <p role="alert">Video gagal dimuat. {practice ? 'Baca teks latihan di bawah.' : 'Coba buka sumber.'}</p>
+            <div role="alert">
+              <p>Could not load the video. {practice ? 'Read the exercise below.' : 'Try opening the source.'}</p>
+              <Button variant="outline" onClick={() => setFailed(false)}>Try again</Button>
+            </div>
           ) : playing ? (
             <video controls autoPlay playsInline aria-label={item.title}
               className="aspect-video w-full rounded-lg bg-primary" src={video}
@@ -32,12 +35,12 @@ export function ResourceMedia({ item }: { item: KnowledgeResourceDetail }) {
               onError={() => setFailed(true)} />
           ) : (
             <Button className="w-full" onClick={() => setPlaying(true)}>
-              <Play aria-hidden /> {practice ? 'Putar video latihan' : 'Putar video'}
+              <Play aria-hidden /> {practice ? 'Play practice video' : 'Play video'}
             </Button>
           )}
           {practice && (
-            <details>
-              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Teks latihan</summary>
+            <details lang="id">
+              <summary lang="en-US" className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Exercise transcript</summary>
               <p>{practice.question}</p>
               <p className="mt-2">{practice.answer}</p>
             </details>
@@ -48,10 +51,10 @@ export function ResourceMedia({ item }: { item: KnowledgeResourceDetail }) {
         <Button asChild variant={video ? 'outline' : 'default'} className="h-auto max-w-full whitespace-normal">
           <a href={source.href} target="_blank" rel="noopener noreferrer">
             <ExternalLink aria-hidden className="size-4 shrink-0" />
-            Buka sumber di tab baru
+            Open source in a new tab
           </a>
         </Button>
-      ) : item.resourceUrl && <p role="alert">Tautan sumber tidak tersedia.</p>}
+      ) : item.resourceUrl && <p role="alert">Source link unavailable.</p>}
     </div>
   );
 }

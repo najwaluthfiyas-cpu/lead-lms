@@ -122,9 +122,9 @@ Periksa tahap selesai per minggu ISO, gunakan dashboard yang sama di tiga halama
 **Pemeriksaan tampilan, garis K1.** Cabang `s19-periksa`.
 1. Jalankan tiga alur di `PRODUK.md` dari awal, dengan tetikus, dengan keyboard, dan pada lebar ponsel.
 2. Muat halaman secara terpisah supaya berkas pertama lebih kecil. Target: JavaScript awal di bawah 250 kB gzip. Catat angka sebelum dan sesudahnya.
-3. Periksa bahasa: istilah seragam, kalimat pendek, dan pesan gagal menyebut apa yang bisa dilakukan.
+3. Periksa UI en-US dan isi rekaan. Pertahankan judul dan bahasa sumber. Uji ulang pemulihan, fokus dan konsistensi XP lintas halaman.
 4. Tulis temuan di `STATUS.md` dengan tingkat berat, sedang, atau ringan. Perbaiki semua yang berat.
 5. Perbarui rencana S20 sampai S34 bila perlu.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Catat perbandingan versi datar dengan pilihan yang benar-benar dipakai. Ukur JavaScript awal dan cek galeri tidak dimuat pada build biasa. Uji ulang tanpa gerak dan dengan pembesaran 200%.
 - **Lulus bila:** tiga alur selesai tanpa macet, tanpa galat konsol, dan tidak ada temuan berat.
-- **Berhenti di M3.** Ajukan persetujuan tampilan, P-01 sampai P-05, dan pertanyaan database dalam satu pesan.
+- **Berhenti di M3.** Rangkum tampilan, penerapan teknis, database dan P-05 dalam satu pesan. Keputusan bisnis P-01–04 sudah disetujui.

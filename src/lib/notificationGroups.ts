@@ -5,7 +5,7 @@ export function notificationGroups(items: HomeNotificationItem[], now = new Date
   const monday = new Date(today);
   monday.setDate(today.getDate() - (today.getDay() + 6) % 7);
 
-  const groups = ['Hari ini', 'Minggu ini', 'Lebih lama'].map(label => ({
+  const groups = ['Today', 'This Week', 'Older'].map(label => ({
     label, items: [] as HomeNotificationItem[],
   }));
   const timestamp = (item: HomeNotificationItem) => Date.parse(item.createdAt) || 0;

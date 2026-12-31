@@ -1,13 +1,13 @@
 import type { AdminCommunityReportItem } from '../shared/types';
 
 const createdAt = new Date().toISOString();
-const author = { authorName: 'Sora (Contoh)', authorEmail: 'sora@example.invalid',
+const author = { authorName: 'Sora (Sample)', authorEmail: 'sora@example.invalid',
   status: 'active' as const, moderationReason: null, moderatedAt: null, createdAt };
 const reports: AdminCommunityReportItem[] = ['post', 'comment'].map((type, i) => ({
   id: i + 1, targetType: i ? 'comment' : 'post', postId: 101, commentId: i ? 102 : null,
   reason: i ? 'Off-topic reply' : 'Duplicate discussion', details: null, status: 'open',
   createdAt, reviewedAt: null, resolutionNote: null, reviewer: null,
-  reporter: { id: 11, fullName: 'Mika (Contoh)', email: 'mika@example.invalid' },
+  reporter: { id: 11, fullName: 'Mika (Sample)', email: 'mika@example.invalid' },
   targetPost: type === 'post' ? { id: 101, ...author, postType: 'discussion',
     title: 'Reading weekly trends', body: 'Which chart would you choose for four weeks of data?' } : null,
   targetComment: type === 'comment' ? { id: 102, ...author, postId: 101, body: 'Who has the meeting notes?' } : null,
@@ -33,7 +33,7 @@ export function moderationResponse(url: URL, method: string, body: RequestInit['
     if (report.status === 'open') {
       report.status = input.status;
       report.reviewedAt = new Date().toISOString();
-      report.reviewer = { id: -1, fullName: 'Nara (Contoh)', email: 'contoh@example.invalid' };
+      report.reviewer = { id: -1, fullName: 'Nara (Sample)', email: 'contoh@example.invalid' };
       report.resolutionNote = typeof input.resolutionNote === 'string' ? input.resolutionNote : null;
     }
     return Response.json({ report });

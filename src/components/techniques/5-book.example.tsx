@@ -24,7 +24,7 @@ function Book({ modules }: Sample) {
             <CoverArt />
           </div>
         </div>
-        <p className="text-sm font-semibold text-accent">{item.categoryName || 'Tanpa kategori'}</p>
+        <p className="text-sm font-semibold text-accent">{item.categoryName || 'No category'}</p>
         <p className="font-bold">{item.title}</p>
         <p>{item.summary}</p>
       </>
@@ -33,7 +33,7 @@ function Book({ modules }: Sample) {
 }
 
 export default {
-  title: 'Sampul seperti buku', destination: 'Katalog modul di Explore Learning', bytes: 1546,
-  purpose: 'Kenali modul dari punggung dan tepi bukunya. Kedua sampul diam agar judul tetap mudah dibaca.',
+  title: 'Book cover', destination: 'Explore Learning catalog', bytes: 1500,
+  purpose: 'Compare the spine and edges. Both covers stay still for readability.',
   Example: Book,
 } satisfies Technique;

@@ -6,13 +6,13 @@ import { interests, interestResponse } from './interests';
 import { submit } from './submit';
 import { historyFor, learnerStreak } from './progress';
 import { communityResponse, learnerNotifications } from './community';
-import { catalogResponse, materials, modules } from './catalog';
+import { catalogResponse, materials, modules, recentResources } from './catalog';
 import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardData, type MyLearningRecordItem } from '../shared/types';
 
 const now = new Date().toISOString();
 const user: AuthUserProfile = {
-  id: -1, uid: 'demo', fullName: 'Nara Langit (Contoh)', email: 'contoh@example.invalid',
-  avatarUrl: null, department: 'Operasional', jobTitle: 'Analis', employeeCode: 'DEMO',
+  id: -1, uid: 'demo', fullName: 'Nara Langit (Sample)', email: 'contoh@example.invalid',
+  avatarUrl: null, department: 'Operations', jobTitle: 'Analyst', employeeCode: 'DEMO',
   isActive: true, lastLoginAt: now, createdAt: now, primaryRole: 'employee',
   roles: ['employee'],
 };
@@ -52,12 +52,12 @@ export function learningRecord() {
       worksheetSubmitted: false, evaluationPassed: false,
     })),
     recommendedLearning: first.enrollment.status === 'not_started'
-      ? [{ ...first, moduleId: first.id, reason: 'Mulai dengan mengenali tren dari data mingguan.' }] : [],
+      ? [{ ...first, moduleId: first.id, reason: 'Start by identifying trends in weekly data.' }] : [],
     recommendedResources: materials.filter(item => item.topics.includes('Grafik')).slice(0, 2).map(item => ({
       resourceId: item.id, title: item.title, description: item.description, categoryName: item.categoryName,
       resourceTypeName: item.resourceTypeName, contentFormat: item.contentFormat, topics: item.topics,
-      reason: item.id === 22 ? 'Latih cara mengubah data mingguan menjadi grafik.'
-        : 'Pelajari kapan grafik lebih jelas daripada tabel.',
+      reason: item.id === 22 ? 'Practice charting weekly data.'
+        : 'Learn when to use a chart instead of a table.',
     })),
     hasSavedInterests: interests().length > 0, newLearningContent: [{ ...second, moduleId: second.id }],
     notifications: { unreadCount, items: notifications.slice(0, 3) },
@@ -129,7 +129,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [] });
     if (url.pathname === '/api/employee/knowledge-personal') {
       const savedResources = materials.filter(m => m.isBookmarked).map(m => ({ ...m, resourceId: m.id }));
-      return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: [], dataSource: 'demo' } });
+      return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: recentResources(), dataSource: 'demo' } });
     }
   }
   if (url.pathname === '/api/employee/learning-interests' && (method === 'GET' || method === 'PUT')) {
@@ -138,14 +138,14 @@ export function demoFetch(input: string, init: RequestInit): Response {
   const route = url.pathname.match(/^\/api\/learning\/modules\/(\d+)\/(.+)$/);
   if (method === 'POST' && route) {
     const item = modules.find(m => m.id === Number(route[1]));
-    if (!item) return Response.json({ error: 'Modul tidak ditemukan.' }, { status: 404 });
+    if (!item) return Response.json({ error: 'Module not found. Choose another module.' }, { status: 404 });
     return submit(item, route[2], init.body);
   }
   const community = communityResponse(url, method, user, init);
   if (community) return community;
   const catalog = catalogResponse(url, method);
   if (catalog) return catalog;
-  const error = 'Data contoh untuk bagian ini belum dibuat';
+  const error = 'No demo data available. Return to Home.';
   console.warn(error, method, input);
   return Response.json({ error }, { status: 501 });
 }

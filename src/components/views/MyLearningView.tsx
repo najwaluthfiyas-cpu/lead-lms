@@ -33,10 +33,10 @@ const labels = {
   active: 'In Progress', pending: 'To Be Learned', completed: 'Completed', saved: 'Saved',
 };
 const empty = {
-  active: 'Belum ada modul yang sedang dipelajari.',
-  pending: 'Semua modul sudah dimulai.',
-  completed: 'Belum ada modul selesai.',
-  saved: 'Belum ada materi tersimpan.',
+  active: 'No modules in progress.',
+  pending: 'You started all available modules.',
+  completed: 'No completed modules yet.',
+  saved: 'No saved resources yet.',
 };
 
 interface Props {
@@ -49,14 +49,14 @@ interface Props {
 export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, onNavigate }: Props) {
   const { data, failed, retry } = useEmployeeData(userId, loadLearning);
   if (failed) return <ErrorState onRetry={retry} />;
-  if (!data) return <LoadingState label="Memuat My Learning…" />;
+  if (!data) return <LoadingState label="Loading My Learning…" />;
   const tabs = Object.keys(labels) as (keyof typeof labels)[];
   const previous = tabs.find(tab => tab === history.state?.learningTab);
   return (
     <div className="@container space-y-6 [overflow-wrap:anywhere]">
       <h1 className="font-display text-[28px] font-bold text-primary">My Learning</h1>
       <Tabs defaultValue={previous ?? (data.active.length ? 'active' : data.pending.length ? 'pending' : 'completed')}>
-        <TabsList aria-label="Daftar belajar" className="grid grid-cols-1 gap-1 @[16rem]:grid-cols-2 @[38rem]:grid-cols-4">
+        <TabsList aria-label="Learning list" className="grid grid-cols-1 gap-1 @[16rem]:grid-cols-2 @[38rem]:grid-cols-4">
           {tabs.map(tab => (
             <TabsTrigger autoFocus={previous === tab} className="min-w-0 whitespace-normal px-1" key={tab} value={tab}>
               {labels[tab]} ({data[tab].length})
@@ -67,10 +67,10 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
           <TabsContent key={tab} value={tab}>
             {!data[tab].length ? (
               <EmptyState icon={BookOpen} title={empty[tab]} className="p-4"
-                description={tab === 'saved' ? 'Simpan materi dari Knowledge Hub.' : 'Cari modul di Explore Learning.'}
+                description={tab === 'saved' ? 'Save a resource from Knowledge Hub.' : 'Find a module in Explore Learning.'}
                 action={<Button className="h-auto whitespace-normal" onClick={() =>
                   onNavigate(tab === 'saved' ? 'knowledge-hub' : 'explore')}>
-                  {tab === 'saved' ? 'Buka Knowledge Hub' : 'Buka Explore'}
+                  {tab === 'saved' ? 'Open Knowledge Hub' : 'Open Explore Learning'}
                 </Button>} />
             ) : (
               <Card className="divide-y">
@@ -78,8 +78,8 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
                   const saved = 'resourceId' in item;
                   const record = 'moduleId' in item;
                   const id = saved ? item.resourceId : record ? item.moduleId : item.id;
-                  const action = saved ? 'Buka materi' : !record ? 'Mulai belajar' :
-                    item.status === 'completed' ? 'Tinjau modul' : 'Lanjutkan belajar';
+                  const action = saved ? 'Open resource' : !record ? 'Start learning' :
+                    item.status === 'completed' ? 'Review module' : 'Continue learning';
                   return (
                     <div key={id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div className="min-w-0 flex-[1_1_16rem] space-y-1">
@@ -87,12 +87,12 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
                         <p className="text-sm text-muted-foreground">
                           {saved ? item.resourceTypeName : record ? (
                             <>
-                              {item.completedStagesCount}/{item.requiredStagesCount} tahap · {item.progressPercent}% · {item.awardedXp} XP
+                              {item.completedStagesCount}/{item.requiredStagesCount} stages · {item.progressPercent}% · {item.awardedXp} XP
                               {item.latestEvaluationScore != null && (
-                                <> · Nilai terakhir {item.latestEvaluationScore}% · {item.evaluationPassed ? 'Sudah lulus' : 'Belum lulus'}</>
+                                <> · Latest score {item.latestEvaluationScore}% · {item.evaluationPassed ? 'Passed' : 'Not passed'}</>
                               )}
                             </>
-                          ) : <>{item.estimatedMinutes} menit · {item.baseXp} XP saat selesai</>}
+                          ) : <>{item.estimatedMinutes} min · {item.baseXp} XP on completion</>}
                         </p>
                       </div>
                       <Button variant="outline" className="h-auto max-w-full whitespace-normal"
@@ -110,7 +110,7 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
           </TabsContent>
         ))}
       </Tabs>
-      {isDemo && <p className="text-sm text-muted-foreground">Progres dan simpanan contoh direset saat halaman dimuat ulang.</p>}
+      {isDemo && <p className="text-sm text-muted-foreground">Reloading resets demo progress and saved items.</p>}
       <Achievements data={data.dashboard} />
     </div>
   );

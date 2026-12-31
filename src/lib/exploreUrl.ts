@@ -1,3 +1,5 @@
+import { COMPETENCY_LEVEL_LABELS, NAVIGATION_MODE_LABELS, LEARNING_TIER_LABELS } from '../shared/types';
+
 // Keep the hash path intact so App can still resolve the page and module.
 export function withExploreSearch(url: URL, query: string): URL {
   const next = new URL(url.href);
@@ -20,11 +22,11 @@ export function withExploreCategory(url: URL, category: string): URL {
 }
 
 export const options = {
-  level: { all: 'Semua level', L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4' },
-  duration: { all: 'Semua durasi', short: '≤ 15 menit', medium: '16–30 menit', long: '> 30 menit' },
-  mode: { all: 'Semua cara', sequential: 'Berurutan', guided_flexible: 'Fleksibel terpandu', hybrid: 'Gabungan' },
-  tier: { all: 'Semua beban', light: 'Ringan', standard: 'Standar', extended: 'Intensif' },
-  sort: { all: 'Urutan katalog', title: 'Judul A–Z', time: 'Tersingkat', xp: 'XP tertinggi' },
+  level: { all: 'All levels', ...COMPETENCY_LEVEL_LABELS },
+  duration: { all: 'Any duration', short: '≤ 15 min', medium: '16–30 min', long: '> 30 min' },
+  mode: { all: 'All navigation modes', ...NAVIGATION_MODE_LABELS },
+  tier: { all: 'All tiers', ...LEARNING_TIER_LABELS },
+  sort: { all: 'Catalog order', title: 'Title A–Z', time: 'Shortest first', xp: 'Highest XP' },
 } as const;
 
 export const optionKeys = Object.keys(options) as (keyof typeof options)[];

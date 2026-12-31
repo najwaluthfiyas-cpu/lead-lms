@@ -19,12 +19,12 @@ function Reading({ stage }: { stage: RoomStage }) {
       {stage.video && (
         <figure className="space-y-2">
           <figcaption className="text-sm font-semibold text-brand-blue">
-            {stage.video.title} · 10 detik · Tanpa suara
+            {stage.video.title} · 10 seconds · No audio
           </figcaption>
           {failed ? (
             <div role="alert">
-              <p>Video belum bisa diputar. Seluruh isinya ada di bacaan di atas.</p>
-              <Button variant="outline" onClick={() => setFailed(false)}>Coba lagi</Button>
+              <p>Video unavailable. Read the full text above or try again.</p>
+              <Button variant="outline" onClick={() => setFailed(false)}>Try again</Button>
             </div>
           ) : (
             <video controls playsInline preload="metadata" aria-label={stage.video.title}
@@ -69,8 +69,8 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
   useLayoutEffect(focusStage, [current, finished, detail]);
 
   if (!stage || stage.isLocked) {
-    return <EmptyState icon={BookOpen} title="Belum ada tahap yang bisa dibuka"
-      description="Kembali untuk memilih modul lain." action={<Button onClick={onBack}>Kembali</Button>} />;
+    return <EmptyState icon={BookOpen} title="No stages available"
+      description="Go back and choose another module." action={<Button onClick={onBack}>Back</Button>} />;
   }
 
   const key = stage.stageKey;
@@ -149,9 +149,9 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
   };
 
   return (
-    <section aria-label="Ruang belajar" className="@container space-y-4 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:min-w-11 [&_button]:scroll-my-24 [&_button]:whitespace-normal [&_button]:h-auto">
+    <section aria-label="Study room" className="@container space-y-4 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:min-w-11 [&_button]:scroll-my-24 [&_button]:whitespace-normal [&_button]:h-auto">
       <div ref={top} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2">
-        <Button variant="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden />Kembali</Button>
+        <Button variant="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden />Back</Button>
         {!finished && <ContextualTutorDrawer title={mod.title + " · " + stage.title}
           hint={mod.id === 1
             ? 'Distinguish trends from comparisons. Calculate the change without assuming what caused it.'
@@ -163,58 +163,58 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
           <p className="text-sm font-semibold text-brand-blue">{mod.code} · {mod.title}</p>
           <h1 id="module-workspace" tabIndex={-1} ref={heading}
             className="scroll-mt-32 text-section font-bold text-primary focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-title">
-            {finished ? 'Modul selesai' : stage.title}
+            {finished ? 'Module complete' : stage.title}
           </h1>
           {finished ? (
             <>
               <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary p-5 text-section font-bold text-primary">
-                <Award size={32} aria-hidden />{completion.awardedXp} XP {awarded ? 'didapat' : 'sudah tercatat'}
+                <Award size={32} aria-hidden />{completion.awardedXp} XP {awarded ? 'earned' : 'already recorded'}
               </div>
-              <p>Semua tahap selesai. Mengulang modul ini tidak menambah XP.</p>
-              <p className="text-sm text-muted-foreground">Kemajuan contoh berlaku sampai halaman dimuat ulang.</p>
+              <p>All stages complete. Repeating this module earns no extra XP.</p>
+              <p className="text-sm text-muted-foreground">Reloading the page resets demo progress.</p>
               <div className="flex flex-wrap gap-3">
-                <Button onClick={onBack}>Kembali dan pilih materi <ArrowRight size={16} aria-hidden /></Button>
-                <Button variant="outline" onClick={() => { setAwarded(false); setFinished(false); choose(0); }}>Ulas modul</Button>
+                <Button onClick={onBack}>Back to learning <ArrowRight size={16} aria-hidden /></Button>
+                <Button variant="outline" onClick={() => { setAwarded(false); setFinished(false); choose(0); }}>Review module</Button>
               </div>
             </>
           ) : (
             <>
               <p className="text-sm text-muted-foreground">
-                Tahap {current + 1} dari {stages.length} · {stage.estimatedMinutes} menit
-                {stage.isCompleted && ' · Selesai'}
+                Stage {current + 1} of {stages.length} · {stage.estimatedMinutes} min
+                {stage.isCompleted && ' · Complete'}
               </p>
               <fieldset disabled={busy} className="min-w-0 space-y-4">
                 {editing && <p className="text-sm font-semibold text-brand-blue">
-                  {busy ? 'Mengirim…' : 'Draf · Belum dikirim'}
+                  {busy ? 'Submitting…' : 'Draft · Not submitted'}
                 </p>}
                 {evaluation ? quiz ? <Review quiz={quiz} questions={questions} /> : (
                   <>
-                    <p className="text-sm">Batas lulus {mod.evaluationPassingScore}%. Pembahasan tersedia setelah dikirim.</p>
+                    <p className="text-sm">Passing score {mod.evaluationPassingScore}%. Review answers after submission.</p>
                     <Quiz {...{ questions, values, page, change, submit }} error={error} turn={i => edit(values, i)} />
                   </>
                 ) : stage.practice ? result ? (
                   <div role="status" className="space-y-2 rounded-lg bg-brand-blue-soft p-4">
-                    <p className="font-bold text-primary">Jawaban terkirim · {result.correct ? 'Benar' : 'Belum tepat'}</p>
+                    <p className="font-bold text-primary">Answer submitted · {result.correct ? 'Correct' : 'Not quite'}</p>
                     <p>{result.explanation}</p>
                   </div>
                 ) : <Exercise practice={stage.practice} values={values} change={change} />
                   : <Reading key={key} stage={stage} />}
-                {error && !evaluation && <p role="alert" className="text-destructive">Pengiriman belum terkonfirmasi. Coba lagi.</p>}
+                {error && !evaluation && <p role="alert" className="text-destructive">Could not confirm your submission. Try again.</p>}
                 <div className="flex flex-wrap items-center gap-2">
-                  {error && !evaluation ? <Button onClick={submit}>Coba lagi</Button> : (
+                  {error && !evaluation ? <Button onClick={submit}>Try again</Button> : (
                     <>
                       {(!evaluation && !result && (!stage.isCompleted || stage.practice)) && (
                         <Button disabled={!ready(stage, values)} onClick={submit}>
-                          {stage.practice ? 'Kirim jawaban' : 'Selesai membaca'}
+                          {stage.practice ? 'Submit answer' : 'Finish reading'}
                         </Button>
                       )}
                       {(result || quiz) && (
-                        <Button variant={stage.isCompleted ? 'outline' : 'default'} onClick={retry}>Coba lagi</Button>
+                        <Button variant={stage.isCompleted ? 'outline' : 'default'} onClick={retry}>Try again</Button>
                       )}
                       {stage.isCompleted && (!editing || !draft) && (
                         <Button variant={editing ? 'outline' : 'default'}
                           onClick={() => destination >= 0 ? choose(destination) : setFinished(true)}>
-                          {destination >= 0 ? 'Lanjutkan' : 'Lihat hasil modul'} <ArrowRight size={16} aria-hidden />
+                          {destination >= 0 ? 'Continue' : 'View module results'} <ArrowRight size={16} aria-hidden />
                         </Button>
                       )}
                     </>
@@ -229,10 +229,9 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
       {!finished && (
         <details className="max-w-[72ch] rounded-md text-sm">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand-blue">
-            <CircleHelp size={18} aria-hidden />Bantuan belajar
+            <CircleHelp size={18} aria-hidden />Learning help
           </summary>
-          <p>Pilih tahap terbuka di daftar. Selesaikan latihan dengan benar untuk lanjut. Draf tetap ada saat pindah
-            tahap, tetapi hilang saat keluar. Kemajuan contoh diatur ulang bila halaman dimuat ulang.</p>
+          <p>Choose an open stage. Answer correctly to continue. Drafts stay available across stages until you leave. Reloading resets demo progress.</p>
         </details>
       )}
     </section>

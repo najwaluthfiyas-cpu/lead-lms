@@ -40,7 +40,7 @@ Jalankan dari folder berisi `package.json` dan `bun.lock`. Perintah berikut dico
 
 ### Galeri S2
 
-Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ulang, Kosong → Lihat contoh dan Gagal → Coba lagi. Kembali atau Esc memulihkan fokus. Progres hanya berlaku di galeri. Versi biasa tidak memuatnya.
+Di samping pilihan peran, klik **Components**. Coba Content → Continue → Reset, Empty → Show example dan Error → Try again. Kembali atau Esc memulihkan fokus. Progres hanya berlaku di galeri. Versi biasa tidak memuatnya.
 
 `src/App.tsx` memuat `ComponentGalleryView` dari `src/components/views/ComponentGalleryView.tsx` saat dialog demo dibuka. Gunakan `ErrorState` di `src/components/ui/feedback.tsx` dengan `onRetry` untuk mencoba lagi. Untuk memeriksa tab, pertahankan `@radix-ui/react-tabs` di `optimizeDeps.include` pada `vite.config.ts`. Tanpa itu pembukaan pertama pernah memicu pemuatan ulang dan “Invalid hook call”.
 
@@ -172,13 +172,13 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 
 ### Galeri teknik S9
 
-- Pada Mode contoh pilih **Teknik** di samping **Komponen**, lalu pilih contoh dan coba **Tanpa gerakan**. [Hasil dan cara membatalkan](riset/UJI-S9.md).
+- Pada Mode contoh pilih **Techniques** di samping **Components**, lalu pilih contoh dan coba **Reduce motion**. [Hasil dan cara membatalkan](riset/UJI-S9.md).
 - `TechniqueGallery` di `src/components/techniques/TechniqueGallery.tsx` membaca berkas `*.example.tsx` dan katalog lewat authFetch. Tangani nama kategori kosong sebelum membuat pilihan.
 - Saat menguji Explore di S12, perlambat respons pencarian pertama supaya urutan hasil benar-benar diuji.
 - S12 · Uji Kembali lewat tombol, browser dan Ctrl+K dari detail. Cocokkan fokus dan posisi setelah hasil tampil. [Langkah dan contoh URL](UJI-S12.md).
 
 ### Ruang belajar S13
-- Pilih Peserta → Baru → Mulai belajar. [Ulangi dua alur](UJI-S13.md). Jalankan `node --import tsx --test src/demo/room.test.mjs src/lib/exploreUrl.test.mjs` untuk memeriksa akses, nilai, XP dan URL.
+- Pilih Learner → New → Start learning. [Ulangi dua alur](UJI-S13.md). Jalankan `node --import tsx --test src/demo/room.test.mjs src/lib/exploreUrl.test.mjs` untuk memeriksa akses, nilai, XP dan URL.
 - Hitung dari tahap yang selesai di `src/demo/progress.ts`. Persentase saja tidak menunjukkan tahap mana yang dilewati. Simulasikan juga balasan yang hilang setelah jawaban dicatat.
 
 ### S16 · Community dan notifikasi
@@ -191,3 +191,7 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 ### S18 · Admin demo
 - Uji alamat dari Employee sebelum memilih peran staf. Muat ulang selalu kembali ke Employee. Gunakan [langkah uji](UJI-S18.md) untuk memeriksa menu, riwayat dan jawaban demo secara terpisah. Di demo, `#/employee-registry` hanya untuk Learning Academy. Coba Import CSV → Use sample CSV → Preview rows. Pindah ke System Admin tanpa memuat ulang untuk memeriksa Pending di User Management. Pakai hanya data rekaan berlabel Contoh dan `@example.invalid`.
 - Periksa juga lebar teks setiap tombol dialog pada 320 px. Aturan ukuran untuk tombol Close bisa memotong label aksi lain meski lebar halaman tetap benar.
+
+### S19 · Navigasi dan beban awal
+- Sentuh Home dan My Learning saat pesan Resource saved masih terlihat. Posisi bawah pesan harus di atas menu, termasuk pada 320 px.
+- Uji satu hasil build yang tetap. Jumlahkan gzip semua skrip yang diminta saat login atau Home terbuka, termasuk impor dinamis.

@@ -822,7 +822,7 @@ export function SystemSettingsView() {
         authFetch('/api/admin/audit-logs'),
       ]);
       if (isDemo && !healthRes.ok) {
-        throw new Error((await healthRes.json()).error || 'Status sistem tidak tersedia.');
+        throw new Error((await healthRes.json()).error || 'System status unavailable. Try again.');
       }
       const healthData = (await healthRes.json()) as HealthStatus;
       setHealth(healthData);

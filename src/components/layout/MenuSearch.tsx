@@ -44,10 +44,10 @@ export function MenuSearch({ items, onSelect }: {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Cari menu" aria-keyshortcuts="Control+k Meta+k"
+        <Button variant="ghost" size="icon" aria-label="Search menus" aria-keyshortcuts="Control+k Meta+k"
           className="@[36rem]:w-56 @[36rem]:justify-start @[36rem]:border @[36rem]:bg-background @[36rem]:px-3 text-muted-foreground">
           <Search className="size-5" />
-          <span className="hidden @[36rem]:inline">Cari menu</span>
+          <span className="hidden @[36rem]:inline">Search menus</span>
           <kbd className="ml-auto hidden rounded border bg-card px-1.5 text-xs @[36rem]:inline">{shortcutLabel}</kbd>
         </Button>
       </DialogTrigger>
@@ -62,11 +62,11 @@ export function MenuSearch({ items, onSelect }: {
           }
           target.current = null;
         }}>
-        <DialogTitle>Cari menu</DialogTitle>
+        <DialogTitle>Search menus</DialogTitle>
         <input ref={input} className="h-12 w-full rounded-md border bg-background px-3 outline-offset-2 focus:outline-accent"
-          role="combobox" aria-label="Nama menu" aria-expanded="true" aria-controls="menu-results"
+          role="combobox" aria-label="Menu name" aria-expanded="true" aria-controls="menu-results"
           aria-activedescendant={active ? 'option-' + active.id : undefined}
-          placeholder="Ketik nama menu" value={query} onChange={e => change(e.target.value)}
+          placeholder="Type a menu name" value={query} onChange={e => change(e.target.value)}
           onKeyDown={e => {
             if (!matches.length || e.nativeEvent.isComposing) return;
             if (e.key === 'Enter' && active) choose(active.id);
@@ -76,7 +76,7 @@ export function MenuSearch({ items, onSelect }: {
             setIndex(next);
             document.getElementById('option-' + matches[next].id)?.scrollIntoView({ block: 'nearest' });
           }} />
-        <div id="menu-results" role="listbox" aria-label="Hasil pencarian" className="max-h-[48dvh] overflow-y-auto">
+        <div id="menu-results" role="listbox" aria-label="Search results" className="max-h-[48dvh] overflow-y-auto">
           {matches.map(({ id, icon: Icon, label }, i) => (
             <button key={id} id={'option-' + id} role="option" aria-selected={index === i} tabIndex={-1}
               onClick={() => choose(id)} onPointerMove={() => setIndex(i)}
@@ -88,8 +88,8 @@ export function MenuSearch({ items, onSelect }: {
           ))}
         </div>
         {!active && <div className="pb-3 text-center">
-          <p role="status" className="mb-3">Menu tidak ditemukan</p>
-          <Button variant="outline" onClick={() => { change(''); input.current?.focus(); }}>Hapus pencarian</Button>
+          <p role="status" className="mb-3">No matching menus</p>
+          <Button variant="outline" onClick={() => { change(''); input.current?.focus(); }}>Clear search</Button>
         </div>}
       </DialogContent>
     </Dialog>

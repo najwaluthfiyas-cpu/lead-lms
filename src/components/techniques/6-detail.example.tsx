@@ -39,12 +39,12 @@ function Detail({ modules, motion }: Sample) {
                 <p className="font-bold">{item.title}</p>
                 {open && <div role="status">
                   <p>{item.summary}</p>
-                  <p>{item.stageCount} tahap {item.estimatedMinutes && '· ' + item.estimatedMinutes + ' menit'}</p>
+                  <p>{item.stageCount} stages {item.estimatedMinutes && '· ' + item.estimatedMinutes + ' min'}</p>
                 </div>}
                 <Button variant="outline" className="transition-none" aria-expanded={open}
-                  aria-label={(open ? 'Kembali ke ' : 'Buka detail ') + item.title}
+                  aria-label={(open ? 'Back to ' : 'Open details ') + item.title}
                   onClick={event => toggle(item.id, flat, event.currentTarget)}>
-                  {open ? 'Kembali' : 'Buka detail'}
+                  {open ? 'Back' : 'Open details'}
                 </Button>
               </li>
             );
@@ -56,7 +56,7 @@ function Detail({ modules, motion }: Sample) {
 }
 
 export default {
-  title: 'Sampul menuju detail', destination: 'Explore Learning dan detail modul', bytes: 2576,
-  purpose: 'Buka detail untuk mengikuti sampul yang dipilih, lalu kembali ke kartu asal. Versi datar langsung berganti.',
+  title: 'Cover transition', destination: 'Explore Learning and module details', bytes: 2536,
+  purpose: 'Open details and return to the same card. The flat view changes instantly.',
   Example: Detail,
 } satisfies Technique;

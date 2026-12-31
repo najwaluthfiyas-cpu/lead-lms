@@ -53,14 +53,9 @@ import {
 } from '@/src/shared/types';
 
 const typeLabels: Record<CommunityPostType, string> = {
-  discussion: 'Diskusi', question: 'Pertanyaan', shared_module: 'Modul', shared_resource: 'Materi',
+  discussion: 'Discussion', question: 'Question', shared_module: 'Module', shared_resource: 'Resource',
 };
 
-const reportLabels: Record<string, string> = {
-  inappropriate: 'Konten tidak pantas atau tidak sopan', spam: 'Spam atau promosi pribadi',
-  misleading: 'Informasi menyesatkan', off_topic: 'Di luar topik pembelajaran',
-  confidential: 'Informasi rahasia atau sensitif', other: 'Alasan lain',
-};
 
 type FeedTab = 'latest' | 'for_you' | 'saved';
 
@@ -73,7 +68,7 @@ interface LearningCommunityViewProps {
 }
 
 function getInitials(name: string): string {
-  const parts = name.replace(/\s*\(Contoh\)$/, '').trim().split(/\s+/);
+  const parts = name.replace(/\s*\(Sample\)$/, '').trim().split(/\s+/);
   if (parts.length === 1) return (parts[0] ?? 'U').slice(0, 2).toUpperCase();
   return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
 }
@@ -82,14 +77,14 @@ function formatRelativeTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (diffSec < 60) return 'Baru saja';
+  if (diffSec < 60) return 'Just now';
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin} menit lalu`;
+  if (diffMin < 60) return `${diffMin} min ago`;
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr} jam lalu`;
+  if (diffHr < 24) return `${diffHr} hr ago`;
   const diffDay = Math.floor(diffHr / 24);
-  if (diffDay < 7) return `${diffDay} hari lalu`;
-  return date.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (diffDay < 7) return `${diffDay} day${diffDay === 1 ? "" : "s"} ago`;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function postTypeBadgeVariant(
@@ -137,7 +132,7 @@ function useCommunitySubmit() {
     }
     const response = await authFetch(path, init);
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Kirim ulang tulisanmu.');
+    if (!response.ok) throw new Error(data.error || 'Review your post and try again.');
     reset();
     return data;
   }
@@ -232,13 +227,13 @@ export function LearningCommunityView({
       const res = await authFetch(`/api/community/posts?${params.toString()}`);
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Diskusi gagal dimuat.');
+        throw new Error(data.error || 'Could not load discussions. Try again.');
       }
       if (current !== feedRequest.current) return;
       setPosts((data.posts ?? []) as CommunityPostItem[]);
     } catch (err) {
       if (current !== feedRequest.current) return;
-      setError(err instanceof Error ? err.message : 'Diskusi tidak dapat dimuat.');
+      setError(err instanceof Error ? err.message : 'Could not load discussions. Try again.');
     } finally {
       if (current === feedRequest.current) setLoading(false);
     }
@@ -251,12 +246,12 @@ export function LearningCommunityView({
       const res = await authFetch(`/api/community/posts/${postId}`, { signal });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Kiriman tidak ditemukan.');
+        throw new Error(data.error || 'Post unavailable. Return to the feed.');
       }
       if (!signal.aborted) setPostDetail(data.post as CommunityPostDetail);
     } catch (err) {
       if (signal.aborted) return;
-      setDetailError(err instanceof Error ? err.message : 'Kiriman gagal dimuat.');
+      setDetailError(err instanceof Error ? err.message : 'Could not load post. Try again.');
       setPostDetail(null);
     } finally {
       if (!signal.aborted) setDetailLoading(false);
@@ -333,8 +328,8 @@ export function LearningCommunityView({
     if (submittingPost) return;
     if (composerBody.trim().length < 3) {
       notify({
-        title: 'Isi kiriman dulu',
-        description: 'Tulis setidaknya tiga karakter.',
+        title: 'Add a message',
+        description: 'Enter at least three characters.',
         tone: 'error',
       });
       return;
@@ -374,8 +369,8 @@ export function LearningCommunityView({
       await postRequest.send('/api/community/posts', payload);
 
       notify({
-        title: 'Kiriman diterbitkan',
-        description: 'Tulisanmu sudah muncul di Community.',
+        title: 'Post published',
+        description: 'Your post is now in Learning Community.',
         tone: 'success',
       });
       setComposerOpen(false);
@@ -408,7 +403,7 @@ export function LearningCommunityView({
       const res = await authFetch(`/api/community/posts/${post.id}/reaction`, { method });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Suka gagal diperbarui.');
+        throw new Error(data.error || 'Could not update like. Try again.');
       }
       const nextLiked = Boolean(data.liked);
       const nextCount = Number(data.likeCount);
@@ -425,8 +420,8 @@ export function LearningCommunityView({
       );
     } catch (err) {
       notify({
-        title: 'Suka gagal diperbarui',
-        description: err instanceof Error ? err.message : 'Coba lagi.',
+        title: 'Could not update like',
+        description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -441,7 +436,7 @@ export function LearningCommunityView({
       const res = await authFetch(`/api/community/posts/${post.id}/save`, { method });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Status simpan gagal diperbarui.');
+        throw new Error(data.error || 'Could not update Saved. Try again.');
       }
       const nextSaved = Boolean(data.saved);
 
@@ -455,13 +450,13 @@ export function LearningCommunityView({
         prev && prev.id === post.id ? { ...prev, savedByMe: nextSaved } : prev,
       );
       notify({
-        title: nextSaved ? 'Kiriman disimpan' : 'Kiriman dikeluarkan dari daftar tersimpan',
+        title: nextSaved ? 'Post saved' : 'Post removed from Saved',
         tone: 'success',
       });
     } catch (err) {
       notify({
-        title: 'Status simpan gagal diperbarui',
-        description: err instanceof Error ? err.message : 'Coba lagi.',
+        title: 'Could not update Saved',
+        description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -504,7 +499,7 @@ export function LearningCommunityView({
     } catch (err) {
       notify({
         title: 'Could not share post',
-        description: err instanceof Error ? err.message : 'Coba lagi.',
+        description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -536,11 +531,11 @@ export function LearningCommunityView({
           p.id === postDetail.id ? { ...p, commentCount: p.commentCount + 1 } : p,
         ),
       );
-      notify({ title: 'Balasan terkirim', tone: 'success' });
+      notify({ title: 'Reply posted', tone: 'success' });
     } catch (err) {
       notify({
-        title: 'Balasan gagal. Draf masih ada, coba lagi.',
-        description: err instanceof Error ? err.message : 'Coba lagi.',
+        title: 'Could not post reply. Your draft is here. Try again.',
+        description: err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -571,8 +566,8 @@ export function LearningCommunityView({
         details: reportDetails.trim() || null,
       });
       notify({
-        title: isDemo ? 'Laporan contoh tercatat' : 'Laporan terkirim',
-        description: isDemo ? 'Laporan hanya disimpan selama sesi ini.' : 'Tim pembelajaran akan meninjau laporanmu.',
+        title: isDemo ? 'Demo report recorded' : 'Report sent',
+        description: isDemo ? 'This receipt lasts only for this session. No report was sent.' : 'The learning team will review your report.',
         tone: 'success',
       });
       closeReport();
@@ -707,7 +702,7 @@ export function LearningCommunityView({
             className={post.likedByMe ? 'text-primary bg-secondary' : ''}
           >
             <Heart className={`h-4 w-4 ${post.likedByMe ? 'fill-current' : ''}`} />
-            <span>Suka</span>
+            <span>Like</span>
             <span className="text-xs tabular-nums">({post.likeCount})</span>
           </Button>
           {!isDetail && (
@@ -718,14 +713,14 @@ export function LearningCommunityView({
               onClick={() => onSelectPost(post.id)}
             >
               <MessageSquare className="h-4 w-4" />
-              <span>Balas</span>
+              <span>Reply</span>
               <span className="text-xs tabular-nums">({post.commentCount})</span>
             </Button>
           )}
           {isDetail && (
             <span className="inline-flex items-center gap-1.5 px-2.5 text-xs font-medium text-muted-foreground">
               <MessageSquare className="h-4 w-4" />
-              {post.commentCount} balasan
+              {post.commentCount} {post.commentCount === 1 ? "reply" : "replies"}
             </span>
           )}
           <Button
@@ -742,7 +737,7 @@ export function LearningCommunityView({
             ) : (
               <Bookmark className="h-4 w-4" />
             )}
-            <span>{post.savedByMe ? 'Tersimpan' : 'Simpan'}</span>
+            <span>{post.savedByMe ? 'Saved' : 'Save'}</span>
           </Button>
           {!isDemo && <Button
             type="button"
@@ -768,12 +763,12 @@ export function LearningCommunityView({
             setReportTarget({
               type: 'post',
               id: post.id,
-              label: post.title || `Kiriman dari ${post.author.fullName}`,
+              label: post.title || `Post by ${post.author.fullName}`,
             })
           }
         >
           <Flag className="h-3.5 w-3.5" />
-          <span>Laporkan</span>
+          <span>Report</span>
         </Button>
       </div>
     );
@@ -784,16 +779,16 @@ export function LearningCommunityView({
   // -------------------------------------------------------------------------
   const reportDialog = (
       <Dialog open={reportTarget !== null} onOpenChange={(open) => !open && !submittingReport && closeReport()}>
-        <DialogContent {...focusHandlers} closeLabel="Tutup" className="max-h-[90dvh] overflow-y-auto [overflow-wrap:anywhere] [&>button]:size-11">
+        <DialogContent {...focusHandlers} closeLabel="Close" className="max-h-[90dvh] overflow-y-auto [overflow-wrap:anywhere] [&>button]:size-11">
           <DialogHeader className="pr-10">
-            <DialogTitle>Laporkan konten</DialogTitle>
+            <DialogTitle>Report content</DialogTitle>
             <DialogDescription>
-              {reportTarget?.label}. {isDemo ? 'Contoh saja. Laporan tidak dikirim ke moderator.' : 'Tim pembelajaran akan meninjau laporanmu.'}
+              {reportTarget?.label}. {isDemo ? 'Demo only. No report will go to a moderator.' : 'The learning team will review your report.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmitReport} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="report-reason">Alasan laporan</Label>
+              <Label htmlFor="report-reason">Reason</Label>
               <select
                 id="report-reason"
                 disabled={submittingReport}
@@ -802,16 +797,16 @@ export function LearningCommunityView({
                 onChange={(e) => setReportReason(e.target.value)}
                 className="w-full h-11 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
-                <option value="" disabled>Pilih alasan laporan</option>
+                <option value="" disabled>Choose a reason</option>
                 {COMMUNITY_REPORT_REASONS.map((r) => (
                   <option key={r.value} value={r.value}>
-                    {reportLabels[r.value] ?? r.label}
+                    {r.label}
                   </option>
                 ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="report-details">Keterangan (opsional)</Label>
+              <Label htmlFor="report-details">Details (optional)</Label>
               <textarea
                 id="report-details"
                 readOnly={submittingReport}
@@ -819,19 +814,19 @@ export function LearningCommunityView({
                 onChange={(e) => setReportDetails(e.target.value)}
                 rows={3}
                 maxLength={1000}
-                placeholder="Jelaskan bagian yang perlu ditinjau."
+                placeholder="Describe what needs review."
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               />
             </div>
             {reportError && <p role="alert" className="text-sm text-destructive">
-              Laporan belum terkonfirmasi. Periksa isian lalu kirim lagi.
+              Report unconfirmed. Check the form and try again.
             </p>}
             <DialogFooter>
               <Button type="button" variant="outline" disabled={submittingReport} onClick={closeReport}>
-                Batal
+                Cancel
               </Button>
               <Button type="submit" disabled={submittingReport}>
-                {submittingReport ? 'Mengirim…' : 'Kirim laporan'}
+                {submittingReport ? 'Sending…' : 'Submit report'}
               </Button>
             </DialogFooter>
           </form>
@@ -845,24 +840,24 @@ export function LearningCommunityView({
         <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" size="sm" onClick={handleBackToFeed}>
             <ArrowLeft className="h-4 w-4" />
-            Kembali ke Community
+            Back to Learning Community
           </Button>
         </div>
 
         {detailLoading ? (
-          <LoadingState label="Memuat diskusi dan balasan…" />
+          <LoadingState label="Loading discussion and replies…" />
         ) : detailError || !postDetail ? (
           <Card>
             <CardContent className="p-8">
               <EmptyState
                 icon={MessageSquare}
-                title="Diskusi tidak tersedia"
+                title="Discussion unavailable"
                 description={
-                  detailError || 'Diskusi ini mungkin sudah tidak tersedia.'
+                  detailError || 'Return to the feed and choose another discussion.'
                 }
                 action={
                   <Button type="button" variant="outline" onClick={handleBackToFeed}>
-                    Kembali ke daftar
+                    Back to feed
                   </Button>
                 }
               />
@@ -890,7 +885,7 @@ export function LearningCommunityView({
                       <p className="text-xs text-muted-foreground truncate">
                         {[postDetail.author.jobTitle, postDetail.author.department]
                           .filter(Boolean)
-                          .join(' · ') || 'Peserta'}
+                          .join(' · ') || 'Learner'}
                         {' · '}
                         {formatRelativeTime(postDetail.createdAt)}
                       </p>
@@ -922,10 +917,10 @@ export function LearningCommunityView({
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
-                  Balasan ({postDetail.comments.length})
+                  Replies ({postDetail.comments.length})
                 </CardTitle>
                 <CardDescription>
-                  Bagikan pengalaman atau beri contoh yang membantu.
+                  Share your experience or a helpful example.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -934,8 +929,8 @@ export function LearningCommunityView({
                     readOnly={submittingComment}
                     value={commentBody}
                     onChange={(e) => setCommentBody(e.target.value)}
-                    aria-label="Balasan"
-                    placeholder="Tulis balasan…"
+                    aria-label="Reply"
+                    placeholder="Write a reply…"
                     rows={3}
                     maxLength={2000}
                     className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue resize-y"
@@ -947,14 +942,14 @@ export function LearningCommunityView({
                       disabled={submittingComment || !commentBody.trim()}
                     >
                       <Send className="h-3.5 w-3.5" />
-                      {submittingComment ? 'Mengirim…' : 'Kirim balasan'}
+                      {submittingComment ? 'Sending…' : 'Post reply'}
                     </Button>
                   </div>
                 </form>
 
                 {postDetail.comments.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border py-8 px-4 text-center text-sm text-muted-foreground">
-                    Belum ada balasan. Jadilah yang pertama menanggapi.
+                    No replies yet. Start the conversation.
                   </div>
                 ) : (
                   <div className="divide-y divide-border">
@@ -980,7 +975,7 @@ export function LearningCommunityView({
                               <p className="text-xs text-muted-foreground truncate">
                                 {[comment.author.jobTitle, comment.author.department]
                                   .filter(Boolean)
-                                  .join(' · ') || 'Peserta'}
+                                  .join(' · ') || 'Learner'}
                                 {' · '}
                                 {formatRelativeTime(comment.createdAt)}
                               </p>
@@ -995,12 +990,12 @@ export function LearningCommunityView({
                               setReportTarget({
                                 type: 'comment',
                                 id: comment.id,
-                                label: `Balasan dari ${comment.author.fullName}`,
+                                label: `Reply by ${comment.author.fullName}`,
                               })
                             }
                           >
                             <Flag className="h-3.5 w-3.5" />
-                            <span>Laporkan</span>
+                            <span>Report</span>
                           </Button>
                         </div>
                         <p className="pl-10 text-base text-foreground whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">
@@ -1057,7 +1052,7 @@ export function LearningCommunityView({
             Learning Community
           </h2>
           <p className="text-sm text-muted-foreground">
-            {isDemo ? 'Contoh · Gunakan data rekaan. Diskusi tidak menambah XP dan akan diatur ulang saat halaman dimuat ulang.' : 'Bagikan pengalaman atau ajukan pertanyaan kepada peserta lain.'}
+            {isDemo ? 'Demo · Use fictional data. Discussions earn no XP and reset on reload.' : 'Share an experience or ask other learners a question.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -1069,40 +1064,40 @@ export function LearningCommunityView({
             disabled={loading}
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Muat ulang
+            Reload
           </Button>
           <Button type="button" size="sm" onClick={() => openComposer('discussion')}>
             <Plus className="h-4 w-4" />
-            Tulis kiriman
+            Write a post
           </Button>
         </div>
       </div>
 
-      <div role="group" aria-label="Urutan diskusi" className="flex flex-wrap gap-1 border-b border-border">
+      <div role="group" aria-label="Discussion order" className="flex flex-wrap gap-1 border-b border-border">
         {(['latest', 'for_you', 'saved'] as const).map(tab => (
           <Button key={tab} variant="ghost" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}
             className="rounded-none border-b-2 border-transparent px-3 text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary">
-            {{ latest: 'Latest', for_you: 'For You', saved: 'Tersimpan' }[tab]}
+            {{ latest: 'Latest', for_you: 'For You', saved: 'Saved' }[tab]}
           </Button>
         ))}
       </div>
       {activeTab === 'for_you' && isDemo && (
-        <p className="text-sm text-muted-foreground">Diskusi sesuai minat di Profile muncul lebih dulu. Jika belum ada minat, urutannya mengikuti Latest.</p>
+        <p className="text-sm text-muted-foreground">Discussions matching your profile interests appear first. Without interests, you see the latest discussions.</p>
       )}
 
       {/* Feed Content */}
       {loading ? (
-        <LoadingState label="Memuat diskusi…" />
+        <LoadingState label="Loading discussions…" />
       ) : error ? (
         <Card>
           <CardContent className="p-8">
             <EmptyState
               icon={MessageSquare}
-              title="Diskusi tidak dapat dimuat"
+              title="Could not load discussions"
               description={error}
               action={
                 <Button type="button" variant="outline" onClick={() => void loadFeed(activeTab)}>
-                  Coba lagi
+                  Try again
                 </Button>
               }
             />
@@ -1115,23 +1110,23 @@ export function LearningCommunityView({
               icon={activeTab === 'saved' ? Bookmark : MessageSquare}
               title={
                 activeTab === 'saved'
-                  ? 'Belum ada kiriman tersimpan'
-                  : 'Belum ada diskusi'
+                  ? 'No saved posts yet'
+                  : 'No discussions yet'
               }
               description={
                 activeTab === 'saved'
-                  ? 'Pilih Simpan pada diskusi yang ingin kamu baca lagi.'
-                  : 'Mulai diskusi atau ajukan pertanyaan.'
+                  ? 'Select Save on a discussion to read it later.'
+                  : 'Start a discussion or ask a question.'
               }
               action={
                 activeTab === 'saved' ? (
                   <Button type="button" variant="outline" onClick={() => setActiveTab('latest')}>
-                    Lihat diskusi terbaru
+                    View latest discussions
                   </Button>
                 ) : (
                   <Button type="button" onClick={() => openComposer('discussion')}>
                     <Plus className="h-4 w-4" />
-                    Tulis kiriman pertama
+                    Write the first post
                   </Button>
                 )
               }
@@ -1161,7 +1156,7 @@ export function LearningCommunityView({
                         <p className="text-xs text-muted-foreground truncate">
                           {[post.author.jobTitle, post.author.department]
                             .filter(Boolean)
-                            .join(' · ') || 'Peserta'}
+                            .join(' · ') || 'Learner'}
                           {' · '}
                           {formatRelativeTime(post.createdAt)}
                         </p>
@@ -1176,7 +1171,7 @@ export function LearningCommunityView({
                         <Badge variant="neutral">{post.categoryName}</Badge>
                       )}
                       {activeTab === 'for_you' && post.relevanceScore > 0 && (
-                        <Badge variant="blue">Sesuai minat</Badge>
+                        <Badge variant="blue">Matches your interests</Badge>
                       )}
                     </div>
                   </div>
@@ -1215,17 +1210,17 @@ export function LearningCommunityView({
           if (!open) resetComposer();
         }}
       >
-        <DialogContent {...focusHandlers} closeLabel="Tutup" className="max-w-xl max-h-[90dvh] overflow-y-auto [&>button]:size-11">
+        <DialogContent {...focusHandlers} closeLabel="Close" className="max-w-xl max-h-[90dvh] overflow-y-auto [&>button]:size-11">
           <DialogHeader className="pr-10">
-            <DialogTitle>Buat kiriman</DialogTitle>
+            <DialogTitle>Create post</DialogTitle>
             <DialogDescription>
-              Bagikan pengalaman belajar atau tanyakan hal yang belum jelas.
+              Share what you learned or ask a question.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreatePost}>
             <fieldset disabled={submittingPost} className="min-w-0 space-y-4">
             <div className="space-y-1.5">
-              <Label>Jenis kiriman</Label>
+              <Label>Post type</Label>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -1335,24 +1330,24 @@ export function LearningCommunityView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="composer-title">Judul (opsional)</Label>
+                <Label htmlFor="composer-title">Title (optional)</Label>
                 <Input
                   id="composer-title"
                   value={composerTitle}
                   onChange={(e) => setComposerTitle(e.target.value)}
                   maxLength={180}
-                  placeholder="Judul singkat"
+                  placeholder="Short title"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="composer-category">Kategori (opsional)</Label>
+                <Label htmlFor="composer-category">Category (optional)</Label>
                 <select
                   id="composer-category"
                   value={composerCategoryId}
                   onChange={(e) => setComposerCategoryId(e.target.value)}
                   className="w-full h-11 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
-                  <option value="">Tanpa kategori</option>
+                  <option value="">No category</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={String(cat.id)}>
                       {cat.name}
@@ -1364,7 +1359,7 @@ export function LearningCommunityView({
 
             <div className="space-y-1.5">
               <Label htmlFor="composer-body">
-                {composerType === 'question' ? 'Pertanyaanmu' : 'Isi kiriman'}
+                {composerType === 'question' ? 'Your question' : 'Message'}
               </Label>
               <textarea
                 id="composer-body"
@@ -1376,19 +1371,19 @@ export function LearningCommunityView({
                 maxLength={5000}
                 placeholder={
                   composerType === 'question'
-                    ? 'Apa yang ingin kamu tanyakan?'
+                    ? 'What would you like to ask?'
                     : composerType === 'shared_resource'
                       ? 'Why is this Knowledge Hub resource helpful for your role or team?'
                       : composerType === 'shared_module'
                         ? 'What key takeaway made this module worth recommending?'
-                        : 'Tulis pengalaman belajarmu…'
+                        : 'Share your learning experience…'
                 }
                 className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue resize-y"
               />
             </div>
 
             {postError && <p role="alert" className="text-sm text-destructive">
-              Kiriman belum terkonfirmasi. Tulisanmu masih di sini. Tekan Kirim untuk mencoba lagi.
+              Post unconfirmed. Your text is still here. Select Post to try again.
             </p>}
             <DialogFooter>
               <Button
@@ -1399,10 +1394,10 @@ export function LearningCommunityView({
                   resetComposer();
                 }}
               >
-                Batal
+                Cancel
               </Button>
               <Button type="submit" disabled={submittingPost}>
-                {submittingPost ? 'Mengirim…' : 'Kirim'}
+                {submittingPost ? 'Sending…' : 'Post'}
               </Button>
             </DialogFooter>
             </fieldset>
