@@ -61,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ notify }}>
       {children}
       <div
-        className="fixed bottom-4 right-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5 pointer-events-none"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2.5 pointer-events-none"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -91,7 +91,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   item.tone === 'info' && 'text-brand-blue-ink',
                 )}
               />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <p className="text-sm font-semibold text-foreground">{item.title}</p>
                 {item.description && (
                   <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
@@ -103,7 +103,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(item.id)}
                 aria-label="Dismiss notification"
-                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring hover:bg-muted hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
