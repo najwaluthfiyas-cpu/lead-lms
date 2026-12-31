@@ -1,8 +1,9 @@
 # Status proyek
 
 ## Sekarang
+- **[S13](sesi/A-tampilan.md#s13)** · Codex di `s13-ruang-belajar` dari `f4fd12c` sesudah #13. Lint dan kedua build awal lulus dengan npm dan dependensi dari bun.lock. Berikutnya aturan progres dan tes demo.
 - **[S12](sesi/A-tampilan.md#s12)** · `s12-explore` dari `6e40471` setelah #12. Katalog dengan filter di URL, detail 12 modul dan pemulihan posisi serta fokus. Respons lambat S9 sudah diuji ulang. [Gambar dan bukti uji](UJI-S12.md).
-- **Pemeriksaan S12** · Lint, uji Node 6/6, data, kedua build dan Chromium 390/768/1.440 px lulus. JS awal demo +1,21%. Peringatan bundel tetap ada. Belum diuji pada HP fisik, akun baru atau pembaca layar. Periksa Actions pada PR sebelum penggabungan. S13 belum dimulai.
+- **Pemeriksaan S12** · Lint, uji Node 6/6, data, kedua build dan Chromium 390/768/1.440 px lulus. JS awal demo +1,21%. Peringatan bundel tetap ada. Belum diuji pada HP fisik, akun baru atau pembaca layar. Periksa Actions pada PR sebelum penggabungan.
 - **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. [Pratinjau tiga keadaan dan bukti](UJI-S11.md). Lint, pemeriksa data dan kedua build lulus. JS awal demo turun 1,50%. Peringatan bundel tetap ada. Chromium 390/768/1.440 px, tanpa luapan setelah pemilih dan menu disesuaikan. XP 0, 100 dan 1.250 cocok dengan Profile.
 - **M2 disetujui** sesuai [OTOMASI](OTOMASI.md), S11 digabung lewat #12. HP fisik, tes lima detik dengan pengguna, pembaca layar dan uji akun baru belum dilakukan.
 - **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
@@ -32,8 +33,8 @@
 | S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Selesai | Codex | #10 |
 | T3 (S10) | Isi contoh dan thumbnail | Selesai | Codex | #11 |
 | T5 (S11) | Home | Selesai | Codex | #12 |
-| T6 (S12) | Explore Learning dan detail modul | Menunggu diperiksa | Codex | [PR S12](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As12-explore) |
-| T7 | Ruang belajar | Belum | | |
+| T6 (S12) | Explore Learning dan detail modul | Selesai | Codex | #13 |
+| T7 (S13) | Ruang belajar | Dikerjakan | Codex | |
 | T8 | Knowledge Hub | Belum | | |
 | T9 | My Learning dan pencapaian | Belum | | |
 | T10 | Learning Community dan notifikasi | Belum | | |
