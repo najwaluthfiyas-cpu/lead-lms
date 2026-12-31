@@ -1,7 +1,8 @@
+import { interests, interestResponse } from './interests';
 import { submit } from './submit';
 import { historyFor, learnerStreak } from './progress';
 import { communityResponse, learnerNotifications } from './community';
-import { catalogResponse, categories, materials, modules } from './catalog';
+import { catalogResponse, materials, modules } from './catalog';
 import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardData, type MyLearningRecordItem } from '../shared/types';
 
 const now = new Date().toISOString();
@@ -26,7 +27,7 @@ export function achievements(completed: { baseXp: number }[]) {
   const current = levels.filter(level => level.minXp <= totalXp).at(-1)!;
   const next = levels[current.levelNumber] ?? null;
   return { totalXp, level: { configured: true, configuredCount: levels.length, status: 'active' as const,
-        current: { ...current, maxXp: next ? next.minXp - 1 : null }, next }, };
+    current: { ...current, maxXp: next ? next.minXp - 1 : null }, next } };
 }
 
 export function learningRecord() {
@@ -63,7 +64,7 @@ export function learningRecord() {
       reason: item.id === 22 ? 'Latih cara mengubah data mingguan menjadi grafik.'
         : 'Pelajari kapan grafik lebih jelas daripada tabel.',
     })),
-    hasSavedInterests: true, newLearningContent: [{ ...second, moduleId: second.id }],
+    hasSavedInterests: interests().length > 0, newLearningContent: [{ ...second, moduleId: second.id }],
     notifications: { unreadCount, items: notifications.slice(0, 3) },
   };
   const summary = {
@@ -127,13 +128,11 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [] });
     if (url.pathname === '/api/employee/knowledge-personal') {
       const savedResources = materials.filter(m => m.isBookmarked).map(m => ({ ...m, resourceId: m.id }));
-      return Response.json({ knowledgePersonal: { savedResources, accessHistory: [], dataSource: 'demo' } });
+      return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: [], dataSource: 'demo' } });
     }
-    if (url.pathname === '/api/employee/learning-interests') {
-      return Response.json({ options: { categories, topics: [] },
-        savedInterests: [{ id: 1, interestType: 'category', categoryId: categories[0].id,
-          topic: null, label: categories[0].name, createdAt: now }] });
-    }
+  }
+  if (url.pathname === '/api/employee/learning-interests' && (method === 'GET' || method === 'PUT')) {
+    return interestResponse(method, init.body);
   }
   const route = url.pathname.match(/^\/api\/learning\/modules\/(\d+)\/(.+)$/);
   if (method === 'POST' && route) {

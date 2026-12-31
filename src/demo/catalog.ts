@@ -1,3 +1,4 @@
+import { demoLearner, type DemoLearner } from '../lib/demoLearner';
 import { practiceVideos } from './knowledge/practice';
 import { enrollmentFor } from './progress';
 import { lessons, moduleDetail } from './lessons';
@@ -73,7 +74,15 @@ export const materials = sources.map(([id, type, field, level, language, provide
     hasContentBody: false, hasResourceUrl: true, hasDownloadUrl: false, isBookmarked: false,
     bookmarkedAt: null, updatedAt: publishedAt,
   };
-  return { ...item, level, language, checkedAt, license, url, thumbnailUrl,
+  const bookmarks = new Map<DemoLearner, string>();
+  return { ...item,
+    get isBookmarked() { return bookmarks.has(demoLearner); },
+    get bookmarkedAt() { return bookmarks.get(demoLearner) ?? null; },
+    set bookmarkedAt(date: string | null) {
+      if (date) bookmarks.set(demoLearner, date);
+      else bookmarks.delete(demoLearner);
+    },
+    level, language, checkedAt, license, url, thumbnailUrl,
     thumbnailSource: thumbnailUrl ? 'Ilustrasi proyek' : 'Ikon artikel proyek' };
 });
 
@@ -82,8 +91,7 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
   if (bookmark && (method === 'POST' || method === 'DELETE')) {
     const item = materials.find(r => r.id === Number(bookmark[1]));
     if (!item) return Response.json({ error: 'Materi tidak ditemukan' }, { status: 404 });
-    item.isBookmarked = method === 'POST';
-    item.bookmarkedAt = item.isBookmarked ? new Date().toISOString() : null;
+    item.bookmarkedAt = method === 'POST' ? new Date().toISOString() : null;
     return Response.json({ isBookmarked: item.isBookmarked });
   }
   if (method !== 'GET') return;

@@ -41,3 +41,36 @@ test('profiles agree with dashboard and enrolled records', async () => {
     assert.equal(summary.streak.currentStreakWeeks, Number(count > 0));
   }
 });
+
+test('Saved and interests stay private per demo learner and never award XP', async () => {
+  const call = (path, method = 'GET', body) => demoFetch('/api/' + path, { method, body: JSON.stringify(body) });
+  const personal = async () => (await call('employee/knowledge-personal').json()).knowledgePersonal.savedResources;
+  const interests = 'employee/learning-interests';
+  const bookmark = 'knowledge/resources/1/bookmark';
+  selectDemoLearner('new');
+  await call('auth/me').json();
+  await call('knowledge/resources/1').json();
+  assert.ok(call(bookmark, 'POST').ok);
+  assert.ok(call(bookmark, 'POST').ok);
+  const catalog = await call('knowledge/resources?bookmarked=true').json();
+  assert.equal(catalog.resources.length, 1);
+  assert.equal((await personal())[0].title, catalog.resources[0].title);
+  assert.ok(call(interests, 'PUT', { categoryIds: [], topics: [], department: 'Contoh', jobTitle: 'Contoh', totalXp: 100 }).ok);
+  assert.equal(call(interests, 'PUT', { categoryIds: [999] }).status, 400);
+  assert.equal(learningRecord().dashboard.hasSavedInterests, false);
+  const { user } = await call('auth/me').json();
+  assert.equal(user.department, 'Operasional');
+  assert.equal(user.jobTitle, 'Analis');
+  for (const learner of ['learning', 'finished']) {
+    selectDemoLearner(learner);
+    assert.deepEqual(await personal(), []);
+    assert.equal((await call('knowledge/resources/1').json()).resource.isBookmarked, false);
+    assert.equal((await call(interests).json()).savedInterests.length, 1);
+  }
+  selectDemoLearner('new');
+  assert.equal((await call(interests).json()).savedInterests.length, 0);
+  assert.equal((await personal()).length, 1);
+  assert.ok(call(bookmark, 'DELETE').ok);
+  assert.deepEqual(await personal(), []);
+  assert.equal(learningRecord().summary.totalXp, 0);
+});
