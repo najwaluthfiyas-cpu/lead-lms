@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Bell,
@@ -651,7 +651,10 @@ export function ExploreLearningView({
     }
   }, []);
 
+  const latestRequest = useRef(0);
+
   const loadModules = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
     setError(null);
     try {
@@ -665,14 +668,16 @@ export function ExploreLearningView({
       const qs = params.toString();
       const res = await authFetch(`/api/learning/modules${qs ? `?${qs}` : ''}`);
       const data = await res.json();
+      if (request !== latestRequest.current) return;
       if (!res.ok) {
         throw new Error(data.error || 'Failed to load published learning modules.');
       }
       setModules((data.modules ?? []) as CatalogModuleItem[]);
     } catch (err) {
+      if (request !== latestRequest.current) return;
       setError(err instanceof Error ? err.message : 'Unable to load learning catalog.');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [categoryFilter, levelFilter, navigationFilter, query, tierFilter]);
 
@@ -684,7 +689,11 @@ export function ExploreLearningView({
     const handle = window.setTimeout(() => {
       void loadModules();
     }, 180);
-    return () => window.clearTimeout(handle);
+    return () => {
+      window.clearTimeout(handle);
+      // Ignore in-flight results even during the next 180 ms debounce.
+      latestRequest.current++;
+    };
   }, [loadModules]);
 
   const hasActiveFilters =

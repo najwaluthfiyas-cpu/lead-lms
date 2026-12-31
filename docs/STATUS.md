@@ -1,8 +1,11 @@
 # Status proyek
 
 ## Sekarang
+- **[S12](sesi/A-tampilan.md#s12) dimulai** di `s12-explore` dari `6e40471`. Jeda untuk cek kuota, belum ada PR. Di `#/explore`, ExploreLearningView menyimpan pencarian, kategori, level, kompleksitas dan cara belajar secara lokal. Katalog demo menyaring 12 modul. Kartu membuka ModulePlayerView lewat App.
+- **Temuan S9** — Hanya permintaan terbaru boleh mengubah hasil, pesan gagal dan status memuat. Simulasi lokal sementara `node /tmp/s12.mjs` dengan logika komponen dan respons tiruan mereproduksi kegagalan sebelum perbaikan (Grafik menimpa Waktu). Sesudahnya 6/6 lulus termasuk gagal terlambat, permintaan baru masih berjalan, jeda 180 ms, keluar halaman dan coba lagi. `git diff --check` lulus. Lint, build, browser dan akun baru belum diuji karena Bun dan dependensi tidak tersedia.
+- **Lanjut S12** — Ulangi Grafik → Waktu dengan balasan Grafik diperlambat di demo. Lengkapi durasi, urutan, kombinasi dan reset filter per pilihan/semua di URL, saran hasil kosong, detail (tujuan, tahap terkunci, worksheet, evaluasi, XP, waktu, Mulai/Lanjutkan/Ulas), posisi dan fokus kartu saat kembali. Uji tampilan datar tanpa efek.
 - **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. [Pratinjau tiga keadaan dan bukti](UJI-S11.md). Lint, pemeriksa data dan kedua build lulus. JS awal demo turun 1,50%. Peringatan bundel tetap ada. Chromium 390/768/1.440 px, tanpa luapan setelah pemilih dan menu disesuaikan. XP 0, 100 dan 1.250 cocok dengan Profile.
-- **Berhenti di M2.** Pemilik menilai tindakan utama, kemajuan dan susunan datar. Pages menampilkan S11 hanya sesudah merge dan penerbitan. HP fisik, tes lima detik dengan pengguna, pembaca layar dan uji akun baru belum dilakukan. Bila perlu revisi, gunakan `s11b-home`. [S12](sesi/A-tampilan.md#s12) menunggu persetujuan M2 dan penggabungan.
+- **M2 disetujui** sesuai [OTOMASI](OTOMASI.md), S11 digabung lewat #12. HP fisik, tes lima detik dengan pengguna, pembaca layar dan uji akun baru belum dilakukan.
 - **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
 - **[Uji S10](UJI-S10.md)** — Lint, kedua build, pemeriksa data dan Chromium 390/768/1.440 px lulus. Semua 82 sampul dimuat. Sepuluh FAQ memakai ikon. JS awal demo +5,66%. Peringatan bundel tetap ada. HP fisik, akun baru dan pemutaran penuh video belum diuji.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
@@ -29,8 +32,8 @@
 | S8 | [Teknik visual, kerangka dan usulan](sesi/A-tampilan.md#s8) | Selesai | Codex / Dot | #9 |
 | S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Selesai | Codex | #10 |
 | T3 (S10) | Isi contoh dan thumbnail | Selesai | Codex | #11 |
-| T5 (S11) | Home | Menunggu diperiksa | Codex | [PR S11](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As11-home) |
-| T6 | Explore Learning dan detail modul | Belum | | |
+| T5 (S11) | Home | Selesai | Codex | #12 |
+| T6 (S12) | Explore Learning dan detail modul | Sebagian | Codex | `s12-explore` |
 | T7 | Ruang belajar | Belum | | |
 | T8 | Knowledge Hub | Belum | | |
 | T9 | My Learning dan pencapaian | Belum | | |
