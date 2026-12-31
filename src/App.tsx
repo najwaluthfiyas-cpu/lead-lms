@@ -373,6 +373,7 @@ export default function App() {
         return (
           <ModulePlayerView
             key={selectedModuleId}
+            showOverview={activeRoute === 'explore'}
             moduleId={selectedModuleId}
             onBack={closeDetail}
           />

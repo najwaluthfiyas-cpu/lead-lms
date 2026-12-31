@@ -1,3 +1,4 @@
+import { ModuleOverview } from './ModuleOverview';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -82,12 +83,22 @@ function stageTypeLabel(type: StageType): string {
 export function ModulePlayerView({
   moduleId,
   onBack,
+  showOverview = false,
   onProgressChanged,
 }: {
   moduleId: number;
   onBack: () => void;
+  showOverview?: boolean;
   onProgressChanged?: () => void;
 }) {
+  const [overview, setOverview] = useState(showOverview);
+  useEffect(() => {
+    if (showOverview && !overview) {
+      const stage = document.getElementById('module-workspace');
+      stage?.focus({ preventScroll: true });
+      stage?.scrollIntoView({ block: 'start' });
+    }
+  }, [showOverview, overview]);
   const { notify } = useToast();
   const [detail, setDetail] = useState<ModuleDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -408,7 +419,7 @@ export function ModulePlayerView({
           <span>Kembali</span>
         </Button>
         <Card>
-          <LoadingState label="Loading module stages and your saved progress..." rows={6} />
+          <LoadingState label="Memuat tahap dan kemajuan belajar…" rows={6} />
         </Card>
       </div>
     );
@@ -423,17 +434,21 @@ export function ModulePlayerView({
         </Button>
         <EmptyState
           icon={AlertCircle}
-          title="Unable to open learning module"
-          description={error || 'This module may have been unpublished or removed.'}
+          title="Modul belum bisa dibuka"
+          description="Coba muat ulang atau kembali untuk memilih modul lain."
           action={
             <Button variant="default" size="sm" onClick={() => void loadModule()}>
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>Coba lagi</span>
             </Button>
           }
         />
       </div>
     );
+  }
+
+  if (overview) {
+    return <ModuleOverview detail={detail} onBack={onBack} onEnter={() => setOverview(false)} />;
   }
 
   const { module: mod, stages, progress, completion } = detail;
@@ -667,7 +682,7 @@ export function ModulePlayerView({
         </Card>
 
         {/* Active Stage Workspace */}
-        <div className="lg:col-span-8 space-y-4">
+        <div id="module-workspace" tabIndex={-1} className="lg:col-span-8 space-y-4 scroll-mt-28">
           {!activeStage ? (
             <EmptyState
               icon={BookOpen}
