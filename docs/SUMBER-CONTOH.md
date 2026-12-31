@@ -90,3 +90,20 @@ Dibuka gratis, 31 Desember 2026 WIB. Contoh templat bisa dibaca tanpa akun. Memb
 | 51 | [Desmos – Kalkulator 4 Fungsi](https://www.desmos.com/fourfunction?lang=id) | Desmos | Tautan saja |
 | 52 | [Contrast Checker](https://webaim.org/resources/contrastchecker/) | WebAIM | Tautan saja |
 | 53 | [An alt Decision Tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) | W3C WAI | Tautan saja |
+
+## Presentation & Training Materials
+
+Dibuka gratis, 31 Desember 2026 WIB. Materi pelatihan web. Akun bisa diperlukan untuk merekam nilai atau meraih lencana. Latihan praktis Power BI dapat memerlukan aplikasi Desktop.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 4 | [The importance of interpersonal skills](https://www.open.edu/openlearn/money-business/leadership-management/the-importance-interpersonal-skills/content-section-0) | The Open University | Tautan saja |
+| 54 | [How teams work](https://www.open.edu/openlearn/money-business/leadership-management/how-teams-work/content-section-0) | The Open University | Tautan saja |
+| 55 | [Groups and teamwork](https://www.open.edu/openlearn/science-maths-technology/engineering-technology/groups-and-teamwork/content-section-0) | The Open University | Tautan saja |
+| 56 | [Working in teams](https://www.open.edu/openlearn/money-business/working-teams) | The Open University | Tautan saja |
+| 57 | [Working in groups and teams](https://www.open.edu/openlearn/money-business/leadership-management/working-groups-and-teams/content-section-0) | The Open University | Tautan saja |
+| 58 | [Mulai membuat dengan Power BI](https://learn.microsoft.com/id-id/training/modules/get-started-with-power-bi/) | Microsoft Learn | Tautan saja |
+| 59 | [Hapus, ubah, dan muat data di Power BI](https://learn.microsoft.com/id-id/training/modules/clean-data-power-bi/) | Microsoft Learn | Tautan saja |
+| 60 | [Menemukan analisis data](https://learn.microsoft.com/id-id/training/modules/data-analytics-microsoft/) | Microsoft Learn | Tautan saja |
+| 61 | [Akses dan persiapkan data untuk Power BI Desktop - Lokakarya daring](https://learn.microsoft.com/id-id/training/modules/access-prepare-power-bi/) | Microsoft Learn | Tautan saja |
+| 62 | [Configure a semantic model](https://learn.microsoft.com/id-id/training/modules/model-data-power-bi/) | Microsoft Learn | Tautan saja |
