@@ -16,11 +16,12 @@ import {
   UserManagementView,
 } from '@/src/components/views/AdminViews';
 import {
-  EmployeeHomeView,
   ExploreLearningView,
   MyLearningView,
   NotificationsView,
 } from '@/src/components/views/EmployeeViews';
+import { EmployeeHomeView } from '@/src/components/views/EmployeeHomeView';
+import { demoLearner, selectDemoLearner, type DemoLearner } from '@/src/lib/demoLearner';
 import { ModulePlayerView } from '@/src/components/views/ModulePlayerView';
 import { ModuleManagementView } from '@/src/components/views/ModuleManagementView';
 import { KnowledgeHubView } from '@/src/components/views/KnowledgeHubView';
@@ -154,6 +155,7 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceMode>('employee');
   const [activeRoute, setActiveRoute] = useState<AppRoute>('home');
+  const [learner, setLearner] = useState(demoLearner);
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
 
@@ -375,7 +377,7 @@ export default function App() {
       switch (activeRoute) {
         case 'home':
           return (
-            <EmployeeHomeView
+            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}
@@ -433,7 +435,7 @@ export default function App() {
           );
         default:
           return (
-            <EmployeeHomeView
+            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}
@@ -464,6 +466,21 @@ export default function App() {
                 {isStaffRole(profile.roles) && <option value="admin">Admin</option>}
               </select>
             </label>
+            {activeRoute === 'home' && !selectedModuleId && (
+              <label className="flex items-center gap-2">
+                Peserta
+                <select className="h-11 rounded-md bg-card px-1 text-primary" value={learner}
+                  onChange={event => {
+                    const state = event.target.value as DemoLearner;
+                    selectDemoLearner(state);
+                    setLearner(state);
+                  }}>
+                  <option value="new">Baru</option>
+                  <option value="learning">Sedang belajar</option>
+                  <option value="finished">Semua modul selesai</option>
+                </select>
+              </label>
+            )}
             {Galleries.map(({ name, description, View }) => (
               <Dialog key={name}>
                 <DialogTrigger asChild><Button variant="outline" size="sm">{name}</Button></DialogTrigger>
