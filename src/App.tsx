@@ -15,10 +15,8 @@ import {
   SystemSettingsView,
   UserManagementView,
 } from '@/src/components/views/AdminViews';
-import {
-  MyLearningView,
-  NotificationsView,
-} from '@/src/components/views/EmployeeViews';
+import { MyLearningView } from '@/src/components/views/MyLearningView';
+import { NotificationsView } from '@/src/components/views/EmployeeViews';
 import { defaults, withExplore } from '@/src/lib/exploreUrl';
 import { ExploreLearningView } from '@/src/components/views/ExploreLearningView';
 import { EmployeeHomeView } from '@/src/components/views/EmployeeHomeView';
@@ -407,7 +405,7 @@ export default function App() {
           );
         case 'my-learning':
           return (
-            <MyLearningView
+            <MyLearningView userId={profile.id}
               onOpenModule={openModule}
               onOpenKnowledgeResource={openResource}
               onNavigate={handleRouteChange}
