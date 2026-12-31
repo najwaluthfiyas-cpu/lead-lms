@@ -107,7 +107,6 @@ export function ModulePlayerView({
   const [error, setError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [activeStageKey, setActiveStageKey] = useState<string | null>(null);
-  const [tutorOpen, setTutorOpen] = useState(false);
 
   // Interactive activity local state keyed by stageKey
   const [reflectionResponses, setReflectionResponses] = useState<Record<string, string>>({});
@@ -472,15 +471,7 @@ export function ModulePlayerView({
           <span>Kembali</span>
         </Button>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setTutorOpen(true)}
-            className="border-brand-blue/40 text-brand-blue-ink hover:bg-brand-blue-soft/30"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
-            <span>Ask Learning Tutor</span>
-          </Button>
+          <ContextualTutorDrawer title={mod.title} />
           <Button
             variant="outline"
             size="sm"
@@ -1153,19 +1144,6 @@ export function ModulePlayerView({
         </div>
       </div>
 
-      <ContextualTutorDrawer
-        open={tutorOpen}
-        onClose={() => setTutorOpen(false)}
-        contextType="module"
-        moduleId={mod.id}
-        stageKey={
-          activeStage && activeStage.stageType !== 'feedback' ? activeStage.stageKey : null
-        }
-        contextTitle={mod.title}
-        contextSubtitle={
-          activeStage && activeStage.stageType !== 'feedback' ? activeStage.title : null
-        }
-      />
     </div>
   );
 }

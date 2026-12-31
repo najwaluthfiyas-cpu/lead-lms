@@ -10,7 +10,6 @@ import {
   Plus,
   RefreshCw,
   Share2,
-  Sparkles,
   Tag,
 } from 'lucide-react';
 import { Badge } from '@/src/components/ui/badge';
@@ -177,7 +176,6 @@ export function KnowledgeHubView({
   const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
   const [downloadUrlReady, setDownloadUrlReady] = useState<string | null>(null);
   const [shareModalUrl, setShareModalUrl] = useState<string | null>(null);
-  const [tutorOpen, setTutorOpen] = useState(false);
 
   const loadReferenceData = useCallback(async () => {
     try {
@@ -245,7 +243,6 @@ export function KnowledgeHubView({
   }, [loadResources]);
 
   useEffect(() => {
-    setTutorOpen(false);
     setShareModalUrl(null);
     setDownloadUrlReady(null);
     setDetail(null);
@@ -395,12 +392,6 @@ export function KnowledgeHubView({
           event.preventDefault();
           panelTitle.current?.focus();
         }}
-        onEscapeKeyDown={(event) => {
-          if (tutorOpen) {
-            event.preventDefault();
-            setTutorOpen(false);
-          }
-        }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           const target = opener.current;
@@ -504,15 +495,7 @@ export function KnowledgeHubView({
                     <span>Bagikan</span>
                   </Button>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setTutorOpen(true)}
-                    className="border-brand-blue/40 text-brand-blue-ink hover:bg-brand-blue-soft/30"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
-                    <span>Tanya tutor</span>
-                  </Button>
+                  <ContextualTutorDrawer title={detail.title} />
 
                 </div>
 
@@ -614,16 +597,6 @@ export function KnowledgeHubView({
           </DialogContent>
         </Dialog>
 
-        {detail && (
-          <ContextualTutorDrawer
-            open={tutorOpen}
-            onClose={() => setTutorOpen(false)}
-            contextType="knowledge_resource"
-            resourceId={detail.id}
-            contextTitle={detail.title}
-            contextSubtitle={detail.categoryName}
-          />
-        )}
       </DialogContent>
     </Dialog>
   );

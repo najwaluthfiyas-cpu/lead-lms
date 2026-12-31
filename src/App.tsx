@@ -1,3 +1,4 @@
+import { ExampleProvider } from './components/ai/Examples';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { LoginPage } from '@/src/components/auth/LoginPage';
@@ -436,13 +437,7 @@ export default function App() {
             />
           );
         case 'ai-companion':
-          return (
-            <AiCompanionView
-              onOpenModule={openModule}
-              onOpenKnowledgeResource={openResource}
-              onOpenProfile={() => handleRouteChange('profile')}
-            />
-          );
+          return <AiCompanionView open={openResource} />;
         default:
           return (
             <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
@@ -516,7 +511,7 @@ export default function App() {
         onOpenModule={openModule}
         onSignOut={handleSignOut}
       >
-        {renderContent()}
+        <ExampleProvider>{renderContent()}</ExampleProvider>
       </AppShell>
     </ToastProvider>
   );
