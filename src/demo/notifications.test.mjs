@@ -73,3 +73,14 @@ test('every demo destination exists and matches the intended content', async () 
     assert.ok(content.title.includes(titles[item.id - 1]), item.title);
   }
 });
+
+test('inactive and non-employee profiles cannot list or mark notifications', async () => {
+  const { communityResponse } = await import('./community.ts');
+  const { user } = await demoFetch('/api/auth/me', {}).json();
+  for (const profile of [{ ...user, isActive: false }, { ...user, roles: ['system_admin'] }]) {
+    for (const path of ['', '/1/read', '/read-all']) {
+      const url = new URL(inbox + path, window.location.origin);
+      assert.equal(communityResponse(url, path ? 'POST' : 'GET', profile, {}).status, 403);
+    }
+  }
+});

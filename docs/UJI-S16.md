@@ -72,3 +72,11 @@ Simulasi lokal pada 390 px melalui intersep modul klien seperti potongan kedua. 
 |---|---|---|---|
 | Community | [Ponsel](s16/community-390.png) | [Tablet](s16/community-768.png) | [Desktop](s16/community-1440.png) |
 | Notifications | [Ponsel](s16/notifications-390.png) | [Tablet](s16/notifications-768.png) | [Desktop](s16/notifications-1440.png) |
+
+## Tinjauan 3 dan hasil akhir
+
+- Pemeriksaan akses demo Community belum mencakup Notifications. Tambahkan syarat profil aktif dan peran employee pada ketiga jalur kotak masuk. Uji penolakan GET, POST satu dan semua untuk profil nonaktif serta admin tanpa peran karyawan. Semuanya 403. Ini simulasi antarmuka, bukan bukti keamanan server.
+- Chromium 156 pada 390 px dari Home → Community → Suka → Simpan → Tersimpan → Balas → Laporkan balasan → pilih alasan → Kirim laporan. Satu balasan, dialog tertutup, laporan contoh tercatat. Minimum kontras dari warna teks dan latar terhitung di area utama 5,15:1 pada Notifications dan 5,29:1 pada Community. Transisi tombol 0 detik saat gerakan dikurangi.
+- Node 24.22.3, Bun 1.5.0. `bun src/demo/check.ts`, `TZ=Asia/Jakarta node --import tsx --test src/demo/*.test.mjs src/lib/*.test.mjs` (24/24), `bun run lint`, `bun run build`, `bun run build --mode demo --base=/lead-lms/` dan `git diff --check origin/main` lulus. Dibanding [S15](UJI-S15.md), JS awal gzip biasa 213,67 → 214,47 kB (+0,37%), demo 221,40 → 223,47 kB (+0,93%, index + demo). Peringatan bundel di atas 500 kB masih ada.
+- Tidak ada temuan berat atau sedang tersisa dalam alur demo yang diuji. Login, hak akses dan idempotensi server, uji akun baru, HP fisik, pembaca layar dan kinerja lapangan belum diuji. Data dan bukti laporan hilang saat muat ulang. Tidak mengirim laporan ke layanan mana pun. Bukti perubahan antarmuka terbatas pada data rekaan.
+- [Portabilitas](PORTABILITAS.md) tetap terbuka. Stitch S19, skema, migrasi, seed dan autentikasi S20–S21, 103 persyaratan S33, paket kode dan histori S34/M4 serta uji checkout bersih PO sebelum transfer tetap mengikuti rencana. Tidak ada perubahan paket, server, biaya, konfigurasi atau infrastruktur. Untuk membatalkan sebelum penggabungan, tutup PR tanpa merge.

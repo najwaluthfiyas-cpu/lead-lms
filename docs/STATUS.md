@@ -1,7 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **[S16](sesi/A-tampilan.md#s16) sebagian** · `s16-community` dari `01fa580`. Status dibaca terpisah per peserta. [Bukti uji](UJI-S16.md). [PR draf #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17). Kirim diskusi, pertanyaan dan balasan demo sudah bisa dicoba. Draf dan kirim ulang saat respons hilang lulus. Notifications sudah dikelompokkan, sepuluh pesan memiliki tujuan. Latest dan For You mengikuti urutan terbaru dan minat Profile. Laporan demo tercatat per peserta dengan pilihan alasan wajib. Suka dan simpan demo sudah lulus di daftar, detail dan Saved Posts. Dua putaran tinjauan dan pemulihan galat lulus. Lanjutkan pemeriksaan akhir dan CI. Jangan gabungkan.
+- **[S16](sesi/A-tampilan.md#s16) menunggu pemeriksaan** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
+- **Batas S16** · Simulasi lokal terpisah per peserta. Laporan tidak dikirim ke moderator. Berbagi tautan dan lampiran belum tersedia di demo. Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. Periksa CI pada SHA terakhir. S17 belum dimulai.
 - **[S15](sesi/A-tampilan.md#s15) sudah digabung** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
 - **Batas S15** · Simulasi lokal saja. PATCH profil server masih menerima kolom kerja (S22). Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka.
 - **[S14](sesi/A-tampilan.md#s14)** · #15 sudah digabung. [Hasil dan gambar](UJI-S14.md).
@@ -43,7 +44,7 @@
 | T7 (S13) | Ruang belajar | Selesai | Codex | #14 |
 | T8 (S14) | Knowledge Hub | Selesai | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
 | T9 (S15) | My Learning, pencapaian dan Profile | Digabung | Codex | [#16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16) |
-| T10 | Learning Community dan notifikasi | Sebagian | Codex | [S16](UJI-S16.md) |
+| T10 | Learning Community dan notifikasi | Menunggu diperiksa | Codex | [S16](UJI-S16.md) |
 | T11 | AI Learning Companion | Belum | | |
 | T12 | Halaman admin dan pemeriksaan akhir | Belum | | |
 

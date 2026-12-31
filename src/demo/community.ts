@@ -163,7 +163,8 @@ function publish(state: DiscussionState, user: AuthUserProfile, postId: number |
 export function communityResponse(url: URL, method: string, user: AuthUserProfile, init: RequestInit) {
   const userId = user.id;
   const { pathname, searchParams } = url;
-  if (pathname.startsWith('/api/community/') && (!user.isActive || !user.roles.includes('employee'))) {
+  const employeeOnly = pathname.startsWith('/api/community/') || pathname.startsWith('/api/employee/notifications');
+  if (employeeOnly && (!user.isActive || !user.roles.includes('employee'))) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
   const notifications = learnerNotifications();
