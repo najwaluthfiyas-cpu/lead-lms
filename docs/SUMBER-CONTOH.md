@@ -124,3 +124,20 @@ Dibuka gratis, 31 Desember 2026 WIB. Lisensi mengikuti halaman buku, dengan peng
 | 69 | [Pengantar R](https://bookdown.org/datagood_id/pengantarr/) | DataGood.id | Tautan saja |
 | 70 | [Pengantar Statistik untuk Sains Data](https://bookdown.org/dsciencelabs/statistika_dasar/_book/) | Data Science Labs di Bookdown | Tautan saja |
 | 71 | [Metode Numerik Menggunakan R Untuk Teknik Lingkungan](https://bookdown.org/moh_rosidi2610/Metode_Numerik/) | Bookdown | CC BY-SA 4.0 |
+
+## Video
+
+Dibuka gratis, 31 Desember 2026 WIB. Halaman video dan uraian tersedia. Bahasa mengacu ke halaman, bukan jaminan bahasa audio. Pemutaran penuh, durasi dan ketersediaan regional belum diuji.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 2 | [How to be a great listener](https://www.ted.com/talks/maegan_stephens_and_nicole_lowenbraun_how_to_be_a_great_listener) | TED | Tautan saja |
+| 72 | [4 tips to kickstart honest conversations at work](https://www.ted.com/talks/betsy_kauffman_4_tips_to_kickstart_honest_conversations_at_work) | TED | Tautan saja |
+| 73 | [The importance of good conversation – and how to have it](https://www.ted.com/talks/john_o_leary_the_importance_of_good_conversation_and_how_to_have_it) | TED | Tautan saja |
+| 74 | [10 ways to have a better conversation](https://www.ted.com/talks/celeste_headlee_10_ways_to_have_a_better_conversation) | TED | Tautan saja |
+| 75 | [Everyday leadership](https://www.ted.com/talks/drew_dudley_everyday_leadership) | TED | Tautan saja |
+| 76 | [Video: Animasi dan transisi untuk web PowerPoint](https://support.microsoft.com/id-id/powerpoint/training/video-animations-and-transitions-for-powerpoint-web) | Microsoft Support | Tautan saja |
+| 77 | [Video: Mengenal objek database](https://support.microsoft.com/id-id/access/training/video-get-to-know-database-objects) | Microsoft Support | Tautan saja |
+| 78 | [Video: Mulai menggunakan hubungan tabel](https://support.microsoft.com/id-id/access/training/video-get-started-with-table-relationships) | Microsoft Support | Tautan saja |
+| 79 | [Video: Menyusun tabel dan mengatur tipe data](https://support.microsoft.com/id-id/access/training/video-build-tables-and-set-data-types) | Microsoft Support | Tautan saja |
+| 80 | [Video: Memulai dengan templat Excel yang mudah diakses](https://support.microsoft.com/id-id/excel/accessibility/video-start-with-an-accessible-excel-template) | Microsoft Support | Tautan saja |
