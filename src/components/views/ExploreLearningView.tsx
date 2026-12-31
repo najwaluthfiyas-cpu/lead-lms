@@ -45,7 +45,7 @@ function ModuleCard({ item, open }: { item: CatalogModuleItem; open: () => void 
           <BookOpen aria-hidden />}
         <span className="absolute left-3 top-3 rounded-md bg-card px-2 py-1 text-xs font-bold text-primary">{item.code}</span>
       </span>
-      <span className="flex w-full flex-1 flex-col gap-2 p-5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+      <span className="flex w-full min-w-0 flex-1 flex-col gap-2 p-5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
         <span className="text-xs font-semibold text-brand-blue-ink">{item.categoryName} · {item.competencyLevel}</span>
         <span className="font-display text-lg font-bold text-primary">{item.title}</span>
         <span>{item.summary}</span>
@@ -152,32 +152,36 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
   const reset = () => { update(defaults); search.current?.focus(); };
 
   return (
-    <section aria-label="Explore Learning" className="space-y-5 text-foreground">
+    <section aria-label="Explore Learning" className="space-y-4 text-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-brand-blue-ink">Katalog modul{isDemo && ' · Contoh'}</p>
           <h1 className="font-display text-2xl font-bold text-primary">Explore Learning</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          {onCreateModule && <Button variant="outline" onClick={onCreateModule}>Buat modul</Button>}
           <Button variant="ghost" aria-label="Muat ulang katalog" onClick={() => retry(n => n + 1)} disabled={loading}>
             <RefreshCw size={16} aria-hidden />
           </Button>
         </div>
       </div>
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+      <div className="@container space-y-3 rounded-2xl border border-border bg-card p-4">
         <Input ref={search} type="search" aria-label="Cari modul" placeholder="Cari judul, kode, atau topik"
-          className="h-11 text-base" value={filters.search} onChange={e => update({ search: e.target.value })} />
-        <div role="group" aria-label="Kategori" className="flex flex-wrap gap-2">
+          className="h-11 text-base focus-visible:ring-brand-blue" value={filters.search} onChange={e => update({ search: e.target.value })} />
+        <select className="h-11 w-full rounded-lg border border-input bg-card px-2 text-sm focus-visible:ring-2 focus-visible:ring-brand-blue @[32rem]:hidden"
+          aria-label="Kategori" value={filters.category} onChange={e => update({ category: e.target.value })}>
+          <option value="all">Semua kategori</option>
+          {choices.map(cat => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
+        </select>
+        <div role="group" aria-label="Kategori" className="hidden flex-wrap gap-2 @[32rem]:flex">
           {[{ slug: 'all', name: 'Semua kategori' }, ...choices].map(({ slug, name }) => (
             <Button key={slug} variant={filters.category === slug ? 'blue' : 'outline'}
               className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]" aria-pressed={filters.category === slug}
               onClick={() => update({ category: slug })}>{name}</Button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 @[18rem]:grid-cols-2 @[32rem]:grid-cols-3 @[57rem]:grid-cols-5">
           {optionKeys.map(key => (
-            <label key={key} className="min-w-0 text-sm font-semibold last:col-span-full md:last:col-span-1">
+            <label key={key} className="min-w-0 text-sm font-semibold [&:nth-child(3)]:col-span-full @[32rem]:[&:nth-child(3)]:col-span-1">
               {labels[key]}
               <select value={filters[key]} onChange={e => update({ [key]: e.target.value })}
                 className="mt-1 block h-11 w-full rounded-lg border border-input bg-card px-1 text-sm font-normal focus-visible:ring-2 focus-visible:ring-brand-blue">
@@ -188,7 +192,7 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
         </div>
         {!!active.length && <div className="flex flex-wrap gap-2">
           {active.map(key => (
-            <Button key={key} variant="outline" size="sm" className="h-auto max-w-full whitespace-normal"
+            <Button key={key} variant="outline" size="sm" className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]"
               onClick={() => { update({ [key]: defaults[key] }); search.current?.focus(); }}>
               <X size={14} aria-hidden className="shrink-0" />
               Hapus {key === 'search' ? 'pencarian' : key === 'category' ? 'kategori' : labels[key].toLowerCase()}
@@ -206,6 +210,7 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
             {modules.map(item => <ModuleCard key={item.id} item={item} open={() => open(item.id)} />)}
           </div>
         </>}
+      {onCreateModule && <Button variant="outline" onClick={onCreateModule}>Buat modul</Button>}
     </section>
   );
 }

@@ -267,7 +267,13 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
-  const handleRouteChange = (route: AppRoute) => navigate('#/' + route);
+  const handleRouteChange = (route: AppRoute) => {
+    if (route === 'explore' && activeRoute === 'explore' && selectedModuleId && history.state?.from === '#/explore') {
+      history.back();
+      return;
+    }
+    navigate('#/' + route);
+  };
   const handleWorkspaceChange = (mode: WorkspaceMode) =>
     handleRouteChange(mode === 'admin' ? 'admin-dashboard' : 'home');
   const openResource = (id: number) => navigate('#/knowledge-hub/' + id);
