@@ -101,3 +101,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 31 Des 2026 | S16 | Uji tanda dibaca lintas profil dan pengulangan aksi | Semua profil memakai objek pesan yang sama. |
 | 1 Jan 2027 | S17 | Uji dua pintu tutor, pemulihan posisi dan isolasi riwayat | Pemutar demo memakai StudyRoom terpisah. |
 | 1 Jan 2027 | S18 | Pisahkan uji peran, periode laporan dan terbit ulang | Profil awal merangkap admin dan laporan belum ada. |
+| 1 Jan 2027 | S19 | Uji en-US, pemulihan dan XP. Pisahkan keputusan teknis M3 dari P-01–04 | Arahan PO setelah Checkpoint B |
