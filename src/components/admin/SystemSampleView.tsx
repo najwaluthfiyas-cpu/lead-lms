@@ -6,7 +6,8 @@ import type { AdminRoute } from '../layout/AppShell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { AccountDialog } from './AccountDialog';
+import { ProgressDialog } from './EmployeeRegistry';
 import { EmptyState } from '../ui/feedback';
 import { Input } from '../ui/input';
 
@@ -15,28 +16,41 @@ interface Props extends SystemSample {
   navigate: (route: AdminRoute) => void;
 }
 
-export function SystemSampleView({ users, route, navigate }: Props) {
+export function SystemSampleView({ users: initial, route, navigate }: Props) {
+  const [users, setUsers] = useState(initial);
+  const [notice, announce] = useState('');
+  const status = useRef<HTMLParagraphElement>(null);
+  function update(next: SystemSample['users'], message: string) {
+    setUsers(next);
+    announce(message);
+    requestAnimationFrame(() => status.current?.focus());
+  }
   const [query, search] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const heading = 'font-display text-[22px] font-bold text-primary';
   if (route === 'admin-dashboard') {
+    const pending = users.filter(user => !user.roles.length).length;
     const active = users.filter(user => user.isActive).length;
     return <>
       <h2 className={heading}>Today’s priorities</h2>
       <Card className="space-y-3 p-5">
-        <h3 className="text-base font-semibold">Check inactive accounts</h3>
+        <h3 className="text-base font-semibold">{pending ? `${pending} awaiting provisioning` : 'Check inactive accounts'}</h3>
         <p>Review the status of sample accounts before granting access.</p>
         <Button onClick={() => navigate('user-management')}>Review user access</Button>
       </Card>
       <h3 className="text-lg font-semibold text-primary">Account summary</h3>
       <div className="grid gap-3 sm:grid-cols-3">
-        {[['Total', users.length], ['Active', active], ['Inactive', users.length - active]].map(([label, value]) =>
+        {[['Pending', pending], ['Active', active], ['Inactive', users.length - active - pending]].map(([label, value]) =>
           <Card key={label} className="p-5"><p>{label}</p><p className={heading}>{value}</p></Card>)}
       </div>
     </>;
   }
   if (route === 'system-settings') return <>
-    <h2 className={heading}>Access settings</h2>
+    <h2 className={heading}>System status and access</h2>
+    <Card className="space-y-3 p-5">
+      <h3 className="text-base font-semibold">System status unknown</h3>
+      <p>Live monitoring is not configured in this demo. Configuration changes and restore operations are locked.</p>
+    </Card>
     <Card className="space-y-4 p-5">
       <h3 className="text-base font-semibold">Sample sign-in policy</h3>
       <p>Email and a unique initial password. A password change is required at first sign-in.</p>
@@ -53,30 +67,25 @@ export function SystemSampleView({ users, route, navigate }: Props) {
   return <>
     <h2 className={heading}>User accounts</h2>
     <label className="block">Search by name, ID, or role
-      <Input className="mt-1 h-11" type="search" ref={input} value={query} onChange={e => search(e.target.value)} />
+      <Input className="mt-1 h-11" type="search" ref={input} value={query} onChange={e => { search(e.target.value); announce(''); }} />
     </label>
-    <p role="status">{results.length} of {users.length} accounts · Read-only</p>
+    <p role="status" tabIndex={-1} ref={status} className="scroll-mt-24">{notice} {results.length} of {users.length} accounts</p>
     {results.length ? <Card className="divide-y">
       {results.map(user => <article key={user.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-base font-bold text-primary">{user.fullName}</h3>
-            <Badge variant={user.isActive ? 'lime' : 'neutral'}>{user.isActive ? 'Active' : 'Inactive'}</Badge>
+            <Badge variant={user.isActive ? 'lime' : 'neutral'}>{!user.roles.length ? 'Pending' : user.isActive ? 'Active' : 'Inactive'}</Badge>
           </div>
-          <p className="text-muted-foreground">{user.employeeCode} · {user.roles.map(r => ROLE_LABELS[r]).join(', ')}</p>
+          <p className="text-muted-foreground">{user.employeeCode} · {user.roles.map(r => ROLE_LABELS[r]).join(', ') || 'No account yet'}</p>
         </div>
-        <Dialog>
-          <DialogTrigger asChild><Button variant="outline" aria-label={'View progress for ' + user.fullName}>View progress</Button></DialogTrigger>
-          <DialogContent className="max-h-[90dvh] overflow-auto [&>button]:size-11">
-            <DialogTitle className="pr-10 leading-tight">{user.fullName}</DialogTitle>
-            <DialogDescription>Sample learning progress · {user.employeeCode}</DialogDescription>
-            <dl className="divide-y">{[['Completed modules', user.completedModules], ['In progress', user.inProgressModules],
-              ['Total XP', user.totalXp.toLocaleString('en-US')]].map(([label, value]) =>
-              <div className="flex justify-between gap-2 py-3 text-sm" key={label}>
-                <dt>{label}</dt><dd className="font-semibold">{value}</dd>
-              </div>)}</dl>
-          </DialogContent>
-        </Dialog>
+        <div className="flex flex-wrap gap-2">
+          <ProgressDialog item={user} />
+          {!user.roles.length ? <AccountDialog item={user} kind="provision" onChange={update} /> : <>
+            {user.isActive && <AccountDialog item={user} kind="assign" onChange={update} />}
+            <AccountDialog item={user} kind={user.isActive ? 'deactivate' : 'reactivate'} onChange={update} />
+          </>}
+        </div>
       </article>)}
     </Card> : <EmptyState icon={Search} title="No matching accounts" description="Try a different name, ID, or role."
       action={<Button onClick={() => { search(''); input.current?.focus(); }}>Clear search</Button>} />}
