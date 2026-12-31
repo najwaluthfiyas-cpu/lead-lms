@@ -46,7 +46,7 @@ export function AccountDialog({ item, kind, onChange }: {
     <DialogTrigger asChild>
       <Button variant={kind === 'provision' ? 'default' : 'outline'}>{labels[kind]}</Button>
     </DialogTrigger>
-    <DialogContent className="max-h-[90dvh] overflow-auto text-sm [overflow-wrap:anywhere] [&>button]:size-11">
+    <DialogContent className="max-h-[90dvh] overflow-auto text-sm [overflow-wrap:anywhere] [&>button.absolute]:size-11">
       <DialogTitle className="pr-10 leading-tight">{labels[kind]}</DialogTitle>
       <DialogDescription>{item.fullName} · {item.employeeCode} · {item.email}</DialogDescription>
       {needsRole && <label>Account role

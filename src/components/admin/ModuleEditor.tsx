@@ -134,7 +134,7 @@ export default function ModuleEditor({ form, setForm, categories, addStage, remo
     {issue && <p role="alert" className="scroll-mt-24 text-destructive" tabIndex={-1} ref={alert}>{issue}</p>}
     <Dialog open={preview} onOpenChange={open => { if (open) validate(); else if (!saving) show(false); }}>
       <DialogTrigger asChild><Button>Preview module</Button></DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-auto [overflow-wrap:anywhere] [&>button]:size-11">
+      <DialogContent className="max-h-[90dvh] overflow-auto [overflow-wrap:anywhere] [&>button.absolute]:size-11">
         <ModulePreview form={form} />
         <Button disabled={saving} onClick={async () => {
           const failure = await save();

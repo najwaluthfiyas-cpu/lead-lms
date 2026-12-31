@@ -44,7 +44,7 @@ export function ModuleReview({ form, publish, busy }: {
   const [checked, confirm] = useState(false);
   return <Dialog onOpenChange={() => confirm(false)}>
     <DialogTrigger asChild><Button disabled={busy}>Review draft</Button></DialogTrigger>
-    <DialogContent className="max-h-[90dvh] overflow-auto [overflow-wrap:anywhere] [&>button]:size-11">
+    <DialogContent className="max-h-[90dvh] overflow-auto [overflow-wrap:anywhere] [&>button.absolute]:size-11">
       <ModulePreview form={form} review />
       <p className="text-sm">Publishing this sample does not complete a module or award XP.</p>
       <label className="flex min-h-11 items-center gap-3 text-sm">

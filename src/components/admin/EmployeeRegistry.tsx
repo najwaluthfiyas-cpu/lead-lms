@@ -13,7 +13,7 @@ interface Props {
   onChange: (records: RecordSummary[]) => void;
 }
 
-const dialogStyle = 'max-h-[90dvh] overflow-y-auto text-sm [overflow-wrap:anywhere] [&>button]:size-11 [&_h2]:pr-10';
+const dialogStyle = 'max-h-[90dvh] overflow-y-auto text-sm [overflow-wrap:anywhere] [&>button.absolute]:size-11 [&_h2]:pr-10';
 const example = [header, 'EX-21,Nila (Contoh),nila@example.invalid', 'EX-11,Mika (Contoh),mika@example.invalid',
   'EX-22,Sora (Contoh),missing-email'].join('\n');
 
