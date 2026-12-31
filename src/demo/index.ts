@@ -1,5 +1,5 @@
 import { submit } from './submit';
-import { historyFor } from './progress';
+import { historyFor, learnerStreak } from './progress';
 import { communityResponse, learnerNotifications } from './community';
 import { catalogResponse, categories, materials, modules } from './catalog';
 import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardData, type MyLearningRecordItem } from '../shared/types';
@@ -21,21 +21,19 @@ const levels = [
   { title: 'Lifelong Learner', minXp: 2500 },
 ].map((level, i) => ({ ...level, levelNumber: i + 1 }));
 
-export function learningRecord() {
-  const completed = modules.filter(m => m.enrollment.status === 'completed');
-  const active = modules.filter(m => m.enrollment.status === 'in_progress');
+export function achievements(completed: { baseXp: number }[]) {
   const totalXp = completed.reduce((sum, m) => sum + m.baseXp, 0);
   const current = levels.filter(level => level.minXp <= totalXp).at(-1)!;
   const next = levels[current.levelNumber] ?? null;
-  const weeks = completed.length || active.length ? 3 : 0;
-  const streak = {
-    currentStreakWeeks: weeks, longestStreakWeeks: weeks, totalActiveWeeks: weeks,
-    lastActiveIsoWeek: weeks ? '2026-W53' : null,
-    recentWeeks: [50, 51, 52, 53].map(week => ({
-      week: String(week), isoWeek: '2026-W' + week,
-      activities: week > 53 - weeks ? 2 : 0, active: week > 53 - weeks,
-    })),
-  };
+  return { totalXp, level: { configured: true, configuredCount: levels.length, status: 'active' as const,
+        current: { ...current, maxXp: next ? next.minXp - 1 : null }, next }, };
+}
+
+export function learningRecord() {
+  const completed = modules.filter(m => m.enrollment.status === 'completed');
+  const active = modules.filter(m => m.enrollment.status === 'in_progress');
+  const { totalXp, level } = achievements(completed);
+  const streak = learnerStreak();
   const notifications = learnerNotifications();
   const unreadCount = notifications.filter(n => !n.isRead).length;
   const [first, second] = modules;
@@ -49,8 +47,7 @@ export function learningRecord() {
     },
     gamification: {
       totalXp, xpRules: [], streak,
-      level: { configured: true, configuredCount: levels.length, status: 'active',
-        current: { ...current, maxXp: next ? next.minXp - 1 : null }, next },
+      level,
     },
     continueLearning: active.map(m => ({
       ...m, moduleId: m.id, requiredStagesCount: m.stageCount,
@@ -109,7 +106,7 @@ function myLearning(status: string | null) {
     counts: { totalEnrolled: records.length, inProgress: records.length - completed.length,
       completed: completed.length, worksheetsSubmitted: 0,
       evaluationsAttempted: records.filter(r => r.evaluationAttemptsCount > 0).length },
-    records: records.filter(r => !status || r.status === status),
+    records: records.filter(r => status !== 'completed' && status !== 'in_progress' || r.status === status),
   };
 }
 

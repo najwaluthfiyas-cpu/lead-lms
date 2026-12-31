@@ -1,6 +1,6 @@
 import type { CatalogModuleItem, EvaluationQuestionAdmin } from '../shared/types';
 import type { RoomDetail, RoomStage } from '../lib/roomTypes';
-import { historyFor } from './progress';
+import { historyFor, learnerStreak } from './progress';
 
 type Question = EvaluationQuestionAdmin & { explanation: string };
 type Lesson = {
@@ -141,7 +141,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
     },
     worksheet: null, quiz, latestEvaluationAttempt: quiz?.attempt ?? null, feedback: null,
     completion: { completed, completedAt: enrollment.completedAt, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
-      currentStreakWeeks: 3, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Selesaikan semua tahap dan lulus evaluasi.' : 'Selesaikan semua tahap.'] },
+      currentStreakWeeks: learnerStreak().currentStreakWeeks, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Selesaikan semua tahap dan lulus evaluasi.' : 'Selesaikan semua tahap.'] },
   };
 }
 
