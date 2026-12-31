@@ -1,3 +1,5 @@
+import { allowsDemoRoute, selectDemoRole } from './lib/demoAdmin';
+import { ROLE_LABELS, type RoleCode } from './shared/types';
 import { ExampleProvider } from './components/ai/Examples';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -43,6 +45,9 @@ import {
 } from '@/src/shared/types';
 import { Button } from './components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
+
+const SampleAdmin = import.meta.env.MODE === 'demo'
+  ? lazy(() => import('./components/admin/SampleAdmin')) : null;
 
 const Galleries = import.meta.env.MODE === 'demo'
   ? [
@@ -123,7 +128,8 @@ function resolveAllowedWorkspaceState(
       const validRoute =
         preferred.activeRoute === 'profile' ||
         (isAdminRoute(preferred.activeRoute) &&
-          (!isSystemAdminOnlyRoute(preferred.activeRoute) || isSysAdmin));
+          (!isSystemAdminOnlyRoute(preferred.activeRoute) || isSysAdmin) &&
+          (!isDemo || allowsDemoRoute(user.primaryRole, preferred.activeRoute)));
       return {
         workspace: 'admin',
         activeRoute: validRoute ? preferred.activeRoute : 'admin-dashboard',
@@ -286,11 +292,21 @@ export default function App() {
     else navigate('#/' + activeRoute + (selectedModuleId && detailId ? '/' + detailId : ''), true);
   };
 
+  function changeDemoRole(role: RoleCode) {
+    if (!isDemo || !profile) return;
+    const next = { ...profile, primaryRole: role, roles: [role] };
+    selectDemoRole(role);
+    setProfile(next);
+    history.replaceState(null, '', role === 'employee' ? '#/home' : '#/admin-dashboard');
+    applyLocation(next);
+    window.scrollTo(0, 0);
+  }
+
   const handleSignOut = async () => {
     if (profile) {
       clearWorkspacePreference(profile.id);
     }
-    if (isDemo) return handleWorkspaceChange('employee');
+    if (isDemo) return changeDemoRole('employee');
     await logOut();
     setProfile(null);
     setSelectedModuleId(null);
@@ -326,6 +342,13 @@ export default function App() {
     const canEmployee = canAccessEmployeeWorkspace(profile.roles);
 
     if (workspace === 'admin' && canAdmin) {
+      if (SampleAdmin && isAdminRoute(activeRoute) &&
+        ['admin-dashboard', 'learning-evaluation', 'activity-monitoring', 'learning-analytics'].includes(activeRoute)) {
+        return <Suspense fallback={<p role="status">Loading sample data…</p>}>
+          <SampleAdmin key={profile.primaryRole + activeRoute} route={activeRoute}
+            role={profile.primaryRole} navigate={handleRouteChange} />
+        </Suspense>;
+      }
       switch (activeRoute as AdminRoute) {
         case 'admin-dashboard':
           return <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />;
@@ -464,11 +487,10 @@ export default function App() {
         demoControls={isDemo && Galleries && (
           <div className="flex flex-wrap items-center justify-center gap-2 bg-secondary px-2 py-1 text-xs font-semibold text-primary sm:justify-end sm:px-8">
             <label className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
-              Mode contoh
-              <select className="h-11 rounded-md bg-card px-1 text-primary" value={workspace}
-                onChange={event => handleWorkspaceChange(event.target.value as WorkspaceMode)}>
-                {canAccessEmployeeWorkspace(profile.roles) && <option value="employee">Karyawan</option>}
-                {isStaffRole(profile.roles) && <option value="admin">Admin</option>}
+              Demo role
+              <select className="h-11 rounded-md bg-card px-1 text-primary" value={profile.primaryRole}
+                onChange={event => changeDemoRole(event.target.value as RoleCode)}>
+                {Object.entries(ROLE_LABELS).map(([role, label]) => <option key={role} value={role}>{label}</option>)}
               </select>
             </label>
             {activeRoute === 'home' && !selectedModuleId && (

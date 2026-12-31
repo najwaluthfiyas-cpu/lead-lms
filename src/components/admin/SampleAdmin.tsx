@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { ArrowRight, Inbox } from 'lucide-react';
+import type { AdminRoute } from '../layout/AppShell';
+import type { Cohort } from '../../lib/demoAdmin';
+import type { RoleCode } from '../../shared/types';
+import { authFetch } from '../../lib/firebase';
+import { Button } from '../ui/button';
+import { Card } from '../ui/card';
+import { EmptyState, ErrorState, LoadingState } from '../ui/feedback';
+import { Reports } from './Reports';
+
+interface Sample {
+  cohorts?: Record<string, Cohort[]>;
+}
+
+interface Props {
+  route: AdminRoute;
+  role: RoleCode;
+  navigate: (route: AdminRoute) => void;
+}
+
+function Dashboard({ cohorts, navigate }: Sample & Pick<Props, 'navigate'>) {
+  const [month, rows] = Object.entries(cohorts!)[0];
+  const total = (key: keyof Omit<Cohort, 'module'>) => rows.reduce((sum, row) => sum + row[key], 0);
+  const tasks = [
+    [total('assessed') - total('passed'), 'Assessments below the passing score', 'Review scores', 'learning-evaluation'],
+    [total('enrolled') - total('started'), 'Enrollments with no activity', 'Check activity', 'activity-monitoring'],
+  ] as const;
+  return <>
+    <h2 className="font-display text-[28px] font-bold text-primary">Today’s priorities</h2>
+    <Card className="divide-y">
+      {tasks.map(([count, label, action, target], i) => <div key={target}
+        className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex items-center gap-4">
+          <span className="font-display text-[22px] font-bold text-primary">{count}</span>
+          <div><h3 className="text-base font-semibold">{label}</h3>
+            <p className="text-muted-foreground">{month} cohort</p></div>
+        </div>
+        <Button variant={i ? 'outline' : 'default'} onClick={() => navigate(target)}>{action}<ArrowRight size={16} /></Button>
+      </div>)}
+    </Card>
+    <h3 className="font-display text-lg font-bold text-primary">Enrollment summary · {month}</h3>
+    <div className="grid gap-3 sm:grid-cols-3">
+      {(['enrolled', 'started', 'completed'] as const).map(key => <Card className="p-5" key={key}>
+        <p className="capitalize text-muted-foreground">{key}</p>
+        <p className="font-display text-[28px] font-bold text-primary">{total(key)}</p>
+      </Card>)}
+    </div>
+    <Button variant="outline" onClick={() => navigate('learning-analytics')}>View completion rates<ArrowRight size={16} /></Button>
+  </>;
+}
+
+export default function SampleAdmin({ route, role, navigate }: Props) {
+  const [sample, setSample] = useState<Sample | null>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setFailed(false);
+    setSample(undefined);
+    async function load() {
+      const response = await authFetch('/api/admin/overview');
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (current) setSample(data.sample ?? null);
+    }
+    load().catch(() => { if (current) setFailed(true); });
+    return () => { current = false; };
+  }, [attempt]);
+  const refresh = () => retry(n => n + 1);
+  if (failed) return <ErrorState onRetry={refresh} message="Couldn’t load the sample data." retryLabel="Try again" />;
+  if (sample === undefined) return <LoadingState label="Loading sample data…" />;
+  if (!sample || (role === 'learning_academy' && !Object.keys(sample.cohorts ?? {}).length)) {
+    return <EmptyState icon={Inbox} title="No sample data" description="Refresh to check for records."
+      action={<Button onClick={refresh}>Refresh</Button>} />;
+  }
+  return <section lang="en-US" className="space-y-5 text-sm [overflow-wrap:anywhere]">
+    <p className="font-semibold text-brand-blue">Sample data · Changes reset on reload</p>
+    {role === 'system_admin' ? <Card className="space-y-4 p-5">
+      <h2 className="text-lg font-semibold text-primary">Today’s priorities</h2>
+      <Button onClick={() => navigate('user-management')}>Review user access</Button>
+    </Card> : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
+      ? <Reports route={route} cohorts={sample.cohorts!} />
+      : <Dashboard cohorts={sample.cohorts} navigate={navigate} />}
+  </section>;
+}

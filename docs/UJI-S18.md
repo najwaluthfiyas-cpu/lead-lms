@@ -9,3 +9,5 @@
 **Prompt operasional.** Pakai pemilih demo untuk tiga peran terpisah. Tampilkan prioritas lalu ringkasan. Turunkan grafik dan tabel dari baris yang sama. Uji pengulangan aksi dan pemulihan dari gagal, termasuk lewat keyboard. Hanya data rekaan di memori. Antarmuka S18 en-US.
 
 **Eksekusi dan evaluasi sementara.** Bun 1.5.0 sementara, Node 24.22.3. `bun install --frozen-lockfile --ignore-scripts` memasang 405 paket, tiga postinstall diblokir. `bun run lint` pada dasar lulus. Uji layar belum dilakukan.
+
+**Dashboard dan laporan.** `bun run lint` dan `node --import tsx --test src/demo/admin.test.mjs` 2/2. Lewat `bun run demo --host 127.0.0.1`, Chromium mengembalikan Employee ke Home dari 11 hash admin. Academy ditolak di dua alamat sistem, System Admin ditolak di modul. Kembali setelah menjadi Employee tetap di Home. Review scores → October 2026 menghasilkan 8/14 (57%), 7/9 (78%) dan 0/0 (N/A).
