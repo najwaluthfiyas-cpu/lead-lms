@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. Kartu diperjelas. Lint dan dua build awal lulus dengan peringatan ukuran bundel. Berikutnya satukan data tiga keadaan dan periksa XP.
+- **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. Data Home, Profile dan katalog terhubung. Lint dan `bun src/demo/check.ts` lulus untuk 0, 100 dan 1.250 XP. Berikutnya sambungkan pemilih dan kartu Home.
 - **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
 - **[Uji S10](UJI-S10.md)** — Lint, kedua build, pemeriksa data dan Chromium 390/768/1.440 px lulus. Semua 82 sampul dimuat. Sepuluh FAQ memakai ikon. JS awal demo +5,66%. Peringatan bundel tetap ada. HP fisik, akun baru dan pemutaran penuh video belum diuji.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.

@@ -1,3 +1,4 @@
+import { demoLearner } from '../lib/demoLearner';
 import type { CommunityPostItem, HomeNotificationItem } from '../shared/types';
 import { categories } from './catalog';
 
@@ -44,8 +45,17 @@ export const notifications: HomeNotificationItem[] = messages.map(([title, body]
   isRead: i !== 0, relatedModuleId: [2, 1][i] ?? null, createdAt: since(i * 4),
 }));
 
+export function learnerNotifications() {
+  return notifications.filter(n => {
+    if (n.id === 2) return demoLearner === 'learning';
+    if (n.id === 3) return demoLearner !== 'new';
+    return true;
+  });
+}
+
 export function communityResponse(url: URL, method: string, userId: number) {
   const { pathname, searchParams } = url;
+  const notifications = learnerNotifications();
   const mark = pathname.match(/^\/api\/employee\/notifications\/(?:read-all|(\d+)\/read)$/);
   if (method === 'POST' && mark) {
     const targets = notifications.filter(n => !mark[1] || n.id === Number(mark[1]));
