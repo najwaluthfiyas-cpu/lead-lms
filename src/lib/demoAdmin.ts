@@ -1,5 +1,7 @@
 import { ADMIN_WORKSPACE_ROUTES, SYSTEM_ADMIN_ONLY_ROUTES,
-  type AdminUserRow, type RoleCode, type UserLearningSummary } from '../shared/types';
+  type RoleCode } from '../shared/types';
+
+import type { Account, RecordSummary } from './registry';
 
 let role: RoleCode = 'employee';
 
@@ -10,6 +12,7 @@ export function selectDemoRole(next: RoleCode) {
 }
 
 export function allowsDemoRoute(role: RoleCode, route: string) {
+  if (route === 'employee-registry') return role === 'learning_academy';
   if (role === 'employee' || !ADMIN_WORKSPACE_ROUTES.some(name => name === route)) return false;
   if (route === 'admin-dashboard') return true;
   const system = SYSTEM_ADMIN_ONLY_ROUTES.some(name => name === route);
@@ -36,6 +39,7 @@ export function reportRows(route: ReportRoute, cohorts: Cohort[]) {
 }
 
 export interface AcademySample {
+  registry: RecordSummary[];
   pending: number;
   cohorts: Record<string, Cohort[]>;
   levels: { title: string; minXp: number }[];
@@ -45,6 +49,5 @@ export interface AcademySample {
 }
 
 export interface SystemSample {
-  users: Array<Pick<AdminUserRow, 'id' | 'fullName' | 'employeeCode' | 'isActive' | 'roles'> &
-    Pick<UserLearningSummary, 'totalXp' | 'completedModules' | 'inProgressModules'>>;
+  users: Account[];
 }

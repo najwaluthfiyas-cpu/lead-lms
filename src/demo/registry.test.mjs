@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkRows, header, previewCsv } from '../lib/registry.ts';
 import { applyPeopleAction, peopleSnapshot } from './registry.ts';
-import { selectDemoRole } from '../lib/demoAdmin.ts';
+import { allowsDemoRoute, selectDemoRole } from '../lib/demoAdmin.ts';
 
 const record = { employeeCode: 'DEMO-19', fullName: 'Nila (Contoh)', email: 'nila@example.invalid' };
 test('CSV classifies each sample row before registration and never reads extra privilege fields', () => {
@@ -19,6 +19,9 @@ test('CSV classifies each sample row before registration and never reads extra p
 
 test('registration and lifecycle are separate, protected and preserve learning records', () => {
   const register = { kind: 'register', records: [{ ...record, roles: ['system_admin'], password: 'ignored' }] };
+  for (const role of ['employee', 'learning_academy', 'system_admin']) {
+    assert.equal(allowsDemoRoute(role, 'employee-registry'), role === 'learning_academy');
+  }
   selectDemoRole('employee');
   assert.equal(peopleSnapshot(), null);
   assert.ok(applyPeopleAction(register));

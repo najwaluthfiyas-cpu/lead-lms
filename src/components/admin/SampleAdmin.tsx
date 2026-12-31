@@ -1,3 +1,4 @@
+import { EmployeeRegistry } from './EmployeeRegistry';
 import { SystemSampleView } from './SystemSampleView';
 import { Reference } from './Reference';
 import { useEffect, useState } from 'react';
@@ -20,6 +21,7 @@ interface Props {
 function hasData(sample: AcademySample | SystemSample, role: RoleCode, route: AdminRoute) {
   if (role === 'system_admin') return 'users' in sample && sample.users?.length;
   if (!('cohorts' in sample)) return false;
+  if (route === 'employee-registry') return Array.isArray(sample.registry);
   if (route === 'content-management') return sample.resources?.length;
   if (route === 'gamification-config') return sample.levels?.length && sample.tiers?.length;
   if (route === 'notification-management') return sample.messages?.length;
@@ -89,6 +91,7 @@ export default function SampleAdmin({ route, role, navigate }: Props) {
   return <section lang="en-US" className="space-y-5 text-sm [overflow-wrap:anywhere]">
     <p className="font-semibold text-brand-blue">Sample data · Changes reset on reload</p>
     {'users' in sample ? <SystemSampleView users={sample.users} route={route} navigate={navigate} />
+      : route === 'employee-registry' ? <EmployeeRegistry initial={sample.registry} />
       : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
       ? <Reports route={route} cohorts={sample.cohorts} />
       : route === 'admin-dashboard' ? <Dashboard pending={sample.pending} cohorts={sample.cohorts} navigate={navigate} />

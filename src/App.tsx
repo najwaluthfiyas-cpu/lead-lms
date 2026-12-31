@@ -106,7 +106,7 @@ function clearWorkspacePreference(userId: number): void {
 }
 
 function isAdminRoute(route: string): route is AdminRoute {
-  return (ADMIN_WORKSPACE_ROUTES as readonly string[]).includes(route);
+  return (isDemo && route === 'employee-registry') || (ADMIN_WORKSPACE_ROUTES as readonly string[]).includes(route);
 }
 
 function isEmployeeRoute(route: string): route is typeof EMPLOYEE_WORKSPACE_ROUTES[number] {

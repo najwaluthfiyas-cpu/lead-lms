@@ -49,3 +49,5 @@ Belum diuji pada HP fisik, pembaca layar, akun baru, akun nyata, otorisasi serve
 PO menyetujui Final Checkpoint B pada 1 Jan 2027 pukul 00.39 WIB (ST01–63, G01–17, B-AN01–18, en-US, 103 acuan). Berlaku hanya untuk bagian kartu ini. ST43 A1, acuan 3.3.1!K4:L4 hingga K9:L9 dan ST44 A2, B-AN01–04. Registri Academy dan siklus akun System Admin dipisahkan. Rujukan mengikuti arahan PO, tanpa menyalin berkas dasar privat. Tetap di PR #19.
 
 **Data.** Lint dan `node --import tsx --test src/demo/registry.test.mjs` 2/2. Duplikasi ID dan email, kutip, baris cacat, kolom ekstra, larangan lintas peran dan riwayat setelah nonaktif lalu aktif kembali. Tidak ada kata sandi dibuat atau dikirim.
+
+**ST43.** Lint dan 8/8 tes admin dan registri. Chromium 320 px lewat menu Employee Registry → Import CSV → Use sample CSV → Preview rows dengan Enter. Muncul 1 valid, 1 duplikat dan 1 invalid. Hanya baris valid masuk setelah konfirmasi. Lebar isi dan dialog sama 286 px. Form kosong dan email ganda ditolak. Setelah dikoreksi, jumlah rekaman 4 → 5 → 6. Alamat contoh memakai `@example.invalid`. Ini batas data demonstrasi, bukan kebijakan produksi.

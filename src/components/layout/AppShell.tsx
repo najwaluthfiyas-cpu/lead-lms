@@ -62,6 +62,7 @@ export type EmployeeRoute =
 
 export type AdminRoute =
   | 'admin-dashboard'
+  | 'employee-registry'
   | 'user-management'
   | 'content-management'
   | 'module-management'
@@ -95,6 +96,7 @@ export const EMPLOYEE_NAV_ITEMS: NavItem[] = [
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { id: 'admin-dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
+  ...(import.meta.env.MODE === 'demo' ? [{ id: 'employee-registry' as const, label: 'Employee Registry', icon: Users }] : []),
   {
     id: 'user-management',
     label: 'User Management',
