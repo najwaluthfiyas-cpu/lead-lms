@@ -73,3 +73,20 @@ Dibuka gratis, 31 Desember 2026 WIB. Bacaan terakhir dapat menampilkan ajakan be
 | 42 | [Apa itu Analitik Data?](https://aws.amazon.com/id/what-is/data-analytics/) | AWS | Tautan saja |
 | 43 | [Apa itu Penambangan Data?](https://aws.amazon.com/id/what-is/data-mining/) | AWS | Tautan saja |
 | 44 | [Apa Itu Data Quality? Menilai Akurasi dan Keandalan Data](https://www.ibm.com/id-id/think/topics/data-quality) | IBM | Tautan saja |
+
+## Template & Tools
+
+Dibuka gratis, 31 Desember 2026 WIB. Contoh templat bisa dibaca tanpa akun. Membuat salinan dapat memerlukan akun. Kalkulator dibuka di Chromium tanpa login. Gunakan angka rekaan.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 5 | [Project plan template](https://www.atlassian.com/software/confluence/templates/project-plan) | Atlassian | Tautan saja |
+| 45 | [Meeting minutes template for teams](https://www.atlassian.com/software/confluence/templates/meeting-notes) | Atlassian | Tautan saja |
+| 46 | [Retrospective template](https://www.atlassian.com/software/confluence/templates/retrospective) | Atlassian | Tautan saja |
+| 47 | [Team poster template](https://www.atlassian.com/software/confluence/templates/team-poster) | Atlassian | Tautan saja |
+| 48 | [Project poster template](https://www.atlassian.com/software/confluence/templates/project-poster) | Atlassian | Tautan saja |
+| 49 | [Desmos – Kalkulator Grafik](https://www.desmos.com/calculator?lang=id) | Desmos | Tautan saja |
+| 50 | [Desmos – Kalkulator Ilmiah](https://www.desmos.com/scientific?lang=id) | Desmos | Tautan saja |
+| 51 | [Desmos – Kalkulator 4 Fungsi](https://www.desmos.com/fourfunction?lang=id) | Desmos | Tautan saja |
+| 52 | [Contrast Checker](https://webaim.org/resources/contrastchecker/) | WebAIM | Tautan saja |
+| 53 | [An alt Decision Tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) | W3C WAI | Tautan saja |
