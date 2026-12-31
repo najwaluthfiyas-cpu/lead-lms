@@ -3,18 +3,8 @@ import { LEARNING_TIER_LABELS, type AdminModuleUpsertInput } from '../../shared/
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog';
 
-export const complexity = {
-  L1: 'L1 Foundation & Basic Application',
-  L2: 'L2 Independent Practitioner',
-  L3: 'L3 Advanced Practitioner / Specialist',
-  L4: 'L4 Expert / Strategic Authority',
-};
-
-export const navigation = {
-  sequential: 'Sequential Learning',
-  guided_flexible: 'Guided Flexible Learning',
-  hybrid: 'Hybrid Navigation',
-};
+import { COMPETENCY_LEVEL_LABELS as complexity, NAVIGATION_MODE_LABELS as navigation } from '../../shared/types';
+export { complexity, navigation };
 
 export function ModulePreview({ form, review = false }: { form: AdminModuleUpsertInput; review?: boolean }) {
   return <>

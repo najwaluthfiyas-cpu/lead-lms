@@ -22,7 +22,7 @@ function destination(item: HomeNotificationItem, actions: NotificationActions) {
   if (target?.type === 'explore') return { label: 'Explore modules', open: () => actions.onNavigate('#/explore') };
 }
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function NotificationsView(actions: NotificationActions) {
   const { notify } = useToast();

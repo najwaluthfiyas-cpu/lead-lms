@@ -1,3 +1,5 @@
+import { COMPETENCY_LEVEL_LABELS, NAVIGATION_MODE_LABELS, LEARNING_TIER_LABELS } from '../shared/types';
+
 // Keep the hash path intact so App can still resolve the page and module.
 export function withExploreSearch(url: URL, query: string): URL {
   const next = new URL(url.href);
@@ -20,10 +22,10 @@ export function withExploreCategory(url: URL, category: string): URL {
 }
 
 export const options = {
-  level: { all: 'All levels', L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4' },
+  level: { all: 'All levels', ...COMPETENCY_LEVEL_LABELS },
   duration: { all: 'Any duration', short: '≤ 15 min', medium: '16–30 min', long: '> 30 min' },
-  mode: { all: 'All navigation modes', sequential: 'Sequential Learning', guided_flexible: 'Guided Flexible Learning', hybrid: 'Hybrid Navigation' },
-  tier: { all: 'All tiers', light: 'Light', standard: 'Standard', extended: 'Extended' },
+  mode: { all: 'All navigation modes', ...NAVIGATION_MODE_LABELS },
+  tier: { all: 'All tiers', ...LEARNING_TIER_LABELS },
   sort: { all: 'Catalog order', title: 'Title A–Z', time: 'Shortest first', xp: 'Highest XP' },
 } as const;
 

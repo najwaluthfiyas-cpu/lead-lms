@@ -24,7 +24,7 @@ function selectModules(items: CatalogModuleItem[], { duration, sort }: ExploreFi
     if (time === null) return false;
     return duration === 'short' ? time <= 15 : duration === 'medium' ? time > 15 && time <= 30 : time > 30;
   });
-  if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title, 'id'));
+  if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title, 'en-US'));
   if (sort === 'time') result.sort((a, b) => (a.estimatedMinutes ?? Infinity) - (b.estimatedMinutes ?? Infinity));
   if (sort === 'xp') result.sort((a, b) => b.baseXp - a.baseXp);
   return result;
@@ -50,7 +50,7 @@ function ModuleCard({ item, open }: { item: CatalogModuleItem; open: () => void 
         <span className="font-display text-lg font-bold text-primary">{item.title}</span>
         <span>{item.summary}</span>
         <span className="mt-auto pt-2 font-semibold text-foreground">
-          {item.estimatedMinutes === null ? 'Duration unavailable' : item.estimatedMinutes + ' menit'} · {item.stageCount} stages · {item.baseXp} XP
+          {item.estimatedMinutes === null ? 'Duration unavailable' : item.estimatedMinutes + ' min'} · {item.stageCount} stages · {item.baseXp} XP
         </span>
         <span>{options.mode[item.navigationMode]} · {options.tier[item.learningTier]}</span>
         <Progress size="sm" value={item.enrollment.progressPercent} label={'Progress ' + item.code} />
@@ -195,7 +195,7 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
             <Button key={key} variant="outline" size="sm" className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]"
               onClick={() => { update({ [key]: defaults[key] }); search.current?.focus(); }}>
               <X size={14} aria-hidden className="shrink-0" />
-              Clear {key === 'search' ? 'pencarian' : key === 'category' ? 'kategori' : labels[key].toLowerCase()}
+              Clear {key === 'search' ? 'search' : key === 'category' ? 'category' : labels[key].toLowerCase()}
             </Button>
           ))}
           <Button variant="ghost" size="sm" onClick={reset}>Reset all</Button>
@@ -204,7 +204,7 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
       {loading ? <LoadingState label="Loading modules…" rows={3} /> : error ?
         <div role="alert">Could not load the catalog. <Button onClick={() => retry(n => n + 1)}>Try again</Button></div> :
         <>
-          <p role="status" className="font-semibold text-primary">{modules.length} modules found</p>
+          <p role="status" className="font-semibold text-primary">{modules.length} module{modules.length === 1 ? '' : 's'} found</p>
           {!modules.length && <p>Try a shorter search or remove a filter.</p>}
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {modules.map(item => <ModuleCard key={item.id} item={item} open={() => open(item.id)} />)}

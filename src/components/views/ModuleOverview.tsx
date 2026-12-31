@@ -37,14 +37,14 @@ export function ModuleOverview({ detail, onBack, onEnter }: {
           <h1 ref={title} tabIndex={-1} className="font-display text-2xl font-bold text-primary outline-none">
             {isDemo ? mod.title.replace(/^Contoh /, '') : mod.title}
           </h1>
-          <p className="text-sm text-muted-foreground">{mod.competencyLevel} · {options.mode[mod.navigationMode]}</p>
+          <p className="text-sm text-muted-foreground">{options.level[mod.competencyLevel]} · {options.mode[mod.navigationMode]}</p>
           <p className="font-semibold">
-            {mod.estimatedMinutes === null ? 'Duration unavailable' : mod.estimatedMinutes + ' menit'}
+            {mod.estimatedMinutes === null ? 'Duration unavailable' : mod.estimatedMinutes + ' min'}
             {' · '}{mod.baseXp} XP {completion.completed ? '· Complete' : 'on completion'}
           </p>
         </div>
         <div className="space-y-3 self-center">
-          <p className="text-sm">{progress.completedStages.length} dari {stages.length} stages complete · {progress.progressPercent}%</p>
+          <p className="text-sm">{progress.completedStages.length} of {stages.length} stages complete · {progress.progressPercent}%</p>
           <Progress label="Module progress" value={progress.progressPercent} />
           {available ? <Button className="w-full hover:bg-brand-blue" onClick={onEnter}>
             {action[progress.status]} <ArrowRight size={16} aria-hidden />
@@ -80,7 +80,7 @@ export function ModuleOverview({ detail, onBack, onEnter }: {
                     <p className="mt-1 text-muted-foreground">
                       {stage.isCompleted ? 'Complete' : stage.isLocked ? 'Locked' : 'Open'}
                       {' · '}{stage.isRequired ? 'Required' : 'Optional'}
-                      {stage.estimatedMinutes !== null && ' · ' + stage.estimatedMinutes + ' menit'}
+                      {stage.estimatedMinutes !== null && ' · ' + stage.estimatedMinutes + ' min'}
                     </p>
                     {stage.isLocked && stage.lockReason && <p className="text-muted-foreground">{stage.lockReason}</p>}
                   </div>

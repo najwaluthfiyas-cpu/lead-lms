@@ -557,10 +557,10 @@ export interface AdminModuleUpsertInput {
 }
 
 export const COMPETENCY_LEVEL_LABELS: Record<CompetencyLevel, string> = {
-  L1: 'L1 · Foundational',
-  L2: 'L2 · Practitioner',
-  L3: 'L3 · Advanced',
-  L4: 'L4 · Mastery',
+  L1: 'L1 Foundation & Basic Application',
+  L2: 'L2 Independent Practitioner',
+  L3: 'L3 Advanced Practitioner / Specialist',
+  L4: 'L4 Expert / Strategic Authority',
 };
 
 export const LEARNING_TIER_LABELS: Record<LearningTier, string> = {
@@ -570,9 +570,9 @@ export const LEARNING_TIER_LABELS: Record<LearningTier, string> = {
 };
 
 export const NAVIGATION_MODE_LABELS: Record<NavigationMode, string> = {
-  sequential: 'Sequential',
-  guided_flexible: 'Guided Flexible',
-  hybrid: 'Hybrid',
+  sequential: 'Sequential Learning',
+  guided_flexible: 'Guided Flexible Learning',
+  hybrid: 'Hybrid Navigation',
 };
 
 export const WORKSHEET_REQUIREMENT_LABELS: Record<WorksheetRequirement, string> = {
