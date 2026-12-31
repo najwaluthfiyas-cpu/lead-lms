@@ -7,12 +7,12 @@ function Color({ modules, motion }: Sample) {
   const choices = modules.filter((m, i) => m.categoryName?.trim() &&
     modules.findIndex(other => other.categoryName === m.categoryName) === i).slice(0, 2);
   const current = choices[index];
-  if (choices.length < 2) return <p>Perlu dua kategori untuk membandingkan warna. Pilih teknik lain.</p>;
+  if (choices.length < 2) return <p>Two categories are needed. Choose another technique.</p>;
 
   return (
     <>
       <fieldset className="flex flex-wrap gap-4">
-        <legend className="font-semibold">Kategori sampul</legend>
+        <legend className="font-semibold">Cover category</legend>
         {choices.map((m, i) => (
           <label key={m.id} className="flex min-h-11 cursor-pointer items-center gap-2">
             <input name="cover" type="radio" checked={i === index} onChange={() => setIndex(i)} />
@@ -38,7 +38,7 @@ function Color({ modules, motion }: Sample) {
 }
 
 export default {
-  title: 'Warna kategori', destination: 'Home dan Explore Learning', bytes: 1844,
-  purpose: 'Ganti kategori untuk mengenali kelompok modul dari warna sampul. Nama kategori selalu terlihat.',
+  title: 'Category colors', destination: 'Home and Explore Learning', bytes: 1844,
+  purpose: 'Switch categories to compare cover colors. The category name stays visible.',
   Example: Color,
 } satisfies Technique;
