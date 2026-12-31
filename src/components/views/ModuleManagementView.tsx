@@ -250,12 +250,13 @@ export function ModuleManagementView() {
       }
       notify({
         title: isNew ? 'Module created' : 'Module updated',
-        description: isDemo ? `Sample draft saved. Select Publish to finish.` : `"${payload.title}" saved in PostgreSQL.`,
+        description: isDemo ? 'Sample draft saved. Select Publish to finish.' : `"${payload.title}" saved in PostgreSQL.`,
         tone: 'success',
       });
       setEditingModuleId(null);
       await loadData();
     } catch (err) {
+      if (isDemo) return err instanceof Error ? err.message : 'Could not save. Try again.';
       notify({
         title: 'Save failed',
         description: err instanceof Error ? err.message : 'Please review your inputs and try again.',
@@ -1025,7 +1026,7 @@ export function ModuleManagementView() {
         <EmptyState
           icon={BookMarked}
           title="No learning modules created yet"
-          description="Create your first Soft Skills or Supporting Technical Skills module, add learning stages, and publish it for employees."
+          description={isDemo ? 'Create a sample module to try the editor.' : 'Create your first Soft Skills or Supporting Technical Skills module, add learning stages, and publish it for employees.'}
           action={
             <Button variant="default" size="sm" onClick={startCreate} disabled={loading || !!error}>
               <Plus className="h-4 w-4" />

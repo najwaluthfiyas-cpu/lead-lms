@@ -110,6 +110,10 @@ export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
   const method = init.method?.toUpperCase() ?? 'GET';
   if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
+  if (demoRole() !== 'employee' && (
+    url.pathname.startsWith('/api/employee/') || url.pathname.startsWith('/api/community/') ||
+    url.pathname.startsWith('/api/learning/modules/') || url.pathname.endsWith('/bookmark')
+  )) return Response.json({ error: 'Employee only.' }, { status: 403 });
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());
     if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, primaryRole: demoRole(), roles: [demoRole()] } });

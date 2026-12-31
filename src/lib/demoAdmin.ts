@@ -1,4 +1,5 @@
-import { SYSTEM_ADMIN_ONLY_ROUTES, type RoleCode } from '../shared/types';
+import { ADMIN_WORKSPACE_ROUTES, SYSTEM_ADMIN_ONLY_ROUTES,
+  type AdminUserRow, type RoleCode, type UserLearningSummary } from '../shared/types';
 
 let role: RoleCode = 'employee';
 
@@ -9,10 +10,10 @@ export function selectDemoRole(next: RoleCode) {
 }
 
 export function allowsDemoRoute(role: RoleCode, route: string) {
-  if (role === 'employee') return false;
+  if (role === 'employee' || !ADMIN_WORKSPACE_ROUTES.some(name => name === route)) return false;
   if (route === 'admin-dashboard') return true;
   const system = SYSTEM_ADMIN_ONLY_ROUTES.some(name => name === route);
-  return role === 'system_admin' ? system : !system;
+  return role === 'system_admin' ? system : role === 'learning_academy' && !system;
 }
 
 export type ReportRoute = 'learning-evaluation' | 'activity-monitoring' | 'learning-analytics';
@@ -44,6 +45,6 @@ export interface AcademySample {
 }
 
 export interface SystemSample {
-  users: Array<Pick<import('../shared/types').AdminUserRow, 'id' | 'fullName' | 'employeeCode' | 'isActive' | 'roles'> &
-    Pick<import('../shared/types').UserLearningSummary, 'totalXp' | 'completedModules' | 'inProgressModules'>>;
+  users: Array<Pick<AdminUserRow, 'id' | 'fullName' | 'employeeCode' | 'isActive' | 'roles'> &
+    Pick<UserLearningSummary, 'totalXp' | 'completedModules' | 'inProgressModules'>>;
 }

@@ -1,5 +1,4 @@
 import { allowsDemoRoute, selectDemoRole } from './lib/demoAdmin';
-import { ROLE_LABELS, type RoleCode } from './shared/types';
 import { ExampleProvider } from './components/ai/Examples';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -40,6 +39,8 @@ import {
   EMPLOYEE_WORKSPACE_ROUTES,
   isStaffRole,
   SYSTEM_ADMIN_ONLY_ROUTES,
+  ROLE_LABELS,
+  type RoleCode,
   type AuthUserProfile,
 } from '@/src/shared/types';
 import { EmptyState } from './components/ui/feedback';

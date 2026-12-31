@@ -13,7 +13,8 @@ const metrics = {
 
 export function Reports({ route, cohorts }: { route: ReportRoute; cohorts: Record<string, Cohort[]> }) {
   const periods = Object.keys(cohorts);
-  const [period, setPeriod] = useState(periods[0]);
+  const latest = periods.find(month => cohorts[month].length) ?? periods[0];
+  const [period, setPeriod] = useState(latest);
   const [question, measure, base] = metrics[route];
   const rows = reportRows(route, cohorts[period] ?? []);
   return <>
@@ -55,6 +56,6 @@ export function Reports({ route, cohorts }: { route: ReportRoute; cohorts: Recor
           {route === 'learning-evaluation' && ' Only the last score counts. N/A means no assessments.'}</p>
       </Card>
     </> : <EmptyState icon={BarChart3} title="No results" description="Choose another month."
-      action={<Button onClick={() => setPeriod(periods[0])}>Show latest month</Button>} />}
+      action={<Button onClick={() => setPeriod(latest)}>Show latest month</Button>} />}
   </>;
 }

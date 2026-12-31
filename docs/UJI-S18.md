@@ -21,3 +21,5 @@
 **Konten dan aturan.** Lint pertama menangkap tipe materi yang bisa kosong. Setelah memberi label cadangan, lint lulus, tes admin 5/5 dan `bun src/demo/check.ts` menghasilkan 8 × 10 materi dan XP 0, 1.250 dan 100. Nama lama dari katalog dipertahankan. Tampilan inventaris dan pratinjau notifikasi hanya baca.
 
 **Pengguna.** Lint dan tes admin 6/6. Hanya System Admin melihat data empat akun rekaan, perubahan peran ditolak. Tidak ada kata sandi. Normal tanpa koneksi laporan memberi pesan dan jalan ke dashboard. Belum ada bukti login, registri, atau penegakan hak server.
+
+**Tinjauan putaran 1.** Dari menu, simulasi respons tertunda → 500 → Try again → kosong → Refresh memulihkan dashboard. Gagal simpan sebelumnya hanya memunculkan pesan singkat. Pesan sekarang tetap dekat Preview module. Intersepsi di browser uji mempertahankan isian setelah 500, pengulangan berhasil. Locator bidang yang sudah terisi diperiksa menurut peran textbox. Perbaikan lain mencakup pemulihan fokus filter dan penolakan permintaan data peserta dari profil staf. Lint dan tes admin 6/6. [CI sebelum perbaikan](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53009390036).

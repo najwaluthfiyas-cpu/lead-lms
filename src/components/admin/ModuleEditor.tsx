@@ -18,7 +18,7 @@ interface Props {
   updateStage: (index: number, patch: Partial<LearningStageAdmin>) => void;
   updateQuestion: (index: number, q: number, patch: Partial<EvaluationQuestionAdmin>) => void;
   addQuestion: (index: number) => void;
-  save: () => Promise<void>;
+  save: () => Promise<string | void>;
   cancel: () => void;
   saving: boolean;
 }
@@ -148,7 +148,13 @@ export default function ModuleEditor({ form, setForm, categories, addStage, remo
             <ol className="list-decimal pl-5">{q.options.map((answer, k) => <li key={k}>{answer}</li>)}</ol>
           </div>)}
         </article>)}
-        <Button disabled={saving} onClick={async () => { await save(); show(false); }}>Save draft</Button>
+        <Button disabled={saving} onClick={async () => {
+          const failure = await save();
+          if (failure) {
+            setIssue(failure);
+            show(false);
+          }
+        }}>Save draft</Button>
       </DialogContent>
     </Dialog>
   </div>;

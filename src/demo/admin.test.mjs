@@ -11,6 +11,12 @@ test('demo roles are exclusive, including direct access', async () => {
   for (const role of ['employee', 'learning_academy', 'system_admin']) {
     selectDemoRole(role);
     assert.deepEqual((await demoFetch('/api/auth/me', {}).json()).user.roles, [role]);
+    assert.equal(allowsDemoRoute(role, 'unknown'), false);
+    if (role !== 'employee') {
+      assert.equal(demoFetch('/api/employee/home-dashboard', {}).status, 403);
+      assert.equal(demoFetch('/api/learning/modules/1/enroll', { method: 'POST' }).status, 403);
+      assert.equal(demoFetch('/api/community/posts', {}).status, 403);
+    }
     const allowed = ADMIN_WORKSPACE_ROUTES.filter(route => allowsDemoRoute(role, route));
     if (role === 'employee') {
       assert.deepEqual(allowed, []);

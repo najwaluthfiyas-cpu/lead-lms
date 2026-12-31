@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { AdminRoute } from '../layout/AppShell';
 import type { AcademySample } from '../../lib/demoAdmin';
@@ -8,6 +8,7 @@ import { EmptyState } from '../ui/feedback';
 import { Input } from '../ui/input';
 
 export function Reference({ route, sample }: { route: AdminRoute; sample: AcademySample }) {
+  const input = useRef<HTMLInputElement>(null);
   const [query, search] = useState('');
   const [filter, setFilter] = useState('');
   const heading = 'font-display text-[22px] font-bold text-primary';
@@ -44,7 +45,7 @@ export function Reference({ route, sample }: { route: AdminRoute; sample: Academ
   return <>
     <h2 className={heading}>Knowledge Hub inventory</h2>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label>Search titles<Input className="h-11" type="search" value={query} onChange={e => search(e.target.value)} /></label>
+      <label>Search titles<Input ref={input} className="h-11" type="search" value={query} onChange={e => search(e.target.value)} /></label>
       <label>Resource type<select className="h-11 w-full rounded-md border bg-card px-2"
         value={filter} onChange={e => setFilter(e.target.value)}>
         <option value="">All types</option>
@@ -58,6 +59,6 @@ export function Reference({ route, sample }: { route: AdminRoute; sample: Academ
         <p className="text-muted-foreground">{item.type} · {item.category}</p>
       </article>)}
     </Card> : <EmptyState icon={Search} title="No matching resources" description="Try a different title or resource type."
-      action={<Button onClick={() => { search(''); setFilter(''); }}>Clear filters</Button>} />}
+      action={<Button onClick={() => { search(''); setFilter(''); input.current?.focus(); }}>Clear filters</Button>} />}
   </>;
 }

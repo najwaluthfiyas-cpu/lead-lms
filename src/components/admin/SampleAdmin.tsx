@@ -17,18 +17,29 @@ interface Props {
   navigate: (route: AdminRoute) => void;
 }
 
+function hasData(sample: AcademySample | SystemSample, role: RoleCode, route: AdminRoute) {
+  if (role === 'system_admin') return 'users' in sample && sample.users?.length;
+  if (!('cohorts' in sample)) return false;
+  if (route === 'content-management') return sample.resources?.length;
+  if (route === 'gamification-config') return sample.levels?.length && sample.tiers?.length;
+  if (route === 'notification-management') return sample.messages?.length;
+  return Object.values(sample.cohorts ?? {}).some(rows => rows?.length);
+}
+
 function Dashboard({ cohorts, pending, navigate }: Pick<AcademySample, 'cohorts' | 'pending'> & Pick<Props, 'navigate'>) {
-  const [month, rows] = Object.entries(cohorts)[0];
+  const [month, rows] = Object.entries(cohorts).find(([, rows]) => rows.length)!;
   const total = (key: keyof Omit<Cohort, 'module'>) => rows.reduce((sum, row) => sum + row[key], 0);
   const tasks = [
     [pending, 'Open community reports', 'Review reports', 'community-moderation'],
     [total('assessed') - total('passed'), 'Assessments below the passing score', 'Review scores', 'learning-evaluation'],
     [total('enrolled') - total('started'), 'Enrollments with no activity', 'Check activity', 'activity-monitoring'],
   ] as const;
+  const priorities = tasks.filter(([count]) => count > 0);
   return <>
     <h2 className="font-display text-[28px] font-bold text-primary">Today’s priorities</h2>
     <Card className="divide-y">
-      {tasks.map(([count, label, action, target], i) => <div key={target}
+      {!priorities.length && <p className="p-5">All caught up. Review completion rates below.</p>}
+      {priorities.map(([count, label, action, target], i) => <div key={target}
         className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-center gap-4">
           <span className="font-display text-[22px] font-bold text-primary">{count}</span>
@@ -61,7 +72,9 @@ export default function SampleAdmin({ route, role, navigate }: Props) {
       const response = await authFetch('/api/admin/overview');
       if (!response.ok) throw new Error();
       const data = await response.json();
-      if (current) setSample(data.sample ?? null);
+      const value = data.sample;
+      if (value && (typeof value !== 'object' || ('users' in value && 'cohorts' in value))) throw new Error();
+      if (current) setSample(value ?? null);
     }
     load().catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
@@ -69,16 +82,14 @@ export default function SampleAdmin({ route, role, navigate }: Props) {
   const refresh = () => retry(n => n + 1);
   if (failed) return <ErrorState onRetry={refresh} message="Couldn’t load the sample data." retryLabel="Try again" />;
   if (sample === undefined) return <LoadingState label="Loading sample data…" />;
-  if (!sample || (role === 'system_admin'
-    ? !('users' in sample && sample.users?.length)
-    : !('cohorts' in sample && Object.keys(sample.cohorts ?? {}).length))) {
+  if (!sample || !hasData(sample, role, route)) {
     return <EmptyState icon={Inbox} title="No sample data" description="Refresh to check for records."
       action={<Button onClick={refresh}>Refresh</Button>} />;
   }
   return <section lang="en-US" className="space-y-5 text-sm [overflow-wrap:anywhere]">
     <p className="font-semibold text-brand-blue">Sample data · Changes reset on reload</p>
     {'users' in sample ? <SystemSampleView users={sample.users} route={route} navigate={navigate} />
-       : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
+      : route === 'learning-evaluation' || route === 'activity-monitoring' || route === 'learning-analytics'
       ? <Reports route={route} cohorts={sample.cohorts} />
       : route === 'admin-dashboard' ? <Dashboard pending={sample.pending} cohorts={sample.cohorts} navigate={navigate} />
       : <Reference sample={sample} route={route} />}
