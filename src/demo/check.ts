@@ -31,3 +31,23 @@ for (const slug of ['supporting-technical-skills', 'soft-skills']) {
   assert.equal(new Set(group.map(m => m.navigationMode)).size, 3);
   assert(group.every(m => m.imageUrl?.startsWith('data:image/svg+xml,')));
 }
+
+import { lessons } from './lessons';
+const questions = Object.values(lessons).flatMap(l => l ? [l.check, l.scenario, ...l.evaluation] : []);
+unique(questions.map(q => q.id), 'ID soal');
+assert(Object.keys(lessons).length >= 2);
+for (const [id, lesson] of Object.entries(lessons)) {
+  assert(lesson, "Isi modul " + id);
+  const response = catalogResponse(new URL('/api/learning/modules/' + id, 'https://localhost'), 'GET');
+  const { detail } = await response!.json();
+  const stages: { id: number, contentBody: string, practice?: { kind: string }, estimatedMinutes: number }[] = detail.stages;
+  unique(stages.map(s => s.id), 'ID tahap');
+  assert.equal(stages.length, detail.module.stageCount);
+  assert(stages.every(s => s.contentBody.trim()));
+  assert.equal(stages.reduce((sum, s) => sum + s.estimatedMinutes, 0), detail.module.estimatedMinutes);
+  assert.deepEqual(stages.flatMap(s => s.practice ? [s.practice.kind] : []),
+    ['knowledge_check', 'matching', 'sequencing', 'scenario']);
+  assert(lesson.evaluation.length >= 5 && !JSON.stringify(detail).includes('correctIndex'));
+  assert(lesson.pairs.length >= 2 && lesson.order.length >= 2);
+}
+for (const q of questions) assert(q.options[q.correctIndex] && q.explanation.trim());

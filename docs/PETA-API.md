@@ -84,6 +84,6 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Ruang belajar | `/api/learning/modules/{id}/feedback` | PUT | Belum | [ModulePlayerView:373](../src/components/views/ModulePlayerView.tsx#L373) |
 | Ruang belajar | `/api/learning/modules/{id}/stages/{stageKey}/complete` | POST | Belum | [ModulePlayerView:210](../src/components/views/ModulePlayerView.tsx#L210) |
 | Ruang belajar | `/api/learning/modules/{id}/worksheet` | PUT | Belum | [ModulePlayerView:271](../src/components/views/ModulePlayerView.tsx#L271) |
-| Ruang belajar | `/api/learning/modules/{id}` | GET | Belum | [ModulePlayerView:135](../src/components/views/ModulePlayerView.tsx#L135) |
+| Ruang belajar | `/api/learning/modules/{id}` | GET | M01 dan M02 | [ModulePlayerView:135](../src/components/views/ModulePlayerView.tsx#L135) |
 | Tutor modul | `/api/ai/conversations/{id}/messages` | POST | Belum | [ContextualTutorDrawer:96](../src/components/ai/ContextualTutorDrawer.tsx#L96) |
 | Tutor modul | `/api/ai/conversations` | POST | Belum | [ContextualTutorDrawer:52](../src/components/ai/ContextualTutorDrawer.tsx#L52) |

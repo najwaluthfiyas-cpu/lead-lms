@@ -1,3 +1,4 @@
+import { lessons, moduleDetail } from './lessons';
 import { kinds, sources } from './sources';
 import type {
   CatalogModuleItem, KnowledgeCatalogItem, KnowledgeResourceDetail, KnowledgeContentFormat, KnowledgeResourceTypeSummary,
@@ -16,10 +17,10 @@ function moduleItem(id: number, title: string, summary: string, category: Module
     id, code: 'M' + String(id).padStart(2, '0'), title: 'Contoh ' + title, summary,
     categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
     learningTier, competencyLevel, navigationMode, worksheetRequirement: 'none',
-    requiresWorksheet: false, requiresMandatoryEvaluation: false, feedbackIsMandatory: false,
+    requiresWorksheet: false, requiresMandatoryEvaluation: Boolean(lessons[id]), feedbackIsMandatory: false,
     estimatedMinutes: { light: 10, standard: 20, extended: 40 }[learningTier],
     baseXp: { light: 50, standard: 100, extended: 150 }[learningTier],
-    imageUrl: cover(id), stageCount: 4, publishedAt,
+    imageUrl: cover(id), stageCount: lessons[id] ? 6 : 4, publishedAt,
     enrollment: { progressPercent, status: id === 1 ? 'in_progress' : id === 3 ? 'completed' : 'not_started',
       completedAt: id === 3 ? publishedAt : null, lastAccessedAt: progressPercent ? publishedAt : null },
   };
@@ -84,6 +85,12 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
     return Response.json({ isBookmarked: item.isBookmarked });
   }
   if (method !== 'GET') return;
+  const learning = pathname.match(/^\/api\/learning\/modules\/(\d+)$/);
+  if (learning) {
+    const item = modules.find(m => m.id === Number(learning[1]));
+    const detail = item && moduleDetail(item);
+    if (detail) return Response.json({ detail });
+  }
   const detail = pathname.match(/^\/api\/knowledge\/resources\/(\d+)$/);
   if (detail) {
     const item = materials.find(entry => entry.id === Number(detail[1]));

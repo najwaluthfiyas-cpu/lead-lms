@@ -1,8 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul, enam per bidang dengan L1–L4 dan tiga cara belajar. M03 memakai Standard agar sesuai 100 XP di Home. [Daftar sumber](SUMBER-CONTOH.md).
-- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya isi M01 dan M02. Uji layar akhir menunggu.
+- **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul. Detail M01 dan M02 berisi enam tahap, empat jenis latihan dan lima soal per modul. Interaksi dan penilaian di S13. [Daftar sumber](SUMBER-CONTOH.md).
+- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya diskusi dan notifikasi. Uji layar akhir menunggu.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
