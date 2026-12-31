@@ -1,18 +1,20 @@
 # Status proyek
 
 ## Sekarang
+- **[S12](sesi/A-tampilan.md#s12)** · `s12-explore` dari `6e40471` setelah #12. Katalog dengan filter di URL, detail 12 modul dan pemulihan posisi serta fokus. Respons lambat S9 sudah diuji ulang. [Gambar dan bukti uji](UJI-S12.md).
+- **Pemeriksaan S12** · Lint, uji Node 6/6, data, kedua build dan Chromium 390/768/1.440 px lulus. JS awal demo +1,21%. Peringatan bundel tetap ada. Belum diuji pada HP fisik, akun baru atau pembaca layar. Periksa Actions pada PR sebelum penggabungan. S13 belum dimulai.
 - **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. [Pratinjau tiga keadaan dan bukti](UJI-S11.md). Lint, pemeriksa data dan kedua build lulus. JS awal demo turun 1,50%. Peringatan bundel tetap ada. Chromium 390/768/1.440 px, tanpa luapan setelah pemilih dan menu disesuaikan. XP 0, 100 dan 1.250 cocok dengan Profile.
-- **Berhenti di M2.** Pemilik menilai tindakan utama, kemajuan dan susunan datar. Pages menampilkan S11 hanya sesudah merge dan penerbitan. HP fisik, tes lima detik dengan pengguna, pembaca layar dan uji akun baru belum dilakukan. Bila perlu revisi, gunakan `s11b-home`. [S12](sesi/A-tampilan.md#s12) menunggu persetujuan M2 dan penggabungan.
+- **M2 disetujui** sesuai [OTOMASI](OTOMASI.md), S11 digabung lewat #12. HP fisik, tes lima detik dengan pengguna, pembaca layar dan uji akun baru belum dilakukan.
 - **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
 - **[Uji S10](UJI-S10.md)** — Lint, kedua build, pemeriksa data dan Chromium 390/768/1.440 px lulus. Semua 82 sampul dimuat. Sepuluh FAQ memakai ikon. JS awal demo +5,66%. Peringatan bundel tetap ada. HP fisik, akun baru dan pemutaran penuh video belum diuji.
-- **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
+- **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, diperbaiki di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
 - **Uji S7** — Hitungan 42 skor, 169 berkas sumber dan 10 sampel katalog cocok. Cek lint dan build demo di Actions pada PR. Bun tidak tersedia lokal. Uji akun baru belum dilakukan. Kandidat belum diuji atau dipasang saat S7.
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
-- **Masih terbatas** — Lonceng memakai ringkasan Home. Detail selain M01 dan M02, pengiriman jawaban, penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
+- **Masih terbatas** — Lonceng memakai ringkasan Home. Pengiriman jawaban, penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
 - **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
 ## Papan tugas
@@ -29,8 +31,8 @@
 | S8 | [Teknik visual, kerangka dan usulan](sesi/A-tampilan.md#s8) | Selesai | Codex / Dot | #9 |
 | S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Selesai | Codex | #10 |
 | T3 (S10) | Isi contoh dan thumbnail | Selesai | Codex | #11 |
-| T5 (S11) | Home | Menunggu diperiksa | Codex | [PR S11](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As11-home) |
-| T6 | Explore Learning dan detail modul | Belum | | |
+| T5 (S11) | Home | Selesai | Codex | #12 |
+| T6 (S12) | Explore Learning dan detail modul | Menunggu diperiksa | Codex | [PR S12](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As12-explore) |
 | T7 | Ruang belajar | Belum | | |
 | T8 | Knowledge Hub | Belum | | |
 | T9 | My Learning dan pencapaian | Belum | | |

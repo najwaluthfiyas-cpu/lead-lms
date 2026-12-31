@@ -16,10 +16,11 @@ import {
   UserManagementView,
 } from '@/src/components/views/AdminViews';
 import {
-  ExploreLearningView,
   MyLearningView,
   NotificationsView,
 } from '@/src/components/views/EmployeeViews';
+import { defaults, withExplore } from '@/src/lib/exploreUrl';
+import { ExploreLearningView } from '@/src/components/views/ExploreLearningView';
 import { EmployeeHomeView } from '@/src/components/views/EmployeeHomeView';
 import { demoLearner, selectDemoLearner, type DemoLearner } from '@/src/lib/demoLearner';
 import { ModulePlayerView } from '@/src/components/views/ModulePlayerView';
@@ -257,13 +258,22 @@ export default function App() {
   function navigate(hash: string, replace = false) {
     if (!profile || hash === location.hash) return;
     const state = { workspace, from: replace ? null : location.hash };
-    if (replace) history.replaceState(state, '', hash);
-    else history.pushState(state, '', hash);
+    const destination = new URL(hash, location.href);
+    const url = activeRoute === 'explore' && !/^#\/explore(?:\/|$)/.test(hash)
+      ? withExplore(destination, defaults) : destination;
+    if (replace) history.replaceState(state, '', url);
+    else history.pushState(state, '', url);
     applyLocation(profile);
     window.scrollTo(0, 0);
   }
 
-  const handleRouteChange = (route: AppRoute) => navigate('#/' + route);
+  const handleRouteChange = (route: AppRoute) => {
+    if (route === 'explore' && activeRoute === 'explore' && selectedModuleId && history.state?.from === '#/explore') {
+      history.back();
+      return;
+    }
+    navigate('#/' + route);
+  };
   const handleWorkspaceChange = (mode: WorkspaceMode) =>
     handleRouteChange(mode === 'admin' ? 'admin-dashboard' : 'home');
   const openResource = (id: number) => navigate('#/knowledge-hub/' + id);
@@ -369,6 +379,7 @@ export default function App() {
         return (
           <ModulePlayerView
             key={selectedModuleId}
+            showOverview={activeRoute === 'explore'}
             moduleId={selectedModuleId}
             onBack={closeDetail}
           />

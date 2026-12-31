@@ -77,7 +77,7 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 | `src/App.tsx` → `App` | Profil, mode contoh, ruang kerja, pilihan halaman dan detail. `renderContent` menentukan tampilan. |
 | `src/components/layout/AppShell.tsx` → `AppShell` | Daftar menu, sidebar, pilihan peran, profil dan menu ponsel. |
 | `src/components/views/EmployeeHomeView.tsx` | Home, target dan pencapaian. Pilihan Peserta di `App.tsx` hanya ada di Home mode contoh. |
-| `src/components/views/EmployeeViews.tsx` | Cari `ExploreLearningView`, `MyLearningView` atau `NotificationsView`. Baca bagian yang perlu saja. |
+| `src/components/views/EmployeeViews.tsx` | Cari `MyLearningView` atau `NotificationsView`. Baca bagian yang perlu saja. |
 | `src/components/views/KnowledgeHubView.tsx` dan `src/components/views/LearningCommunityView.tsx` | Katalog materi, detail, bookmark dan diskusi. |
 | `src/components/ui/` dan `src/lib/utils.ts` | Komponen bersama dan `cn` untuk menggabungkan kelas. |
 | `src/lib/firebase.ts` → `authFetch` | Jalur data halaman. Mode demo mengimpor penjawab secara dinamis. Mode biasa memakai akun dan token. |
@@ -90,7 +90,7 @@ Tahap A hanya front end. Jangan mengubah `server.ts`, `src/db/`, `src/middleware
 
 ### 1. Menambah halaman
 
-Contoh nyata — `ExploreLearningView` di `src/components/views/EmployeeViews.tsx` dan `case 'explore'` di `src/App.tsx`.
+Contoh nyata — `ExploreLearningView` di `src/components/views/ExploreLearningView.tsx` dan `case 'explore'` di `src/App.tsx`.
 
 1. Periksa dulu apakah tampilan sudah ada. Pakai komponen di `src/components/views/` dan teruskan aksi melalui properti seperti `onOpenModule`.
 2. Untuk tujuan menu permanen, cocokkan `EmployeeRoute` atau `AdminRoute` dan daftar menu di `AppShell.tsx` dengan daftar izin di `src/shared/types.ts`. Jangan memperluas hak pengguna. Untuk pajangan khusus demo ikuti T2, tanpa rute umum.
@@ -106,7 +106,7 @@ Contoh nyata — `moduleItem` di `src/demo/catalog.ts` membentuk `CatalogModuleI
 
 ### 3. Menambah jawaban API tiruan
 
-Contoh nyata — `loadModules` di dalam `ExploreLearningView` membaca `data.modules`. `catalogResponse` di `src/demo/catalog.ts` mengembalikan objek dengan properti `modules` untuk GET `/api/learning/modules`.
+Contoh nyata — Efek pemuatan katalog di dalam `ExploreLearningView` membaca `data.modules`. `catalogResponse` di `src/demo/catalog.ts` mengembalikan objek dengan properti `modules` untuk GET `/api/learning/modules`.
 
 1. Cari `authFetch` di halaman. Catat metode, alamat, parameter, nama properti yang dibaca dan jenis datanya. Cek juga deklarasi rute di `server.ts`.
 2. Di `demoFetch` cocokkan metode dan `url.pathname`. Untuk katalog lanjutkan pola `catalogResponse`. Parameter pencarian ada di `searchParams`. Kembalikan pembungkus yang sama dengan server. Untuk ID tidak dikenal, tiru balasan 404 pada bookmark.
@@ -174,3 +174,4 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 - Pada Mode contoh pilih **Teknik** di samping **Komponen**, lalu pilih contoh dan coba **Tanpa gerakan**. [Hasil dan cara membatalkan](riset/UJI-S9.md).
 - `TechniqueGallery` di `src/components/techniques/TechniqueGallery.tsx` membaca berkas `*.example.tsx` dan katalog lewat authFetch. Tangani nama kategori kosong sebelum membuat pilihan.
 - Saat menguji Explore di S12, perlambat respons pencarian pertama supaya urutan hasil benar-benar diuji.
+- S12 · Uji Kembali lewat tombol, browser dan Ctrl+K dari detail. Cocokkan fokus dan posisi setelah hasil tampil. [Langkah dan contoh URL](UJI-S12.md).
