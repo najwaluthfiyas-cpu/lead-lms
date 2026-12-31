@@ -269,6 +269,8 @@ export function KnowledgeHubView({
   }, [selectedId]);
 
   const handleToggleBookmark = async (resourceId: number, currentlyBookmarked: boolean) => {
+    if (bookmarkBusyId !== null) return;
+    const trigger = document.activeElement;
     setBookmarkBusyId(resourceId);
     try {
       const res = await authFetch(`/api/knowledge/resources/${resourceId}/bookmark`, {
@@ -279,6 +281,9 @@ export function KnowledgeHubView({
         throw new Error(json.error || 'Unable to update bookmark.');
       }
       const nextState = !currentlyBookmarked;
+      if (tab === 'saved' && !nextState && selectedId === null && document.activeElement === trigger) {
+        searchInput.current?.focus();
+      }
       setResources((prev) =>
         tab === 'saved' && !nextState
           ? prev.filter((r) => r.id !== resourceId)
@@ -384,7 +389,8 @@ export function KnowledgeHubView({
       if (!open) onClearInitialResource?.();
     }}>
       <DialogContent
-        className="left-auto right-0 top-0 block h-dvh w-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-3 sm:p-6 motion-reduce:transition-none"
+        closeLabel="Tutup detail"
+        className="[&>button]:grid [&>button]:min-h-11 [&>button]:min-w-11 [&>button]:place-items-center [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto left-auto right-0 top-0 block h-dvh w-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-3 sm:p-6 motion-reduce:transition-none"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           panelTitle.current?.focus();
@@ -423,14 +429,16 @@ export function KnowledgeHubView({
           <div className="space-y-6">
             <Card>
               <CardHeader className="min-w-0 space-y-4 p-4 sm:p-6">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 [&>span]:max-w-full [&>span]:whitespace-normal">
                   <Badge variant="blue">{detail.categoryName ?? 'Umum'}</Badge>
                   {detail.resourceTypeName && (
                     <Badge variant="cream">{detail.resourceTypeName}</Badge>
                   )}
-                  <Badge variant={formatBadgeVariant(detail.contentFormat)}>
-                    {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]}
-                  </Badge>
+                  {detail.resourceTypeName !== KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat] && (
+                    <Badge variant={formatBadgeVariant(detail.contentFormat)}>
+                      {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]}
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -448,7 +456,7 @@ export function KnowledgeHubView({
                     <strong className="text-foreground">Sumber</strong> {detail.authorSource}
                   </span>
                   {detail.topics.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 [&>span]:max-w-full [&>span]:whitespace-normal">
                       <Tag className="h-3.5 w-3.5 text-brand-blue" />
                       {detail.topics.map((t) => (
                         <Badge key={t} variant="neutral">
@@ -464,7 +472,7 @@ export function KnowledgeHubView({
                   <Button
                     variant={detail.isBookmarked ? 'secondary' : 'outline'}
                     size="sm"
-                    disabled={bookmarkBusyId !== null}
+                    aria-disabled={bookmarkBusyId !== null}
                     aria-pressed={detail.isBookmarked}
                     onClick={() => void handleToggleBookmark(detail.id, detail.isBookmarked)}
                   >
@@ -590,7 +598,7 @@ export function KnowledgeHubView({
         )}
 
         <Dialog open={shareModalUrl !== null} onOpenChange={() => setShareModalUrl(null)}>
-          <DialogContent>
+          <DialogContent closeLabel="Tutup">
             <DialogHeader>
               <DialogTitle>Bagikan materi</DialogTitle>
               <DialogDescription>
@@ -621,7 +629,7 @@ export function KnowledgeHubView({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:h-auto [&_button]:whitespace-normal [&_button]:scroll-my-24">
       {panel}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -638,7 +646,7 @@ export function KnowledgeHubView({
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="lime">{isDemo ? 'Contoh' : 'Katalog'}</Badge>
           {onManageContent && (
-            <Button variant="default" size="sm" onClick={onManageContent}>
+            <Button variant="outline" size="sm" onClick={onManageContent}>
               <Plus className="h-3.5 w-3.5" />
               <span>Kelola materi</span>
             </Button>
@@ -656,7 +664,7 @@ export function KnowledgeHubView({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Koleksi" className="flex gap-1">
+        <div role="group" aria-label="Koleksi" className="flex flex-wrap gap-1">
           <Button className="max-sm:px-2" variant={tab === 'all' ? 'default' : 'ghost'} aria-pressed={tab === 'all'}
             onClick={() => setTab('all')}>Semua materi</Button>
           <Button className="max-sm:px-2" variant={tab === 'saved' ? 'default' : 'ghost'} aria-pressed={tab === 'saved'}
@@ -673,9 +681,9 @@ export function KnowledgeHubView({
           </Button>
         </div>
       </div>
-      <Card className="space-y-3 p-4">
+      <Card className="space-y-3 p-4 [&_button]:px-2">
         <Input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)}
-          aria-label="Cari materi Knowledge Hub" placeholder="Cari judul, topik, atau sumber" className="h-11" />
+          aria-label="Cari materi Knowledge Hub" placeholder="Cari judul, topik, atau sumber" className="h-11 min-w-0" />
         <Button className="sm:hidden" variant="outline" aria-expanded={filtersOpen}
           aria-controls="knowledge-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? 'Tutup filter' : 'Tampilkan filter'}
@@ -761,7 +769,7 @@ export function KnowledgeHubView({
                 Hapus filter
               </Button>
             ) : tab === 'all' && onManageContent ? (
-              <Button variant="default" size="sm" onClick={onManageContent}>
+              <Button variant="outline" size="sm" onClick={onManageContent}>
                 <Plus className="h-3.5 w-3.5" />
                 <span>Buat materi pertama</span>
               </Button>

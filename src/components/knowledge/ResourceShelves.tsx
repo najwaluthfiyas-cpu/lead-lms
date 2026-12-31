@@ -62,10 +62,10 @@ export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpe
                   </h4>
                   {!listView && <p className="text-sm text-muted-foreground">{item.description}</p>}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <Button variant="outline" size="icon" aria-pressed={item.isBookmarked}
                     aria-label={`${item.isBookmarked ? 'Hapus dari Saved' : 'Simpan'} · ${item.title}`}
-                    disabled={busyId !== null}
+                    aria-disabled={busyId !== null}
                     className={cn('z-10', listView && 'absolute top-3 right-3 sm:static',
                       item.isBookmarked && 'bg-secondary text-primary')}
                     onClick={() => onBookmark(item.id, item.isBookmarked)}>
