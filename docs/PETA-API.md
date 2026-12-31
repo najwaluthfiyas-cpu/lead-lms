@@ -14,11 +14,11 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | AI Learning Companion | `/api/ai/conversations` | POST | Belum | [AiCompanionView:267](../src/components/views/AiCompanionView.tsx#L267) |
 | AI Learning Companion | `/api/employee/learning-interests` | GET | Belum | [AiCompanionView:148](../src/components/views/AiCompanionView.tsx#L148) |
 | Dashboard admin | `/api/admin/overview` | GET | Belum | [AdminViews:71](../src/components/views/AdminViews.tsx#L71) |
-| Explore Learning | `/api/learning/categories` | GET | Sudah | [EmployeeViews:645](../src/components/views/EmployeeViews.tsx#L645) |
-| Explore Learning | `/api/learning/modules` | GET | Sudah | [EmployeeViews:666](../src/components/views/EmployeeViews.tsx#L666) |
+| Explore Learning | `/api/learning/categories` | GET | Sudah | [ExploreLearningView](../src/components/views/ExploreLearningView.tsx) |
+| Explore Learning | `/api/learning/modules` | GET | Sudah | [ExploreLearningView](../src/components/views/ExploreLearningView.tsx) |
 | Gamifikasi | `/api/reference/gamification` | GET | Belum | [AdminViews:592](../src/components/views/AdminViews.tsx#L592) |
 | Panel notifikasi | `/api/employee/home-dashboard` | GET | Sudah | [NotificationPanel:31](../src/components/layout/NotificationPanel.tsx#L31) |
-| Home | `/api/employee/home-dashboard` | GET | Sudah | [EmployeeHomeView:237](../src/components/views/EmployeeHomeView.tsx#L237) |
+| Home, My Learning, Profile | `/api/employee/home-dashboard` | GET | Sudah | [dashboardFor](../src/components/learning/data.ts) |
 | Kelola notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [AdminViews:735](../src/components/views/AdminViews.tsx#L735) |
 | Knowledge Hub | `/api/knowledge/categories` | GET | Sudah | [KnowledgeHubView:185](../src/components/views/KnowledgeHubView.tsx#L185) |
 | Knowledge Hub | `/api/knowledge/topics` | GET | Sudah | [KnowledgeHubView:187](../src/components/views/KnowledgeHubView.tsx#L187) |
@@ -61,13 +61,13 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Module Management | `/api/admin/modules` | GET | Belum | [ModuleManagementView:125](../src/components/views/ModuleManagementView.tsx#L125) |
 | Module Management | `/api/admin/modules` | POST | Belum | [ModuleManagementView:234](../src/components/views/ModuleManagementView.tsx#L234) |
 | Module Management | `/api/learning/categories` | GET | Sudah | [ModuleManagementView:126](../src/components/views/ModuleManagementView.tsx#L126) |
-| My Learning | `/api/employee/my-learning` | GET | Belum | [EmployeeViews:118](../src/components/views/EmployeeViews.tsx#L118) |
-| My Learning | `/api/reference/gamification` | GET | Belum | [EmployeeViews:119](../src/components/views/EmployeeViews.tsx#L119) |
-| My Learning | `/api/employee/knowledge-personal` | GET | Saved dari katalog, riwayat kosong | [EmployeeViews:111](../src/components/views/EmployeeViews.tsx#L111) |
-| Notifikasi | `/api/employee/notifications/read-all` | POST | Sudah | [EmployeeViews:1065](../src/components/views/EmployeeViews.tsx#L1065) |
-| Notifikasi | `/api/employee/notifications/{id}/read` | POST | Sudah | [EmployeeViews:1030](../src/components/views/EmployeeViews.tsx#L1030) |
-| Notifikasi | `/api/employee/notifications` | GET | Sudah | [EmployeeViews:1005](../src/components/views/EmployeeViews.tsx#L1005) |
-| Notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [EmployeeViews:1006](../src/components/views/EmployeeViews.tsx#L1006) |
+| My Learning | `/api/employee/my-learning` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
+| My Learning | `/api/learning/modules` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
+| My Learning | `/api/employee/knowledge-personal` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
+| Notifikasi | `/api/employee/notifications/read-all` | POST | Sudah | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
+| Notifikasi | `/api/employee/notifications/{id}/read` | POST | Sudah | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
+| Notifikasi | `/api/employee/notifications` | GET | Sudah | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
+| Notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [EmployeeViews](../src/components/views/EmployeeViews.tsx) |
 | Pengaturan (demo) | `/api/health` | GET | Belum | [AdminViews:825](../src/components/views/AdminViews.tsx#L825) |
 | Pengaturan | `/api/admin/audit-logs` | GET | Belum | [AdminViews:826](../src/components/views/AdminViews.tsx#L826) |
 | Pengaturan | `/api/admin/reference/sync` | POST | Belum | [AdminViews:853](../src/components/views/AdminViews.tsx#L853) |
@@ -75,10 +75,8 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Pengguna | `/api/admin/users/{id}/roles` | PUT | Belum | [AdminViews:323](../src/components/views/AdminViews.tsx#L323) |
 | Pengguna | `/api/admin/users` | GET | Belum | [AdminViews:275](../src/components/views/AdminViews.tsx#L275) |
 | Profil saat masuk | `/api/auth/me` | GET | Sudah | [App:214](../src/App.tsx#L214) |
-| Profile | `/api/employee/learning-interests` | GET | Sudah | [ProfileView:62](../src/components/views/ProfileView.tsx#L62) |
-| Profile | `/api/employee/learning-interests` | PUT | Belum | [ProfileView:101](../src/components/views/ProfileView.tsx#L101) |
-| Profile | `/api/employee/learning-summary` | GET | Sudah | [ProfileView:53](../src/components/views/ProfileView.tsx#L53) |
-| Profile | `/api/profile` | PATCH | Belum | [ProfileView:154](../src/components/views/ProfileView.tsx#L154) |
+| Profile | `/api/employee/learning-interests` | GET | Kategori per peserta | [ProfileView](../src/components/views/ProfileView.tsx) |
+| Profile | `/api/employee/learning-interests` | PUT | Kategori per peserta | [ProfileView](../src/components/views/ProfileView.tsx) |
 | Ruang belajar | `/api/learning/modules/{id}/enroll` | POST | Belum | [ModulePlayerView:162](../src/components/views/ModulePlayerView.tsx#L162) |
 | Ruang belajar | `/api/learning/modules/{id}/evaluation/attempt` | POST | Belum | [ModulePlayerView:329](../src/components/views/ModulePlayerView.tsx#L329) |
 | Ruang belajar | `/api/learning/modules/{id}/feedback` | PUT | Belum | [ModulePlayerView:373](../src/components/views/ModulePlayerView.tsx#L373) |

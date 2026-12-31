@@ -77,7 +77,8 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 | `src/App.tsx` → `App` | Profil, mode contoh, ruang kerja, pilihan halaman dan detail. `renderContent` menentukan tampilan. |
 | `src/components/layout/AppShell.tsx` → `AppShell` | Daftar menu, sidebar, pilihan peran, profil dan menu ponsel. |
 | `src/components/views/EmployeeHomeView.tsx` | Home, target dan pencapaian. Pilihan Peserta di `App.tsx` hanya ada di Home mode contoh. |
-| `src/components/views/EmployeeViews.tsx` | Cari `MyLearningView` atau `NotificationsView`. Baca bagian yang perlu saja. |
+| `src/components/views/EmployeeViews.tsx` | Notifikasi peserta. |
+| `src/components/views/MyLearningView.tsx` dan `ProfileView.tsx` | Pakai `dashboardFor` bersama Home. Jangan hitung XP dari nilai terakhir. Jangan PATCH profil untuk menyimpan minat karena server mengosongkan kolom kerja yang tak dikirim. |
 | `src/components/views/KnowledgeHubView.tsx` dan `src/components/views/LearningCommunityView.tsx` | Katalog materi, detail, bookmark dan diskusi. |
 | `src/components/ui/` dan `src/lib/utils.ts` | Komponen bersama dan `cn` untuk menggabungkan kelas. |
 | `src/lib/firebase.ts` → `authFetch` | Jalur data halaman. Mode demo mengimpor penjawab secara dinamis. Mode biasa memakai akun dan token. |
