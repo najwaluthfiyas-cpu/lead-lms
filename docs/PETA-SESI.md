@@ -99,3 +99,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 31 Des 2026 | S14 | Pisahkan hasil kosong dan gagal, uji pemulihan di Saved | Hasil lama masih terlihat saat gagal. Menghapus filter sebelumnya juga menutup Saved. |
 | 31 Des 2026 | S15 | Uji tahap per minggu, satu dashboard dan isolasi Saved serta minat | Streak contoh tetap tiga minggu dan bookmark bercampur antarprofil. |
 | 31 Des 2026 | S16 | Uji tanda dibaca lintas profil dan pengulangan aksi | Semua profil memakai objek pesan yang sama. |
+| 1 Jan 2027 | S17 | Uji dua pintu tutor, pemulihan posisi dan isolasi riwayat | Pemutar demo memakai StudyRoom terpisah. |
