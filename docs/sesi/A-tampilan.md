@@ -68,6 +68,8 @@ Bandingkan setiap pasangan dengan data sama dan catat ukuran per contoh. Ukur ju
 4. Evaluasi menampilkan nilai, batas lulus, pembahasan setelah dikirim, dan tombol mencoba lagi.
 5. Layar selesai menampilkan XP yang didapat dan langkah berikutnya.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Uji urutan yang sama dengan keyboard, termasuk pemulihan fokus setelah laci ditutup. Bedakan draf, jawaban terkirim dan percobaan gagal. Hindari efek galeri di ruang belajar dan kuis.
+- S13a · Uji akses lewat permintaan demo langsung, termasuk lompatan, jawaban tidak lengkap dan pengiriman ganda. Hitung progres dari tahap yang selesai per peserta.
+- S13b · Hubungkan pemutar contoh ke jalur authFetch, cek video lokal dan bandingkan XP dengan Home, Profile dan daftar modul. Pertahankan pemutar serta penilaian server di mode biasa.
 - **Lulus bila:** dua modul lengkap dari S10 selesai dari awal sampai akhir, gagal lalu lulus evaluasi bekerja, dan mengulang tidak menambah XP.
 
 ## S14

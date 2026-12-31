@@ -95,3 +95,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 31 Des 2026 | S10 | Pisahkan hitungan sumber terverifikasi dari kartu awal dan mulai dengan FAQ | Tujuh kartu awal belum memiliki tautan dan FAQ belum ada |
 | 31 Des 2026 | S11 | Tampilan datar, satu sumber progres dan enam pemeriksaan tombol sampai tujuan | M1 hanya untuk galeri. Angka Home dan Profile sebelumnya terpisah dari katalog |
 | 31 Des 2026 | S12 | Uji URL, urutan respons dan detail semua modul | Hanya M01 dan M02 punya detail saat mulai. Respons lambat bisa mengubah hasil. |
+| 31 Des 2026 | S13 | Uji permintaan langsung dan bandingkan progres antarhalaman. Pisahkan pemutar contoh | S12 menaksir tahap dari persentase. Cara ini keliru jika tahap dilompati. Penilaian biasa wajib di server. |

@@ -1,6 +1,6 @@
-import type {
-  CatalogModuleItem, EvaluationQuestionAdmin, LearningStagePublic, ModuleDetailPayload,
-} from '../shared/types';
+import type { CatalogModuleItem, EvaluationQuestionAdmin } from '../shared/types';
+import type { RoomDetail, RoomStage } from '../lib/roomTypes';
+import { historyFor } from './progress';
 
 type Question = EvaluationQuestionAdmin & { explanation: string };
 type Lesson = {
@@ -85,7 +85,6 @@ function publicQuestion({ id, prompt, options }: Question) {
   return { id, prompt, options };
 }
 
-// S13 dapat memakai practice untuk kontrol interaktif. Pemutar lama tetap menampilkan instruksi teks.
 // Four short reading stages for the other catalog cards. These are original demo examples.
 const outlines: Record<number, [string, string, string, string]> = {
   3: ['Catat tenggat semua tugas hari ini.', 'Tandai pekerjaan yang ditunggu rekan.', 'Sisihkan satu jam untuk prioritas pertama.', 'Bandingkan rencana dengan waktu yang terpakai.'],
@@ -100,7 +99,7 @@ const outlines: Record<number, [string, string, string, string]> = {
   12: ['Petakan kepentingan kedua tim.', 'Cari hasil yang dibutuhkan bersama.', 'Uji satu perubahan kecil dengan wakil tim.', 'Tetapkan waktu untuk meninjau masukan.'],
 };
 
-export function moduleDetail(item: CatalogModuleItem): ModuleDetailPayload | undefined {
+export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
   const lesson = lessons[item.id];
   const outline = outlines[item.id];
   if (!lesson && !outline) return;
@@ -110,30 +109,37 @@ export function moduleDetail(item: CatalogModuleItem): ModuleDetailPayload | und
   }));
   const { enrollment } = item;
   const completed = enrollment.status === 'completed';
-  const done = enrollment.progressPercent * parts.length / 100;
-  const stages = parts.map(({ title, body, minutes, practice }, i): LearningStagePublic & { practice?: typeof parts[number]["practice"] } => {
+  const { done, startedAt, submissions, quiz } = historyFor(item.id, item.stageCount);
+  const missing = parts.findIndex((_, i) => !done.has(i));
+  const stages = parts.map(({ title, body, minutes, practice }, i): RoomStage => {
     const last = i === parts.length - 1;
-    const locked = i > done && (item.navigationMode === 'sequential' || (item.navigationMode === 'hybrid' && last));
+    const locked = missing >= 0 && i > missing &&
+      (item.navigationMode === 'sequential' || (item.navigationMode === 'hybrid' && last));
+    const stageKey = item.code + '-' + (i + 1);
     const evaluation = last && item.requiresMandatoryEvaluation;
     return {
-      id: item.id * 100 + i, stageKey: item.code + '-' + (i + 1), sortOrder: i, title,
+      id: item.id * 100 + i, stageKey, sortOrder: i, title,
       stageType: evaluation ? 'evaluation' : practice ? 'activity' : 'content',
+      video: item.id === 1 && i === 0 ? {
+        title: 'Tiket selesai per pekan', url: new URL('./grafik.webm', import.meta.url).href,
+      } : undefined,
       contentBody: body, estimatedMinutes: minutes, isRequired: true, practice,
       activityConfig: evaluation && lesson ? { questions: lesson.evaluation.map(publicQuestion) }
         : practice ? { prompt: 'Tulis jawaban dan jelaskan alasanmu.' } : {},
-      isCompleted: i < done, isLocked: locked,
-      lockReason: locked ? 'Selesaikan tahap sebelumnya sebelum melanjutkan.' : null,
+      submission: submissions.get(stageKey), isCompleted: done.has(i), isLocked: locked,
+      lockReason: locked ? item.navigationMode === 'hybrid' ? 'Selesaikan semua tahap sebelumnya.'
+        : 'Selesaikan “' + parts[missing].title + '” terlebih dahulu.' : null,
     };
   });
   return {
     module: { ...item, learningObjectives: lesson?.objectives ?? [item.summary ?? item.title], topics: [lesson?.topic ?? item.title],
       worksheetPrompt: null, evaluationPassingScore: 80 },
     stages, progress: {
-      ...enrollment, enrolled: enrollment.status !== 'not_started', startedAt: enrollment.lastAccessedAt,
+      ...enrollment, enrolled: enrollment.status !== 'not_started', startedAt,
       completedStages: stages.filter(s => s.isCompleted).map(s => s.stageKey),
       worksheetSubmitted: false, evaluationPassed: completed && item.requiresMandatoryEvaluation, mandatoryRequirementsMet: completed, feedbackSubmitted: false,
     },
-    worksheet: null, latestEvaluationAttempt: null, feedback: null,
+    worksheet: null, quiz, latestEvaluationAttempt: quiz?.attempt ?? null, feedback: null,
     completion: { completed, completedAt: enrollment.completedAt, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
       currentStreakWeeks: 3, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Selesaikan semua tahap dan lulus evaluasi.' : 'Selesaikan semua tahap.'] },
   };
@@ -146,12 +152,12 @@ function lessonParts({ check, pairs, order, scenario, reading }: Lesson) {
   return [
     { title: 'Bacaan awal', body: reading, minutes: 4 },
     { title: 'Cek pemahaman', body: choices(check), minutes: 2,
-      practice: { kind: 'knowledge_check', question: publicQuestion(check) } },
+      practice: { kind: 'knowledge_check' as const, question: publicQuestion(check) } },
     { title: 'Pasangkan istilah', body: pairs.map(pair => pair[0]).join(' · ') + '\nPilihan: ' + right.join(' · '), minutes: 3,
-      practice: { kind: 'matching', left: pairs.map(pair => pair[0]), right } },
-    { title: 'Urutkan langkah', body: steps.join('\n'), minutes: 3, practice: { kind: 'sequencing', steps } },
+      practice: { kind: 'matching' as const, left: pairs.map(pair => pair[0]), right } },
+    { title: 'Urutkan langkah', body: steps.join('\n'), minutes: 3, practice: { kind: 'sequencing' as const, steps } },
     { title: 'Ambil keputusan', body: choices(scenario), minutes: 3,
-      practice: { kind: 'scenario', question: publicQuestion(scenario) } },
+      practice: { kind: 'scenario' as const, question: publicQuestion(scenario) } },
     { title: 'Evaluasi', body: 'Jawab lima soal. Empat jawaban benar memenuhi batas lulus 80%.', minutes: 5 },
   ];
 }

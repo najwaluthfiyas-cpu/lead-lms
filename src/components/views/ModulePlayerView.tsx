@@ -1,5 +1,5 @@
 import { ModuleOverview } from './ModuleOverview';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -39,6 +39,8 @@ import {
   type ModuleDetailPayload,
   type StageType,
 } from '@/src/shared/types';
+
+const StudyRoom = import.meta.env.MODE === 'demo' ? lazy(() => import('../room/StudyRoom')) : null;
 
 function tierVariant(tier: LearningTier): 'lime' | 'blue' | 'orange' {
   if (tier === 'light') return 'lime';
@@ -449,6 +451,14 @@ export function ModulePlayerView({
 
   if (overview) {
     return <ModuleOverview detail={detail} onBack={onBack} onEnter={() => setOverview(false)} />;
+  }
+
+  if (StudyRoom) {
+    return (
+      <Suspense fallback={<LoadingState label="Memuat ruang belajar…" />}>
+        <StudyRoom initial={detail} onBack={onBack} />
+      </Suspense>
+    );
   }
 
   const { module: mod, stages, progress, completion } = detail;

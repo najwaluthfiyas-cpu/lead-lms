@@ -1,0 +1,235 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, CircleHelp } from 'lucide-react';
+import { authFetch } from '@/src/lib/firebase';
+import type { RoomDetail, RoomStage } from '@/src/lib/roomTypes';
+import { Button } from '../ui/button';
+import { Card } from '../ui/card';
+import { EmptyState } from '../ui/feedback';
+import { Drawer, Sidebar } from './StageList';
+import { Exercise, Quiz, Review } from './Exercises';
+
+type Draft = { values: number[]; page: number };
+
+function Reading({ stage }: { stage: RoomStage }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <p className="max-w-[72ch] whitespace-pre-line leading-[1.6]">{stage.contentBody}</p>
+      {stage.video && (
+        <figure className="space-y-2">
+          <figcaption className="text-sm font-semibold text-brand-blue">
+            {stage.video.title} · 10 detik · Tanpa suara
+          </figcaption>
+          {failed ? (
+            <div role="alert">
+              <p>Video belum bisa diputar. Seluruh isinya ada di bacaan di atas.</p>
+              <Button variant="outline" onClick={() => setFailed(false)}>Coba lagi</Button>
+            </div>
+          ) : (
+            <video controls playsInline preload="metadata" aria-label={stage.video.title}
+              src={stage.video.url} onError={() => setFailed(true)}
+              className="aspect-video w-full max-w-lg rounded-lg bg-muted" />
+          )}
+        </figure>
+      )}
+    </>
+  );
+}
+
+function ready(stage: RoomStage, values: number[]) {
+  const p = stage.practice;
+  if (!p) return true;
+  if (p.kind === 'matching') {
+    return p.left.every((_, i) => values[i] >= 0) && new Set(values).size === p.left.length;
+  }
+  return p.kind === 'sequencing' || values[0] != null;
+}
+
+export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; onBack: () => void }) {
+  const [detail, setDetail] = useState(initial);
+  const [current, setCurrent] = useState(() => {
+    const next = initial.stages.findIndex(s => !s.isLocked && !s.isCompleted);
+    return next >= 0 ? next : initial.stages.findIndex(s => !s.isLocked);
+  });
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [awarded, setAwarded] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { module: mod, stages, completion } = detail;
+  const stage = stages[current];
+
+  function focusStage() {
+    heading.current?.focus({ preventScroll: true });
+    top.current?.scrollIntoView({ block: 'start' });
+  }
+  useLayoutEffect(focusStage, [current, finished, detail]);
+
+  if (!stage || stage.isLocked) {
+    return <EmptyState icon={BookOpen} title="Belum ada tahap yang bisa dibuka"
+      description="Kembali untuk memilih modul lain." action={<Button onClick={onBack}>Kembali</Button>} />;
+  }
+
+  const key = stage.stageKey;
+  const draft = drafts[key];
+  const values = draft?.values ?? [];
+  const page = draft?.page ?? 0;
+  const evaluation = stage.stageType === 'evaluation';
+  const questions = stage.activityConfig.questions ?? [];
+  const result = draft ? undefined : stage.submission;
+  const quiz = !draft && evaluation ? detail.quiz : undefined;
+  const interactive = stage.practice || evaluation;
+  const editing = interactive && !result && !quiz;
+  const next = stages.findIndex(s => !s.isCompleted && !s.isLocked);
+  const following = stages[current + 1];
+  const destination = following && !following.isLocked && (completion.completed || !following.isCompleted)
+    ? current + 1 : next;
+  const nav = { detail, current, choose, busy };
+
+  function choose(index: number) {
+    if (!stages[index] || stages[index].isLocked || busy) return;
+    setError(false);
+    if (index === current) focusStage();
+    setCurrent(index);
+  }
+
+  function edit(values: number[], page: number) {
+    setError(false);
+    setDrafts(prev => ({ ...prev, [key]: { values, page } }));
+  }
+
+  async function submit() {
+    if (busy) return;
+    setBusy(true);
+    setError(false);
+    const path = '/api/learning/modules/' + mod.id + '/';
+    try {
+      if (!detail.progress.enrolled) {
+        const enrollment = await authFetch(path + 'enroll', { method: 'POST' });
+        if (!enrollment.ok) throw new Error();
+      }
+      const action = evaluation ? 'evaluation/attempt' : 'stages/' + encodeURIComponent(key) + '/complete';
+      const choices = stage.practice?.kind === 'sequencing' && !values.length
+        ? stage.practice.steps.map((_, i) => i) : values;
+      const body = evaluation ? {
+        attemptNumber: (detail.latestEvaluationAttempt?.id ?? 0) + 1,
+        answers: Object.fromEntries(questions.map((q, i) => [q.id, values[i]])),
+      } : stage.practice ? { activityResponse: { choices } } : {};
+      const response = await authFetch(path + action, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error();
+      const updated: RoomDetail = (await response.json()).detail;
+      if (!updated?.stages?.length) throw new Error();
+      setAwarded(!completion.completed && updated.completion.completed);
+      setDetail(updated);
+      setDrafts(prev => {
+        const copy = { ...prev };
+        delete copy[key];
+        return copy;
+      });
+      if (!interactive) {
+        if (updated.completion.completed) setFinished(true);
+        else setCurrent(updated.stages.findIndex(s => !s.isLocked && !s.isCompleted));
+      }
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const change = (values: number[]) => edit(values, page);
+  const retry = () => {
+    edit([], 0);
+    focusStage();
+  };
+
+  return (
+    <section aria-label="Ruang belajar" className="@container space-y-4 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:min-w-11 [&_button]:scroll-my-24 [&_button]:whitespace-normal [&_button]:h-auto">
+      <div ref={top} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2">
+        <Button variant="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden />Kembali</Button>
+        {!finished && <Drawer {...nav} />}
+      </div>
+      <div className="grid grid-cols-1 items-start gap-5 @[46rem]:grid-cols-[minmax(0,1fr)_17rem]">
+        <Card className="min-w-0 space-y-4 p-3 @[18rem]:p-5 @[32rem]:p-7">
+          <p className="text-sm font-semibold text-brand-blue">{mod.code} · {mod.title}</p>
+          <h1 id="module-workspace" tabIndex={-1} ref={heading}
+            className="scroll-mt-32 text-section font-bold text-primary focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-title">
+            {finished ? 'Modul selesai' : stage.title}
+          </h1>
+          {finished ? (
+            <>
+              <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary p-5 text-section font-bold text-primary">
+                <Award size={32} aria-hidden />{completion.awardedXp} XP {awarded ? 'didapat' : 'sudah tercatat'}
+              </div>
+              <p>Semua tahap selesai. Mengulang modul ini tidak menambah XP.</p>
+              <p className="text-sm text-muted-foreground">Kemajuan contoh berlaku sampai halaman dimuat ulang.</p>
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={onBack}>Kembali dan pilih materi <ArrowRight size={16} aria-hidden /></Button>
+                <Button variant="outline" onClick={() => { setAwarded(false); setFinished(false); choose(0); }}>Ulas modul</Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Tahap {current + 1} dari {stages.length} · {stage.estimatedMinutes} menit
+                {stage.isCompleted && ' · Selesai'}
+              </p>
+              <fieldset disabled={busy} className="min-w-0 space-y-4">
+                {editing && <p className="text-sm font-semibold text-brand-blue">
+                  {busy ? 'Mengirim…' : 'Draf · Belum dikirim'}
+                </p>}
+                {evaluation ? quiz ? <Review quiz={quiz} questions={questions} /> : (
+                  <>
+                    <p className="text-sm">Batas lulus {mod.evaluationPassingScore}%. Pembahasan tersedia setelah dikirim.</p>
+                    <Quiz {...{ questions, values, page, change, submit }} error={error} turn={i => edit(values, i)} />
+                  </>
+                ) : stage.practice ? result ? (
+                  <div role="status" className="space-y-2 rounded-lg bg-brand-blue-soft p-4">
+                    <p className="font-bold text-primary">Jawaban terkirim · {result.correct ? 'Benar' : 'Belum tepat'}</p>
+                    <p>{result.explanation}</p>
+                  </div>
+                ) : <Exercise practice={stage.practice} values={values} change={change} />
+                  : <Reading key={key} stage={stage} />}
+                {error && !evaluation && <p role="alert" className="text-destructive">Pengiriman belum terkonfirmasi. Coba lagi.</p>}
+                <div className="flex flex-wrap items-center gap-2">
+                  {error && !evaluation ? <Button onClick={submit}>Coba lagi</Button> : (
+                    <>
+                      {(!evaluation && !result && (!stage.isCompleted || stage.practice)) && (
+                        <Button disabled={!ready(stage, values)} onClick={submit}>
+                          {stage.practice ? 'Kirim jawaban' : 'Selesai membaca'}
+                        </Button>
+                      )}
+                      {(result || quiz) && (
+                        <Button variant={stage.isCompleted ? 'outline' : 'default'} onClick={retry}>Coba lagi</Button>
+                      )}
+                      {stage.isCompleted && (!editing || !draft) && (
+                        <Button variant={editing ? 'outline' : 'default'}
+                          onClick={() => destination >= 0 ? choose(destination) : setFinished(true)}>
+                          {destination >= 0 ? 'Lanjutkan' : 'Lihat hasil modul'} <ArrowRight size={16} aria-hidden />
+                        </Button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </fieldset>
+            </>
+          )}
+        </Card>
+        {!finished && <Sidebar {...nav} />}
+      </div>
+      {!finished && (
+        <details className="max-w-[72ch] rounded-md text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand-blue">
+            <CircleHelp size={18} aria-hidden />Bantuan belajar
+          </summary>
+          <p>Pilih tahap terbuka di daftar. Selesaikan latihan dengan benar untuk lanjut. Draf tetap ada saat pindah
+            tahap, tetapi hilang saat keluar. Kemajuan contoh diatur ulang bila halaman dimuat ulang.</p>
+        </details>
+      )}
+    </section>
+  );
+}

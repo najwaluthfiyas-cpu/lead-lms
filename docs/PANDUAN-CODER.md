@@ -175,3 +175,7 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 - `TechniqueGallery` di `src/components/techniques/TechniqueGallery.tsx` membaca berkas `*.example.tsx` dan katalog lewat authFetch. Tangani nama kategori kosong sebelum membuat pilihan.
 - Saat menguji Explore di S12, perlambat respons pencarian pertama supaya urutan hasil benar-benar diuji.
 - S12 · Uji Kembali lewat tombol, browser dan Ctrl+K dari detail. Cocokkan fokus dan posisi setelah hasil tampil. [Langkah dan contoh URL](UJI-S12.md).
+
+### Ruang belajar S13
+- Pilih Peserta → Baru → Mulai belajar. [Ulangi dua alur](UJI-S13.md). Jalankan `node --import tsx --test src/demo/room.test.mjs src/lib/exploreUrl.test.mjs` untuk memeriksa akses, nilai, XP dan URL.
+- Hitung dari tahap yang selesai di `src/demo/progress.ts`. Persentase saja tidak menunjukkan tahap mana yang dilewati. Simulasikan juga balasan yang hilang setelah jawaban dicatat.

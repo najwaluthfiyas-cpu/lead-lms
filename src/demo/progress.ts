@@ -1,0 +1,47 @@
+import { demoLearner } from '../lib/demoLearner';
+import type { PracticeResult, QuizResult } from '../lib/roomTypes';
+import type { CatalogModuleItem } from '../shared/types';
+
+interface History {
+  done: Set<number>;
+  submissions: Map<string, PracticeResult>;
+  quiz?: QuizResult;
+  startedAt: string | null;
+  lastAccessedAt: string | null;
+  completedAt: string | null;
+}
+
+const histories = new Map<string, History>();
+
+// Contoh hanya hidup di tab ini. Setiap pilihan peserta punya riwayatnya sendiri.
+export function historyFor(id: number, count: number): History {
+  const key = demoLearner + '/' + id;
+  const existing = histories.get(key);
+  if (existing) return existing;
+  const complete = demoLearner === 'finished' || (demoLearner === 'learning' && id === 3);
+  const length = complete ? count : demoLearner === 'learning' && id === 1 ? 3 : 0;
+  const start = length ? new Date().toISOString() : null;
+  const history = {
+    done: new Set(Array.from({ length }, (_, i) => i)),
+    submissions: new Map<string, PracticeResult>(),
+    startedAt: start, lastAccessedAt: start, completedAt: complete ? start : null,
+  };
+  histories.set(key, history);
+  return history;
+}
+
+export function enrollmentFor(id: number, count: number): CatalogModuleItem['enrollment'] {
+  const { done, startedAt, lastAccessedAt, completedAt } = historyFor(id, count);
+  return {
+    status: completedAt ? 'completed' : startedAt ? 'in_progress' : 'not_started',
+    progressPercent: Math.round(done.size * 100 / count),
+    lastAccessedAt, completedAt,
+  };
+}
+
+export function recordStage(item: CatalogModuleItem, index: number) {
+  const history = historyFor(item.id, item.stageCount);
+  history.done.add(index);
+  history.lastAccessedAt = new Date().toISOString();
+  if (history.done.size === item.stageCount) history.completedAt ??= history.lastAccessedAt;
+}
