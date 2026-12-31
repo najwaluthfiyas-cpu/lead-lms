@@ -38,8 +38,14 @@ Kode `9831353418c5f73e4f029c7385e8e1c4ffbe2933` · [CI lint dan build demo](http
 
 [Prioritas 390](bukti-s18/home390.png) · [Evaluasi 320](bukti-s18/evaluation320.png) · [Pemantauan 768](bukti-s18/activity768.png) · [Analitik 1280](bukti-s18/analytics1280.png) · [Editor 1440](bukti-s18/editor1440.png) · [Akun 390](bukti-s18/users390.png)
 
-## Batas dan kelanjutan
+## Batas pada draf awal sebelum keputusan B
 
-**Belum lulus seluruh S18.** Tambah, nonaktifkan dan impor registri karyawan berikut pratinjau galat CSV dan uji keyboard-nya menunggu Checkpoint B. Jangan membuka jalur System Admin kepada Academy. Penyediaan akun dan perubahan peran tidak disimulasikan. [Peta API](PETA-API.md) membedakan sampel dengan rencana. Tidak membuat layar tambahan atau mengubah sistem desain.
+**Riwayat draf d7284cd.** Tambah, nonaktifkan dan impor registri karyawan berikut pratinjau galat CSV dan uji keyboard-nya menunggu Checkpoint B. Jangan membuka jalur System Admin kepada Academy. Penyediaan akun dan perubahan peran tidak disimulasikan. [Peta API](PETA-API.md) membedakan sampel dengan rencana. Tidak membuat layar tambahan atau mengubah sistem desain.
 
 Belum diuji pada HP fisik, pembaca layar, akun baru, akun nyata, otorisasi server, basis data atau metrik lapangan. Simulasi peran dapat diganti oleh siapa pun yang membuka demo. Muat ulang mengembalikan profil awal dan membuang perubahan lokal. Tidak ada penerbitan situs. [Kendala portabilitas](PORTABILITAS.md) tetap terbuka. Untuk kembali ke dasar S17, gunakan main sebelum penggabungan draf ini.
+
+## Checkpoint C · lanjutan S18
+
+PO menyetujui Final Checkpoint B pada 1 Jan 2027 pukul 00.39 WIB (ST01–63, G01–17, B-AN01–18, en-US, 103 acuan). Berlaku hanya untuk bagian kartu ini. ST43 A1, acuan 3.3.1!K4:L4 hingga K9:L9 dan ST44 A2, B-AN01–04. Registri Academy dan siklus akun System Admin dipisahkan. Rujukan mengikuti arahan PO, tanpa menyalin berkas dasar privat. Tetap di PR #19.
+
+**Data.** Lint dan `node --import tsx --test src/demo/registry.test.mjs` 2/2. Duplikasi ID dan email, kutip, baris cacat, kolom ekstra, larangan lintas peran dan riwayat setelah nonaktif lalu aktif kembali. Tidak ada kata sandi dibuat atau dikirim.
