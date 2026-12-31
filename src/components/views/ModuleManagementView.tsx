@@ -39,6 +39,9 @@ import {
   type WorksheetRequirement,
 } from '@/src/shared/types';
 
+const ReviewDraft = import.meta.env.MODE === 'demo'
+  ? lazy(() => import('../admin/ModuleReview').then(m => ({ default: m.ModuleReview }))) : null;
+
 const SampleEditor = import.meta.env.MODE === 'demo' ? lazy(() => import('../admin/ModuleEditor')) : null;
 
 function defaultNewStages(): LearningStageAdmin[] {
@@ -250,7 +253,7 @@ export function ModuleManagementView() {
       }
       notify({
         title: isNew ? 'Module created' : 'Module updated',
-        description: isDemo ? 'Sample draft saved. Select Publish to finish.' : `"${payload.title}" saved in PostgreSQL.`,
+        description: isDemo ? 'Sample draft saved. Select Review draft before publishing.' : `"${payload.title}" saved in PostgreSQL.`,
         tone: 'success',
       });
       setEditingModuleId(null);
@@ -273,7 +276,7 @@ export function ModuleManagementView() {
       const res = await authFetch(`/api/admin/modules/${moduleId}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(isDemo ? { status, reviewed: true } : { status }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -1044,8 +1047,10 @@ export function ModuleManagementView() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => void startEdit(mod.id)}>Edit</Button>
-              {mod.status === 'draft' && <Button disabled={statusBusyId !== null}
-                onClick={() => void handleStatusChange(mod.id, 'published')}>Publish</Button>}
+              {mod.status === 'draft' && ReviewDraft && <Suspense fallback={<p role="status">Loading review…</p>}>
+                <ReviewDraft form={mod as AdminModuleRow & AdminModuleUpsertInput} busy={statusBusyId !== null}
+                  publish={() => handleStatusChange(mod.id, 'published')} />
+              </Suspense>}
             </div>
           </Card>)}
         </div>

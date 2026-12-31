@@ -1,13 +1,14 @@
+import { complexity, ModulePreview, navigation } from './ModuleReview';
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { moduleIssue, reorder } from '../../lib/sampleModule';
-import { COMPETENCY_LEVEL_LABELS, LEARNING_TIER_LABELS, NAVIGATION_MODE_LABELS,
+import { LEARNING_TIER_LABELS,
   type AdminModuleUpsertInput, type EvaluationQuestionAdmin, type LearningStageAdmin,
   type ModuleCategorySummary, type StageType } from '../../shared/types';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog';
 
 interface Props {
   form: AdminModuleUpsertInput;
@@ -68,8 +69,8 @@ export default function ModuleEditor({ form, setForm, categories, addStage, remo
         onChange={e => patch({ categoryId: Number(e.target.value) })}>
         {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select></label>
-      {([['competencyLevel', 'Level', COMPETENCY_LEVEL_LABELS], ['learningTier', 'Tier', LEARNING_TIER_LABELS],
-        ['navigationMode', 'Navigation', NAVIGATION_MODE_LABELS]] as const).map(([key, label, options]) =>
+      {([['competencyLevel', 'Complexity', complexity], ['learningTier', 'Tier', LEARNING_TIER_LABELS],
+        ['navigationMode', 'Navigation', navigation]] as const).map(([key, label, options]) =>
         <label key={key}>{label}<select className={field} value={form[key]} onChange={e => patch({ [key]: e.target.value })}>
           {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select></label>)}
@@ -134,20 +135,7 @@ export default function ModuleEditor({ form, setForm, categories, addStage, remo
     <Dialog open={preview} onOpenChange={open => { if (open) validate(); else if (!saving) show(false); }}>
       <DialogTrigger asChild><Button>Preview module</Button></DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-auto [overflow-wrap:anywhere] [&>button]:size-11">
-        <DialogTitle className="pr-10 leading-tight">{form.title}</DialogTitle>
-        <DialogDescription>Sample preview · {form.code} · {form.competencyLevel} · {LEARNING_TIER_LABELS[form.learningTier]}</DialogDescription>
-        <p>{form.summary}</p>
-        {stages.map((s, i) => <article className="space-y-2 border-t pt-3" key={s.stageKey}>
-          <h3 className={heading}>{i + 1}. {s.title}</h3>
-          <p className="text-sm text-muted-foreground">
-            {(s.stageType === 'evaluation' ? form.requiresMandatoryEvaluation : s.isRequired) ? 'Required' : 'Optional'}
-          </p>
-          <p className="whitespace-pre-wrap">{s.contentBody}</p>
-          {s.activityConfig.questions?.map(q => <div key={q.id}>
-            <p className="font-bold">{q.prompt}</p>
-            <ol className="list-decimal pl-5">{q.options.map((answer, k) => <li key={k}>{answer}</li>)}</ol>
-          </div>)}
-        </article>)}
+        <ModulePreview form={form} />
         <Button disabled={saving} onClick={async () => {
           const failure = await save();
           if (failure) {

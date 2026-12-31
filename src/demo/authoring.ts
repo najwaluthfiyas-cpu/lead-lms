@@ -31,6 +31,7 @@ export function authoringResponse(url: URL, method: string, body: RequestInit['b
   try {
     const data = JSON.parse(String(body));
     if (module && match[2] && method === 'POST' && data.status === 'published') {
+      if (module.status !== 'published' && data.reviewed !== true) return invalid('Review this draft before publishing.');
       const issue = moduleIssue(module);
       if (issue) return invalid(issue);
       module.status = 'published';

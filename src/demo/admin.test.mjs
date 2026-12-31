@@ -86,10 +86,15 @@ test('stage order, validation, duplicate codes and repeat publication never affe
   const input = { ...draft, code: 'TEST', stages };
   assert.equal(call('', input).status, 201);
   assert.equal(call('', input).status, 400);
+  assert.equal(call('/102/status', { status: 'published' }).status, 400);
+  const approved = call('/102/status', { status: 'published', reviewed: true });
+  assert.equal((await approved.json()).module.status, 'published');
   for (let i = 0; i < 2; i++) {
     assert.equal((await call('/102/status', { status: 'published' }).json()).module.status, 'published');
   }
   assert.equal((await call('', undefined, 'GET').json()).modules.length, 2);
+  assert.equal((await call('/102', input, 'PATCH').json()).module.status, 'draft');
+  assert.equal(call('/102/status', { status: 'published' }).status, 400);
   for (const role of ['employee', 'system_admin']) {
     selectDemoRole(role);
     assert.equal(call('', input).status, 403);

@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **[S18](sesi/A-tampilan.md#s18) dikerjakan** · [Draf #19](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/19), `s18-admin` dari `d6fee31`. [Uji](UJI-S18.md). ST44 dan ST63 diuji. Berikutnya tinjauan modul dan notifikasi. Checkpoint B disetujui 1 Jan 2027 pukul 00.39 WIB. Jangan gabung.
+- **[S18](sesi/A-tampilan.md#s18) dikerjakan** · [Draf #19](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/19), `s18-admin` dari `d6fee31`. [Uji](UJI-S18.md). Tinjauan editor diuji. Berikutnya sembilan jenis notifikasi dan regresi. Checkpoint B disetujui 1 Jan 2027 pukul 00.39 WIB. Jangan gabung.
 - **S18 dilanjutkan.** Checkpoint C terbatas pada kartu S18. ST43 registri Learning Academy terpisah dari ST44 akun System Admin. Login asli dan hak server belum diuji. Uji akun baru belum dilakukan. [Portabilitas](PORTABILITAS.md) tetap terbuka.
 - **S17 sudah digabung** · `d6fee31e6900db6df3f0b853a393f0e89c2efbaa` · [PR #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18), `s17-ai-contoh` dari `7a8d490`. [Uji dan gambar](UJI-S17.md). Antarmuka S17 en-US sesuai keputusan PO. Regresi en-US dan delapan jawaban lulus. Empat mode contoh, riwayat per peserta, rujukan dan tutor lokal. Lint, data, 25 tes, dua build dan Chromium lima lebar lulus. P-05 tetap terbuka. Login sampai gerbang saja, server belum diuji.
 - **[S16](sesi/A-tampilan.md#s16) sudah digabung** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
