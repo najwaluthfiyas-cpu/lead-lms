@@ -1,8 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. Video lengkap. [Daftar sumber](SUMBER-CONTOH.md).
-- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya modul. Build dan uji layar akhir menunggu.
+- **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. Enam modul teknis mencakup L1–L4 dan tiga cara belajar. [Daftar sumber](SUMBER-CONTOH.md).
+- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya modul Soft Skills. Uji layar akhir menunggu.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
@@ -41,7 +41,7 @@ Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 ## Menjalankan contoh
 Dari folder yang berisi `package.json`, jalankan `bun install --frozen-lockfile --ignore-scripts` lalu `bun run demo`. Buka alamat Local dari Vite di lingkungan yang sama. Tidak perlu .env, server API atau login. Gunakan pilihan peran di bawah bilah atas.
 
-Home, Explore Learning (6 modul) dan Knowledge Hub (materi terverifikasi, lihat daftar sumber) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
+Home, Explore Learning (10 modul) dan Knowledge Hub (materi terverifikasi, lihat daftar sumber) sudah terisi. Cocokkan [peta API](PETA-API.md) dengan pemanggil dan `src/demo/` bila berbeda. Lihat [Fakta](FAKTA.md) untuk masalah server dan database tahap B.
 
 ## Catatan serah terima
 - 30 Des 2026 | Codex | Linux cloud, Bun 1.5.0, Node v24.24.0. Instalasi di atas berhasil (405 paket). Lint dan build lulus, peringatan bundel 784,95 kB. Chromium di 127.0.0.1 membuka Home pada 390, 768 dan 1.440 px tanpa login, permintaan /api atau luapan horizontal. Tidak ada perubahan aplikasi.

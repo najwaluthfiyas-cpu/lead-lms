@@ -96,10 +96,11 @@ function ModuleImage({
   return (
     <img
       src={src}
+      width={320} height={180} loading="lazy"
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`${className} object-cover`}
+      className={`${className} h-auto bg-gradient-to-br from-primary to-brand-blue object-cover`}
     />
   );
 }

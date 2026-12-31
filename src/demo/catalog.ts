@@ -13,25 +13,29 @@ function moduleItem(id: number, title: string, summary: string, category: Module
   learningTier: LearningTier, competencyLevel: CompetencyLevel, navigationMode: NavigationMode): CatalogModuleItem {
   const progressPercent = id === 1 ? 50 : id === 3 ? 100 : 0;
   return {
-    id, code: 'M0' + id, title: 'Contoh ' + title, summary,
+    id, code: 'M' + String(id).padStart(2, '0'), title: 'Contoh ' + title, summary,
     categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
     learningTier, competencyLevel, navigationMode, worksheetRequirement: 'none',
     requiresWorksheet: false, requiresMandatoryEvaluation: false, feedbackIsMandatory: false,
     estimatedMinutes: { light: 10, standard: 20, extended: 40 }[learningTier],
     baseXp: { light: 50, standard: 100, extended: 150 }[learningTier],
-    imageUrl: null, stageCount: 4, publishedAt,
+    imageUrl: cover(id), stageCount: 4, publishedAt,
     enrollment: { progressPercent, status: id === 1 ? 'in_progress' : id === 3 ? 'completed' : 'not_started',
       completedAt: id === 3 ? publishedAt : null, lastAccessedAt: progressPercent ? publishedAt : null },
   };
 }
 const [analysis, communication] = categories;
-const modules = [
+export const modules = [
   moduleItem(1, 'Membaca Grafik', 'Kenali tren dari data mingguan.', analysis, 'standard', 'L2', 'sequential'),
   moduleItem(2, 'Menyusun Laporan', 'Ubah hasil analisis menjadi laporan singkat.', communication, 'standard', 'L2', 'hybrid'),
   moduleItem(3, 'Mengatur Waktu', 'Susun prioritas harian.', communication, 'light', 'L1', 'sequential'),
   moduleItem(4, 'Validasi Data', 'Telusuri sumber angka yang tidak konsisten.', analysis, 'extended', 'L4', 'guided_flexible'),
   moduleItem(5, 'Umpan Balik', 'Latih percakapan evaluasi tim.', communication, 'light', 'L1', 'guided_flexible'),
   moduleItem(6, 'Rapat Efektif', 'Tentukan agenda dan tindak lanjut.', communication, 'extended', 'L3', 'hybrid'),
+  moduleItem(7, 'Tabel Rapi', 'Pisahkan judul kolom, satuan dan isi tabel.', analysis, 'light', 'L1', 'guided_flexible'),
+  moduleItem(8, 'Mengolah Rekap', 'Pilih rentang dan buat ringkasan dengan tabel pivot.', analysis, 'standard', 'L2', 'hybrid'),
+  moduleItem(9, 'Presentasi Aksesibel', 'Periksa kontras dan teks alternatif pada slide.', analysis, 'standard', 'L3', 'sequential'),
+  moduleItem(10, 'Audit Laporan', 'Cocokkan agregat dengan data sumber dan jelaskan selisihnya.', analysis, 'extended', 'L4', 'hybrid'),
 ];
 
 const resourceTypes: KnowledgeResourceTypeSummary[] = kinds.map((name, i) => ({
