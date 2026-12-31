@@ -152,7 +152,8 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
     <section aria-label="Ruang belajar" className="@container space-y-4 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:min-w-11 [&_button]:scroll-my-24 [&_button]:whitespace-normal [&_button]:h-auto">
       <div ref={top} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden />Kembali</Button>
-        {!finished && <ContextualTutorDrawer title={mod.title + " · " + stage.title} />}
+        {!finished && <ContextualTutorDrawer title={mod.title + " · " + stage.title}
+          hint={mod.learningObjectives.length ? "Fokus pada tujuan modul ini. " + mod.learningObjectives.join(". ") + "." : mod.summary} />}
         {!finished && <Drawer {...nav} />}
       </div>
       <div className="grid grid-cols-1 items-start gap-5 @[46rem]:grid-cols-[minmax(0,1fr)_17rem]">

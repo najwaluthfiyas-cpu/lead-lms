@@ -4,12 +4,17 @@ import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog';
 import { Questions, Unavailable, useExamples } from './Examples';
 
-export function ContextualTutorDrawer({ title }: { title: string }) {
+export function ContextualTutorDrawer({ title, hint, open, onOpenChange }: {
+  title: string;
+  hint?: string | null;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { enabled } = useExamples();
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button ref={trigger} variant="outline"><Sparkles aria-hidden size={16} />Tanya tutor</Button>
       </DialogTrigger>
@@ -21,7 +26,7 @@ export function ContextualTutorDrawer({ title }: { title: string }) {
         <DialogDescription>{title}</DialogDescription>
         {enabled ? <Questions items={[
           { mode: 'tutor', title, question: 'Bagaimana memahami materi ini?',
-            answer: 'Pilih satu istilah dari “' + title + '”. Jelaskan dengan bahasamu sendiri lalu bandingkan dengan penjelasan di materi.' },
+            answer: hint || "Pilih satu istilah dari materi ini. Jelaskan dengan bahasamu sendiri lalu bandingkan dengan penjelasan di materi." },
           { mode: 'tutor', title, question: 'Bagaimana menguji pemahaman saya?',
             answer: 'Tutup bacaan sebentar. Sebutkan satu contoh penggunaan materi ini dalam pekerjaanmu, lalu periksa kembali bagian yang masih meragukan.' },
         ]} /> : <Unavailable />}

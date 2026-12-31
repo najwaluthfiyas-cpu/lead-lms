@@ -16,7 +16,7 @@ export function AiCompanionView({ open }: { open: (id: number) => void }) {
   const { enabled, toggle } = useExamples();
   const [mode, setMode] = useState<AiCompanionMode>('advisor');
   return (
-    <section className="space-y-5 [overflow-wrap:anywhere] [&_button]:h-auto [&_button]:whitespace-normal">
+    <section className="space-y-5 [overflow-wrap:anywhere] [&_button]:scroll-my-24 [&_summary]:scroll-my-24 [&_button]:h-auto [&_button]:whitespace-normal">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-title font-bold text-primary">AI Learning Companion</h1>
         {isDemo && <Button variant="outline" onClick={toggle}>

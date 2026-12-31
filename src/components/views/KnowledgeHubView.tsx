@@ -167,6 +167,7 @@ export function KnowledgeHubView({
   const [topicFilter, setTopicFilter] = useState('all');
 
   const selectedId = initialResourceId;
+  const [tutorOpen, setTutorOpen] = useState(false);
   const panelTitle = useRef<HTMLHeadingElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -243,6 +244,7 @@ export function KnowledgeHubView({
   }, [loadResources]);
 
   useEffect(() => {
+    setTutorOpen(false);
     setShareModalUrl(null);
     setDownloadUrlReady(null);
     setDetail(null);
@@ -392,6 +394,13 @@ export function KnowledgeHubView({
           event.preventDefault();
           panelTitle.current?.focus();
         }}
+        onEscapeKeyDown={event => {
+          // Esc bisa ditekan sebelum Radix mencatat dialog kedua.
+          if (tutorOpen) {
+            event.preventDefault();
+            setTutorOpen(false);
+          }
+        }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           const target = opener.current;
@@ -495,7 +504,7 @@ export function KnowledgeHubView({
                     <span>Bagikan</span>
                   </Button>
 
-                  <ContextualTutorDrawer title={detail.title} />
+                  <ContextualTutorDrawer title={detail.title} hint={detail.description} open={tutorOpen} onOpenChange={setTutorOpen} />
 
                 </div>
 
