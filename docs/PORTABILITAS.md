@@ -1,0 +1,20 @@
+# Kesiapan serah terima
+
+Pelengkap [antrean](OTOMASI.md) dan [peta sesi](PETA-SESI.md), sesuai arahan PO 31 Desember 2026. Satu sumber kerja aktif, `najwaluthfiyas-cpu/lead-lms`. Tidak ada pengembangan paralel. Jangan mengakses tujuan privat, memindahkan repo, mengubah infrastruktur atau menerbitkan uji coba tanpa persetujuan terpisah. Biaya Rp0 per bulan. Gunakan data rekaan sampai ada izin perusahaan. Uji coba maksimal 30 peserta. Rahasia, kredensial, data karyawan dan materi internal tidak masuk repo publik atau bukti uji.
+
+## Hambatan yang masih terbuka pada S14
+
+- [Workflow demo](../.github/workflows/pages.yml) menetapkan basis `/lead-lms/` dan [README](../README.md) menunjuk alamat Pages akun saat ini. Uji basis tujuan sebelum pindah. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) menyajikan berkas statis. Express dan PostgreSQL perlu lingkungan sendiri. Pages untuk repo privat tidak termasuk GitHub Free. Paket pemilik belum diketahui.
+- Klien dan pemeriksa server masih merujuk konfigurasi contoh `firebase-applet-config.json`. [Templat lingkungan](../.env.example) belum menjelaskan penyiapan proyek Firebase milik PO. Ikuti [konfigurasi publik per proyek](https://firebase.google.com/docs/projects/learn-more#config-files-objects), pisahkan kredensial server dari konfigurasi klien dan buktikan keduanya memakai proyek yang sama. Belum diuji di akun PO.
+
+## Bukti pada tonggak yang sudah ada
+
+| Sesi | Bukti untuk PO |
+|---|---|
+| S19 | Bandingkan antarmuka dengan versi Stitch yang disetujui dan tersedia. Catat versi, tangkapan layar, selisih dan keputusan PO. Jangan menebak bagian yang belum tersedia. |
+| S20–S21 | Dari basis data uji kosong, ulangi skema, migrasi dan seed rekaan. Catat versi, perintah dan hasil. Uji autentikasi serta penolakan akses dengan konfigurasi PO dan templat tanpa kredensial. |
+| S33 | Cocokkan 103 ID persyaratan dari daftar resmi ke layar, [API](PETA-API.md), tes, bukti dan kekurangan. Lampirkan arsitektur, dependensi dan hasil regresi. Jangan membuat ID pengganti. |
+| S34 dan M4 | Siapkan kode sumber beserta histori Git, SHA acuan, lockfile, panduan instalasi, deployment, pemulihan dan pemecahan masalah. Inventarisasi akun, URL, DNS, izin, konfigurasi dan biaya. Buktikan tidak ada ketergantungan wajib pada akun, repo atau infrastruktur pengembang. |
+| Sebelum serah terima final | Lakukan checkout bersih dari SHA acuan di lingkungan testing yang dikendalikan PO. Ulangi instalasi, migrasi, seed, login, alur utama dan tes dari panduan. Lampirkan hasil tanpa rahasia dan minta PO memverifikasi. |
+
+Setelah S34 sebelum S35 hanya waktu kandidat untuk menilai kesiapan aplikasi, desain, basis data, autentikasi dan hosting. Kesiapan teknis, izin transfer, dan izin deployment pilot adalah keputusan terpisah. Jika bukti belum lengkap, catat kekurangan dan penanggung jawab di [STATUS](STATUS.md). Titik M1–M6 tetap berlaku.

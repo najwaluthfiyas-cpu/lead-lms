@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   Bookmark,
   BookmarkCheck,
   BookOpen,
   Download,
-  ExternalLink,
-  FileText,
-  Film,
+  LayoutGrid,
   Library,
+  List,
   Plus,
-  Presentation,
   RefreshCw,
   Share2,
   Sparkles,
@@ -34,10 +30,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/src/components/ui/dialog';
-import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
+import { EmptyState, ErrorState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
+import { ResourceMedia, sourceUrl } from '@/src/components/knowledge/ResourceMedia';
+import { ResourceCover, ResourceShelves } from '@/src/components/knowledge/ResourceShelves';
 import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
@@ -48,31 +46,7 @@ import {
   type ModuleCategorySummary,
 } from '@/src/shared/types';
 
-function ResourceCover({ item }: { item: KnowledgeCatalogItem | KnowledgeResourceDetail }) {
-  const [failed, setFailed] = useState(false);
-  if (!('thumbnailUrl' in item) || typeof item.thumbnailUrl !== 'string') return null;
-  const Icon = formatIcon(item.contentFormat);
-  return (
-    <div className="relative h-24 overflow-hidden rounded-xl bg-gradient-to-br from-primary to-brand-blue text-white">
-      {!failed && <img src={item.thumbnailUrl} alt="" width={320} height={100} loading="lazy"
-        onError={() => setFailed(true)} className="size-full object-cover" />}
-      <Icon aria-hidden className="absolute bottom-3 left-3 size-7 rounded-md bg-primary p-1" />
-    </div>
-  );
-}
-
-function formatIcon(format: KnowledgeContentFormat) {
-  switch (format) {
-    case 'video':
-      return Film;
-    case 'presentation':
-      return Presentation;
-    case 'pdf':
-    case 'article':
-    default:
-      return FileText;
-  }
-}
+const filterClass = 'h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring';
 
 function formatBadgeVariant(format: KnowledgeContentFormat): 'blue' | 'orange' | 'lime' | 'cream' {
   switch (format) {
@@ -181,9 +155,11 @@ export function KnowledgeHubView({
   const [resourceTypes, setResourceTypes] = useState<KnowledgeResourceTypeSummary[]>([]);
   const [topics, setTopics] = useState<string[]>([]);
   const [resources, setResources] = useState<KnowledgeCatalogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [listStatus, setListStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const loading = listStatus === 'loading';
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [listView, setListView] = useState(false);
   const [tab, setTab] = useState<'all' | 'saved'>('all');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -192,17 +168,16 @@ export function KnowledgeHubView({
   const [topicFilter, setTopicFilter] = useState('all');
 
   const selectedId = initialResourceId;
-  const [detail, setDetail] = useState<KnowledgeResourceDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
+  const panelTitle = useRef<HTMLHeadingElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [resource, setDetail] = useState<KnowledgeResourceDetail | null>(null);
+  const [failedId, setFailedId] = useState<number | null>(null);
+  const detail = resource?.id === selectedId ? resource : null;
   const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
   const [downloadUrlReady, setDownloadUrlReady] = useState<string | null>(null);
   const [shareModalUrl, setShareModalUrl] = useState<string | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
-
-  useEffect(() => {
-    setTutorOpen(false);
-  }, [selectedId]);
 
   const loadReferenceData = useCallback(async () => {
     try {
@@ -231,8 +206,7 @@ export function KnowledgeHubView({
   const latestList = useRef(0);
   const loadResources = useCallback(async () => {
     const request = ++latestList.current;
-    setLoading(true);
-    setError(null);
+    setListStatus('loading');
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set('search', search.trim());
@@ -244,45 +218,23 @@ export function KnowledgeHubView({
 
       const qs = params.toString();
       const res = await authFetch(`/api/knowledge/resources${qs ? `?${qs}` : ''}`);
+      if (!res.ok) throw new Error('Catalog request failed');
       const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || 'Failed to load Knowledge Hub resources.');
-      }
       if (request !== latestList.current) return;
       setResources((json.resources ?? []) as KnowledgeCatalogItem[]);
-    } catch (err) {
-      if (request === latestList.current) setError(err instanceof Error ? err.message : 'Unable to load Knowledge Hub.');
-    } finally {
-      if (request === latestList.current) setLoading(false);
+      setListStatus('ready');
+    } catch {
+      if (request === latestList.current) setListStatus('error');
     }
   }, [categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
-
-  const loadDetail = useCallback(async (resourceId: number, track = true) => {
-    setDetailLoading(true);
-    setDetailError(null);
-    setDownloadUrlReady(null);
-    try {
-      const res = await authFetch(
-        `/api/knowledge/resources/${resourceId}${track ? '' : '?track=false'}`,
-      );
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || 'Resource not available.');
-      }
-      setDetail(json.resource as KnowledgeResourceDetail);
-    } catch (err) {
-      setDetailError(err instanceof Error ? err.message : 'Unable to open resource.');
-      setDetail(null);
-    } finally {
-      setDetailLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     void loadReferenceData();
   }, [loadReferenceData]);
 
   useEffect(() => {
+    // Hide previous matches during the debounce interval too.
+    setListStatus('loading');
     const handle = window.setTimeout(() => {
       void loadResources();
     }, 180);
@@ -293,20 +245,32 @@ export function KnowledgeHubView({
   }, [loadResources]);
 
   useEffect(() => {
-    if (selectedId !== null) {
-      void loadDetail(selectedId, true);
-    } else {
-      setDetail(null);
-      setDetailError(null);
-    }
-  }, [loadDetail, selectedId]);
-
-  const handleCloseDetail = () => {
+    setTutorOpen(false);
+    setShareModalUrl(null);
     setDownloadUrlReady(null);
-    onClearInitialResource?.();
-  };
+    setDetail(null);
+    setFailedId(null);
+    if (selectedId === null) return;
+
+    let current = true;
+    async function loadDetail(id: number) {
+      try {
+        const response = await authFetch(`/api/knowledge/resources/${id}`);
+        if (!response.ok) throw new Error('Resource unavailable');
+        const { resource } = await response.json();
+        if (resource?.id !== id) throw new Error('Unexpected resource');
+        if (current) setDetail(resource);
+      } catch {
+        if (current) setFailedId(id);
+      }
+    }
+    void loadDetail(selectedId);
+    return () => { current = false; };
+  }, [selectedId]);
 
   const handleToggleBookmark = async (resourceId: number, currentlyBookmarked: boolean) => {
+    if (bookmarkBusyId !== null) return;
+    const trigger = document.activeElement;
     setBookmarkBusyId(resourceId);
     try {
       const res = await authFetch(`/api/knowledge/resources/${resourceId}/bookmark`, {
@@ -317,6 +281,9 @@ export function KnowledgeHubView({
         throw new Error(json.error || 'Unable to update bookmark.');
       }
       const nextState = !currentlyBookmarked;
+      if (tab === 'saved' && !nextState && selectedId === null && document.activeElement === trigger) {
+        searchInput.current?.focus();
+      }
       setResources((prev) =>
         tab === 'saved' && !nextState
           ? prev.filter((r) => r.id !== resourceId)
@@ -326,16 +293,16 @@ export function KnowledgeHubView({
         prev && prev.id === resourceId ? { ...prev, isBookmarked: nextState } : prev,
       );
       notify({
-        title: nextState ? 'Saved to My Learning' : 'Bookmark removed',
+        title: nextState ? 'Materi disimpan' : 'Materi dihapus dari Saved',
         description: nextState
-          ? 'You can revisit this resource anytime under Saved Resources in My Learning.'
-          : 'This resource was removed from your Saved Resources list.',
+          ? 'Lihat kembali di Saved atau My Learning.'
+          : 'Materi tetap tersedia di Knowledge Hub.',
         tone: 'success',
       });
     } catch (err) {
       notify({
-        title: 'Bookmark failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        title: 'Gagal memperbarui Saved',
+        description: 'Silakan coba lagi.',
         tone: 'error',
       });
     } finally {
@@ -353,7 +320,9 @@ export function KnowledgeHubView({
         throw new Error(json.error || 'Download is not permitted for this resource.');
       }
       if (json.downloadUrl) {
-        setDownloadUrlReady(json.downloadUrl as string);
+        const download = sourceUrl(json.downloadUrl);
+        if (!download) throw new Error('Tautan unduhan tidak tersedia.');
+        setDownloadUrlReady(download.href);
         notify({
           title: 'Download ready',
           description: 'Use the Download File link below to save the authorized resource.',
@@ -377,9 +346,9 @@ export function KnowledgeHubView({
   };
 
   const handleShare = async (resourceId: number) => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}?knowledge=${resourceId}`;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#/knowledge-hub/${resourceId}`;
     try {
-      await authFetch(`/api/knowledge/resources/${resourceId}/share`, { method: 'POST' });
+      if (!isDemo) await authFetch(`/api/knowledge/resources/${resourceId}/share`, { method: 'POST' });
     } catch {
       // Still allow user to copy the link if tracking temporarily fails
     }
@@ -388,8 +357,8 @@ export function KnowledgeHubView({
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
         notify({
-          title: 'Share link copied',
-          description: 'Colleagues with LMS access can open this resource directly.',
+          title: 'Tautan disalin',
+          description: 'Bagikan kepada rekan yang memiliki akses.',
           tone: 'success',
         });
       } else {
@@ -405,8 +374,7 @@ export function KnowledgeHubView({
     categoryFilter !== 'all' ||
     resourceTypeFilter !== 'all' ||
     formatFilter !== 'all' ||
-    topicFilter !== 'all' ||
-    tab === 'saved';
+    topicFilter !== 'all';
 
   const resetFilters = () => {
     setSearch('');
@@ -414,52 +382,63 @@ export function KnowledgeHubView({
     setResourceTypeFilter('all');
     setFormatFilter('all');
     setTopicFilter('all');
-    setTab('all');
   };
 
-  // Detail Reader View
-  if (selectedId !== null) {
-    return (
-      <div className="space-y-6 max-w-4xl">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button variant="outline" size="sm" onClick={handleCloseDetail}>
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Knowledge Hub</span>
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Standalone reference · Does not require enrollment or grant XP
-          </span>
-        </div>
-
-        {detailLoading ? (
+  const panel = (
+    <Dialog open={selectedId !== null} onOpenChange={(open) => {
+      if (!open) onClearInitialResource?.();
+    }}>
+      <DialogContent
+        closeLabel="Tutup detail"
+        className="[&>button]:grid [&>button]:min-h-11 [&>button]:min-w-11 [&>button]:place-items-center [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto left-auto right-0 top-0 block h-dvh w-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-3 sm:p-6 motion-reduce:transition-none"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          panelTitle.current?.focus();
+        }}
+        onEscapeKeyDown={(event) => {
+          if (tutorOpen) {
+            event.preventDefault();
+            setTutorOpen(false);
+          }
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const target = opener.current;
+          if (target?.isConnected) target.focus({ preventScroll: true });
+          else searchInput.current?.focus();
+        }}
+      >
+        <DialogTitle ref={panelTitle} tabIndex={-1} className="mr-10 px-1 py-2">Detail materi</DialogTitle>
+        <DialogDescription className="mb-4 px-1">Bahan rujukan ini tidak menambah XP.</DialogDescription>
+        {!detail && failedId !== selectedId ? (
           <Card>
-            <LoadingState label="Loading resource..." rows={5} />
+            <LoadingState label="Memuat detail materi…" rows={5} />
           </Card>
-        ) : detailError || !detail ? (
+        ) : !detail ? (
           <EmptyState
             icon={Library}
-            title="Resource unavailable"
-            description={
-              detailError || 'This resource may be unpublished, archived, or unavailable.'
-            }
+            title="Materi tidak tersedia"
+            description="Kembali ke Knowledge Hub untuk memilih materi lain."
             action={
-              <Button variant="secondary" size="sm" onClick={handleCloseDetail}>
-                Return to Knowledge Hub
+              <Button variant="secondary" size="sm" onClick={onClearInitialResource}>
+                Kembali ke Knowledge Hub
               </Button>
             }
           />
         ) : (
           <div className="space-y-6">
             <Card>
-              <CardHeader className="border-b border-border pb-5 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="blue">{detail.categoryName ?? 'General'}</Badge>
+              <CardHeader className="min-w-0 space-y-4 p-4 sm:p-6">
+                <div className="flex flex-wrap items-center gap-2 [&>span]:max-w-full [&>span]:whitespace-normal">
+                  <Badge variant="blue">{detail.categoryName ?? 'Umum'}</Badge>
                   {detail.resourceTypeName && (
                     <Badge variant="cream">{detail.resourceTypeName}</Badge>
                   )}
-                  <Badge variant={formatBadgeVariant(detail.contentFormat)}>
-                    {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]}
-                  </Badge>
+                  {detail.resourceTypeName !== KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat] && (
+                    <Badge variant={formatBadgeVariant(detail.contentFormat)}>
+                      {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]}
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -474,10 +453,10 @@ export function KnowledgeHubView({
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                   <span>
-                    <strong className="text-foreground">Source:</strong> {detail.authorSource}
+                    <strong className="text-foreground">Sumber</strong> {detail.authorSource}
                   </span>
                   {detail.topics.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 [&>span]:max-w-full [&>span]:whitespace-normal">
                       <Tag className="h-3.5 w-3.5 text-brand-blue" />
                       {detail.topics.map((t) => (
                         <Badge key={t} variant="neutral">
@@ -488,11 +467,13 @@ export function KnowledgeHubView({
                   )}
                 </div>
 
+                <ResourceMedia key={detail.id} item={detail} />
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <Button
                     variant={detail.isBookmarked ? 'secondary' : 'outline'}
                     size="sm"
-                    disabled={bookmarkBusyId === detail.id}
+                    aria-disabled={bookmarkBusyId !== null}
+                    aria-pressed={detail.isBookmarked}
                     onClick={() => void handleToggleBookmark(detail.id, detail.isBookmarked)}
                   >
                     {detail.isBookmarked ? (
@@ -500,7 +481,7 @@ export function KnowledgeHubView({
                     ) : (
                       <Bookmark className="h-3.5 w-3.5" />
                     )}
-                    <span>{detail.isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                    <span>{detail.isBookmarked ? 'Hapus dari Saved' : 'Simpan'}</span>
                   </Button>
 
                   {detail.allowDownload && detail.hasDownloadSource && (
@@ -510,7 +491,7 @@ export function KnowledgeHubView({
                       onClick={() => void handleDownload(detail.id)}
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Download</span>
+                      <span>Unduh</span>
                     </Button>
                   )}
 
@@ -520,7 +501,7 @@ export function KnowledgeHubView({
                     onClick={() => void handleShare(detail.id)}
                   >
                     <Share2 className="h-3.5 w-3.5" />
-                    <span>Share</span>
+                    <span>Bagikan</span>
                   </Button>
 
                   <Button
@@ -530,24 +511,13 @@ export function KnowledgeHubView({
                     className="border-brand-blue/40 text-brand-blue-ink hover:bg-brand-blue-soft/30"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
-                    <span>Ask Learning Tutor</span>
+                    <span>Tanya tutor</span>
                   </Button>
 
-                  {detail.resourceUrl && (
-                    <a
-                      href={detail.resourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Open Resource</span>
-                    </a>
-                  )}
                 </div>
 
                 {downloadUrlReady && (
-                  <div className="rounded-lg border border-[#c6e6a7] bg-success-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="rounded-lg border border-border bg-success-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <span className="text-foreground font-medium">
                       Download authorized. Click to open or save the file:
                     </span>
@@ -558,45 +528,15 @@ export function KnowledgeHubView({
                       className="inline-flex items-center gap-1.5 font-semibold text-brand-blue-ink underline"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Download File</span>
+                      <span>Unduh berkas</span>
                     </a>
                   </div>
                 )}
               </CardHeader>
 
-              <CardContent className="pt-6 space-y-6">
-                {detail.contentBody ? (
-                  renderSafeStructuredText(detail.contentBody)
-                ) : detail.resourceUrl ? (
-                  <div className="rounded-xl border border-border bg-muted/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-foreground">
-                        External {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]} Resource
-                      </p>
-                      <p className="text-xs text-muted-foreground break-all">
-                        {detail.resourceUrl}
-                      </p>
-                    </div>
-                    <a
-                      href={detail.resourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-4 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Open External Link</span>
-                    </a>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No content preview available.</p>
-                )}
-
-                {!detail.allowDownload && (
-                  <p className="text-xs text-muted-foreground border-t border-border pt-4">
-                    Download is disabled for this resource based on its usage rights.
-                  </p>
-                )}
-              </CardContent>
+              {detail.contentBody && (
+                <CardContent className="pt-6">{renderSafeStructuredText(detail.contentBody)}</CardContent>
+              )}
             </Card>
 
             {(detail.relatedResources.length > 0 || detail.relatedModules.length > 0) && (
@@ -604,8 +544,8 @@ export function KnowledgeHubView({
                 {detail.relatedResources.length > 0 && (
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Related Resources</CardTitle>
-                      <CardDescription>Other standalone references in Knowledge Hub</CardDescription>
+                      <CardTitle className="text-base">Materi terkait</CardTitle>
+                      <CardDescription>Bacaan lain di Knowledge Hub</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                       {detail.relatedResources.map((rel) => (
@@ -629,8 +569,8 @@ export function KnowledgeHubView({
                 {detail.relatedModules.length > 0 && (
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Related Modules</CardTitle>
-                      <CardDescription>Structured learning paths in Explore Learning</CardDescription>
+                      <CardTitle className="text-base">Modul terkait</CardTitle>
+                      <CardDescription>Lanjut belajar di Explore Learning</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                       {detail.relatedModules.map((mod) => (
@@ -658,18 +598,17 @@ export function KnowledgeHubView({
         )}
 
         <Dialog open={shareModalUrl !== null} onOpenChange={() => setShareModalUrl(null)}>
-          <DialogContent>
+          <DialogContent closeLabel="Tutup">
             <DialogHeader>
-              <DialogTitle>Share Resource Link</DialogTitle>
+              <DialogTitle>Bagikan materi</DialogTitle>
               <DialogDescription>
-                Copy the link below to share this Knowledge Hub resource with colleagues who have
-                LMS access.
+                Salin tautan untuk rekan yang memiliki akses.
               </DialogDescription>
             </DialogHeader>
             <Input value={shareModalUrl ?? ''} readOnly onFocus={(e) => e.currentTarget.select()} />
             <DialogFooter>
               <Button variant="secondary" size="sm" onClick={() => setShareModalUrl(null)}>
-                Close
+                Tutup
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -685,31 +624,31 @@ export function KnowledgeHubView({
             contextSubtitle={detail.categoryName}
           />
         )}
-      </div>
-    );
-  }
+      </DialogContent>
+    </Dialog>
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:h-auto [&_button]:whitespace-normal [&_button]:scroll-my-24">
+      {panel}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-1">
-            Reference Library
+            Perpustakaan
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Knowledge Hub
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Browse standalone organizational references by category, resource type, topic, and
-            format — no enrollment required.
+            Cari bahan belajar atau simpan untuk dibaca kembali di Saved.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Katalog'}</Badge>
           {onManageContent && (
-            <Button variant="default" size="sm" onClick={onManageContent}>
+            <Button variant="outline" size="sm" onClick={onManageContent}>
               <Plus className="h-3.5 w-3.5" />
-              <span>Manage Content</span>
+              <span>Kelola materi</span>
             </Button>
           )}
           <Button
@@ -719,91 +658,50 @@ export function KnowledgeHubView({
             disabled={loading}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>Muat ulang</span>
           </Button>
         </div>
       </div>
 
-      {/* Category & Saved Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 max-w-full overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('all');
-              setCategoryFilter('all');
-            }}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-              tab === 'all' && categoryFilter === 'all'
-                ? 'bg-brand-blue text-white'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-            }`}
-          >
-            All Categories
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => {
-                setTab('all');
-                setCategoryFilter(cat.slug);
-              }}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                tab === 'all' && categoryFilter === cat.slug
-                  ? 'bg-brand-blue text-white'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+        <div role="group" aria-label="Koleksi" className="flex flex-wrap gap-1">
+          <Button className="max-sm:px-2" variant={tab === 'all' ? 'default' : 'ghost'} aria-pressed={tab === 'all'}
+            onClick={() => setTab('all')}>Semua materi</Button>
+          <Button className="max-sm:px-2" variant={tab === 'saved' ? 'default' : 'ghost'} aria-pressed={tab === 'saved'}
+            onClick={() => setTab('saved')}>Saved</Button>
         </div>
-
-        <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1">
-          <button
-            type="button"
-            onClick={() => setTab('all')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
-              tab === 'all'
-                ? 'bg-card text-brand-blue-ink shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            All Resources
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('saved')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
-              tab === 'saved'
-                ? 'bg-card text-brand-blue-ink shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Saved (Bookmarked)
-          </button>
+        <div role="group" aria-label="Tampilan materi" className="flex gap-1">
+          <Button className="max-sm:px-2" variant={listView ? 'outline' : 'secondary'} aria-pressed={!listView}
+            onClick={() => setListView(false)}>
+            <LayoutGrid aria-hidden="true" /><span className="sr-only sm:not-sr-only">Kisi</span>
+          </Button>
+          <Button className="max-sm:px-2" variant={listView ? 'secondary' : 'outline'} aria-pressed={listView}
+            onClick={() => setListView(true)}>
+            <List aria-hidden="true" /><span className="sr-only sm:not-sr-only">Daftar</span>
+          </Button>
         </div>
       </div>
-
-      {/* Search & Multi-Filter Controls (Category, Resource Type, Topic, Format) */}
-      <Card className="p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search Knowledge Hub"
-          placeholder={isDemo ? 'Cari judul, topik, atau sumber' : 'Search title, description, topic, source, or format...'}
-          className="xl:max-w-sm"
-        />
-
-        <div className="flex flex-wrap items-center gap-2">
+      <Card className="space-y-3 p-4 [&_button]:px-2">
+        <Input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)}
+          aria-label="Cari materi Knowledge Hub" placeholder="Cari judul, topik, atau sumber" className="h-11 min-w-0" />
+        <Button className="sm:hidden" variant="outline" aria-expanded={filtersOpen}
+          aria-controls="knowledge-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+          {filtersOpen ? 'Tutup filter' : 'Tampilkan filter'}
+        </Button>
+        <div id="knowledge-filters"
+          className={`${filtersOpen ? 'grid' : 'hidden'} gap-2 sm:grid sm:grid-cols-2 xl:grid-cols-4`}>
+          <select aria-label="Kategori" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}
+            className={filterClass}>
+            <option value="all">Semua kategori</option>
+            {categories.map((cat) => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
+          </select>
           <select
-            aria-label="Filter by resource type"
+            aria-label="Jenis materi"
             value={resourceTypeFilter}
             onChange={(e) => setResourceTypeFilter(e.target.value)}
-            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={filterClass}
           >
-            <option value="all">All Resource Types ({resourceTypes.length})</option>
+            <option value="all">Semua jenis</option>
             {resourceTypes.map((rt) => (
               <option key={rt.slug} value={rt.slug}>
                 {rt.name}
@@ -812,12 +710,12 @@ export function KnowledgeHubView({
           </select>
 
           <select
-            aria-label="Filter by content format"
+            aria-label="Format materi"
             value={formatFilter}
             onChange={(e) => setFormatFilter(e.target.value as 'all' | KnowledgeContentFormat)}
-            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={filterClass}
           >
-            <option value="all">All Formats</option>
+            <option value="all">Semua format</option>
             {(['article', 'video', 'pdf', 'presentation'] as KnowledgeContentFormat[]).map((fmt) => (
               <option key={fmt} value={fmt}>
                 {KNOWLEDGE_CONTENT_FORMAT_LABELS[fmt]}
@@ -826,204 +724,66 @@ export function KnowledgeHubView({
           </select>
 
           <select
-            aria-label="Filter by topic"
+            aria-label="Topik"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value)}
-            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={filterClass}
           >
-            <option value="all">All Topics</option>
+            <option value="all">Semua topik</option>
             {topics.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
             ))}
           </select>
-
-          {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={resetFilters}>
-              Reset
-            </Button>
-          )}
         </div>
+        {hasActiveFilters && (
+          <Button variant="ghost" size="sm" onClick={resetFilters}>Hapus filter</Button>
+        )}
       </Card>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-[#fef2f2] px-4 py-3 text-sm text-destructive flex items-center justify-between gap-3"
-        >
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={() => void loadResources()}>
-            Retry
-          </Button>
-        </div>
-      )}
 
       {loading ? (
         <Card>
-          <LoadingState label="Loading published Knowledge Hub resources..." rows={4} />
+          <LoadingState label="Memuat materi…" rows={4} />
         </Card>
+      ) : listStatus === 'error' ? (
+        <ErrorState onRetry={() => void loadResources()} />
       ) : resources.length === 0 ? (
         <EmptyState
           icon={Library}
           title={
-            tab === 'saved'
-              ? 'No saved resources yet'
-              : hasActiveFilters
-                ? 'No published resources match your filters'
-                : 'No published resources yet'
+            hasActiveFilters
+              ? 'Tidak ada materi yang cocok'
+              : tab === 'saved' ? 'Belum ada materi tersimpan' : 'Belum ada materi'
           }
           description={
-            tab === 'saved'
-              ? 'Bookmark any resource from Knowledge Hub to access it quickly here and in My Learning.'
-              : hasActiveFilters
-                ? 'Try clearing your search or selecting different category, resource type, topic, or format filters.'
-                : 'Learning Academy has not published any Knowledge Hub resources yet. Once reviewed and approved with the 8-point checklist, they will appear here.'
+            hasActiveFilters
+              ? 'Coba kata kunci lain atau hapus filter.'
+              : tab === 'saved'
+                ? 'Simpan materi dari Knowledge Hub untuk membacanya lagi di sini.'
+                : 'Materi akan muncul di sini setelah diterbitkan.'
           }
           action={
             hasActiveFilters ? (
               <Button variant="secondary" size="sm" onClick={resetFilters}>
-                Reset Filters
+                Hapus filter
               </Button>
-            ) : onManageContent ? (
-              <Button variant="default" size="sm" onClick={onManageContent}>
+            ) : tab === 'all' && onManageContent ? (
+              <Button variant="outline" size="sm" onClick={onManageContent}>
                 <Plus className="h-3.5 w-3.5" />
-                <span>Create First Resource</span>
+                <span>Buat materi pertama</span>
               </Button>
             ) : undefined
           }
         />
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
-          {resources.map((item) => {
-            const Icon = formatIcon(item.contentFormat);
-            return (
-              <Card
-                key={item.id}
-                variant="interactive"
-                className="flex flex-col justify-between p-5 gap-4 cursor-pointer"
-                onClick={() => onSelectResource(item.id)}
-              >
-                <div className="space-y-3">
-                  <ResourceCover item={item} />
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="blue">{item.categoryName ?? 'General'}</Badge>
-                      <Badge variant={formatBadgeVariant(item.contentFormat)}>
-                        <Icon className="h-3 w-3" />
-                        <span>{KNOWLEDGE_CONTENT_FORMAT_LABELS[item.contentFormat]}</span>
-                      </Badge>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={item.isBookmarked ? 'Remove bookmark' : 'Bookmark resource'}
-                      disabled={bookmarkBusyId === item.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void handleToggleBookmark(item.id, item.isBookmarked);
-                      }}
-                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
-                        item.isBookmarked
-                          ? 'border-[#E3E8F1] bg-secondary text-accent'
-                          : 'border-border bg-card text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {item.isBookmarked ? (
-                        <BookmarkCheck className="h-4 w-4" />
-                      ) : (
-                        <Bookmark className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {item.resourceTypeName}
-                    </p>
-                    <h3 className="mt-1 font-display text-lg font-semibold text-foreground leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  {item.topics.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.topics.slice(0, 4).map((t) => (
-                        <Badge key={t} variant="neutral">
-                          {t}
-                        </Badge>
-                      ))}
-                      {item.topics.length > 4 && (
-                        <span className="text-[11px] text-muted-foreground self-center">
-                          +{item.topics.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-border space-y-3">
-                  <p className="text-xs text-muted-foreground break-words">
-                    Source: <span className="text-foreground font-medium">{item.authorSource}</span>
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectResource(item.id);
-                    }}
-                  >
-                    <span>Open Resource</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Resource Types Reference (Draft LMS 5.1) */}
-      {resourceTypes.length > 0 && (
-        <Card>
-          <CardHeader className="border-b border-border pb-4">
-            <CardTitle className="text-base text-foreground">
-              Knowledge Hub Resource Types
-            </CardTitle>
-            <CardDescription>
-              Official classification of standalone reference materials available in this workspace.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0 divide-y divide-border">
-            {resourceTypes.map((rt) => (
-              <div
-                key={rt.id}
-                className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-muted/20 transition-colors"
-              >
-                <div className="space-y-0.5">
-                  <p className="text-sm font-semibold text-foreground">{rt.name}</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{rt.description}</p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="shrink-0 self-start sm:self-center"
-                  onClick={() => {
-                    setTab('all');
-                    setResourceTypeFilter(rt.slug);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                >
-                  Filter
-                </Button>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <ResourceShelves resources={resources} listView={listView} busyId={bookmarkBusyId}
+          onBookmark={handleToggleBookmark}
+          onOpen={(id, trigger) => {
+            opener.current = trigger;
+            onSelectResource(id);
+          }}
+        />
       )}
     </div>
   );

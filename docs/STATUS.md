@@ -1,7 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **[S13](sesi/A-tampilan.md#s13)** · `s13-ruang-belajar` dari `f4fd12c` setelah #13. [PR #14](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/14) menunggu pemeriksaan. [Cara mencoba, gambar dan hasil](UJI-S13.md). Berikutnya S14 setelah penggabungan.
+- **[S14](sesi/A-tampilan.md#s14) menunggu pemeriksaan** · `s14-knowledge` dari `ae8797a` setelah #14. [Hasil, cara mencoba dan gambar](UJI-S14.md). Kode `104a800`. Delapan rak, 80 materi, pencarian, filter, kisi, daftar, Saved dan panel beralamat. Sepuluh latihan video orisinal setelah klik. Rekaman penerbit hanya ditautkan.
+- **Uji S14** · Lint, data, dua build, 9/9 tes, Chromium ukuran utama dan Saved lintas halaman lulus. PDF rekaan, sumber eksternal tidak dibuka. JS awal demo +0,93%, peringatan bundel tetap ada. Belum diuji di HP fisik atau pembaca layar. [Kesiapan serah terima](PORTABILITAS.md) mencatat kendala Pages dan Firebase. Tunggu pemeriksaan dan penggabungan sebelum S15.
+- **[S13](sesi/A-tampilan.md#s13)** · `s13-ruang-belajar` dari `f4fd12c` setelah #13. [PR #14](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/14) sudah digabung. [Cara mencoba, gambar dan hasil](UJI-S13.md).
 - **Pemeriksaan S13** · M01 dan M02 dari peserta Baru, 60 → 80 → 100%, total tetap 200 XP. Chromium tiga lebar, lint, data, 9/9 tes dan dua build lulus. JS awal demo +0,91%. Peringatan bundel tetap ada. Progres contoh hilang saat muat ulang. HP fisik, pembaca layar, akun baru dan server produksi belum diuji.
 - **[S12](sesi/A-tampilan.md#s12)** · `s12-explore` dari `6e40471` setelah #12. Katalog dengan filter di URL, detail 12 modul dan pemulihan posisi serta fokus. Respons lambat S9 sudah diuji ulang. [Gambar dan bukti uji](UJI-S12.md).
 - **Pemeriksaan S12** · Lint, uji Node 6/6, data, kedua build dan Chromium 390/768/1.440 px lulus. JS awal demo +1,21%. Peringatan bundel tetap ada. Belum diuji pada HP fisik, akun baru atau pembaca layar. Periksa Actions pada PR sebelum penggabungan.
@@ -35,8 +37,8 @@
 | T3 (S10) | Isi contoh dan thumbnail | Selesai | Codex | #11 |
 | T5 (S11) | Home | Selesai | Codex | #12 |
 | T6 (S12) | Explore Learning dan detail modul | Selesai | Codex | #13 |
-| T7 (S13) | Ruang belajar | Menunggu diperiksa | Codex | #14 |
-| T8 | Knowledge Hub | Belum | | |
+| T7 (S13) | Ruang belajar | Selesai | Codex | #14 |
+| T8 (S14) | Knowledge Hub | Menunggu diperiksa | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
 | T9 | My Learning dan pencapaian | Belum | | |
 | T10 | Learning Community dan notifikasi | Belum | | |
 | T11 | AI Learning Companion | Belum | | |

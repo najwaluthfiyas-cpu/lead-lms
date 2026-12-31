@@ -77,6 +77,7 @@ Bandingkan setiap pasangan dengan data sama dan catat ukuran per contoh. Ukur ju
 1. Rak per jenis, pencarian, filter, tampilan kisi dan daftar, serta panel detail dengan alamat sendiri.
 2. Video diputar di tempat setelah diklik. PDF dan e-book membuka sumber resmi di tab baru.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Periksa pencarian saat dua hasil kembali terbalik. Pulihkan fokus setelah menutup detail. Pastikan gambar gagal tetap memiliki judul dan tautan sumber yang berfungsi.
+- Saat pencarian gagal, sembunyikan hasil lama dan tawarkan coba lagi. Saat hasil kosong, hapus filter tanpa keluar dari Saved.
 - **Lulus bila:** kedelapan jenis tampil benar, dan materi yang disimpan muncul di Saved.
 
 ## S15

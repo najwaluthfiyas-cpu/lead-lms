@@ -760,6 +760,7 @@ export interface KnowledgeRelatedModuleSummary {
 }
 
 export interface KnowledgeResourceDetail {
+  practiceVideo?: { url: string; question: string; answer: string };
   id: number;
   title: string;
   description: string;

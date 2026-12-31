@@ -1,3 +1,4 @@
+import { practiceVideos } from './knowledge/practice';
 import { enrollmentFor } from './progress';
 import { lessons, moduleDetail } from './lessons';
 import { kinds, sources } from './sources';
@@ -97,6 +98,7 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
     const item = materials.find(entry => entry.id === Number(detail[1]));
     if (!item) return Response.json({ error: 'Materi contoh tidak ditemukan' }, { status: 404 });
     const resource: KnowledgeResourceDetail = {
+      practiceVideo: practiceVideos[item.id],
       ...item, contentBody: null, resourceUrl: item.url, hasDownloadSource: false,
       relatedResources: [], relatedModules: [],
     };
