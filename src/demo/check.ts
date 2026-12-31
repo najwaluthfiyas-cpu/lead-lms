@@ -24,7 +24,14 @@ for (const m of materials) {
   assert(new URL(m.url).protocol === 'https:' && m.checkedAt && m.authorSource);
   if (m.resourceTypeName !== 'FAQ') assert(m.thumbnailUrl?.startsWith('data:image/svg+xml,'));
   const detail = catalogResponse(new URL('/api/knowledge/resources/' + m.id, 'https://localhost'), 'GET');
-  assert.equal((await detail!.json()).resource.resourceUrl, m.url);
+  const { resource } = await detail!.json();
+  assert.equal(resource.resourceUrl, m.url);
+  assert.equal(Boolean(resource.practiceVideo), m.contentFormat === 'video', m.title);
+  if (resource.practiceVideo) {
+    const { question, answer, url } = resource.practiceVideo;
+    assert(question && answer && url.endsWith('/' + m.id + '.webm'));
+    assert.equal(readFileSync(new URL(url)).readUInt32BE(0), 0x1a45dfa3);
+  }
 }
 for (const kind of kinds) {
   const rows = materials.filter(m => m.resourceTypeName === kind);

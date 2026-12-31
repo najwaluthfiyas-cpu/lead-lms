@@ -4,7 +4,6 @@ import {
   BookmarkCheck,
   BookOpen,
   Download,
-  ExternalLink,
   LayoutGrid,
   Library,
   List,
@@ -35,6 +34,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/src/components/ui/feedba
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
+import { ResourceMedia, sourceUrl } from '@/src/components/knowledge/ResourceMedia';
 import { ResourceCover, ResourceShelves } from '@/src/components/knowledge/ResourceShelves';
 import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
@@ -315,7 +315,9 @@ export function KnowledgeHubView({
         throw new Error(json.error || 'Download is not permitted for this resource.');
       }
       if (json.downloadUrl) {
-        setDownloadUrlReady(json.downloadUrl as string);
+        const download = sourceUrl(json.downloadUrl);
+        if (!download) throw new Error('Tautan unduhan tidak tersedia.');
+        setDownloadUrlReady(download.href);
         notify({
           title: 'Download ready',
           description: 'Use the Download File link below to save the authorized resource.',
@@ -339,9 +341,9 @@ export function KnowledgeHubView({
   };
 
   const handleShare = async (resourceId: number) => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}?knowledge=${resourceId}`;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#/knowledge-hub/${resourceId}`;
     try {
-      await authFetch(`/api/knowledge/resources/${resourceId}/share`, { method: 'POST' });
+      if (!isDemo) await authFetch(`/api/knowledge/resources/${resourceId}/share`, { method: 'POST' });
     } catch {
       // Still allow user to copy the link if tracking temporarily fails
     }
@@ -350,8 +352,8 @@ export function KnowledgeHubView({
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
         notify({
-          title: 'Share link copied',
-          description: 'Colleagues with LMS access can open this resource directly.',
+          title: 'Tautan disalin',
+          description: 'Bagikan kepada rekan yang memiliki akses.',
           tone: 'success',
         });
       } else {
@@ -420,9 +422,9 @@ export function KnowledgeHubView({
         ) : (
           <div className="space-y-6">
             <Card>
-              <CardHeader className="border-b border-border pb-5 space-y-4">
+              <CardHeader className="min-w-0 space-y-4 p-4 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="blue">{detail.categoryName ?? 'General'}</Badge>
+                  <Badge variant="blue">{detail.categoryName ?? 'Umum'}</Badge>
                   {detail.resourceTypeName && (
                     <Badge variant="cream">{detail.resourceTypeName}</Badge>
                   )}
@@ -443,7 +445,7 @@ export function KnowledgeHubView({
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                   <span>
-                    <strong className="text-foreground">Source:</strong> {detail.authorSource}
+                    <strong className="text-foreground">Sumber</strong> {detail.authorSource}
                   </span>
                   {detail.topics.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -457,11 +459,13 @@ export function KnowledgeHubView({
                   )}
                 </div>
 
+                <ResourceMedia key={detail.id} item={detail} />
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <Button
                     variant={detail.isBookmarked ? 'secondary' : 'outline'}
                     size="sm"
-                    disabled={bookmarkBusyId === detail.id}
+                    disabled={bookmarkBusyId !== null}
+                    aria-pressed={detail.isBookmarked}
                     onClick={() => void handleToggleBookmark(detail.id, detail.isBookmarked)}
                   >
                     {detail.isBookmarked ? (
@@ -469,7 +473,7 @@ export function KnowledgeHubView({
                     ) : (
                       <Bookmark className="h-3.5 w-3.5" />
                     )}
-                    <span>{detail.isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                    <span>{detail.isBookmarked ? 'Hapus dari Saved' : 'Simpan'}</span>
                   </Button>
 
                   {detail.allowDownload && detail.hasDownloadSource && (
@@ -479,7 +483,7 @@ export function KnowledgeHubView({
                       onClick={() => void handleDownload(detail.id)}
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Download</span>
+                      <span>Unduh</span>
                     </Button>
                   )}
 
@@ -489,7 +493,7 @@ export function KnowledgeHubView({
                     onClick={() => void handleShare(detail.id)}
                   >
                     <Share2 className="h-3.5 w-3.5" />
-                    <span>Share</span>
+                    <span>Bagikan</span>
                   </Button>
 
                   <Button
@@ -499,24 +503,13 @@ export function KnowledgeHubView({
                     className="border-brand-blue/40 text-brand-blue-ink hover:bg-brand-blue-soft/30"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
-                    <span>Ask Learning Tutor</span>
+                    <span>Tanya tutor</span>
                   </Button>
 
-                  {detail.resourceUrl && (
-                    <a
-                      href={detail.resourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-blue px-3 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Open Resource</span>
-                    </a>
-                  )}
                 </div>
 
                 {downloadUrlReady && (
-                  <div className="rounded-lg border border-[#c6e6a7] bg-success-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="rounded-lg border border-border bg-success-soft/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <span className="text-foreground font-medium">
                       Download authorized. Click to open or save the file:
                     </span>
@@ -527,45 +520,15 @@ export function KnowledgeHubView({
                       className="inline-flex items-center gap-1.5 font-semibold text-brand-blue-ink underline"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Download File</span>
+                      <span>Unduh berkas</span>
                     </a>
                   </div>
                 )}
               </CardHeader>
 
-              <CardContent className="pt-6 space-y-6">
-                {detail.contentBody ? (
-                  renderSafeStructuredText(detail.contentBody)
-                ) : detail.resourceUrl ? (
-                  <div className="rounded-xl border border-border bg-muted/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-foreground">
-                        External {KNOWLEDGE_CONTENT_FORMAT_LABELS[detail.contentFormat]} Resource
-                      </p>
-                      <p className="text-xs text-muted-foreground break-all">
-                        {detail.resourceUrl}
-                      </p>
-                    </div>
-                    <a
-                      href={detail.resourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-blue px-4 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Open External Link</span>
-                    </a>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No content preview available.</p>
-                )}
-
-                {!detail.allowDownload && (
-                  <p className="text-xs text-muted-foreground border-t border-border pt-4">
-                    Download is disabled for this resource based on its usage rights.
-                  </p>
-                )}
-              </CardContent>
+              {detail.contentBody && (
+                <CardContent className="pt-6">{renderSafeStructuredText(detail.contentBody)}</CardContent>
+              )}
             </Card>
 
             {(detail.relatedResources.length > 0 || detail.relatedModules.length > 0) && (
@@ -573,8 +536,8 @@ export function KnowledgeHubView({
                 {detail.relatedResources.length > 0 && (
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Related Resources</CardTitle>
-                      <CardDescription>Other standalone references in Knowledge Hub</CardDescription>
+                      <CardTitle className="text-base">Materi terkait</CardTitle>
+                      <CardDescription>Bacaan lain di Knowledge Hub</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                       {detail.relatedResources.map((rel) => (
@@ -598,8 +561,8 @@ export function KnowledgeHubView({
                 {detail.relatedModules.length > 0 && (
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-base">Related Modules</CardTitle>
-                      <CardDescription>Structured learning paths in Explore Learning</CardDescription>
+                      <CardTitle className="text-base">Modul terkait</CardTitle>
+                      <CardDescription>Lanjut belajar di Explore Learning</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                       {detail.relatedModules.map((mod) => (
@@ -629,16 +592,15 @@ export function KnowledgeHubView({
         <Dialog open={shareModalUrl !== null} onOpenChange={() => setShareModalUrl(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Share Resource Link</DialogTitle>
+              <DialogTitle>Bagikan materi</DialogTitle>
               <DialogDescription>
-                Copy the link below to share this Knowledge Hub resource with colleagues who have
-                LMS access.
+                Salin tautan untuk rekan yang memiliki akses.
               </DialogDescription>
             </DialogHeader>
             <Input value={shareModalUrl ?? ''} readOnly onFocus={(e) => e.currentTarget.select()} />
             <DialogFooter>
               <Button variant="secondary" size="sm" onClick={() => setShareModalUrl(null)}>
-                Close
+                Tutup
               </Button>
             </DialogFooter>
           </DialogContent>
