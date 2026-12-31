@@ -69,3 +69,28 @@ assert.equal(posts.length, 8);
 assert.equal(notifications.length, 10);
 assert(posts.every(p => p.author.fullName.includes('Contoh') && p.body.trim()));
 assert(notifications.every(n => n.title.includes('Contoh') && n.body.trim()));
+
+import { selectDemoLearner } from '../lib/demoLearner';
+import { learningRecord } from './index';
+
+for (const [state, xp, count, level] of [
+  ['new', 0, 0, 'New Learner'], ['finished', 1250, 12, 'Dedicated Learner'], ['learning', 100, 1, 'Explorer'],
+] as const) {
+  selectDemoLearner(state);
+  const { dashboard, summary } = learningRecord();
+  assert.equal(dashboard.gamification.totalXp, xp);
+  assert.equal(dashboard.gamification.level.current?.title, level);
+  assert.equal(summary.totalXp, xp);
+  assert.equal(summary.completedModules, count);
+  assert.equal(dashboard.snapshot.completedTotal, count);
+  assert.equal(dashboard.continueLearning.length, state === 'learning' ? 1 : 0);
+  assert.equal(summary.recentXpTransactions.reduce((n, tx) => n + tx.xpDelta, 0), xp);
+  for (const id of [1, 2]) {
+    const response = catalogResponse(new URL('/api/learning/modules/' + id, 'https://localhost'), 'GET');
+    const { detail } = await response!.json();
+    assert.equal(detail.progress.progressPercent, state === 'finished' ? 100 : state === 'learning' && id === 1 ? 50 : 0);
+    assert.equal(detail.completion.awardedXp, state === 'finished' ? 100 : 0);
+  }
+  assert.equal(learningRecord().summary.totalXp, xp);
+  console.log(state, xp, 'XP', count, 'modul selesai');
+}

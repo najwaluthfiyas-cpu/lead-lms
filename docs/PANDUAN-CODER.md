@@ -76,7 +76,8 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 | `index.html`, `src/main.tsx`, `src/index.css` | Permintaan font, pemasangan React dan token tampilan. |
 | `src/App.tsx` → `App` | Profil, mode contoh, ruang kerja, pilihan halaman dan detail. `renderContent` menentukan tampilan. |
 | `src/components/layout/AppShell.tsx` → `AppShell` | Daftar menu, sidebar, pilihan peran, profil dan menu ponsel. |
-| `src/components/views/EmployeeViews.tsx` | Cari `EmployeeHomeView`, `ExploreLearningView`, `MyLearningView` atau `NotificationsView`. Baca bagian yang perlu saja. |
+| `src/components/views/EmployeeHomeView.tsx` | Home, target dan pencapaian. Pilihan Peserta di `App.tsx` hanya ada di Home mode contoh. |
+| `src/components/views/EmployeeViews.tsx` | Cari `ExploreLearningView`, `MyLearningView` atau `NotificationsView`. Baca bagian yang perlu saja. |
 | `src/components/views/KnowledgeHubView.tsx` dan `src/components/views/LearningCommunityView.tsx` | Katalog materi, detail, bookmark dan diskusi. |
 | `src/components/ui/` dan `src/lib/utils.ts` | Komponen bersama dan `cn` untuk menggabungkan kelas. |
 | `src/lib/firebase.ts` → `authFetch` | Jalur data halaman. Mode demo mengimpor penjawab secara dinamis. Mode biasa memakai akun dan token. |
@@ -97,10 +98,10 @@ Contoh nyata — `ExploreLearningView` di `src/components/views/EmployeeViews.ts
 
 ### 2. Menambah data contoh
 
-Contoh nyata — `moduleItem` di `src/demo/catalog.ts` membentuk `CatalogModuleItem`. Modul 1 sedang berjalan 50%, modul 3 sudah selesai. `moduleDetail` di `src/demo/lessons.ts` menyediakan tahap M01 dan M02. S13 bisa membaca `practice` untuk empat jenis latihan. Jangan mengirim kunci dalam respons detail.
+Contoh nyata — `moduleItem` di `src/demo/catalog.ts` membentuk `CatalogModuleItem`. Dalam contoh Sedang belajar, modul 1 berjalan 50% dan modul 3 selesai. `moduleDetail` di `src/demo/lessons.ts` menyediakan tahap M01 dan M02. S13 bisa membaca `practice` untuk empat jenis latihan. Jangan mengirim kunci dalam respons detail.
 
 1. Tambah ID unik di daftar `modules`. Gunakan kategori yang tersedia serta nilai level, tier dan cara belajar dari `src/shared/types.ts`. Periksa kode modul setelah ID dua digit.
-2. Selaraskan ID, judul, XP dan progres yang muncul juga di `dashboard` pada `src/demo/index.ts`. Jangan memakai daftar lama di `src/data/demoData.ts` sebagai sumber untuk demo ini.
+2. `learningRecord` di `src/demo/index.ts` menghitung Home dan Profile dari progres katalog. Setelah mengubah modul, cocokkan ketiga pilihan Peserta dengan `bun src/demo/check.ts` dan [uji ulang Home](UJI-S11.md).
 3. Cari judul di Explore dan gabungkan filter. Pastikan hasil hilang untuk kombinasi yang tidak cocok dan kembali saat filter dibersihkan.
 
 ### 3. Menambah jawaban API tiruan

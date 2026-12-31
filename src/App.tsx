@@ -16,11 +16,12 @@ import {
   UserManagementView,
 } from '@/src/components/views/AdminViews';
 import {
-  EmployeeHomeView,
   ExploreLearningView,
   MyLearningView,
   NotificationsView,
 } from '@/src/components/views/EmployeeViews';
+import { EmployeeHomeView } from '@/src/components/views/EmployeeHomeView';
+import { demoLearner, selectDemoLearner, type DemoLearner } from '@/src/lib/demoLearner';
 import { ModulePlayerView } from '@/src/components/views/ModulePlayerView';
 import { ModuleManagementView } from '@/src/components/views/ModuleManagementView';
 import { KnowledgeHubView } from '@/src/components/views/KnowledgeHubView';
@@ -154,6 +155,7 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceMode>('employee');
   const [activeRoute, setActiveRoute] = useState<AppRoute>('home');
+  const [learner, setLearner] = useState(demoLearner);
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
 
@@ -375,7 +377,7 @@ export default function App() {
       switch (activeRoute) {
         case 'home':
           return (
-            <EmployeeHomeView
+            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}
@@ -433,7 +435,7 @@ export default function App() {
           );
         default:
           return (
-            <EmployeeHomeView
+            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}
@@ -456,7 +458,7 @@ export default function App() {
       <AppShell
         demoControls={isDemo && Galleries && (
           <div className="flex flex-wrap items-center justify-center gap-2 bg-secondary px-2 py-1 text-xs font-semibold text-primary sm:justify-end sm:px-8">
-            <label className="flex items-center gap-2 pl-2">
+            <label className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
               Mode contoh
               <select className="h-11 rounded-md bg-card px-1 text-primary" value={workspace}
                 onChange={event => handleWorkspaceChange(event.target.value as WorkspaceMode)}>
@@ -464,19 +466,36 @@ export default function App() {
                 {isStaffRole(profile.roles) && <option value="admin">Admin</option>}
               </select>
             </label>
-            {Galleries.map(({ name, description, View }) => (
-              <Dialog key={name}>
-                <DialogTrigger asChild><Button variant="outline" size="sm">{name}</Button></DialogTrigger>
-                <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">
-                  <div className="mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8">
-                    <DialogClose asChild><Button variant="outline">Kembali</Button></DialogClose>
-                    <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">{name}</DialogTitle>
-                    <DialogDescription className="mb-8 mt-2">{description}</DialogDescription>
-                    <Suspense fallback={<p role="status">Memuat {name}…</p>}><View /></Suspense>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            ))}
+            {activeRoute === 'home' && !selectedModuleId && (
+              <label className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
+                Peserta
+                <select className="h-11 rounded-md bg-card px-1 text-primary" value={learner}
+                  onChange={event => {
+                    const state = event.target.value as DemoLearner;
+                    selectDemoLearner(state);
+                    setLearner(state);
+                  }}>
+                  <option value="new">Baru</option>
+                  <option value="learning">Sedang belajar</option>
+                  <option value="finished">Semua modul selesai</option>
+                </select>
+              </label>
+            )}
+            <div className="flex flex-wrap justify-center gap-2">
+              {Galleries.map(({ name, description, View }) => (
+                <Dialog key={name}>
+                  <DialogTrigger asChild><Button variant="outline" size="sm">{name}</Button></DialogTrigger>
+                  <DialogContent className="block h-dvh w-full max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 font-sans [&>button]:size-11 [&>button]:grid [&>button]:place-items-center">
+                    <div className="mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8">
+                      <DialogClose asChild><Button variant="outline">Kembali</Button></DialogClose>
+                      <DialogTitle className="mt-8 text-[28px] leading-tight text-primary">{name}</DialogTitle>
+                      <DialogDescription className="mb-8 mt-2">{description}</DialogDescription>
+                      <Suspense fallback={<p role="status">Memuat {name}…</p>}><View /></Suspense>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              ))}
+            </div>
           </div>
         )}
         user={profile}

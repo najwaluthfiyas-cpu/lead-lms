@@ -45,7 +45,9 @@ Bandingkan setiap pasangan dengan data sama dan catat ukuran per contoh. Ukur ju
 **Home.** Cabang `s11-home`. Tugas T5. Halaman ini menjadi contoh gaya untuk semua halaman lain.
 1. Urutan isi: sapaan singkat, kartu "Lanjutkan belajar" dengan satu tombol utama, target minggu ini, rekomendasi dengan alasannya, konten baru, pencapaian terdekat.
 2. Buat tiga keadaan pengguna di mode contoh: baru, sedang belajar, dan semua modul selesai.
-3. Pakai paling banyak dua teknik dari Galeri teknik.
+3. Pakai paling banyak dua teknik dari Galeri teknik. M1 terbatas pada galeri, jadi S11 memakai nol efek.
+4. Uji lewat pemilih keadaan di Home. Hitung XP dari modul selesai dan cocokkan dengan Profile, Explore dan detail M01/M02.
+5. Pada kedua ukuran, ukur batas tombol untuk ketiga keadaan dan buka tujuannya. Pisahkan katalog kosong dari pengguna yang menuntaskan semua modul.
 - [Catatan S8](../riset/HASIL-VISUAL.md#lima-calon-galeri) · Bandingkan ringkasan dengan angka tanpa gerak. Bila dipilih sesudah galeri, T03 harus memakai jumlah selesai dan total yang sama dengan teks. Uji juga total kosong. Maksimal satu efek bergerak pada layar.
 - **Lulus bila:** tindakan berikutnya terlihat tanpa menggulir pada 390×844 dan 1.440×900, serta angka XP sama dengan halaman lain.
 - **Berhenti di M2.** Bila pemilik minta perubahan, perbaiki di `s11b-home` sebelum S12.

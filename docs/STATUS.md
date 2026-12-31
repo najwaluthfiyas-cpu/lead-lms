@@ -1,9 +1,10 @@
 # Status proyek
 
 ## Sekarang
+- **S11 Home** · `s11-home` dari `d0e7c9c` setelah #11. [Pratinjau tiga keadaan dan bukti](UJI-S11.md). Lint, pemeriksa data dan kedua build lulus. JS awal demo turun 1,50%. Peringatan bundel tetap ada. Chromium 390/768/1.440 px, tanpa luapan setelah pemilih dan menu disesuaikan. XP 0, 100 dan 1.250 cocok dengan Profile.
+- **Berhenti di M2.** Pemilik menilai tindakan utama, kemajuan dan susunan datar. Pages menampilkan S11 hanya sesudah merge dan penerbitan. HP fisik, tes lima detik dengan pengguna, pembaca layar dan uji akun baru belum dilakukan. Bila perlu revisi, gunakan `s11b-home`. [S12](sesi/A-tampilan.md#s12) menunggu persetujuan M2 dan penggabungan.
 - **S10** di `s10-isi` dari `7a43780` setelah #10. 80/80 materi. 12 modul termasuk M01 dan M02 untuk S13, 8 diskusi, 10 notifikasi dan satu profil. [Daftar sumber](SUMBER-CONTOH.md).
 - **[Uji S10](UJI-S10.md)** — Lint, kedua build, pemeriksa data dan Chromium 390/768/1.440 px lulus. Semua 82 sampul dimuat. Sepuluh FAQ memakai ikon. JS awal demo +5,66%. Peringatan bundel tetap ada. HP fisik, akun baru dan pemutaran penuh video belum diuji.
-- **Menunggu tinjauan** — Kunci dan latihan M01/M02 siap sebagai data untuk S13. Hanya setelah S10 digabung, lanjut [S11 Home](sesi/A-tampilan.md#s11), lalu berhenti di M2.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).
@@ -27,8 +28,8 @@
 | S7 | [Pilihan repo dan skill](sesi/A-tampilan.md#s7) | Selesai | Codex / Dot | #8 |
 | S8 | [Teknik visual, kerangka dan usulan](sesi/A-tampilan.md#s8) | Selesai | Codex / Dot | #9 |
 | S9 | [Galeri dan dua panduan](riset/UJI-S9.md) | Selesai | Codex | #10 |
-| T3 (S10) | Isi contoh dan thumbnail | Menunggu diperiksa | Codex | [PR S10](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As10-isi) |
-| T5 | Home | Belum | | |
+| T3 (S10) | Isi contoh dan thumbnail | Selesai | Codex | #11 |
+| T5 (S11) | Home | Menunggu diperiksa | Codex | [PR S11](https://github.com/najwaluthfiyas-cpu/lead-lms/pulls?q=is%3Apr+head%3As11-home) |
 | T6 | Explore Learning dan detail modul | Belum | | |
 | T7 | Ruang belajar | Belum | | |
 | T8 | Knowledge Hub | Belum | | |

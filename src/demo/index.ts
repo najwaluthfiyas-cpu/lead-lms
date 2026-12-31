@@ -1,4 +1,4 @@
-import { communityResponse, notifications } from './community';
+import { communityResponse, learnerNotifications } from './community';
 import { catalogResponse, categories, materials, modules } from './catalog';
 import type { AuthUserProfile, EmployeeHomeDashboardData } from '../shared/types';
 
@@ -10,39 +10,73 @@ const user: AuthUserProfile = {
   roles: ['employee', 'system_admin'],
 };
 
-const [current, next] = modules.map(({ id, code, title, summary, categoryName, learningTier,
-  estimatedMinutes, baseXp, stageCount, requiresMandatoryEvaluation, enrollment }) => ({
-  moduleId: id, code, title, summary, categoryName, learningTier, estimatedMinutes, baseXp,
-  requiredStagesCount: stageCount, requiresMandatoryEvaluation,
-  progressPercent: enrollment.progressPercent,
-  completedStagesCount: stageCount * enrollment.progressPercent / 100,
-}));
-const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: 'demo' } = {
-  userId: user.id, dataSource: 'demo', fetchedAt: now,
-  snapshot: { activeModules: 1, completedThisQuarter: 1, completedTotal: 1,
-    averageProgressPercent: 50, unreadNotifications: 1 },
-  gamification: {
-    totalXp: 100, xpRules: [],
-    level: { configured: true, configuredCount: 2, status: 'active',
-      current: { levelNumber: 1, title: 'Pemula', minXp: 0, maxXp: 199 },
-      next: { levelNumber: 2, title: 'Penjelajah', minXp: 200 } },
-    streak: { currentStreakWeeks: 3, longestStreakWeeks: 3, totalActiveWeeks: 3,
-      lastActiveIsoWeek: '2026-W53', recentWeeks: [51, 52, 53].map(week => ({
-        week: String(week), isoWeek: '2026-W' + week, activities: 2, active: true,
-      })) },
-  },
-  continueLearning: [{ ...current,
-    requiresWorksheet: false, worksheetSubmitted: false,
-    evaluationPassed: false, lastAccessedAt: now }],
-  recommendedLearning: [{ ...next, reason: 'Lanjutan dari membaca grafik' }],
-  recommendedResources: materials.filter(item => item.topics.includes('Grafik')).slice(0, 1).map(item => ({
-    resourceId: item.id, title: item.title, description: item.description, categoryName: item.categoryName,
-    resourceTypeName: item.resourceTypeName, contentFormat: item.contentFormat,
-    topics: item.topics, reason: 'Sesuai modul aktif',
-  })),
-  hasSavedInterests: true, newLearningContent: [{ ...next, publishedAt: now }],
-  notifications: { unreadCount: 1, items: notifications.slice(0, 3) },
-};
+const levels = [
+  { title: 'New Learner', minXp: 0 },
+  { title: 'Explorer', minXp: 100 },
+  { title: 'Active Learner', minXp: 500 },
+  { title: 'Dedicated Learner', minXp: 1000 },
+  { title: 'Learning Enthusiast', minXp: 1750 },
+  { title: 'Lifelong Learner', minXp: 2500 },
+].map((level, i) => ({ ...level, levelNumber: i + 1 }));
+
+export function learningRecord() {
+  const completed = modules.filter(m => m.enrollment.status === 'completed');
+  const active = modules.filter(m => m.enrollment.status === 'in_progress');
+  const totalXp = completed.reduce((sum, m) => sum + m.baseXp, 0);
+  const current = levels.filter(level => level.minXp <= totalXp).at(-1)!;
+  const next = levels[current.levelNumber] ?? null;
+  const weeks = completed.length || active.length ? 3 : 0;
+  const streak = {
+    currentStreakWeeks: weeks, longestStreakWeeks: weeks, totalActiveWeeks: weeks,
+    lastActiveIsoWeek: weeks ? '2026-W53' : null,
+    recentWeeks: [50, 51, 52, 53].map(week => ({
+      week: String(week), isoWeek: '2026-W' + week,
+      activities: week > 53 - weeks ? 2 : 0, active: week > 53 - weeks,
+    })),
+  };
+  const notifications = learnerNotifications();
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const [first, second] = modules;
+  const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: 'demo' } = {
+    userId: user.id, dataSource: 'demo', fetchedAt: now,
+    snapshot: {
+      activeModules: active.length, completedThisQuarter: completed.length,
+      completedTotal: completed.length, unreadNotifications: unreadCount,
+      averageProgressPercent: active.length
+        ? active.reduce((sum, m) => sum + m.enrollment.progressPercent, 0) / active.length : null,
+    },
+    gamification: {
+      totalXp, xpRules: [], streak,
+      level: { configured: true, configuredCount: levels.length, status: 'active',
+        current: { ...current, maxXp: next ? next.minXp - 1 : null }, next },
+    },
+    continueLearning: active.map(m => ({
+      ...m, moduleId: m.id, requiredStagesCount: m.stageCount,
+      completedStagesCount: m.stageCount * m.enrollment.progressPercent / 100,
+      progressPercent: m.enrollment.progressPercent, lastAccessedAt: m.enrollment.lastAccessedAt,
+      worksheetSubmitted: false, evaluationPassed: false,
+    })),
+    recommendedLearning: first.enrollment.status === 'not_started'
+      ? [{ ...first, moduleId: first.id, reason: 'Mulai dengan mengenali tren dari data mingguan.' }] : [],
+    recommendedResources: materials.filter(item => item.topics.includes('Grafik')).slice(0, 2).map(item => ({
+      resourceId: item.id, title: item.title, description: item.description, categoryName: item.categoryName,
+      resourceTypeName: item.resourceTypeName, contentFormat: item.contentFormat, topics: item.topics,
+      reason: item.id === 22 ? 'Latih cara mengubah data mingguan menjadi grafik.'
+        : 'Pelajari kapan grafik lebih jelas daripada tabel.',
+    })),
+    hasSavedInterests: true, newLearningContent: [{ ...second, moduleId: second.id }],
+    notifications: { unreadCount, items: notifications.slice(0, 3) },
+  };
+  const summary = {
+    userId: user.id, totalXp, completedModules: completed.length, inProgressModules: active.length,
+    dataSource: 'demo', streak,
+    recentXpTransactions: completed.map(m => ({
+      id: m.id, transactionType: 'module_completion', xpDelta: m.baseXp,
+      reason: m.title, awardedAt: m.enrollment.completedAt,
+    })),
+  };
+  return { dashboard, summary };
+}
 
 export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
@@ -50,17 +84,10 @@ export function demoFetch(input: string, init: RequestInit): Response {
   if (method === 'GET') {
     if (url.pathname === '/api/auth/me') return Response.json({ user });
     if (url.pathname === '/api/employee/home-dashboard') {
-      const count = notifications.filter(n => !n.isRead).length;
-      dashboard.notifications.unreadCount = count;
-      dashboard.snapshot.unreadNotifications = count;
-      return Response.json({ dashboard });
+      return Response.json({ dashboard: learningRecord().dashboard });
     }
     if (url.pathname === '/api/employee/learning-summary') {
-      return Response.json({ summary: { userId: user.id, totalXp: dashboard.gamification.totalXp,
-        completedModules: 1, inProgressModules: 1, dataSource: 'demo',
-        streak: { ...dashboard.gamification.streak, totalActiveWeeks: 3 },
-        recentXpTransactions: [{ id: 1, transactionType: 'module_completion', xpDelta: modules[2].baseXp,
-          reason: modules[2].title, awardedAt: modules[2].enrollment.completedAt }] } });
+      return Response.json({ summary: learningRecord().summary });
     }
     if (url.pathname === '/api/employee/learning-interests') {
       return Response.json({ options: { categories, topics: [] },

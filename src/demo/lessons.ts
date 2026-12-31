@@ -105,6 +105,7 @@ export function moduleDetail(item: CatalogModuleItem): ModuleDetailPayload | und
     { title: 'Evaluasi', body: 'Jawab lima soal. Empat jawaban benar memenuhi batas lulus 80%.', minutes: 5 },
   ];
   const { enrollment } = item;
+  const completed = enrollment.status === 'completed';
   const done = enrollment.progressPercent * parts.length / 100;
   const stages = parts.map(({ title, body, minutes, practice }, i): LearningStagePublic & { practice?: typeof parts[number]["practice"] } => {
     const last = i === parts.length - 1;
@@ -125,10 +126,10 @@ export function moduleDetail(item: CatalogModuleItem): ModuleDetailPayload | und
     stages, progress: {
       ...enrollment, enrolled: enrollment.status !== 'not_started', startedAt: enrollment.lastAccessedAt,
       completedStages: stages.filter(s => s.isCompleted).map(s => s.stageKey),
-      worksheetSubmitted: false, evaluationPassed: false, mandatoryRequirementsMet: false, feedbackSubmitted: false,
+      worksheetSubmitted: false, evaluationPassed: completed, mandatoryRequirementsMet: completed, feedbackSubmitted: false,
     },
     worksheet: null, latestEvaluationAttempt: null, feedback: null,
-    completion: { completed: false, completedAt: null, awardedXp: 0, streakUpdated: false,
-      currentStreakWeeks: 3, remainingRequirements: ['Selesaikan semua tahap dan lulus evaluasi.'] },
+    completion: { completed, completedAt: enrollment.completedAt, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
+      currentStreakWeeks: 3, remainingRequirements: completed ? [] : ['Selesaikan semua tahap dan lulus evaluasi.'] },
   };
 }

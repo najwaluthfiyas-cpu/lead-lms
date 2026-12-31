@@ -55,7 +55,7 @@ AI mencatat jawaban pemilik di sini supaya akun lain tidak bertanya ulang. Janga
 | Titik | Tanggal | Jawaban |
 |---|---|---|
 | M1 | 31 Des 2026, 06.03 WIB | “ya semua” — [1–7](riset/USULAN-M1.md), hanya dua panduan dan lima uji galeri contoh. Rp0, tanpa paket baru, layanan luar, perubahan halaman asli, data asli, AI atau pengiriman materi. |
-| M2 | | Belum dijawab |
+| M2 | 31 Des 2026, 10.08 WIB | “setuju, gabung dan lanjut” — arah Home datar S11 pada PR #12 disetujui. Gabungkan setelah pagar lulus dan lanjut S12, mengikuti arah Home. |
 | M3 | | Belum dijawab |
 | M4 | | Belum dijawab |
 | M5 | | Belum dijawab |

@@ -45,10 +45,10 @@ export function MenuSearch({ items, onSelect }: {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Cari menu" aria-keyshortcuts="Control+k Meta+k"
-          className="sm:w-56 sm:justify-start sm:border sm:bg-background sm:px-3 text-muted-foreground">
+          className="@[36rem]:w-56 @[36rem]:justify-start @[36rem]:border @[36rem]:bg-background @[36rem]:px-3 text-muted-foreground">
           <Search className="size-5" />
-          <span className="hidden sm:inline">Cari menu</span>
-          <kbd className="ml-auto hidden rounded border bg-card px-1.5 text-xs sm:inline">{shortcutLabel}</kbd>
+          <span className="hidden @[36rem]:inline">Cari menu</span>
+          <kbd className="ml-auto hidden rounded border bg-card px-1.5 text-xs @[36rem]:inline">{shortcutLabel}</kbd>
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined}

@@ -1,3 +1,4 @@
+import { demoLearner } from '../lib/demoLearner';
 import { lessons, moduleDetail } from './lessons';
 import { kinds, sources } from './sources';
 import type {
@@ -12,7 +13,6 @@ const publishedAt = new Date().toISOString();
 
 function moduleItem(id: number, title: string, summary: string, category: ModuleCategorySummary,
   learningTier: LearningTier, competencyLevel: CompetencyLevel, navigationMode: NavigationMode): CatalogModuleItem {
-  const progressPercent = id === 1 ? 50 : id === 3 ? 100 : 0;
   return {
     id, code: 'M' + String(id).padStart(2, '0'), title: 'Contoh ' + title, summary,
     categoryId: category.id, categorySlug: category.slug, categoryName: category.name,
@@ -21,8 +21,16 @@ function moduleItem(id: number, title: string, summary: string, category: Module
     estimatedMinutes: { light: 10, standard: 20, extended: 40 }[learningTier],
     baseXp: { light: 50, standard: 100, extended: 150 }[learningTier],
     imageUrl: cover(id), stageCount: lessons[id] ? 6 : 4, publishedAt,
-    enrollment: { progressPercent, status: id === 1 ? 'in_progress' : id === 3 ? 'completed' : 'not_started',
-      completedAt: id === 3 ? publishedAt : null, lastAccessedAt: progressPercent ? publishedAt : null },
+    get enrollment(): CatalogModuleItem['enrollment'] {
+      const completed = demoLearner === 'finished' || (demoLearner === 'learning' && id === 3);
+      const active = demoLearner === 'learning' && id === 1;
+      return {
+        status: completed ? 'completed' : active ? 'in_progress' : 'not_started',
+        progressPercent: completed ? 100 : active ? 50 : 0,
+        completedAt: completed ? publishedAt : null,
+        lastAccessedAt: completed || active ? publishedAt : null,
+      };
+    },
   };
 }
 const [analysis, communication] = categories;
