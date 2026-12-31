@@ -42,9 +42,15 @@ const messages = [
   ['FAQ baru', 'Temukan cara menjaga judul kolom tetap terlihat saat menggulir tabel.'],
   ['Selamat datang', 'Mulai dari Explore Learning dan pilih modul sesuai tujuan belajarmu.'],
 ];
+const destinations: HomeNotificationItem['destination'][] = [
+  undefined, undefined, undefined, { type: 'post', id: 4 },
+  ...[22, 2, 45, 44, 10].map(id => ({ type: 'resource' as const, id })), { type: 'explore' },
+];
+
 export const notifications: HomeNotificationItem[] = messages.map(([title, body], i) => ({
   id: i + 1, title: 'Contoh · ' + title, body, category: 'learning', deliveryMechanism: 'in_app',
-  isRead: i !== 0, relatedModuleId: [2, 1][i] ?? null, createdAt: since(i * 4),
+  isRead: i !== 0, relatedModuleId: [2, 1, 3][i] ?? null, destination: destinations[i],
+  createdAt: since([0, 1, 4, 24, 36, 48, 72, 192, 240, 336][i]),
 }));
 
 const inboxes = new Map<DemoLearner, HomeNotificationItem[]>();

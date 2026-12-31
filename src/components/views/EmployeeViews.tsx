@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, Library, MessageSquare, RefreshCw, Sparkles } from 'lucide-react';
 import { Badge } from '@/src/components/ui/badge';
 import { Button } from '@/src/components/ui/button';
@@ -6,122 +6,83 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src
 import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { useToast } from '@/src/components/ui/toast';
 import { authFetch, isDemo } from '@/src/lib/firebase';
-import type { EmployeeNotificationsData, NotificationEventSummary } from '@/src/shared/types';
+import { notificationGroups } from '@/src/lib/notificationGroups';
+import type { HomeNotificationItem, EmployeeNotificationsData, NotificationEventSummary } from '@/src/shared/types';
 
-function formatShortDate(iso: string | null): string {
-  if (!iso) return 'Recently';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'Recently';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+interface NotificationActions {
+  onOpenModule: (id: number) => void;
+  onNavigate: (hash: string) => void;
 }
 
-export function NotificationsView({
-  onOpenModule,
-}: {
-  onOpenModule?: (moduleId: number) => void;
-}) {
+function destination(item: HomeNotificationItem, actions: NotificationActions) {
+  const { relatedModuleId, destination: target } = item;
+  if (relatedModuleId) return { label: 'Buka modul', open: () => actions.onOpenModule(relatedModuleId) };
+  if (target?.type === 'post') return { label: 'Buka diskusi', open: () => actions.onNavigate('#/community/' + target.id) };
+  if (target?.type === 'resource') return { label: 'Buka materi', open: () => actions.onNavigate('#/knowledge-hub/' + target.id) };
+  if (target?.type === 'explore') return { label: 'Jelajahi modul', open: () => actions.onNavigate('#/explore') };
+}
+
+const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+export function NotificationsView(actions: NotificationActions) {
   const { notify } = useToast();
   const [inbox, setInbox] = useState<EmployeeNotificationsData | null>(null);
   const [events, setEvents] = useState<NotificationEventSummary[]>([]);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [markingAll, setMarkingAll] = useState(false);
+  const [marking, setMarking] = useState<number | 'all' | null>(null);
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const request = useRef(0);
 
   const loadNotifications = useCallback(async () => {
+    const current = ++request.current;
     setLoading(true);
     setError(null);
     try {
-      const [inboxRes, evtRes] = await Promise.all([
-        authFetch('/api/employee/notifications'),
-        authFetch('/api/reference/notifications'),
-      ]);
-      const inboxJson = await inboxRes.json();
-      if (!inboxRes.ok) {
-        throw new Error(inboxJson.error || 'Failed to load notifications.');
-      }
-      setInbox(inboxJson.notifications as EmployeeNotificationsData);
-      if (evtRes.ok) {
-        const evtJson = await evtRes.json();
-        if (evtJson?.events) setEvents(evtJson.events as NotificationEventSummary[]);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load your notifications.');
+      const response = await authFetch('/api/employee/notifications');
+      if (!response.ok) throw new Error();
+      const { notifications } = await response.json();
+      if (!Array.isArray(notifications?.items)) throw new Error();
+      if (current === request.current) setInbox(notifications);
+    } catch {
+      if (current === request.current) setError('Notifikasi gagal dimuat.');
     } finally {
-      setLoading(false);
+      if (current === request.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void loadNotifications();
+    if (!isDemo) {
+      void authFetch('/api/reference/notifications')
+        .then(response => response.ok ? response.json() : null)
+        .then(data => setEvents(data?.events ?? []))
+        .catch(() => setEvents([]));
+    }
+    return () => { request.current++; };
   }, [loadNotifications]);
 
-  const handleMarkRead = async (notificationId: number) => {
+  async function markRead(id: number | 'all') {
+    if (marking !== null || loading) return;
+    setMarking(id);
     try {
-      const res = await authFetch(`/api/employee/notifications/${notificationId}/read`, {
-        method: 'POST',
+      const path = id === 'all' ? 'read-all' : id + '/read';
+      const response = await authFetch('/api/employee/notifications/' + path, { method: 'POST' });
+      if (!response.ok) throw new Error();
+      setInbox(previous => {
+        if (!previous) return previous;
+        const items = previous.items.map(item => id === 'all' || id === item.id ? { ...item, isRead: true } : item);
+        return { ...previous, items, unreadCount: items.filter(item => !item.isRead).length };
       });
-      if (!res.ok) {
-        const json = (await res.json().catch(() => null)) as { error?: string } | null;
-        notify({
-          title: 'Unable to update alert',
-          description: json?.error || 'Please try again.',
-          tone: 'error',
-        });
-        return;
-      }
-      setInbox((prev) => {
-        if (!prev) return prev;
-        const nextItems = prev.items.map((item) =>
-          item.id === notificationId ? { ...item, isRead: true } : item,
-        );
-        return {
-          ...prev,
-          unreadCount: nextItems.filter((i) => !i.isRead).length,
-          items: nextItems,
-        };
-      });
+      filterButton.current?.focus();
+      notify({ title: id === 'all' ? 'Semua notifikasi sudah dibaca' : 'Notifikasi ditandai dibaca', tone: 'success' });
     } catch {
-      notify({
-        title: 'Unable to update alert',
-        description: 'Please try again.',
-        tone: 'error',
-      });
-    }
-  };
-
-  const handleMarkAllRead = async () => {
-    setMarkingAll(true);
-    try {
-      const res = await authFetch('/api/employee/notifications/read-all', { method: 'POST' });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || 'Failed to mark notifications as read.');
-      }
-      setInbox((prev) =>
-        prev
-          ? {
-              ...prev,
-              unreadCount: 0,
-              items: prev.items.map((item) => ({ ...item, isRead: true })),
-            }
-          : prev,
-      );
-      notify({
-        title: 'All caught up',
-        description: 'All unread notifications have been marked as read.',
-        tone: 'success',
-      });
-    } catch (err) {
-      notify({
-        title: 'Update failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
-        tone: 'error',
-      });
+      notify({ title: 'Status belum berubah. Coba lagi.', tone: 'error' });
     } finally {
-      setMarkingAll(false);
+      setMarking(null);
     }
-  };
+  }
 
   const mechanismLabel: Record<string, string> = {
     in_app: 'In-App',
@@ -130,176 +91,72 @@ export function NotificationsView({
     event_email: 'Event-Triggered Email',
   };
 
-  const visibleItems = (inbox?.items ?? []).filter((item) =>
-    filter === 'unread' ? !item.isRead : true,
-  );
+  const groups = notificationGroups((inbox?.items ?? []).filter(item => filter === 'all' || !item.isRead));
+  const unread = inbox?.unreadCount ?? 0;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-1">
-            Activity & Alerts
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Notifications
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {isDemo ? 'Notifikasi rekaan. Status dibaca kembali seperti semula saat halaman dimuat ulang.'
-              : 'Real-time in-app alerts generated automatically when modules are published, completed, or when you reach weekly learning streak milestones.'}
-          </p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl font-semibold text-primary">Notifications</h2>
+          {isDemo && <p className="text-sm text-muted-foreground">Contoh · Status dibaca diatur ulang saat halaman dimuat ulang.</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadNotifications()}
-            disabled={loading}
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </Button>
-        </div>
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-[#fef2f2] px-4 py-3 text-sm text-destructive flex items-center justify-between gap-3"
-        >
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={() => void loadNotifications()}>
-            Retry
-          </Button>
-        </div>
-      )}
-
-      <Card>
-        <CardHeader className="border-b border-border pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <CardTitle className="text-base text-foreground">Your Inbox</CardTitle>
-              {(inbox?.unreadCount ?? 0) > 0 && (
-                <Badge variant="orange" className="tabular-nums">
-                  {inbox!.unreadCount} unread
-                </Badge>
-              )}
+        <Button variant="outline" disabled={loading || marking !== null} onClick={loadNotifications}>
+          <RefreshCw className="size-4" />Muat ulang
+        </Button>
+      </header>
+      {loading ? <LoadingState label="Memuat notifikasi…" /> : error ? (
+        <EmptyState icon={Bell} title={error} description="Periksa koneksi lalu muat ulang."
+          action={<Button onClick={loadNotifications}>Coba lagi</Button>} />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div role="group" aria-label="Filter notifikasi" className="flex flex-wrap gap-1">
+              <Button variant={filter === 'all' ? 'default' : 'outline'} aria-pressed={filter === 'all'}
+                ref={filter === 'all' ? filterButton : undefined} onClick={() => setFilter('all')}>Semua</Button>
+              <Button variant={filter === 'unread' ? 'default' : 'outline'} aria-pressed={filter === 'unread'}
+                ref={filter === 'unread' ? filterButton : undefined} onClick={() => setFilter('unread')}>
+                Belum dibaca ({unread})
+              </Button>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1">
-                {(['all', 'unread'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setFilter(tab)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      filter === tab
-                        ? 'bg-card text-brand-blue-ink shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {tab === 'all'
-                      ? `All (${inbox?.items.length ?? 0})`
-                      : `Unread (${inbox?.unreadCount ?? 0})`}
-                  </button>
-                ))}
-              </div>
-              {(inbox?.unreadCount ?? 0) > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={markingAll}
-                  onClick={() => void handleMarkAllRead()}
-                >
-                  {markingAll ? 'Updating...' : 'Mark all as read'}
-                </Button>
-              )}
-            </div>
+            {unread > 0 && <Button variant="ghost" disabled={marking !== null} onClick={() => markRead('all')}>
+              Tandai semua dibaca
+            </Button>}
           </div>
-        </CardHeader>
-        <CardContent className="divide-y divide-border p-0">
-          {loading && !inbox ? (
-            <LoadingState label={isDemo ? 'Memuat notifikasi contoh…' : 'Loading your notifications from PostgreSQL...'} rows={3} />
-          ) : visibleItems.length === 0 ? (
-            <div className="p-8">
-              <EmptyState
-                icon={Bell}
-                title={filter === 'unread' ? 'No unread notifications' : 'Your inbox is empty'}
-                description={
-                  filter === 'unread'
-                    ? 'You have read every notification in your inbox.'
-                    : 'Notifications will appear automatically when new modules are published, when you complete a module, or when you hit a streak milestone.'
-                }
-                action={
-                  filter === 'unread' ? (
-                    <Button variant="secondary" size="sm" onClick={() => setFilter('all')}>
-                      View All Notifications
-                    </Button>
-                  ) : undefined
-                }
-              />
-            </div>
-          ) : (
-            visibleItems.map((item) => (
-              <div
-                key={item.id}
-                className={`px-6 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 transition-colors ${
-                  item.isRead ? 'hover:bg-muted/20' : 'bg-background/30 hover:bg-background/50'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${
-                      item.isRead ? 'bg-border' : 'bg-primary'
-                    }`}
-                  />
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-brand-blue-ink">
-                        {item.category}
-                      </span>
-                      <Badge variant="neutral">
-                        {mechanismLabel[item.deliveryMechanism] ?? item.deliveryMechanism}
-                      </Badge>
-                      {!item.isRead && <Badge variant="orange">Unread</Badge>}
-                    </div>
-                    <p className="text-sm font-semibold text-foreground">{item.title}</p>
-                    <p className="text-xs text-muted-foreground max-w-2xl leading-relaxed">
-                      {item.body}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
-                  <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
-                    {formatShortDate(item.createdAt)}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {item.relatedModuleId && onOpenModule && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onOpenModule(item.relatedModuleId!)}
-                      >
-                        Open Module
-                      </Button>
-                    )}
-                    {!item.isRead && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => void handleMarkRead(item.id)}
-                      >
-                        Mark read
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
+          {!groups.length && <EmptyState icon={Bell}
+            title={filter === 'unread' ? 'Semua notifikasi sudah dibaca' : 'Belum ada notifikasi'}
+            description={filter === 'unread' ? 'Pilih Semua untuk melihat pesan sebelumnya.' : 'Kabar tentang kegiatan belajar akan muncul di sini.'} />}
+          {groups.map(group => (
+            <section key={group.label} className="space-y-3">
+              <h3 className="font-display text-lg font-semibold text-primary">{group.label}</h3>
+              <Card>
+                <ul className="divide-y divide-border">
+                  {group.items.map(item => {
+                    const link = destination(item, actions);
+                    return (
+                      <li key={item.id} className="space-y-2 p-4 [overflow-wrap:anywhere] sm:p-5">
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                          {!item.isRead && <span className="font-semibold text-destructive">Belum dibaca</span>}
+                          <time dateTime={item.createdAt}>
+                            {Number.isFinite(Date.parse(item.createdAt)) ? dateFormat.format(new Date(item.createdAt)) : 'Waktu tidak tersedia'}
+                          </time>
+                        </div>
+                        <h4 className="font-display font-semibold">{item.title}</h4>
+                        <p className="max-w-prose text-base leading-relaxed">{item.body}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {link && <Button size="sm" variant="outline" onClick={link.open}>{link.label}</Button>}
+                          {!item.isRead && <Button size="sm" variant="ghost" disabled={marking !== null}
+                            onClick={() => markRead(item.id)}>Tandai dibaca</Button>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            </section>
+          ))}
+        </>
+      )}
 
       {!isDemo && <Card>
         <CardHeader className="border-b border-border pb-4">

@@ -89,7 +89,10 @@ function Inbox({ onSelect }: { onSelect: (id: number) => void }) {
   );
 }
 
-export function NotificationPanel({ onOpenModule }: { onOpenModule: (id: number) => void }) {
+export function NotificationPanel({ onOpenModule, onOpenAll }: {
+  onOpenModule: (id: number) => void;
+  onOpenAll: () => void;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -100,6 +103,9 @@ export function NotificationPanel({ onOpenModule }: { onOpenModule: (id: number)
         className="left-auto right-0 top-0 block h-dvh w-full max-w-md translate-x-0 translate-y-0 overflow-y-auto rounded-none p-5 transition-transform duration-200 starting:translate-x-full [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:top-2">
         <DialogTitle className="mb-6 text-section">Notifikasi</DialogTitle>
         <Inbox onSelect={id => { setOpen(false); onOpenModule(id); }} />
+        <Button className="mt-4 w-full" onClick={() => { setOpen(false); onOpenAll(); }}>
+          Lihat semua notifikasi
+        </Button>
       </DialogContent>
     </Dialog>
   );

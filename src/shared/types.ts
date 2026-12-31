@@ -234,6 +234,7 @@ export interface HomeNewContentItem {
 }
 
 export interface HomeNotificationItem {
+  destination?: { type: 'post' | 'resource'; id: number } | { type: 'explore' };
   id: number;
   title: string;
   body: string;

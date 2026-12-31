@@ -38,3 +38,38 @@ test('read and read-all are idempotent and private to the active demo learner', 
   await checkInbox('learning', 0, 100);
   await checkInbox('new', 0, 0);
 });
+
+test('calendar groups use local midnight and Monday, newest first across years', async () => {
+  const { notificationGroups } = await import('../lib/notificationGroups.ts');
+  const item = (day, hour = 0) => ({ createdAt: new Date(2026, 11, day, hour).toISOString() });
+  const items = [item(27, 23), item(28), item(31), item(32), item(32, 9)];
+  assert.deepEqual(notificationGroups(items, new Date(2027, 0, 1, 10)), [
+    { label: 'Hari ini', items: [items[4], items[3]] },
+    { label: 'Minggu ini', items: [items[2], items[1]] },
+    { label: 'Lebih lama', items: [items[0]] },
+  ]);
+  assert.deepEqual(notificationGroups(items.slice(0, 2), new Date(2026, 11, 28)).map(g => g.label),
+    ['Hari ini', 'Lebih lama']);
+  assert.deepEqual(notificationGroups([]), []);
+});
+
+test('every demo destination exists and matches the intended content', async () => {
+  selectDemoLearner('learning');
+  const { notifications } = await demoFetch(inbox, {}).json();
+  assert.equal(notifications.items.length, 10);
+  const titles = ['Menyusun Laporan', 'Membaca Grafik', 'Mengatur Waktu', 'Menutup rapat',
+    'Membuat grafik dari tabel', 'Menyesuaikan cara mendengar', 'Format notulen rapat',
+    'Menilai mutu data laporan', 'judul kolom'];
+  for (const item of notifications.items) {
+    if (item.id === 10) {
+      assert.equal(item.destination.type, 'explore');
+      continue;
+    }
+    const target = item.destination;
+    const url = item.relatedModuleId ? '/api/learning/modules/' + item.relatedModuleId
+      : target.type === 'post' ? '/api/community/posts/' + target.id : '/api/knowledge/resources/' + target.id;
+    const data = await demoFetch(url, {}).json();
+    const content = data.detail?.module ?? data.post ?? data.resource;
+    assert.ok(content.title.includes(titles[item.id - 1]), item.title);
+  }
+});

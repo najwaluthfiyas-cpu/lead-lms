@@ -54,3 +54,9 @@ Lint dan lima tes Community lulus, termasuk sasaran balasan, alasan tidak dikena
 Skor tetap sebelumnya mengutamakan satu kategori untuk semua orang. For You kini membaca minat Profile, mendahulukan kategori yang cocok lalu mempertahankan urutan terbaru. Tanpa minat hasilnya sama dengan Latest. Respons lama diabaikan. Pilihan berbagi tautan, modul dan materi yang belum dilayani demo tetap tersedia di mode biasa saja.
 
 Lint dan enam tes Community lulus. Uji kategori kedua, profil lain, minat kosong, Latest dan XP. Chromium 156 pada 390/768/1.440 px lewat Home → Community → For You menampilkan empat diskusi sesuai minat tanpa luapan horizontal. Ulangi gangguan respons potongan kedua melalui Tulis kiriman → Kirim lalu Kirim balasan. Draf tetap utuh, satu kiriman muncul di Latest dan satu balasan setelah kembali. Lulus di tiga lebar.
+
+## Potongan ketujuh · Notifications
+
+Dari Home buka lonceng → Lihat semua notifikasi. Hari ini dihitung sejak tengah malam lokal, Minggu ini sejak Senin tanpa hari ini, Lebih lama untuk sisanya. Kelompok kosong tidak ditampilkan, termasuk Minggu ini pada hari Senin. Tautan dan status dibaca tetap terpisah agar membuka tujuan tidak otomatis mengubah status.
+
+Lint, build demo dan tiga tes notifikasi dengan TZ=Asia/Jakarta lulus, termasuk batas tahun dan kecocokan judul. Chromium 156, 390/768/1.440 px, Enter dan Esc. Belum dibaca 1 → 0 setelah Tandai dibaca. Fokus kembali ke filter. Kembali ke Home, lonceng menunjukkan 0. Peserta Baru melihat 1 lalu 0 setelah Tandai semua dibaca. Lulus. Di 1.440 px sepuluh tombol membuka alamat yang tepat dan kembali ke Notifications dengan tombol browser. Modul 2/1/3, diskusi 4, materi 22/2/45/44/10, Explore. Konsol mencatat galat sertifikat eksternal yang perlu diperiksa saat review.
