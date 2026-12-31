@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import {
   Archive,
   BookMarked,
@@ -17,7 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src
 import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   COMPETENCY_LEVEL_LABELS,
   LEARNING_TIER_LABELS,
@@ -38,6 +38,8 @@ import {
   type StageType,
   type WorksheetRequirement,
 } from '@/src/shared/types';
+
+const SampleEditor = import.meta.env.MODE === 'demo' ? lazy(() => import('../admin/ModuleEditor')) : null;
 
 function defaultNewStages(): LearningStageAdmin[] {
   return [
@@ -123,18 +125,19 @@ export function ModuleManagementView() {
       const [modRes, catRes, topicRes] = await Promise.all([
         authFetch('/api/admin/modules'),
         authFetch('/api/learning/categories'),
-        authFetch('/api/admin/learning/topics'),
+        isDemo ? null : authFetch('/api/admin/learning/topics'),
       ]);
       const modData = await modRes.json();
       if (!modRes.ok) {
         throw new Error(modData.error || 'Failed to load learning modules.');
       }
       setModules((modData.modules ?? []) as AdminModuleRow[]);
+      if (isDemo && !catRes.ok) throw new Error('Could not load categories. Refresh to try again.');
       if (catRes.ok) {
         const catData = await catRes.json();
         setCategories((catData.categories ?? []) as ModuleCategorySummary[]);
       }
-      if (topicRes.ok) {
+      if (topicRes?.ok) {
         const topicData = await topicRes.json();
         setTopicSuggestions((topicData.suggestions ?? []) as AdminAuthoringTopicSuggestion[]);
       }
@@ -153,7 +156,9 @@ export function ModuleManagementView() {
     setEditingModuleId('new');
     setEditingStatus('draft');
     setKeywordInput('');
-    setForm(emptyDraft(categories[0]?.id ?? null));
+    const draft = emptyDraft(categories[0]?.id ?? null);
+    if (isDemo) draft.stages = [{ ...draft.stages[1], sortOrder: 0, contentBody: '' }];
+    setForm(draft);
   };
 
   const startEdit = async (moduleId: number) => {
@@ -201,7 +206,7 @@ export function ModuleManagementView() {
       sortOrder: idx,
       isRequired:
         s.stageType === 'feedback'
-          ? false
+          ? isDemo && s.isRequired
           : s.stageType === 'evaluation'
             ? form.requiresMandatoryEvaluation
             : s.isRequired,
@@ -245,7 +250,7 @@ export function ModuleManagementView() {
       }
       notify({
         title: isNew ? 'Module created' : 'Module updated',
-        description: `"${payload.title}" saved in PostgreSQL.`,
+        description: isDemo ? `Sample draft saved. Select Publish to finish.` : `"${payload.title}" saved in PostgreSQL.`,
         tone: 'success',
       });
       setEditingModuleId(null);
@@ -292,14 +297,16 @@ export function ModuleManagementView() {
 
   const addStage = (stageType: StageType) => {
     const idx = form.stages.length;
-    const keyBase = `${stageType}-${idx + 1}`;
+    let suffix = idx + 1;
+    while (form.stages.some(s => s.stageKey === stageType + '-' + suffix)) suffix++;
+    const keyBase = stageType + '-' + suffix;
     const defaultTitle: Record<StageType, string> = {
       overview: 'Overview',
       content: 'Learning Content',
       activity: 'Interactive Activity',
       worksheet: 'Module Worksheet',
       evaluation: 'Module Evaluation',
-      feedback: 'End-of-Module Feedback (Optional)',
+      feedback: isDemo ? 'Module feedback' : 'End-of-Module Feedback (Optional)',
     };
     const nextStage: LearningStageAdmin = {
       stageKey: keyBase,
@@ -323,8 +330,8 @@ export function ModuleManagementView() {
                 questions: [
                   {
                     id: `q-${Date.now()}`,
-                    prompt: 'Enter your evaluation question here.',
-                    options: ['Option A', 'Option B', 'Option C'],
+                    prompt: isDemo ? '' : 'Enter your evaluation question here.',
+                    options: isDemo ? ['', '', ''] : ['Option A', 'Option B', 'Option C'],
                     correctIndex: 0,
                   },
                 ],
@@ -340,7 +347,7 @@ export function ModuleManagementView() {
       stages: prev.stages.map((s, i) => {
         if (i !== idx) return s;
         const next = { ...s, ...patch };
-        if (next.stageType === 'feedback') next.isRequired = false;
+        if (!isDemo && next.stageType === 'feedback') next.isRequired = false;
         if (next.stageType === 'evaluation') next.isRequired = prev.requiresMandatoryEvaluation;
         return next;
       }),
@@ -363,7 +370,7 @@ export function ModuleManagementView() {
         const newQ: EvaluationQuestionAdmin = {
           id: `q-${Date.now()}-${existing.length + 1}`,
           prompt: '',
-          options: ['Option A', 'Option B', 'Option C'],
+          options: isDemo ? ['', '', ''] : ['Option A', 'Option B', 'Option C'],
           correctIndex: 0,
         };
         return {
@@ -390,6 +397,17 @@ export function ModuleManagementView() {
       }),
     }));
   };
+
+  useEffect(() => {
+    if (isDemo) window.scrollTo(0, 0);
+  }, [editingModuleId]);
+
+  if (SampleEditor && editingModuleId !== null) {
+    return <Suspense fallback={<LoadingState label="Loading editor…" />}>
+      <SampleEditor {...{ form, setForm, categories, updateStage, addStage, removeStage, addQuestion, updateQuestion,
+        save: handleSave, cancel: () => setEditingModuleId(null), saving }} />
+    </Suspense>;
+  }
 
   if (editingModuleId !== null) {
     return (
@@ -968,14 +986,14 @@ export function ModuleManagementView() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
-            Learning Academy & Admin
+            {isDemo ? 'Learning Academy · Sample data' : 'Learning Academy & Admin'}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Module Management
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create, configure stages, worksheets, evaluations, and publish modules directly to the
-            Employee Explore Learning catalog.
+            {isDemo ? 'Publish a sample here without changing the employee catalog. Reloading clears changes.'
+              : 'Create and publish modules to the Employee Explore Learning catalog.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -983,7 +1001,7 @@ export function ModuleManagementView() {
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </Button>
-          <Button variant="default" size="sm" onClick={startCreate}>
+          <Button variant="default" size="sm" onClick={startCreate} disabled={loading || !!error}>
             <Plus className="h-4 w-4" />
             <span>Create Module</span>
           </Button>
@@ -1001,20 +1019,35 @@ export function ModuleManagementView() {
 
       {loading ? (
         <Card>
-          <LoadingState label="Loading modules from PostgreSQL..." rows={4} />
+          <LoadingState label="Loading modules…" rows={4} />
         </Card>
-      ) : modules.length === 0 ? (
+      ) : error ? null : modules.length === 0 ? (
         <EmptyState
           icon={BookMarked}
           title="No learning modules created yet"
           description="Create your first Soft Skills or Supporting Technical Skills module, add learning stages, and publish it for employees."
           action={
-            <Button variant="default" size="sm" onClick={startCreate}>
+            <Button variant="default" size="sm" onClick={startCreate} disabled={loading || !!error}>
               <Plus className="h-4 w-4" />
               <span>Create First Module</span>
             </Button>
           }
         />
+      ) : isDemo ? (
+        <div className="space-y-3">
+          {modules.map(mod => <Card key={mod.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
+              <Badge variant={statusBadgeVariant(mod.status)}>{mod.status === 'published' ? 'Published' : 'Draft'}</Badge>
+              <h3 className="font-display text-lg font-bold text-primary">{mod.title}</h3>
+              <p className="text-sm text-muted-foreground">{mod.code} · {mod.categoryName} · {mod.stageCount} stages</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => void startEdit(mod.id)}>Edit</Button>
+              {mod.status === 'draft' && <Button disabled={statusBusyId !== null}
+                onClick={() => void handleStatusChange(mod.id, 'published')}>Publish</Button>}
+            </div>
+          </Card>)}
+        </div>
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
