@@ -34,7 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/src/components/ui/dialog';
-import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
+import { EmptyState, ErrorState, LoadingState } from '@/src/components/ui/feedback';
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
@@ -181,8 +181,8 @@ export function KnowledgeHubView({
   const [resourceTypes, setResourceTypes] = useState<KnowledgeResourceTypeSummary[]>([]);
   const [topics, setTopics] = useState<string[]>([]);
   const [resources, setResources] = useState<KnowledgeCatalogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [listStatus, setListStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const loading = listStatus === 'loading';
 
   const [tab, setTab] = useState<'all' | 'saved'>('all');
   const [search, setSearch] = useState('');
@@ -231,8 +231,7 @@ export function KnowledgeHubView({
   const latestList = useRef(0);
   const loadResources = useCallback(async () => {
     const request = ++latestList.current;
-    setLoading(true);
-    setError(null);
+    setListStatus('loading');
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set('search', search.trim());
@@ -244,16 +243,13 @@ export function KnowledgeHubView({
 
       const qs = params.toString();
       const res = await authFetch(`/api/knowledge/resources${qs ? `?${qs}` : ''}`);
+      if (!res.ok) throw new Error('Catalog request failed');
       const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || 'Failed to load Knowledge Hub resources.');
-      }
       if (request !== latestList.current) return;
       setResources((json.resources ?? []) as KnowledgeCatalogItem[]);
-    } catch (err) {
-      if (request === latestList.current) setError(err instanceof Error ? err.message : 'Unable to load Knowledge Hub.');
-    } finally {
-      if (request === latestList.current) setLoading(false);
+      setListStatus('ready');
+    } catch {
+      if (request === latestList.current) setListStatus('error');
     }
   }, [categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
 
@@ -283,6 +279,8 @@ export function KnowledgeHubView({
   }, [loadReferenceData]);
 
   useEffect(() => {
+    // Hide previous matches during the debounce interval too.
+    setListStatus('loading');
     const handle = window.setTimeout(() => {
       void loadResources();
     }, 180);
@@ -405,8 +403,7 @@ export function KnowledgeHubView({
     categoryFilter !== 'all' ||
     resourceTypeFilter !== 'all' ||
     formatFilter !== 'all' ||
-    topicFilter !== 'all' ||
-    tab === 'saved';
+    topicFilter !== 'all';
 
   const resetFilters = () => {
     setSearch('');
@@ -414,7 +411,6 @@ export function KnowledgeHubView({
     setResourceTypeFilter('all');
     setFormatFilter('all');
     setTopicFilter('all');
-    setTab('all');
   };
 
   // Detail Reader View
@@ -791,7 +787,7 @@ export function KnowledgeHubView({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search Knowledge Hub"
+          aria-label="Cari materi Knowledge Hub"
           placeholder={isDemo ? 'Cari judul, topik, atau sumber' : 'Search title, description, topic, source, or format...'}
           className="xl:max-w-sm"
         />
@@ -841,54 +837,42 @@ export function KnowledgeHubView({
 
           {hasActiveFilters && (
             <Button variant="ghost" size="sm" onClick={resetFilters}>
-              Reset
+              Hapus filter
             </Button>
           )}
         </div>
       </Card>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-[#fef2f2] px-4 py-3 text-sm text-destructive flex items-center justify-between gap-3"
-        >
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={() => void loadResources()}>
-            Retry
-          </Button>
-        </div>
-      )}
-
       {loading ? (
         <Card>
-          <LoadingState label="Loading published Knowledge Hub resources..." rows={4} />
+          <LoadingState label="Memuat materi…" rows={4} />
         </Card>
+      ) : listStatus === 'error' ? (
+        <ErrorState onRetry={() => void loadResources()} />
       ) : resources.length === 0 ? (
         <EmptyState
           icon={Library}
           title={
-            tab === 'saved'
-              ? 'No saved resources yet'
-              : hasActiveFilters
-                ? 'No published resources match your filters'
-                : 'No published resources yet'
+            hasActiveFilters
+              ? 'Tidak ada materi yang cocok'
+              : tab === 'saved' ? 'Belum ada materi tersimpan' : 'Belum ada materi'
           }
           description={
-            tab === 'saved'
-              ? 'Bookmark any resource from Knowledge Hub to access it quickly here and in My Learning.'
-              : hasActiveFilters
-                ? 'Try clearing your search or selecting different category, resource type, topic, or format filters.'
-                : 'Learning Academy has not published any Knowledge Hub resources yet. Once reviewed and approved with the 8-point checklist, they will appear here.'
+            hasActiveFilters
+              ? 'Coba kata kunci lain atau hapus filter.'
+              : tab === 'saved'
+                ? 'Simpan materi dari Knowledge Hub untuk membacanya lagi di sini.'
+                : 'Materi akan muncul di sini setelah diterbitkan.'
           }
           action={
             hasActiveFilters ? (
               <Button variant="secondary" size="sm" onClick={resetFilters}>
-                Reset Filters
+                Hapus filter
               </Button>
-            ) : onManageContent ? (
+            ) : tab === 'all' && onManageContent ? (
               <Button variant="default" size="sm" onClick={onManageContent}>
                 <Plus className="h-3.5 w-3.5" />
-                <span>Create First Resource</span>
+                <span>Buat materi pertama</span>
               </Button>
             ) : undefined
           }
