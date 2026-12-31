@@ -1,8 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S10** di `s10-isi` dari `7a43780` setelah #10. 20/80 materi. Practical Guide lengkap. [Daftar sumber](SUMBER-CONTOH.md).
-- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya tips. Build dan uji layar akhir menunggu.
+- **S10** di `s10-isi` dari `7a43780` setelah #10. 30/80 materi. Tips & Best Practices lengkap. [Daftar sumber](SUMBER-CONTOH.md).
+- **Pemeriksaan** — Bun 1.5.0 sementara, dependensi terkunci. Lint dan pemeriksaan data bagian ini lulus. Berikutnya artikel. Build dan uji layar akhir menunggu.
 - **[Uji S9](riset/UJI-S9.md)** — Lint dan kedua build lulus, JS awal demo +136 byte gzip. Chromium 390, 768 dan 1.440 px lulus. HP fisik dan uji akun baru belum dilakukan. Di Explore respons lama bisa menimpa pencarian terbaru saat diperlambat, periksa di S12.
 - **[Uji S8](riset/STATUS.md#pemeriksaan-s8)** — Nilai, daftar, tautan dan 10 sampel cocok. Video belum ditonton dan kandidat tidak dijalankan.
 - **S7 selesai** melalui #8. [Pilihan per kelas](riset/PILIHAN.md#cari-berdasarkan-kebutuhan) dan [bukti R4a–R4b](riset/STATUS.md#s7-r4a-dan-r4b) mencakup 22 repo A–E dan 20 F. D3 tanpa calon di [katalog 215 repo](riset/katalog.csv).

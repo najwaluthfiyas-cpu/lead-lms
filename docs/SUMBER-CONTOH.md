@@ -39,3 +39,20 @@ Dibuka gratis, 31 Desember 2026 WIB. Panduan Atlassian dibaca tanpa memakai temp
 | 24 | [Menyisipkan atau menghapus gambar & video](https://support.google.com/docs/answer/97447?hl=id) | Google | Tautan saja |
 | 25 | [Memisahkan teks, menghapus duplikat, atau memangkas ruang kosong](https://support.google.com/docs/answer/6325535?hl=id) | Google | Tautan saja |
 | 26 | [VLOOKUP](https://support.google.com/docs/answer/3093318?hl=id) | Google | Tautan saja |
+
+## Tips & Best Practices
+
+Dibuka gratis, 31 Desember 2026 WIB. Hanya referensi untuk belajar.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 7 | [Tips untuk berdiskusi](https://support.google.com/a/users/answer/9282748?hl=id) | Google | Tautan saja |
+| 27 | [10 tips terbaik untuk berkolaborasi dengan tim dari jarak jauh](https://support.google.com/a/users/answer/9283051?hl=id) | Google | Tautan saja |
+| 28 | [Merencanakan & mengadakan rapat dari mana saja](https://support.google.com/a/users/answer/9283193?hl=id) | Google | Tautan saja |
+| 29 | [6 Management Tips for Supporting Employee Wellbeing at Work](https://extension.harvard.edu/blog/6-management-tips-for-supporting-employee-wellbeing-at-work/) | Harvard Extension School | Tautan saja |
+| 30 | [Tips on Public Speaking: Eliminating the Dreaded “Um”](https://extension.harvard.edu/blog/tips-on-public-speaking-eliminating-the-dreaded-um/) | Harvard Extension School | Tautan saja |
+| 31 | [Tips untuk memformat & menyesuaikan dokumen](https://support.google.com/a/users/answer/13003605?hl=id) | Google | Tautan saja |
+| 32 | [Tips praktis Google Slide](https://support.google.com/a/users/answer/9300133?hl=id) | Google | Tautan saja |
+| 33 | [Pintasan keyboard untuk Google Spreadsheet](https://support.google.com/docs/answer/181110?hl=id) | Google | Tautan saja |
+| 34 | [Membuat dokumen, presentasi, spreadsheet & video Anda lebih mudah diakses](https://support.google.com/docs/answer/6199477?hl=id) | Google | Tautan saja |
+| 35 | [Tips untuk berbagi file](https://support.google.com/a/users/answer/13004062?hl=id) | Google | Tautan saja |
