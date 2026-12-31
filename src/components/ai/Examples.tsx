@@ -45,27 +45,27 @@ export function ExampleProvider({ children }: { children: ReactNode }) {
 
 export function useExamples() {
   const session = useContext(ExamplesContext);
-  if (!session) throw new Error('ExampleProvider diperlukan');
+  if (!session) throw new Error('ExampleProvider is required');
   return session;
 }
 
 export function Unavailable() {
-  return <EmptyState icon={PowerOff} title="AI belum diaktifkan"
-    description="Kamu tetap bisa belajar melalui Explore Learning dan Knowledge Hub." />;
+  return <EmptyState icon={PowerOff} title="AI is not enabled"
+    description="You can still use Explore Learning and Knowledge Hub." />;
 }
 
 function Answer({ item, open }: { item: Example; open?: (id: number) => void }) {
   const id = item.resourceId;
   return (
     <div className="space-y-2 rounded-lg bg-secondary p-4">
-      <p className="text-sm font-bold text-brand-blue">Jawaban contoh</p>
+      <p className="text-sm font-bold text-brand-blue">Example answer</p>
       <p className="max-w-[72ch] leading-relaxed">{item.answer}</p>
-      <p className="text-sm font-semibold">Rujukan materi</p>
+      <p className="text-sm font-semibold">Learning resource</p>
       {open && id != null ? (
-        <Button variant="outline" className="w-full justify-start text-left" onClick={() => open(id)}>
+        <Button lang="id" variant="outline" className="w-full justify-start text-left" onClick={() => open(id)}>
           <BookOpen aria-hidden size={16} />{item.title}
         </Button>
-      ) : <p className="text-sm">{item.title}</p>}
+      ) : <p lang="id" className="text-sm">{item.title}</p>}
     </div>
   );
 }
@@ -75,7 +75,7 @@ export function Questions({ items, open }: { items: Example[]; open?: (id: numbe
   const [selected, setSelected] = useState<Example>();
   return (
     <div className="space-y-3">
-      <h2 className="font-semibold text-primary">Pilih pertanyaan contoh</h2>
+      <h2 className="font-semibold text-primary">Choose a sample question</h2>
       {items.map(item => (
         <Button key={item.question} variant={selected?.question === item.question ? 'default' : 'outline'}
           className="w-full justify-start text-left" aria-pressed={selected?.question === item.question}
@@ -111,21 +111,21 @@ export function CatalogExamples({ mode, open }: { mode: AiCompanionMode; open: (
     return () => { current = false; };
   }, [attempt]);
 
-  if (failed) return <ErrorState onRetry={() => { setFailed(false); setAttempt(attempt + 1); }} />;
-  if (!items) return <LoadingState label="Memuat pertanyaan…" />;
+  if (failed) return <ErrorState message="We couldn’t load the questions." retryLabel="Try again" onRetry={() => { setFailed(false); setAttempt(attempt + 1); }} />;
+  if (!items) return <LoadingState label="Loading questions…" />;
   const choices = items.filter(item => item.mode === mode);
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
       <Card className="space-y-4 p-5">
         <h2 className="text-section font-bold text-primary">{AI_COMPANION_MODE_LABELS[mode]}</h2>
         {choices.length ? <Questions key={mode} items={choices} open={open} /> :
-          <p>Belum ada pertanyaan. Pilih mode lain.</p>}
+          <p>No questions yet. Choose another mode.</p>}
       </Card>
       <Card className="space-y-3 p-5">
-        <h2 className="flex items-center gap-2 font-bold text-primary"><History aria-hidden size={18} />Riwayat</h2>
+        <h2 className="flex items-center gap-2 font-bold text-primary"><History aria-hidden size={18} />History</h2>
         <p className="text-sm text-muted-foreground">{recent.length
-          ? 'Hingga 10 pertanyaan terakhir sampai halaman dimuat ulang.'
-          : 'Belum ada riwayat. Pilih pertanyaan untuk melihat jawaban.'}</p>
+          ? 'Your last 10 questions stay here until you reload the page.'
+          : 'No history yet. Choose a question to see an answer.'}</p>
         {recent.map(item => (
           <details key={item.title + item.question} className="border-t pt-2">
             <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-primary">

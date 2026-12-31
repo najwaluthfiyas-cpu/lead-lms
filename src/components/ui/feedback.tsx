@@ -59,12 +59,16 @@ export function LoadingState({
   );
 }
 
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
+export function ErrorState({ onRetry, message = 'Materi gagal dimuat', retryLabel = 'Coba lagi' }: {
+  onRetry: () => void;
+  message?: string;
+  retryLabel?: string;
+}) {
   return (
     <Card className="flex flex-col items-center gap-3 p-10 text-center">
       <AlertCircle aria-hidden="true" className="size-7 text-destructive" />
-      <p role="alert" className="font-display font-semibold">Materi gagal dimuat</p>
-      <Button onClick={onRetry}>Coba lagi</Button>
+      <p role="alert" className="font-display font-semibold">{message}</p>
+      <Button onClick={onRetry}>{retryLabel}</Button>
     </Card>
   );
 }

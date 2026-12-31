@@ -153,7 +153,9 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
       <div ref={top} className="flex scroll-mt-20 flex-wrap items-center justify-between gap-2">
         <Button variant="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden />Kembali</Button>
         {!finished && <ContextualTutorDrawer title={mod.title + " · " + stage.title}
-          hint={mod.learningObjectives.length ? "Fokus pada tujuan modul ini. " + mod.learningObjectives.join(". ") + "." : mod.summary} />}
+          hint={mod.id === 1
+            ? 'Distinguish trends from comparisons. Calculate the change without assuming what caused it.'
+            : mod.id === 2 ? 'Separate findings from assumptions. Ask for a specific action you can verify.' : undefined} />}
         {!finished && <Drawer {...nav} />}
       </div>
       <div className="grid grid-cols-1 items-start gap-5 @[46rem]:grid-cols-[minmax(0,1fr)_17rem]">

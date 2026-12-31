@@ -2,22 +2,22 @@ import type { AiCompanionMode } from '../shared/types';
 import { materials } from './catalog';
 
 const examples: [AiCompanionMode, string, string, number][] = [
-  ['advisor', 'Saya baru belajar grafik. Mulai dari mana?',
-    'Mulai dengan tabel berisi dua minggu data. Buat grafik pertama, lalu bandingkan angkanya dengan tabel asal.', 22],
-  ['advisor', 'Apa langkah berikutnya setelah membuat grafik?',
-    'Tunjukkan grafik kepada teman. Tanyakan pola apa yang terlihat sebelum kamu menjelaskan kesimpulanmu.', 40],
-  ['tutor', 'Kapan sebaiknya saya memakai grafik?',
-    'Gunakan grafik untuk melihat pola, misalnya kenaikan dari minggu ke minggu. Untuk mencari satu angka persis, tabel bisa lebih mudah dibaca.', 40],
-  ['tutor', 'Bagaimana membaca dua garis biaya?',
-    'Bandingkan tinggi kedua garis pada jumlah pemakaian yang sama. Di titik perpotongan, kedua pilihan punya biaya yang sama.', 49],
-  ['ask_anything', 'Di mana panduan membuat grafik di LMS?',
-    'Di Knowledge Hub, buka panduan di bawah. Mulai dengan memilih rentang angka yang ingin kamu tampilkan.', 22],
-  ['ask_anything', 'Apa ada alat untuk mencoba dua tarif?',
-    'Ada. Buka alat di Knowledge Hub berikut dan coba ubah tarif awal salah satu pilihan. Amati perubahan titik potongnya.', 49],
-  ['practice_partner', 'Beri saya latihan membandingkan biaya.',
-    'Pilihan A mulai dari 10 lalu naik 2 per unit. Pilihan B mulai dari 4 lalu naik 3 per unit. Gambar kedua garis dan jelaskan kapan pilihan A lebih hemat.', 49],
-  ['practice_partner', 'Bagaimana melatih penjelasan tren?',
-    'Bayangkan jumlah pesanan tiga minggu berturut-turut adalah 12, 18 dan 15. Buat grafik lalu ceritakan perubahan itu dalam satu kalimat tanpa menebak penyebabnya.', 22],
+  ['advisor', 'How do I get started with charts?',
+    'Start with a table of data for two weeks. Create a chart, then compare its values with the original table.', 22],
+  ['advisor', 'What should I do after creating a chart?',
+    'Show the chart to a colleague. Ask what pattern they notice before you share your conclusion.', 40],
+  ['tutor', 'When should I use a chart?',
+    'Use a chart to show a pattern, such as weekly growth. A table may be easier to read when you need one exact value.', 40],
+  ['tutor', 'How do I compare two cost lines?',
+    'Compare the height of each line at the same usage level. Where the lines cross, both options cost the same.', 49],
+  ['ask_anything', 'Where can I find a chart tutorial in the LMS?',
+    'Open the Knowledge Hub guide below. Start by selecting the range of values you want to display.', 22],
+  ['ask_anything', 'Is there a tool for comparing two rates?',
+    'Open the Knowledge Hub tool below. Change the starting fee for one option and see how the intersection moves.', 49],
+  ['practice_partner', 'Give me a cost comparison exercise.',
+    'Option A starts at $10 plus $2 per unit. Option B starts at $4 plus $3 per unit. Plot both lines and explain when option A costs less.', 49],
+  ['practice_partner', 'How can I practice describing a trend?',
+    'Imagine weekly orders of 12, 18, and 15. Chart the numbers and describe the change in one sentence without guessing the cause.', 22],
 ];
 
 export function companionExamples() {

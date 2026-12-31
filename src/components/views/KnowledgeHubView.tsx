@@ -504,7 +504,7 @@ export function KnowledgeHubView({
                     <span>Bagikan</span>
                   </Button>
 
-                  <ContextualTutorDrawer title={detail.title} hint={detail.description} open={tutorOpen} onOpenChange={setTutorOpen} />
+                  <ContextualTutorDrawer title={detail.title} hint="Read the resource description. Identify the main idea and find an example that illustrates it." open={tutorOpen} onOpenChange={setTutorOpen} />
 
                 </div>
 
