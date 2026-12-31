@@ -318,7 +318,7 @@ export default function App() {
 
   const renderContent = () => {
     if (activeRoute === 'profile') {
-      return <ProfileView user={profile} onUserUpdated={setProfile} />;
+      return <ProfileView key={profile.id} user={profile} />;
     }
 
     const canAdmin = isStaffRole(profile.roles);
@@ -460,7 +460,7 @@ export default function App() {
       return <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />;
     }
 
-    return <ProfileView user={profile} onUserUpdated={setProfile} />;
+    return <ProfileView key={profile.id} user={profile} />;
   };
 
   return (
