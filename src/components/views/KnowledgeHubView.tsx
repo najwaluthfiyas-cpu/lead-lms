@@ -48,6 +48,19 @@ import {
   type ModuleCategorySummary,
 } from '@/src/shared/types';
 
+function ResourceCover({ item }: { item: KnowledgeCatalogItem | KnowledgeResourceDetail }) {
+  const [failed, setFailed] = useState(false);
+  if (!('thumbnailUrl' in item) || typeof item.thumbnailUrl !== 'string') return null;
+  const Icon = formatIcon(item.contentFormat);
+  return (
+    <div className="relative h-24 overflow-hidden rounded-xl bg-gradient-to-br from-primary to-brand-blue text-white">
+      {!failed && <img src={item.thumbnailUrl} alt="" width={320} height={100} loading="lazy"
+        onError={() => setFailed(true)} className="size-full object-cover" />}
+      <Icon aria-hidden className="absolute bottom-3 left-3 size-7 rounded-md bg-primary p-1" />
+    </div>
+  );
+}
+
 function formatIcon(format: KnowledgeContentFormat) {
   switch (format) {
     case 'video':
@@ -444,6 +457,7 @@ export function KnowledgeHubView({
                 </div>
 
                 <div>
+                  <ResourceCover key={detail.id} item={detail} />
                   <CardTitle className="font-display text-2xl sm:text-3xl font-bold text-foreground leading-tight">
                     {detail.title}
                   </CardTitle>
@@ -884,6 +898,7 @@ export function KnowledgeHubView({
                 onClick={() => onSelectResource(item.id)}
               >
                 <div className="space-y-3">
+                  <ResourceCover item={item} />
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="blue">{item.categoryName ?? 'General'}</Badge>

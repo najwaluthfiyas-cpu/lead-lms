@@ -26,7 +26,7 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Knowledge Hub | `/api/knowledge/resources/{id}/bookmark` | DELETE, POST | Sudah | [KnowledgeHubView:303](../src/components/views/KnowledgeHubView.tsx#L303) |
 | Knowledge Hub | `/api/knowledge/resources/{id}/download` | POST | Belum | [KnowledgeHubView:339](../src/components/views/KnowledgeHubView.tsx#L339) |
 | Knowledge Hub | `/api/knowledge/resources/{id}/share` | POST | Belum | [KnowledgeHubView:373](../src/components/views/KnowledgeHubView.tsx#L373) |
-| Knowledge Hub | `/api/knowledge/resources/{id}` | GET | FAQ saja | [KnowledgeHubView:253](../src/components/views/KnowledgeHubView.tsx#L253) |
+| Knowledge Hub | `/api/knowledge/resources/{id}` | GET | Ya, materi terverifikasi | [KnowledgeHubView:253](../src/components/views/KnowledgeHubView.tsx#L253) |
 | Knowledge Hub | `/api/knowledge/resources` | GET | Sudah | [KnowledgeHubView:235](../src/components/views/KnowledgeHubView.tsx#L235) |
 | Knowledge Management | `/api/admin/knowledge/owners` | GET | Belum | [KnowledgeManagementView:175](../src/components/views/KnowledgeManagementView.tsx#L175) |
 | Knowledge Management | `/api/admin/knowledge/resources/{id}/status` | POST | Belum | [KnowledgeManagementView:300](../src/components/views/KnowledgeManagementView.tsx#L300) |

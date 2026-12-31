@@ -1,4 +1,4 @@
-import { catalogResponse } from './catalog';
+import { catalogResponse, materials } from './catalog';
 import type { AuthUserProfile, EmployeeHomeDashboardData } from '../shared/types';
 
 const now = new Date().toISOString();
@@ -11,11 +11,11 @@ const user: AuthUserProfile = {
 
 const current = {
   moduleId: 1, code: 'M01', title: 'Contoh Membaca Grafik', summary: 'Kenali tren dari data mingguan.',
-  categoryName: 'Analisis', learningTier: 'standard', estimatedMinutes: 20, baseXp: 100,
+  categoryName: 'Supporting Technical Skills', learningTier: 'standard', estimatedMinutes: 20, baseXp: 100,
 } as const;
 const next = {
   ...current, moduleId: 2, code: 'M02', title: 'Contoh Menyusun Laporan',
-  summary: 'Ubah hasil analisis menjadi laporan singkat.', categoryName: 'Komunikasi',
+  summary: 'Ubah hasil analisis menjadi laporan singkat.', categoryName: 'Soft Skills',
 };
 const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: 'demo' } = {
   userId: user.id, dataSource: 'demo', fetchedAt: now,
@@ -35,9 +35,11 @@ const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: '
     requiresWorksheet: false, worksheetSubmitted: false, requiresMandatoryEvaluation: false,
     evaluationPassed: false, lastAccessedAt: now }],
   recommendedLearning: [{ ...next, reason: 'Lanjutan dari membaca grafik' }],
-  recommendedResources: [{ resourceId: 1, title: 'Contoh Memilih Grafik', description: 'Batang atau garis?',
-    categoryName: 'Analisis', resourceTypeName: 'Artikel', contentFormat: 'article',
-    topics: ['Grafik'], reason: 'Sesuai modul aktif' }],
+  recommendedResources: materials.filter(item => item.topics.includes('Grafik')).slice(0, 1).map(item => ({
+    resourceId: item.id, title: item.title, description: item.description, categoryName: item.categoryName,
+    resourceTypeName: item.resourceTypeName, contentFormat: item.contentFormat,
+    topics: item.topics, reason: 'Sesuai modul aktif',
+  })),
   hasSavedInterests: true, newLearningContent: [{ ...next, publishedAt: now }],
   notifications: { unreadCount: 1, items: [{ id: 1, title: 'Contoh Modul Baru',
     body: next.title, category: 'learning', deliveryMechanism: 'in_app', isRead: false,

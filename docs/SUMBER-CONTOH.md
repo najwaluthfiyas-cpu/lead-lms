@@ -17,18 +17,25 @@ Sepuluh halaman bantuan resmi dibuka pada 31 Desember 2026 WIB. Teks dapat dibac
 | 16 | [Fungsi QUERY](https://support.google.com/docs/answer/3093343?hl=id) | Analisis data | Supporting Technical Skills |
 | 17 | [Menambahkan dan mengedit tabel](https://support.google.com/docs/answer/1696711?hl=id) | Tabel | Supporting Technical Skills |
 
-## Rencana pemeriksaan
+## Cara membaca daftar
 
-Usahakan tiap jenis berisi 5 materi per bidang dan minimal 3 dalam bahasa Indonesia. Pilih sumber berbeda untuk tiap entri. Buka dan catat per halaman sebelum menambah data. Tujuh kartu lama tanpa sumber belum dihitung.
+Setiap tautan berikut dibuka pada 31 Desember 2026 WIB. Judul sumber tercantum di tautan. Kartu memakai judul belajar dan ringkasan sendiri. Lisensi kosong berarti tidak ada izin penggunaan ulang yang kami pastikan. Kami hanya menautkan sumber. Semua sampul selain FAQ berupa ilustrasi SVG buatan proyek di atas token primary dan brand-blue, tanpa aset penerbit. Ikon format memakai Lucide. Bidang dan level adalah pilihan penyusun contoh. Durasi tidak ditaksir.
 
-| Jenis berikutnya | Tempat mencari, belum diverifikasi |
-|---|---|
-| Practical Guide | Microsoft Learn dan Atlassian Team Playbook |
-| Tips & Best Practices | Pusat pelatihan Google Workspace dan universitas |
-| Article & Short Reads | Artikel asli penerbit dan universitas |
-| Template & Tools | Galeri templat resmi Microsoft dan Atlassian |
-| Presentation & Training Materials | Materi kuliah terbuka MIT dan lembaga pemerintah |
-| E-book | Halaman penerbit dan OpenStax, tanpa Drive pribadi |
-| Video | Kanal resmi universitas atau lembaga |
+Urutan pemeriksaan setelah FAQ adalah panduan, tips, artikel, alat, pelatihan, buku dan video. Target tiap jenis lima keterampilan interpersonal dan lima teknis. Pilih minimal tiga sumber Indonesia jika tersedia.
 
-Untuk tujuh jenis ini, buat sampul sendiri dengan token warna proyek kecuali izin thumbnail resmi sudah jelas. Catat sumber gambar dan lisensi per materi.
+## Practical Guide
+
+Dibuka gratis, 31 Desember 2026 WIB. Panduan Atlassian dibaca tanpa memakai templat atau mendaftar.
+
+| ID | Sumber | Penerbit | Lisensi atau penggunaan |
+|---|---|---|---|
+| 6 | [Sprint Retrospectives](https://www.atlassian.com/team-playbook/plays/retrospective) | Atlassian | Tautan saja |
+| 18 | [Roles and Responsibilities](https://www.atlassian.com/team-playbook/plays/roles-and-responsibilities) | Atlassian | Tautan saja |
+| 19 | [Project Kickoff](https://www.atlassian.com/team-playbook/plays/project-kickoff) | Atlassian | Tautan saja |
+| 20 | [Working Agreements](https://www.atlassian.com/team-playbook/plays/working-agreements) | Atlassian | Tautan saja |
+| 21 | [Pre-mortem project management strategy](https://www.atlassian.com/team-playbook/plays/pre-mortem) | Atlassian | Tautan saja |
+| 22 | [Menambahkan & mengedit diagram atau grafik](https://support.google.com/docs/answer/63824?hl=id) | Google | Tautan saja |
+| 23 | [Membuat dan menggunakan tabel pivot](https://support.google.com/docs/answer/1272900?hl=id) | Google | Tautan saja |
+| 24 | [Menyisipkan atau menghapus gambar & video](https://support.google.com/docs/answer/97447?hl=id) | Google | Tautan saja |
+| 25 | [Memisahkan teks, menghapus duplikat, atau memangkas ruang kosong](https://support.google.com/docs/answer/6325535?hl=id) | Google | Tautan saja |
+| 26 | [VLOOKUP](https://support.google.com/docs/answer/3093318?hl=id) | Google | Tautan saja |
