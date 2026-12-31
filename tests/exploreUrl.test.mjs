@@ -22,3 +22,11 @@ test('clearing the last filter restores the plain route', () => {
   const url = new URL('https://example.org/lead-lms/?search=Grafik#/explore');
   assert.equal(withExploreSearch(url, '').href, 'https://example.org/lead-lms/#/explore');
 });
+
+test('filter-like text in a shared search cannot change the selected level', () => {
+  const url = new URL('https://example.org/lead-lms/?level=L2#/explore');
+  const query = 'Grafik&level=L4';
+  const shared = new URL(withExploreSearch(url, query).href);
+  assert.equal(shared.searchParams.get('search'), query);
+  assert.deepEqual(shared.searchParams.getAll('level'), ['L2']);
+});
