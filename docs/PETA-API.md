@@ -20,14 +20,14 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Panel notifikasi | `/api/employee/home-dashboard` | GET | Sudah | [NotificationPanel:31](../src/components/layout/NotificationPanel.tsx#L31) |
 | Home | `/api/employee/home-dashboard` | GET | Sudah | [EmployeeHomeView:237](../src/components/views/EmployeeHomeView.tsx#L237) |
 | Kelola notifikasi | `/api/reference/notifications` | GET | Daftar kosong | [AdminViews:735](../src/components/views/AdminViews.tsx#L735) |
-| Knowledge Hub | `/api/knowledge/categories` | GET | Sudah | [KnowledgeHubView:201](../src/components/views/KnowledgeHubView.tsx#L201) |
-| Knowledge Hub | `/api/knowledge/topics` | GET | Sudah | [KnowledgeHubView:202](../src/components/views/KnowledgeHubView.tsx#L202) |
-| Knowledge Hub | `/api/knowledge/resource-types` | GET | Sudah | [KnowledgeHubView:203](../src/components/views/KnowledgeHubView.tsx#L203) |
-| Knowledge Hub | `/api/knowledge/resources/{id}/bookmark` | DELETE, POST | Sudah | [KnowledgeHubView:303](../src/components/views/KnowledgeHubView.tsx#L303) |
-| Knowledge Hub | `/api/knowledge/resources/{id}/download` | POST | Belum | [KnowledgeHubView:339](../src/components/views/KnowledgeHubView.tsx#L339) |
-| Knowledge Hub | `/api/knowledge/resources/{id}/share` | POST | Belum | [KnowledgeHubView:373](../src/components/views/KnowledgeHubView.tsx#L373) |
-| Knowledge Hub | `/api/knowledge/resources/{id}` | GET | Ya, materi terverifikasi | [KnowledgeHubView:253](../src/components/views/KnowledgeHubView.tsx#L253) |
-| Knowledge Hub | `/api/knowledge/resources` | GET | Sudah | [KnowledgeHubView:235](../src/components/views/KnowledgeHubView.tsx#L235) |
+| Knowledge Hub | `/api/knowledge/categories` | GET | Sudah | [KnowledgeHubView:185](../src/components/views/KnowledgeHubView.tsx#L185) |
+| Knowledge Hub | `/api/knowledge/topics` | GET | Sudah | [KnowledgeHubView:187](../src/components/views/KnowledgeHubView.tsx#L187) |
+| Knowledge Hub | `/api/knowledge/resource-types` | GET | Sudah | [KnowledgeHubView:186](../src/components/views/KnowledgeHubView.tsx#L186) |
+| Knowledge Hub | `/api/knowledge/resources/{id}/bookmark` | DELETE, POST | Sudah | [KnowledgeHubView:276](../src/components/views/KnowledgeHubView.tsx#L276) |
+| Knowledge Hub | `/api/knowledge/resources/{id}/download` | POST | Belum | [KnowledgeHubView:315](../src/components/views/KnowledgeHubView.tsx#L315) |
+| Knowledge Hub | `/api/knowledge/resources/{id}/share` | POST | Belum | [KnowledgeHubView:351](../src/components/views/KnowledgeHubView.tsx#L351) |
+| Knowledge Hub | `/api/knowledge/resources/{id}` | GET | Ya, sumber S10 dan latihan lokal untuk video | [KnowledgeHubView:258](../src/components/views/KnowledgeHubView.tsx#L258) |
+| Knowledge Hub | `/api/knowledge/resources` | GET | Sudah | [KnowledgeHubView:220](../src/components/views/KnowledgeHubView.tsx#L220) |
 | Knowledge Management | `/api/admin/knowledge/owners` | GET | Belum | [KnowledgeManagementView:175](../src/components/views/KnowledgeManagementView.tsx#L175) |
 | Knowledge Management | `/api/admin/knowledge/resources/{id}/status` | POST | Belum | [KnowledgeManagementView:300](../src/components/views/KnowledgeManagementView.tsx#L300) |
 | Knowledge Management | `/api/admin/knowledge/resources/{id}/status` | POST | Belum | [KnowledgeManagementView:339](../src/components/views/KnowledgeManagementView.tsx#L339) |
@@ -63,7 +63,7 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 | Module Management | `/api/learning/categories` | GET | Sudah | [ModuleManagementView:126](../src/components/views/ModuleManagementView.tsx#L126) |
 | My Learning | `/api/employee/my-learning` | GET | Belum | [EmployeeViews:118](../src/components/views/EmployeeViews.tsx#L118) |
 | My Learning | `/api/reference/gamification` | GET | Belum | [EmployeeViews:119](../src/components/views/EmployeeViews.tsx#L119) |
-| My Learning | `/api/employee/knowledge-personal` | GET | Belum | [EmployeeViews:120](../src/components/views/EmployeeViews.tsx#L120) |
+| My Learning | `/api/employee/knowledge-personal` | GET | Saved dari katalog, riwayat kosong | [EmployeeViews:111](../src/components/views/EmployeeViews.tsx#L111) |
 | Notifikasi | `/api/employee/notifications/read-all` | POST | Sudah | [EmployeeViews:1065](../src/components/views/EmployeeViews.tsx#L1065) |
 | Notifikasi | `/api/employee/notifications/{id}/read` | POST | Sudah | [EmployeeViews:1030](../src/components/views/EmployeeViews.tsx#L1030) |
 | Notifikasi | `/api/employee/notifications` | GET | Sudah | [EmployeeViews:1005](../src/components/views/EmployeeViews.tsx#L1005) |
