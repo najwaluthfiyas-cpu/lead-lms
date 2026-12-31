@@ -116,3 +116,21 @@ test('reports require a known reason and visible target, retries keep one receip
   const { user } = await demoFetch('/api/auth/me', {}).json();
   assert.equal(communityResponse(new URL(url, window.location.origin), 'POST', { ...user, roles: [] }, {}).status, 403);
 });
+
+test('For You follows profile interests and keeps Latest order for ties', async () => {
+  selectDemoLearner('finished');
+  const choose = categoryIds => demoFetch('/api/employee/learning-interests', {
+    method: 'PUT', body: JSON.stringify({ categoryIds }),
+  });
+  const ids = async feed => (await get('?feed=' + feed)).posts.map(post => post.id);
+  const latest = [1, 2, 3, 4, 5, 6, 7, 8];
+  assert.equal(choose([2]).status, 200);
+  assert.deepEqual(await ids('for_you'), [2, 4, 6, 8, 1, 3, 5, 7]);
+  assert.deepEqual(await ids('latest'), latest);
+  selectDemoLearner('new');
+  assert.equal((await get('?feed=for_you')).posts[0].categoryId, 1);
+  selectDemoLearner('finished');
+  assert.equal(choose([]).status, 200);
+  assert.deepEqual(await ids('for_you'), latest);
+  assert.equal(learningRecord().summary.totalXp, 1250);
+});

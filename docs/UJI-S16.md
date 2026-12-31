@@ -48,3 +48,9 @@ Lint dan kedua build lulus, JS utama demo 203,05 kB gzip, peringatan bundel teta
 Pengujian ini menggantikan batas 501 di atas. Satu dialog untuk daftar dan detail. POST menyimpan bukti hanya dalam memori profil contoh hingga muat ulang. Tidak ada pengiriman ke moderator. Kunci yang sama mengembalikan laporan yang sama. Data berbeda dengan kunci lama ditolak.
 
 Lint dan lima tes Community lulus, termasuk sasaran balasan, alasan tidak dikenal, batas keterangan, 403, 404, 409, profil terpisah dan XP tetap. Chromium 156 pada 390/768/1.440 px dari Home → Community → Laporkan. Enter tanpa alasan mengarahkan fokus ke pilihan wajib. Pilih alasan dan isi catatan contoh, kirim, periksa pesan “Laporan contoh tercatat”, ulangi dari detail dengan formulir kosong. Lulus. Skill engineering-debug, web-quality dan visual-product-design v1.0.0 dari revisi di atas, serta periksa-tampilan S9.
+
+## Potongan keenam · Latest dan For You
+
+Skor tetap sebelumnya mengutamakan satu kategori untuk semua orang. For You kini membaca minat Profile, mendahulukan kategori yang cocok lalu mempertahankan urutan terbaru. Tanpa minat hasilnya sama dengan Latest. Respons lama diabaikan. Pilihan berbagi tautan, modul dan materi yang belum dilayani demo tetap tersedia di mode biasa saja.
+
+Lint dan enam tes Community lulus. Uji kategori kedua, profil lain, minat kosong, Latest dan XP. Chromium 156 pada 390/768/1.440 px lewat Home → Community → For You menampilkan empat diskusi sesuai minat tanpa luapan horizontal. Ulangi gangguan respons potongan kedua melalui Tulis kiriman → Kirim lalu Kirim balasan. Draf tetap utuh, satu kiriman muncul di Latest dan satu balasan setelah kembali. Lulus di tiga lebar.

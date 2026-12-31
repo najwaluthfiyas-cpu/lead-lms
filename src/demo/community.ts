@@ -1,3 +1,4 @@
+import { interests } from './interests';
 import { demoLearner, type DemoLearner } from '../lib/demoLearner';
 import { COMMUNITY_REPORT_REASONS } from '../shared/types';
 import type { AuthUserProfile, CommunityCommentItem, CommunityPostItem, HomeNotificationItem } from '../shared/types';
@@ -25,7 +26,7 @@ export const posts: CommunityPostItem[] = conversations.map(([name, title, body]
       avatarUrl: null, jobTitle: null, department: null },
     sharedResource: null, sharedModule: null, sharedModuleId: null, sharedResourceId: null,
     likeCount: 0, commentCount: 0, shareCount: 0, likedByMe: false, savedByMe: false,
-    relevanceScore: category.id === 1 ? 2 : 1, createdAt, updatedAt: createdAt,
+    relevanceScore: 0, createdAt, updatedAt: createdAt,
   };
 });
 
@@ -197,7 +198,14 @@ export function communityResponse(url: URL, method: string, user: AuthUserProfil
   if (pathname === '/api/reference/notifications') return Response.json({ events: [] });
   if (pathname === '/api/community/posts') {
     const feed = discussionState().feed.filter(p => searchParams.get('saved') !== 'true' || p.savedByMe);
-    if (searchParams.get('feed') === 'for_you') feed.sort((a, b) => b.relevanceScore - a.relevanceScore);
+    if (searchParams.get('feed') === 'for_you') {
+      const preferred = new Set(interests().map(item => item.categoryId));
+      const ranked = feed.map(post => ({
+        ...post, relevanceScore: Number(post.categoryId !== null && preferred.has(post.categoryId)),
+      }));
+      // Stable sort keeps the latest posts first within each group.
+      return Response.json({ posts: ranked.sort((a, b) => b.relevanceScore - a.relevanceScore) });
+    }
     return Response.json({ posts: feed });
   }
   const detail = pathname.match(/^\/api\/community\/posts\/(\d+)$/);
