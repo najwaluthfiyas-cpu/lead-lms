@@ -40,7 +40,7 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
   }
   if (!history.startedAt) return reject('Mulai modul terlebih dahulu.', 403);
 
-  let data: { answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
+  let data: { attemptNumber?: number; answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
   try {
     data = JSON.parse(typeof body === 'string' ? body : '{}');
   } catch {
@@ -77,6 +77,12 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     if (!valid(choice, q.options.length)) return reject('Periksa pilihan jawabanmu.');
     if (choice === q.correctIndex) correctCount++;
     review.push({ selected: q.options[choice], expected: q.options[q.correctIndex], explanation: q.explanation });
+  }
+  // If the response was lost, replay the receipt for this submission only.
+  const previous = history.quiz;
+  if (previous && data.attemptNumber === previous.attempt.id &&
+      review.every((answer, i) => answer.selected === previous.review[i].selected)) {
+    return Response.json({ result: previous, detail });
   }
   const passingScore = detail.module.evaluationPassingScore;
   const scorePercent = Math.round(100 * correctCount / questions.length);

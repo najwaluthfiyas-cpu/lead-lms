@@ -113,8 +113,10 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
       const action = evaluation ? 'evaluation/attempt' : 'stages/' + encodeURIComponent(key) + '/complete';
       const choices = stage.practice?.kind === 'sequencing' && !values.length
         ? stage.practice.steps.map((_, i) => i) : values;
-      const body = evaluation ? { answers: Object.fromEntries(questions.map((q, i) => [q.id, values[i]])) }
-        : stage.practice ? { activityResponse: { choices } } : {};
+      const body = evaluation ? {
+        attemptNumber: (detail.latestEvaluationAttempt?.id ?? 0) + 1,
+        answers: Object.fromEntries(questions.map((q, i) => [q.id, values[i]])),
+      } : stage.practice ? { activityResponse: { choices } } : {};
       const response = await authFetch(path + action, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
@@ -161,7 +163,7 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
           {finished ? (
             <>
               <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary p-5 text-section font-bold text-primary">
-                <Award size={32} aria-hidden />{completion.awardedXp} XP {!awarded ? 'sudah tercatat' : 'didapat'}
+                <Award size={32} aria-hidden />{completion.awardedXp} XP {awarded ? 'didapat' : 'sudah tercatat'}
               </div>
               <p>Semua tahap selesai. Mengulang modul ini tidak menambah XP.</p>
               <p className="text-sm text-muted-foreground">Kemajuan contoh berlaku sampai halaman dimuat ulang.</p>

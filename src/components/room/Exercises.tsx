@@ -135,6 +135,7 @@ export function Review({ quiz, questions }: { quiz: QuizResult; questions: Evalu
         <p className="text-sm">Evaluasi terkirim · Percobaan {attempt.id}</p>
         <p className="text-section font-bold text-primary">{attempt.passed ? 'Lulus' : 'Belum lulus'} · {attempt.scorePercent}%</p>
         <p>{correctCount} dari {totalQuestions} benar · Batas lulus {passingScore}%</p>
+        {!attempt.passed && quiz.completion.completed && <p>Kelulusan sebelumnya dan XP tetap tercatat.</p>}
         {!attempt.passed && <p>Pelajari pembahasan, lalu coba lagi.</p>}
       </div>
       <h3 className="font-bold text-primary">Pembahasan</h3>
