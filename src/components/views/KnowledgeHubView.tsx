@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   Bookmark,
   BookmarkCheck,
   BookOpen,
   Download,
   ExternalLink,
-  FileText,
-  Film,
   LayoutGrid,
   Library,
   List,
   Plus,
-  Presentation,
   RefreshCw,
   Share2,
   Sparkles,
@@ -39,7 +35,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/src/components/ui/feedba
 import { Input } from '@/src/components/ui/input';
 import { useToast } from '@/src/components/ui/toast';
 import { ContextualTutorDrawer } from '@/src/components/ai/ContextualTutorDrawer';
-import { cn } from '@/src/lib/utils';
+import { ResourceCover, ResourceShelves } from '@/src/components/knowledge/ResourceShelves';
 import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   KNOWLEDGE_CONTENT_FORMAT_LABELS,
@@ -50,31 +46,7 @@ import {
   type ModuleCategorySummary,
 } from '@/src/shared/types';
 
-function ResourceCover({ item }: { item: KnowledgeCatalogItem | KnowledgeResourceDetail }) {
-  const [failed, setFailed] = useState(false);
-  if (!('thumbnailUrl' in item) || typeof item.thumbnailUrl !== 'string') return null;
-  const Icon = formatIcon(item.contentFormat);
-  return (
-    <div className="relative h-24 overflow-hidden rounded-xl bg-gradient-to-br from-primary to-brand-blue text-white">
-      {!failed && <img src={item.thumbnailUrl} alt="" width={320} height={100} loading="lazy"
-        onError={() => setFailed(true)} className="size-full object-cover" />}
-      <Icon aria-hidden className="absolute bottom-3 left-3 size-7 rounded-md bg-primary p-1" />
-    </div>
-  );
-}
-
-function formatIcon(format: KnowledgeContentFormat) {
-  switch (format) {
-    case 'video':
-      return Film;
-    case 'presentation':
-      return Presentation;
-    case 'pdf':
-    case 'article':
-    default:
-      return FileText;
-  }
-}
+const filterClass = 'h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring';
 
 function formatBadgeVariant(format: KnowledgeContentFormat): 'blue' | 'orange' | 'lime' | 'cream' {
   switch (format) {
@@ -186,6 +158,7 @@ export function KnowledgeHubView({
   const [listStatus, setListStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const loading = listStatus === 'loading';
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [listView, setListView] = useState(false);
   const [tab, setTab] = useState<'all' | 'saved'>('all');
   const [search, setSearch] = useState('');
@@ -315,16 +288,16 @@ export function KnowledgeHubView({
         prev && prev.id === resourceId ? { ...prev, isBookmarked: nextState } : prev,
       );
       notify({
-        title: nextState ? 'Saved to My Learning' : 'Bookmark removed',
+        title: nextState ? 'Materi disimpan' : 'Materi dihapus dari Saved',
         description: nextState
-          ? 'You can revisit this resource anytime under Saved Resources in My Learning.'
-          : 'This resource was removed from your Saved Resources list.',
+          ? 'Lihat kembali di Saved atau My Learning.'
+          : 'Materi tetap tersedia di Knowledge Hub.',
         tone: 'success',
       });
     } catch (err) {
       notify({
-        title: 'Bookmark failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        title: 'Gagal memperbarui Saved',
+        description: 'Silakan coba lagi.',
         tone: 'error',
       });
     } finally {
@@ -691,22 +664,21 @@ export function KnowledgeHubView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-1">
-            Reference Library
+            Perpustakaan
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Knowledge Hub
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Browse standalone organizational references by category, resource type, topic, and
-            format — no enrollment required.
+            Cari bahan belajar atau simpan untuk dibaca kembali di Saved.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="lime">{isDemo ? 'Contoh' : 'Live PostgreSQL'}</Badge>
+          <Badge variant="lime">{isDemo ? 'Contoh' : 'Katalog'}</Badge>
           {onManageContent && (
             <Button variant="default" size="sm" onClick={onManageContent}>
               <Plus className="h-3.5 w-3.5" />
-              <span>Manage Content</span>
+              <span>Kelola materi</span>
             </Button>
           )}
           <Button
@@ -716,92 +688,50 @@ export function KnowledgeHubView({
             disabled={loading}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>Muat ulang</span>
           </Button>
         </div>
       </div>
 
-      {/* Category & Saved Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 max-w-full overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('all');
-              setCategoryFilter('all');
-            }}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-              tab === 'all' && categoryFilter === 'all'
-                ? 'bg-brand-blue text-white'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-            }`}
-          >
-            All Categories
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => {
-                setTab('all');
-                setCategoryFilter(cat.slug);
-              }}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                tab === 'all' && categoryFilter === cat.slug
-                  ? 'bg-brand-blue text-white'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+        <div role="group" aria-label="Koleksi" className="flex gap-1">
+          <Button className="max-sm:px-2" variant={tab === 'all' ? 'default' : 'ghost'} aria-pressed={tab === 'all'}
+            onClick={() => setTab('all')}>Semua materi</Button>
+          <Button className="max-sm:px-2" variant={tab === 'saved' ? 'default' : 'ghost'} aria-pressed={tab === 'saved'}
+            onClick={() => setTab('saved')}>Saved</Button>
         </div>
-
-        <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1">
-          <button
-            type="button"
-            onClick={() => setTab('all')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
-              tab === 'all'
-                ? 'bg-card text-brand-blue-ink shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            All Resources
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('saved')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
-              tab === 'saved'
-                ? 'bg-card text-brand-blue-ink shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Saved (Bookmarked)
-          </button>
+        <div role="group" aria-label="Tampilan materi" className="flex gap-1">
+          <Button className="max-sm:px-2" variant={listView ? 'outline' : 'secondary'} aria-pressed={!listView}
+            onClick={() => setListView(false)}>
+            <LayoutGrid aria-hidden="true" /><span className="sr-only sm:not-sr-only">Kisi</span>
+          </Button>
+          <Button className="max-sm:px-2" variant={listView ? 'secondary' : 'outline'} aria-pressed={listView}
+            onClick={() => setListView(true)}>
+            <List aria-hidden="true" /><span className="sr-only sm:not-sr-only">Daftar</span>
+          </Button>
         </div>
       </div>
-
-      {/* Search & Multi-Filter Controls (Category, Resource Type, Topic, Format) */}
-      <Card className="p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
-        <Input
-          ref={searchInput}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Cari materi Knowledge Hub"
-          placeholder={isDemo ? 'Cari judul, topik, atau sumber' : 'Search title, description, topic, source, or format...'}
-          className="xl:max-w-sm"
-        />
-
-        <div className="flex flex-wrap items-center gap-2">
+      <Card className="space-y-3 p-4">
+        <Input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)}
+          aria-label="Cari materi Knowledge Hub" placeholder="Cari judul, topik, atau sumber" className="h-11" />
+        <Button className="sm:hidden" variant="outline" aria-expanded={filtersOpen}
+          aria-controls="knowledge-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+          {filtersOpen ? 'Tutup filter' : 'Tampilkan filter'}
+        </Button>
+        <div id="knowledge-filters"
+          className={`${filtersOpen ? 'grid' : 'hidden'} gap-2 sm:grid sm:grid-cols-2 xl:grid-cols-4`}>
+          <select aria-label="Kategori" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}
+            className={filterClass}>
+            <option value="all">Semua kategori</option>
+            {categories.map((cat) => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
+          </select>
           <select
-            aria-label="Filter by resource type"
+            aria-label="Jenis materi"
             value={resourceTypeFilter}
             onChange={(e) => setResourceTypeFilter(e.target.value)}
-            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={filterClass}
           >
-            <option value="all">All Resource Types ({resourceTypes.length})</option>
+            <option value="all">Semua jenis</option>
             {resourceTypes.map((rt) => (
               <option key={rt.slug} value={rt.slug}>
                 {rt.name}
@@ -810,12 +740,12 @@ export function KnowledgeHubView({
           </select>
 
           <select
-            aria-label="Filter by content format"
+            aria-label="Format materi"
             value={formatFilter}
             onChange={(e) => setFormatFilter(e.target.value as 'all' | KnowledgeContentFormat)}
-            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={filterClass}
           >
-            <option value="all">All Formats</option>
+            <option value="all">Semua format</option>
             {(['article', 'video', 'pdf', 'presentation'] as KnowledgeContentFormat[]).map((fmt) => (
               <option key={fmt} value={fmt}>
                 {KNOWLEDGE_CONTENT_FORMAT_LABELS[fmt]}
@@ -824,37 +754,23 @@ export function KnowledgeHubView({
           </select>
 
           <select
-            aria-label="Filter by topic"
+            aria-label="Topik"
             value={topicFilter}
             onChange={(e) => setTopicFilter(e.target.value)}
-            className="h-9 max-w-full rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={filterClass}
           >
-            <option value="all">All Topics</option>
+            <option value="all">Semua topik</option>
             {topics.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
             ))}
           </select>
-
-          {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={resetFilters}>
-              Hapus filter
-            </Button>
-          )}
         </div>
+        {hasActiveFilters && (
+          <Button variant="ghost" size="sm" onClick={resetFilters}>Hapus filter</Button>
+        )}
       </Card>
-
-      <div role="group" aria-label="Tampilan materi" className="flex justify-end gap-1">
-        <Button variant={listView ? 'outline' : 'default'} aria-pressed={!listView}
-          onClick={() => setListView(false)}>
-          <LayoutGrid aria-hidden="true" /> Kisi
-        </Button>
-        <Button variant={listView ? 'default' : 'outline'} aria-pressed={listView}
-          onClick={() => setListView(true)}>
-          <List aria-hidden="true" /> Daftar
-        </Button>
-      </div>
 
       {loading ? (
         <Card>
@@ -891,141 +807,13 @@ export function KnowledgeHubView({
           }
         />
       ) : (
-        <div className={cn('grid', listView
-          ? 'grid-cols-1 gap-2'
-          : 'grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5')}>
-          {resources.map((item) => {
-            const Icon = formatIcon(item.contentFormat);
-            return (
-              <Card
-                key={item.id}
-                variant="interactive"
-                className={cn('cursor-pointer', listView
-                  ? 'grid grid-cols-1 gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-center'
-                  : 'flex flex-col justify-between p-5 gap-4')}
-                onClick={(event) => {
-                  opener.current = event.currentTarget.querySelector('button[data-open-resource]');
-                  onSelectResource(item.id);
-                }}
-              >
-                <div className={listView ? 'min-w-0 space-y-1' : 'space-y-3'}>
-                  {!listView && <ResourceCover item={item} />}
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="blue">{item.categoryName ?? 'General'}</Badge>
-                      <Badge variant={formatBadgeVariant(item.contentFormat)}>
-                        <Icon className="h-3 w-3" />
-                        <span>{KNOWLEDGE_CONTENT_FORMAT_LABELS[item.contentFormat]}</span>
-                      </Badge>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={item.isBookmarked ? 'Remove bookmark' : 'Bookmark resource'}
-                      disabled={bookmarkBusyId === item.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void handleToggleBookmark(item.id, item.isBookmarked);
-                      }}
-                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
-                        item.isBookmarked
-                          ? 'border-[#E3E8F1] bg-secondary text-accent'
-                          : 'border-border bg-card text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {item.isBookmarked ? (
-                        <BookmarkCheck className="h-4 w-4" />
-                      ) : (
-                        <Bookmark className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {item.resourceTypeName}
-                    </p>
-                    <h3 className="mt-1 font-display text-lg font-semibold text-foreground leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className={cn('mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed', listView && 'hidden')}>
-                      {item.description}
-                    </p>
-                  </div>
-
-                  {!listView && item.topics.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.topics.slice(0, 4).map((t) => (
-                        <Badge key={t} variant="neutral">
-                          {t}
-                        </Badge>
-                      ))}
-                      {item.topics.length > 4 && (
-                        <span className="text-[11px] text-muted-foreground self-center">
-                          +{item.topics.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div className={cn('space-y-3', !listView && 'pt-3 border-t border-border')}>
-                  <p className="text-xs text-muted-foreground break-words">
-                    Source: <span className="text-foreground font-medium">{item.authorSource}</span>
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    data-open-resource
-                    aria-label={`Buka materi ${item.title}`}
-                  >
-                    <span>Buka materi</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Resource Types Reference (Draft LMS 5.1) */}
-      {resourceTypes.length > 0 && (
-        <Card>
-          <CardHeader className="border-b border-border pb-4">
-            <CardTitle className="text-base text-foreground">
-              Knowledge Hub Resource Types
-            </CardTitle>
-            <CardDescription>
-              Official classification of standalone reference materials available in this workspace.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0 divide-y divide-border">
-            {resourceTypes.map((rt) => (
-              <div
-                key={rt.id}
-                className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-muted/20 transition-colors"
-              >
-                <div className="space-y-0.5">
-                  <p className="text-sm font-semibold text-foreground">{rt.name}</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{rt.description}</p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="shrink-0 self-start sm:self-center"
-                  onClick={() => {
-                    setTab('all');
-                    setResourceTypeFilter(rt.slug);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                >
-                  Filter
-                </Button>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <ResourceShelves resources={resources} listView={listView} busyId={bookmarkBusyId}
+          onBookmark={handleToggleBookmark}
+          onOpen={(id, trigger) => {
+            opener.current = trigger;
+            onSelectResource(id);
+          }}
+        />
       )}
     </div>
   );
