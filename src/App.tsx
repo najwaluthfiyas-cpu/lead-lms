@@ -264,7 +264,8 @@ export default function App() {
     if (replace) history.replaceState(state, '', url);
     else history.pushState(state, '', url);
     applyLocation(profile);
-    window.scrollTo(0, 0);
+    const openingPanel = activeRoute === 'knowledge-hub' && hash.startsWith('#/knowledge-hub/');
+    if (!openingPanel) window.scrollTo(0, 0);
   }
 
   const handleRouteChange = (route: AppRoute) => {

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   Bookmark,
   BookmarkCheck,
@@ -192,17 +191,16 @@ export function KnowledgeHubView({
   const [topicFilter, setTopicFilter] = useState('all');
 
   const selectedId = initialResourceId;
-  const [detail, setDetail] = useState<KnowledgeResourceDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
+  const panelTitle = useRef<HTMLHeadingElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [resource, setDetail] = useState<KnowledgeResourceDetail | null>(null);
+  const [failedId, setFailedId] = useState<number | null>(null);
+  const detail = resource?.id === selectedId ? resource : null;
   const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
   const [downloadUrlReady, setDownloadUrlReady] = useState<string | null>(null);
   const [shareModalUrl, setShareModalUrl] = useState<string | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
-
-  useEffect(() => {
-    setTutorOpen(false);
-  }, [selectedId]);
 
   const loadReferenceData = useCallback(async () => {
     try {
@@ -253,27 +251,6 @@ export function KnowledgeHubView({
     }
   }, [categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
 
-  const loadDetail = useCallback(async (resourceId: number, track = true) => {
-    setDetailLoading(true);
-    setDetailError(null);
-    setDownloadUrlReady(null);
-    try {
-      const res = await authFetch(
-        `/api/knowledge/resources/${resourceId}${track ? '' : '?track=false'}`,
-      );
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || 'Resource not available.');
-      }
-      setDetail(json.resource as KnowledgeResourceDetail);
-    } catch (err) {
-      setDetailError(err instanceof Error ? err.message : 'Unable to open resource.');
-      setDetail(null);
-    } finally {
-      setDetailLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
     void loadReferenceData();
   }, [loadReferenceData]);
@@ -291,18 +268,28 @@ export function KnowledgeHubView({
   }, [loadResources]);
 
   useEffect(() => {
-    if (selectedId !== null) {
-      void loadDetail(selectedId, true);
-    } else {
-      setDetail(null);
-      setDetailError(null);
-    }
-  }, [loadDetail, selectedId]);
-
-  const handleCloseDetail = () => {
+    setTutorOpen(false);
+    setShareModalUrl(null);
     setDownloadUrlReady(null);
-    onClearInitialResource?.();
-  };
+    setDetail(null);
+    setFailedId(null);
+    if (selectedId === null) return;
+
+    let current = true;
+    async function loadDetail(id: number) {
+      try {
+        const response = await authFetch(`/api/knowledge/resources/${id}`);
+        if (!response.ok) throw new Error('Resource unavailable');
+        const { resource } = await response.json();
+        if (resource?.id !== id) throw new Error('Unexpected resource');
+        if (current) setDetail(resource);
+      } catch {
+        if (current) setFailedId(id);
+      }
+    }
+    void loadDetail(selectedId);
+    return () => { current = false; };
+  }, [selectedId]);
 
   const handleToggleBookmark = async (resourceId: number, currentlyBookmarked: boolean) => {
     setBookmarkBusyId(resourceId);
@@ -413,34 +400,43 @@ export function KnowledgeHubView({
     setTopicFilter('all');
   };
 
-  // Detail Reader View
-  if (selectedId !== null) {
-    return (
-      <div className="space-y-6 max-w-4xl">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button variant="outline" size="sm" onClick={handleCloseDetail}>
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Knowledge Hub</span>
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Standalone reference · Does not require enrollment or grant XP
-          </span>
-        </div>
-
-        {detailLoading ? (
+  const panel = (
+    <Dialog open={selectedId !== null} onOpenChange={(open) => {
+      if (!open) onClearInitialResource?.();
+    }}>
+      <DialogContent
+        className="left-auto right-0 top-0 block h-dvh w-full max-w-2xl translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 p-3 sm:p-6 motion-reduce:transition-none"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          panelTitle.current?.focus();
+        }}
+        onEscapeKeyDown={(event) => {
+          if (tutorOpen) {
+            event.preventDefault();
+            setTutorOpen(false);
+          }
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const target = opener.current;
+          if (target?.isConnected) target.focus({ preventScroll: true });
+          else searchInput.current?.focus();
+        }}
+      >
+        <DialogTitle ref={panelTitle} tabIndex={-1} className="mr-10 px-1 py-2">Detail materi</DialogTitle>
+        <DialogDescription className="mb-4 px-1">Bahan rujukan ini tidak menambah XP.</DialogDescription>
+        {!detail && failedId !== selectedId ? (
           <Card>
-            <LoadingState label="Loading resource..." rows={5} />
+            <LoadingState label="Memuat detail materi…" rows={5} />
           </Card>
-        ) : detailError || !detail ? (
+        ) : !detail ? (
           <EmptyState
             icon={Library}
-            title="Resource unavailable"
-            description={
-              detailError || 'This resource may be unpublished, archived, or unavailable.'
-            }
+            title="Materi tidak tersedia"
+            description="Kembali ke Knowledge Hub untuk memilih materi lain."
             action={
-              <Button variant="secondary" size="sm" onClick={handleCloseDetail}>
-                Return to Knowledge Hub
+              <Button variant="secondary" size="sm" onClick={onClearInitialResource}>
+                Kembali ke Knowledge Hub
               </Button>
             }
           />
@@ -681,12 +677,13 @@ export function KnowledgeHubView({
             contextSubtitle={detail.categoryName}
           />
         )}
-      </div>
-    );
-  }
+      </DialogContent>
+    </Dialog>
+  );
 
   return (
     <div className="space-y-6">
+      {panel}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-1">
@@ -785,6 +782,7 @@ export function KnowledgeHubView({
       {/* Search & Multi-Filter Controls (Category, Resource Type, Topic, Format) */}
       <Card className="p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
         <Input
+          ref={searchInput}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Cari materi Knowledge Hub"
@@ -886,7 +884,10 @@ export function KnowledgeHubView({
                 key={item.id}
                 variant="interactive"
                 className="flex flex-col justify-between p-5 gap-4 cursor-pointer"
-                onClick={() => onSelectResource(item.id)}
+                onClick={(event) => {
+                  opener.current = event.currentTarget.querySelector('button[data-open-resource]');
+                  onSelectResource(item.id);
+                }}
               >
                 <div className="space-y-3">
                   <ResourceCover item={item} />
@@ -956,12 +957,10 @@ export function KnowledgeHubView({
                     variant="outline"
                     size="sm"
                     className="w-full"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectResource(item.id);
-                    }}
+                    data-open-resource
+                    aria-label={`Buka materi ${item.title}`}
                   >
-                    <span>Open Resource</span>
+                    <span>Buka materi</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </div>
