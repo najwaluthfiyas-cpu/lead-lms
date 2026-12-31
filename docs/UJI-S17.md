@@ -1,5 +1,17 @@
 # S17 · AI Learning Companion
 
+## Putaran 3 · en-US sesuai keputusan PO
+
+Kode aplikasi `bafacac39bfa478d7e5950d19764aaed18fce6e0` · [CI kode](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53007263329) · [CI bukti terakhir di PR #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18/checks).
+
+- **Padanan kartu** — “Jawaban contoh” → **Example answer**, “AI belum diaktifkan” → **AI is not enabled**. Dari AI Learning Companion pilih **Preview disabled state**, kemudian **Show examples**. Di ruang belajar dan detail materi pilih **Ask the tutor**. Pertanyaan, jawaban, riwayat, bantuan dan status S17 memakai en-US. Judul rujukan, modul dan tahap mengikuti katalog asli agar cocok dengan halaman tujuan. Teks di luar S17 tidak berubah.
+- **Regresi** — Perintah lint, data, 25 tes dan dua build seperti di bawah lulus. Build biasa diuji di folder sementara dengan `--outDir /tmp/regular`. Gzip awal biasa 210,12 kB dan demo 220,78 kB. Peringatan ukuran bundel tetap ada. Gerbang login tetap muncul untuk tautan langsung pada build biasa.
+- **Chromium 156** — Semua delapan pilihan pada 390 px menampilkan label dan judul rujukan. Uji ulang alur empat mode, status mati, ketiga profil dan tutor pada 320/390/768/1280/1440 px lulus, termasuk draf, tahap, gulir, fokus dan 100 XP. Nol permintaan API atau layanan AI teramati. Uji Esc cepat, Kembali, sentuh, Tab, zoom CSS 200%, memuat, gagal 500, **Try again** dan daftar kosong lulus. Tidak ada perubahan pada izin P-05 atau batas pengujian sebelumnya.
+
+[Desktop en-US](bukti-s17/en-US/mode1440.png) · [Tablet](bukti-s17/en-US/mode768.png) · [Ponsel](bukti-s17/en-US/mode390.png) · [Tutor](bukti-s17/en-US/tutor390.png) · [Nonaktif](bukti-s17/en-US/mati390.png)
+
+## Arsip pengujian sebelum keputusan bahasa
+
 **Premis.** Peserta bisa mencoba empat mode dan kembali belajar tanpa kehilangan draf. P-05 tetap terbuka. Semua interaksi memakai pilihan contoh lokal.
 
 **Riset.** Pada [versi awal](https://github.com/najwaluthfiyas-cpu/lead-lms/tree/7a8d4902d9c817e96bda6ea641f8c2bf8da65c06/src/components), halaman dan tutor memanggil API percakapan, sedangkan StudyRoom tidak punya pemicu. [W3C APG](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) menjadi acuan untuk Tab, Esc dan pengembalian fokus. [AI Toolbox](https://github.com/najwaluthfiyas-cpu/ai-toolbox/tree/961f0a07fa202d45357a98336066b88064fd9e6b/01_SKILLS) hanya dibaca untuk engineering-debug, web-quality dan visual-product-design v1.0.0.
