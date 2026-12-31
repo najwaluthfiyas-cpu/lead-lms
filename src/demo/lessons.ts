@@ -123,6 +123,9 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
     return {
       id: item.id * 100 + i, stageKey, sortOrder: i, title,
       stageType: evaluation ? 'evaluation' : practice ? 'activity' : 'content',
+      video: item.id === 1 && i === 0 ? {
+        title: 'Tiket selesai per pekan', url: new URL('./grafik.webm', import.meta.url).href,
+      } : undefined,
       contentBody: body, estimatedMinutes: minutes, isRequired: true, practice,
       activityConfig: evaluation && lesson ? { questions: lesson.evaluation.map(publicQuestion) }
         : practice ? { prompt: 'Tulis jawaban dan jelaskan alasanmu.' } : {},
