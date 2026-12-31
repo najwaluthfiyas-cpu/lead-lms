@@ -97,6 +97,8 @@ Periksa tahap selesai per minggu ISO, gunakan dashboard yang sama di tiga halama
 - **Lulus bila:** tulisan yang sedang diketik tidak hilang saat gagal terkirim, dan jumlah di lonceng sama dengan halaman Notifications.
 
 ## S17
+- Keputusan PO untuk teks antarmuka S17 (en-US) · “Jawaban contoh” menjadi “Example answer” dan “AI belum diaktifkan” menjadi “AI is not enabled”. Nama rujukan mengikuti katalog.
+- Uji tutor di StudyRoom demo dan detail Knowledge Hub. Cek tahap, draf, gulir dan fokus setelah Esc serta pemisahan riwayat per peserta.
 **AI Companion.** Cabang `s17-ai-contoh`. Tugas T11.
 1. Empat mode, contoh pertanyaan, riwayat, dan rujukan materi. Setiap jawaban berlabel "Jawaban contoh".
 2. Buat juga keadaan "AI belum diaktifkan". Keadaan ini yang dipakai saat rilis bila P-05 dijawab belum.

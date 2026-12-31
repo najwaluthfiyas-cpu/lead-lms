@@ -1,8 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **[S16](sesi/A-tampilan.md#s16) menunggu pemeriksaan** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
-- **Batas S16** · Simulasi lokal terpisah per peserta. Laporan tidak dikirim ke moderator. Berbagi tautan dan lampiran belum tersedia di demo. Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. Periksa CI pada SHA terakhir. S17 belum dimulai.
+- **S17 menunggu pemeriksaan** · [PR #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18), `s17-ai-contoh` dari `7a8d490`. [Uji dan gambar](UJI-S17.md). Antarmuka S17 en-US sesuai keputusan PO. Regresi en-US dan delapan jawaban lulus. Empat mode contoh, riwayat per peserta, rujukan dan tutor lokal. Lint, data, 25 tes, dua build dan Chromium lima lebar lulus. P-05 tetap terbuka. Login sampai gerbang saja, server belum diuji.
+- **[S16](sesi/A-tampilan.md#s16) sudah digabung** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
+- **Batas S16** · Simulasi lokal terpisah per peserta. Laporan tidak dikirim ke moderator. Berbagi tautan dan lampiran belum tersedia di demo. Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. [CI hijau](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/52991804896) pada `e38fef9`, merge `7a8d490`.
 - **[S15](sesi/A-tampilan.md#s15) sudah digabung** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
 - **Batas S15** · Simulasi lokal saja. PATCH profil server masih menerima kolom kerja (S22). Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka.
 - **[S14](sesi/A-tampilan.md#s14)** · #15 sudah digabung. [Hasil dan gambar](UJI-S14.md).
@@ -44,8 +45,8 @@
 | T7 (S13) | Ruang belajar | Selesai | Codex | #14 |
 | T8 (S14) | Knowledge Hub | Selesai | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
 | T9 (S15) | My Learning, pencapaian dan Profile | Digabung | Codex | [#16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16) |
-| T10 | Learning Community dan notifikasi | Menunggu diperiksa | Codex | [S16](UJI-S16.md) |
-| T11 | AI Learning Companion | Belum | | |
+| T10 | Learning Community dan notifikasi | Digabung | Codex | [S16](UJI-S16.md) |
+| T11 | AI Learning Companion | Menunggu diperiksa | Codex | [S17](UJI-S17.md) |
 | T12 | Halaman admin dan pemeriksaan akhir | Belum | | |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.

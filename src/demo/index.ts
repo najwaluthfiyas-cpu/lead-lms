@@ -1,3 +1,4 @@
+import { companionExamples } from './companion';
 import { interests, interestResponse } from './interests';
 import { submit } from './submit';
 import { historyFor, learnerStreak } from './progress';
@@ -115,6 +116,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
   const method = init.method?.toUpperCase() ?? 'GET';
   if (method === 'GET') {
+    if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());
     if (url.pathname === '/api/auth/me') return Response.json({ user });
     if (url.pathname === '/api/employee/home-dashboard') {
       return Response.json({ dashboard: learningRecord().dashboard });

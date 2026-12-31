@@ -183,3 +183,6 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 
 ### S16 · Community dan notifikasi
 - Saat menguji ulang, putus respons setelah demo menyimpan kiriman. Pertahankan kunci untuk draf yang sama dan buat kunci baru setelah sukses. Periksa minat, Saved dan status dibaca setelah berganti peserta. [Alur, perintah dan batas](UJI-S16.md).
+
+### S17 · Tutor
+- Uji Esc segera sesudah membuka dialog di detail Knowledge Hub dan setelah fokus stabil. Jaga dialog induk tetap terbuka. Pemutar demo berada di StudyRoom. Lihat [UJI-S17](UJI-S17.md).

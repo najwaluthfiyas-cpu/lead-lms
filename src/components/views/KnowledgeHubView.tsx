@@ -10,7 +10,6 @@ import {
   Plus,
   RefreshCw,
   Share2,
-  Sparkles,
   Tag,
 } from 'lucide-react';
 import { Badge } from '@/src/components/ui/badge';
@@ -168,6 +167,7 @@ export function KnowledgeHubView({
   const [topicFilter, setTopicFilter] = useState('all');
 
   const selectedId = initialResourceId;
+  const [tutorOpen, setTutorOpen] = useState(false);
   const panelTitle = useRef<HTMLHeadingElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -177,7 +177,6 @@ export function KnowledgeHubView({
   const [bookmarkBusyId, setBookmarkBusyId] = useState<number | null>(null);
   const [downloadUrlReady, setDownloadUrlReady] = useState<string | null>(null);
   const [shareModalUrl, setShareModalUrl] = useState<string | null>(null);
-  const [tutorOpen, setTutorOpen] = useState(false);
 
   const loadReferenceData = useCallback(async () => {
     try {
@@ -395,7 +394,8 @@ export function KnowledgeHubView({
           event.preventDefault();
           panelTitle.current?.focus();
         }}
-        onEscapeKeyDown={(event) => {
+        onEscapeKeyDown={event => {
+          // Esc bisa ditekan sebelum Radix mencatat dialog kedua.
           if (tutorOpen) {
             event.preventDefault();
             setTutorOpen(false);
@@ -504,15 +504,7 @@ export function KnowledgeHubView({
                     <span>Bagikan</span>
                   </Button>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setTutorOpen(true)}
-                    className="border-brand-blue/40 text-brand-blue-ink hover:bg-brand-blue-soft/30"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-brand-blue" />
-                    <span>Tanya tutor</span>
-                  </Button>
+                  <ContextualTutorDrawer title={detail.title} hint="Read the resource description. Identify the main idea and find an example that illustrates it." open={tutorOpen} onOpenChange={setTutorOpen} />
 
                 </div>
 
@@ -614,16 +606,6 @@ export function KnowledgeHubView({
           </DialogContent>
         </Dialog>
 
-        {detail && (
-          <ContextualTutorDrawer
-            open={tutorOpen}
-            onClose={() => setTutorOpen(false)}
-            contextType="knowledge_resource"
-            resourceId={detail.id}
-            contextTitle={detail.title}
-            contextSubtitle={detail.categoryName}
-          />
-        )}
       </DialogContent>
     </Dialog>
   );
