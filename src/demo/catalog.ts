@@ -28,7 +28,7 @@ const [analysis, communication] = categories;
 export const modules = [
   moduleItem(1, 'Membaca Grafik', 'Kenali tren dari data mingguan.', analysis, 'standard', 'L2', 'sequential'),
   moduleItem(2, 'Menyusun Laporan', 'Ubah hasil analisis menjadi laporan singkat.', communication, 'standard', 'L2', 'hybrid'),
-  moduleItem(3, 'Mengatur Waktu', 'Susun prioritas harian.', communication, 'light', 'L1', 'sequential'),
+  moduleItem(3, 'Mengatur Waktu', 'Susun prioritas harian.', communication, 'standard', 'L1', 'sequential'),
   moduleItem(4, 'Validasi Data', 'Telusuri sumber angka yang tidak konsisten.', analysis, 'extended', 'L4', 'guided_flexible'),
   moduleItem(5, 'Umpan Balik', 'Latih percakapan evaluasi tim.', communication, 'light', 'L1', 'guided_flexible'),
   moduleItem(6, 'Rapat Efektif', 'Tentukan agenda dan tindak lanjut.', communication, 'extended', 'L3', 'hybrid'),
@@ -36,6 +36,8 @@ export const modules = [
   moduleItem(8, 'Mengolah Rekap', 'Pilih rentang dan buat ringkasan dengan tabel pivot.', analysis, 'standard', 'L2', 'hybrid'),
   moduleItem(9, 'Presentasi Aksesibel', 'Periksa kontras dan teks alternatif pada slide.', analysis, 'standard', 'L3', 'sequential'),
   moduleItem(10, 'Audit Laporan', 'Cocokkan agregat dengan data sumber dan jelaskan selisihnya.', analysis, 'extended', 'L4', 'hybrid'),
+  moduleItem(11, 'Mendengarkan Aktif', 'Ulangi inti pesan sebelum menawarkan saran.', communication, 'light', 'L1', 'guided_flexible'),
+  moduleItem(12, 'Memimpin Perubahan', 'Susun langkah komunikasi saat dua tim berbeda prioritas.', communication, 'extended', 'L4', 'sequential'),
 ];
 
 const resourceTypes: KnowledgeResourceTypeSummary[] = kinds.map((name, i) => ({

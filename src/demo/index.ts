@@ -1,4 +1,4 @@
-import { catalogResponse, materials } from './catalog';
+import { catalogResponse, materials, modules } from './catalog';
 import type { AuthUserProfile, EmployeeHomeDashboardData } from '../shared/types';
 
 const now = new Date().toISOString();
@@ -9,14 +9,13 @@ const user: AuthUserProfile = {
   roles: ['employee', 'system_admin'],
 };
 
-const current = {
-  moduleId: 1, code: 'M01', title: 'Contoh Membaca Grafik', summary: 'Kenali tren dari data mingguan.',
-  categoryName: 'Supporting Technical Skills', learningTier: 'standard', estimatedMinutes: 20, baseXp: 100,
-} as const;
-const next = {
-  ...current, moduleId: 2, code: 'M02', title: 'Contoh Menyusun Laporan',
-  summary: 'Ubah hasil analisis menjadi laporan singkat.', categoryName: 'Soft Skills',
-};
+const [current, next] = modules.map(({ id, code, title, summary, categoryName, learningTier,
+  estimatedMinutes, baseXp, stageCount, requiresMandatoryEvaluation, enrollment }) => ({
+  moduleId: id, code, title, summary, categoryName, learningTier, estimatedMinutes, baseXp,
+  requiredStagesCount: stageCount, requiresMandatoryEvaluation,
+  progressPercent: enrollment.progressPercent,
+  completedStagesCount: stageCount * enrollment.progressPercent / 100,
+}));
 const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: 'demo' } = {
   userId: user.id, dataSource: 'demo', fetchedAt: now,
   snapshot: { activeModules: 1, completedThisQuarter: 1, completedTotal: 1,
@@ -31,8 +30,8 @@ const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: '
         week: String(week), isoWeek: '2026-W' + week, activities: 2, active: true,
       })) },
   },
-  continueLearning: [{ ...current, progressPercent: 50, completedStagesCount: 2, requiredStagesCount: 4,
-    requiresWorksheet: false, worksheetSubmitted: false, requiresMandatoryEvaluation: false,
+  continueLearning: [{ ...current,
+    requiresWorksheet: false, worksheetSubmitted: false,
     evaluationPassed: false, lastAccessedAt: now }],
   recommendedLearning: [{ ...next, reason: 'Lanjutan dari membaca grafik' }],
   recommendedResources: materials.filter(item => item.topics.includes('Grafik')).slice(0, 1).map(item => ({

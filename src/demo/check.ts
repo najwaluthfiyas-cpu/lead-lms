@@ -24,7 +24,7 @@ for (const kind of kinds) {
 
 unique(modules.map(m => m.id), 'ID modul');
 unique(modules.map(m => m.code), 'Kode modul');
-for (const slug of ['supporting-technical-skills']) {
+for (const slug of ['supporting-technical-skills', 'soft-skills']) {
   const group = modules.filter(m => m.categorySlug === slug);
   assert.equal(group.length, 6);
   assert.equal(new Set(group.map(m => m.competencyLevel)).size, 4);

@@ -141,3 +141,7 @@ Dibuka gratis, 31 Desember 2026 WIB. Halaman video dan uraian tersedia. Bahasa m
 | 78 | [Video: Mulai menggunakan hubungan tabel](https://support.microsoft.com/id-id/access/training/video-get-started-with-table-relationships) | Microsoft Support | Tautan saja |
 | 79 | [Video: Menyusun tabel dan mengatur tipe data](https://support.microsoft.com/id-id/access/training/video-build-tables-and-set-data-types) | Microsoft Support | Tautan saja |
 | 80 | [Video: Memulai dengan templat Excel yang mudah diakses](https://support.microsoft.com/id-id/excel/accessibility/video-start-with-an-accessible-excel-template) | Microsoft Support | Tautan saja |
+
+## Modul contoh
+
+Dua belas judul, sampul geometris, estimasi waktu latihan, narasi dan soal dibuat sendiri untuk demo. Warna dari token primary dan brand-blue. Profil dan percakapan sepenuhnya rekaan. Perkiraan waktu modul bukan durasi video atau bacaan luar.
