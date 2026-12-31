@@ -106,13 +106,15 @@ Periksa tahap selesai per minggu ISO, gunakan dashboard yang sama di tiga halama
 - **Lulus bila:** tidak ada panggilan ke layanan AI, dan membuka tutor saat belajar lalu menutupnya kembali ke posisi semula.
 
 ## S18
-**Halaman admin.** Cabang `s18-admin`. Tugas T12 bagian pertama. Boleh dipecah S18a (konten) dan S18b (orang dan laporan).
+**Halaman admin.** Cabang `s18-admin`. Tugas T12 bagian pertama. Satu kartu dan satu PR sesuai arahan PO.
 1. Dashboard: yang perlu ditangani hari ini di atas, angka ringkas di bawah.
 2. Pengguna: daftar, cari, detail kemajuan, tambah, nonaktifkan, dan impor CSV dengan pratinjau galat. Semuanya masih tampilan contoh. Ini rancangan untuk S22.
 3. Pembuat modul: data dasar, tahap yang bisa diurutkan, isi tahap, soal, pratinjau, lalu terbitkan. Ini rancangan untuk S26.
 4. Ganti tampilan sementara Evaluasi, Pemantauan, dan Analitik. Tiap grafik menjawab satu pertanyaan dan punya tabel pengganti. Ini rancangan untuk S29.
 5. Moderasi, gamifikasi, notifikasi, dan pengaturan memakai data contoh.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Mulai laporan dari satu pertanyaan dan tabel. Bila ada grafik, samakan periode dan penyebutnya dengan tabel. Periksa kontrol editor dan pratinjau impor dengan keyboard, tanpa efek galeri.
+- **Checkpoint B disetujui 1 Jan 2027 pukul 00.39 WIB** · ST43 registri dan impor Learning Academy. ST44 penyediaan akun, peran dan status System Admin. Academy meninjau draf sebelum publikasi. Checkpoint C hanya untuk lingkup demo kartu ini, antarmuka baru en-US. [Bukti](../UJI-S18.md).
+- **Uji S18** · Cek tiap alamat admin dari profil Employee murni, lalu dua peran staf secara terpisah. Ganti periode dan cocokkan angka grafik dengan tabel. Ulangi terbitkan dan periksa XP peserta.
 - **Lulus bila:** tidak ada halaman admin yang kosong atau bertuliskan segera hadir, dan peran Employee tidak bisa membukanya lewat alamat.
 - **Catatan:** alamat API baru untuk rancangan ini ditulis di `PETA-API.md` dengan tanda "Rencana S22", "Rencana S26", atau "Rencana S29".
 

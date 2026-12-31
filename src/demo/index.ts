@@ -1,3 +1,6 @@
+import { levels } from './levels';
+import { adminResponse } from './admin';
+import { demoRole } from '../lib/demoAdmin';
 import { companionExamples } from './companion';
 import { interests, interestResponse } from './interests';
 import { submit } from './submit';
@@ -11,17 +14,8 @@ const user: AuthUserProfile = {
   id: -1, uid: 'demo', fullName: 'Nara Langit (Contoh)', email: 'contoh@example.invalid',
   avatarUrl: null, department: 'Operasional', jobTitle: 'Analis', employeeCode: 'DEMO',
   isActive: true, lastLoginAt: now, createdAt: now, primaryRole: 'employee',
-  roles: ['employee', 'system_admin'],
+  roles: ['employee'],
 };
-
-const levels = [
-  { title: 'New Learner', minXp: 0 },
-  { title: 'Explorer', minXp: 100 },
-  { title: 'Active Learner', minXp: 500 },
-  { title: 'Dedicated Learner', minXp: 1000 },
-  { title: 'Learning Enthusiast', minXp: 1750 },
-  { title: 'Lifelong Learner', minXp: 2500 },
-].map((level, i) => ({ ...level, levelNumber: i + 1 }));
 
 export function achievements(completed: { baseXp: number }[]) {
   const totalXp = completed.reduce((sum, m) => sum + m.baseXp, 0);
@@ -115,9 +109,14 @@ function myLearning(status: string | null) {
 export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
   const method = init.method?.toUpperCase() ?? 'GET';
+  if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
+  if (demoRole() !== 'employee' && (
+    url.pathname.startsWith('/api/employee/') || url.pathname.startsWith('/api/community/') ||
+    url.pathname.startsWith('/api/learning/modules/') || url.pathname.endsWith('/bookmark')
+  )) return Response.json({ error: 'Employee only.' }, { status: 403 });
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());
-    if (url.pathname === '/api/auth/me') return Response.json({ user });
+    if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, primaryRole: demoRole(), roles: [demoRole()] } });
     if (url.pathname === '/api/employee/home-dashboard') {
       return Response.json({ dashboard: learningRecord().dashboard });
     }

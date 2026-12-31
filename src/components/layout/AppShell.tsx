@@ -1,3 +1,4 @@
+import { allowsDemoRoute } from '../../lib/demoAdmin';
 import { NotificationPanel } from './NotificationPanel';
 import { MenuSearch } from './MenuSearch';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
@@ -61,6 +62,7 @@ export type EmployeeRoute =
 
 export type AdminRoute =
   | 'admin-dashboard'
+  | 'employee-registry'
   | 'user-management'
   | 'content-management'
   | 'module-management'
@@ -94,6 +96,7 @@ export const EMPLOYEE_NAV_ITEMS: NavItem[] = [
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { id: 'admin-dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
+  ...(import.meta.env.MODE === 'demo' ? [{ id: 'employee-registry' as const, label: 'Employee Registry', icon: Users }] : []),
   {
     id: 'user-management',
     label: 'User Management',
@@ -190,13 +193,15 @@ export function AppShell({
   const canSwitchWorkspace = canUseDualWorkspace(user.roles);
   const isSystemAdmin = user.roles.includes('system_admin');
 
+  const adminItems = ADMIN_NAV_ITEMS.filter(item =>
+    (!item.requiresSystemAdmin || isSystemAdmin) && (!demoControls || allowsDemoRoute(user.primaryRole, item.id)));
   const navItems =
     workspace === 'admin' && canAccessAdmin
-      ? ADMIN_NAV_ITEMS.filter((item) => !item.requiresSystemAdmin || isSystemAdmin)
+      ? adminItems
       : canAccessEmployee
         ? EMPLOYEE_NAV_ITEMS
         : canAccessAdmin
-          ? ADMIN_NAV_ITEMS.filter((item) => !item.requiresSystemAdmin || isSystemAdmin)
+          ? adminItems
           : EMPLOYEE_NAV_ITEMS.filter((item) => item.id === 'profile');
 
   const employeeView = workspace === 'employee' && canAccessEmployee;
@@ -449,12 +454,12 @@ export function AppShell({
             {workspace === 'admin' && (
               <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Buka menu admin">
+                  <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open admin menu">
                     <Menu className="size-5" />
                   </Button>
                 </DialogTrigger>
                 <DialogContent aria-describedby={undefined} className="block left-0 top-0 h-dvh w-80 max-w-[90vw] translate-x-0 translate-y-0 rounded-none p-0 [&>button]:size-11 [&>button]:grid [&>button]:place-items-center [&>button]:top-2">
-                  <DialogTitle className="sr-only">Menu admin</DialogTitle>
+                  <DialogTitle className="sr-only">Admin menu</DialogTitle>
                   {renderSidebarContent(false)}
                 </DialogContent>
               </Dialog>

@@ -1,7 +1,10 @@
 # Status proyek
 
 ## Sekarang
-- **S17 menunggu pemeriksaan** · [PR #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18), `s17-ai-contoh` dari `7a8d490`. [Uji dan gambar](UJI-S17.md). Antarmuka S17 en-US sesuai keputusan PO. Regresi en-US dan delapan jawaban lulus. Empat mode contoh, riwayat per peserta, rujukan dan tutor lokal. Lint, data, 25 tes, dua build dan Chromium lima lebar lulus. P-05 tetap terbuka. Login sampai gerbang saja, server belum diuji.
+- **[S18](sesi/A-tampilan.md#s18) menunggu diperiksa** · [Draf #19](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/19), `s18-admin` dari `d6fee31`. [Kode teruji](https://github.com/najwaluthfiyas-cpu/lead-lms/commit/f1e187487d7702c27ee8b3458d33ae13e089ff81) · [CI lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53011568413) · [Uji dan gambar](UJI-S18.md). Semua 12 halaman demo berisi, Employee kembali ke Home dari semua alamat. Lint, data, 33 tes, dua build, 36 kombinasi akses, 90 pasangan grafik dan tabel serta Chromium lima lebar lulus.
+- **Keputusan PO 1 Jan 2027 pukul 00.39 WIB.** Final Checkpoint B disetujui. Checkpoint C terbatas pada kartu S18. ST43 registri dan impor Learning Academy terpisah dari ST44 akun System Admin. Editor memerlukan tinjauan sebelum terbit. ST60–63 hanya simulasi. Antarmuka baru en-US.
+- **Batas S18** · Muat ulang menghapus perubahan demo. Belum menguji akun asli, hak server atau [portabilitas akun baru](PORTABILITAS.md). Peringatan bundel masih ada. Menunggu tinjauan Dot. Belum digabung dan S19 belum dimulai.
+- **S17 sudah digabung** · `d6fee31e6900db6df3f0b853a393f0e89c2efbaa` · [PR #18](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/18), `s17-ai-contoh` dari `7a8d490`. [Uji dan gambar](UJI-S17.md). Antarmuka S17 en-US sesuai keputusan PO. Regresi en-US dan delapan jawaban lulus. Empat mode contoh, riwayat per peserta, rujukan dan tutor lokal. Lint, data, 25 tes, dua build dan Chromium lima lebar lulus. P-05 tetap terbuka. Login sampai gerbang saja, server belum diuji.
 - **[S16](sesi/A-tampilan.md#s16) sudah digabung** · [PR #17](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/17), `s16-community` dari `01fa580`. [Hasil dan gambar](UJI-S16.md). Diskusi dan balasan, draf dan kirim ulang, minat per peserta, suka, simpan dan laporan beralasan. Notifications dikelompokkan menurut waktu lokal, sepuluh tujuan dan jumlah lonceng diuji. Lint, data, 24 tes, dua build dan Chromium lulus.
 - **Batas S16** · Simulasi lokal terpisah per peserta. Laporan tidak dikirim ke moderator. Berbagi tautan dan lampiran belum tersedia di demo. Login dan hak server belum diuji. [Portabilitas](PORTABILITAS.md) tetap terbuka. [CI hijau](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/52991804896) pada `e38fef9`, merge `7a8d490`.
 - **[S15](sesi/A-tampilan.md#s15) sudah digabung** · [PR #16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16), `s15-my-learning` dari `498f14d`. [Bukti dan gambar](UJI-S15.md). Empat tab, streak dari tahap selesai, XP dan level dari Home, lencana dan minat per peserta. Lint, data, 14 tes, dua build dan Chromium lulus.
@@ -23,7 +26,7 @@
 - **Uji S6** — 10 dari 10 sampel API cocok. Bun 1.5.0 lokal lulus lint, build biasa dan build demo, dengan peringatan bundel di atas 500 kB. Lihat pemeriksaan CI pada PR. Tidak ada perubahan aplikasi.
 - S4 sudah digabung melalui #5. Penerbitan Pages belum diverifikasi di sesi ini.
 - **Uji S4** — Lint, build biasa, build demo `/lead-lms/` dan `actionlint` lulus. Chromium 390/768/1.440 px membuka Home dengan gambar dan “Mode contoh” tanpa login, luapan horizontal atau permintaan API maupun autentikasi. Explore, muat ulang, pencarian keyboard, galeri, pemilih peran dan gambar cadangan lulus. Keterangan lingkungan dan peringatan bundel ada di [kartu S4](tugas/S4-pratinjau.md).
-- **Masih terbatas** — Lonceng memakai ringkasan Home. Penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
+- **Riwayat S4** — Lonceng memakai ringkasan Home. Saat itu penulisan diskusi dan sebagian data admin masih 501. Bookmark demo hilang saat dimuat ulang.
 - **Uji S3** — `bun run lint` dan `bun run build` lulus, peringatan JavaScript 795,65 kB. `bun run demo --host 127.0.0.1` di Chromium, 19 tujuan tanpa luapan horizontal pada 390/768/1.440 px. Klik dan keyboard, riwayat, tautan lama, pembatasan peran, pencarian dan empat keadaan lonceng lulus. Tidak ada galat konsol atau permintaan jaringan ke API asli saat uji ulang. Uji lokal memakai font cadangan, respons simulasi dan profil sementara di browser. Akun asli dan perangkat fisik belum diuji.
 
 ## Papan tugas
@@ -46,8 +49,8 @@
 | T8 (S14) | Knowledge Hub | Selesai | Codex | [#15](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/15) |
 | T9 (S15) | My Learning, pencapaian dan Profile | Digabung | Codex | [#16](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/16) |
 | T10 | Learning Community dan notifikasi | Digabung | Codex | [S16](UJI-S16.md) |
-| T11 | AI Learning Companion | Menunggu diperiksa | Codex | [S17](UJI-S17.md) |
-| T12 | Halaman admin dan pemeriksaan akhir | Belum | | |
+| T11 | AI Learning Companion | Digabung | Codex | [S17](UJI-S17.md) |
+| T12 | Halaman admin dan pemeriksaan akhir | S18 menunggu diperiksa, S19 belum | Codex | [#19 · s18-admin](UJI-S18.md) |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 

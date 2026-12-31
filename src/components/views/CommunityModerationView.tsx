@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   EyeOff,
@@ -29,7 +29,7 @@ import {
 import { EmptyState, LoadingState } from '@/src/components/ui/feedback';
 import { Label } from '@/src/components/ui/label';
 import { useToast } from '@/src/components/ui/toast';
-import { authFetch } from '@/src/lib/firebase';
+import { authFetch, isDemo } from '@/src/lib/firebase';
 import {
   COMMUNITY_POST_TYPE_LABELS,
   type AdminCommunityReportItem,
@@ -103,7 +103,15 @@ export function CommunityModerationView() {
   const [resolutionNote, setResolutionNote] = useState('');
   const [resolveSubmitting, setResolveSubmitting] = useState(false);
 
+  const requestId = useRef(0);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const refresh = useRef<HTMLButtonElement>(null);
+  const restoreFocus = (event: Event) => {
+    event.preventDefault();
+    (opener.current?.isConnected ? opener.current : refresh.current)?.focus();
+  };
   const loadReports = useCallback(async (filter: ReportFilter) => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
@@ -112,11 +120,11 @@ export function CommunityModerationView() {
       if (!res.ok) {
         throw new Error(data.error || 'Failed to load community reports.');
       }
-      setReports((data.reports ?? []) as AdminCommunityReportItem[]);
+      if (id === requestId.current) setReports((data.reports ?? []) as AdminCommunityReportItem[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load moderation queue.');
+      if (id === requestId.current) setError(err instanceof Error ? err.message : 'Unable to load moderation queue.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, []);
 
@@ -155,7 +163,7 @@ export function CommunityModerationView() {
             : 'removed';
       notify({
         title: `Content ${actionLabel}`,
-        description: 'Moderation action recorded in the audit trail.',
+        description: isDemo ? 'Sample updated for this session.' : 'Moderation action recorded in the audit trail.',
         tone: 'success',
       });
       setModDialog(null);
@@ -194,7 +202,7 @@ export function CommunityModerationView() {
           resolveDialog.nextStatus === 'action_taken'
             ? 'Report marked as action taken'
             : 'Report dismissed',
-        description: 'Resolution recorded in the audit trail.',
+        description: isDemo ? 'Sample report closed.' : 'Resolution recorded in the audit trail.',
         tone: 'success',
       });
       setResolveDialog(null);
@@ -212,23 +220,24 @@ export function CommunityModerationView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [overflow-wrap:anywhere]">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight">
             Community Moderation
           </h2>
           <p className="text-sm text-muted-foreground">
-            Review reported posts and comments, hide/restore/remove content, and resolve reports
-            with audit logging.
+            {isDemo ? 'Sample queue only. Changes reset on reload and won’t affect employee discussions.'
+              : 'Review reported posts and comments, moderate content, and resolve reports with audit logging.'}
           </p>
         </div>
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => void loadReports(statusFilter)}
-          disabled={loading}
+          onClick={() => !loading && void loadReports(statusFilter)}
+          ref={refresh}
+          aria-disabled={loading}
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh Queue
@@ -249,7 +258,8 @@ export function CommunityModerationView() {
             key={tab.id}
             type="button"
             onClick={() => setStatusFilter(tab.id)}
-            className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+            aria-pressed={statusFilter === tab.id}
+            className={`min-h-11 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
               statusFilter === tab.id
                 ? 'bg-secondary text-accent font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
@@ -270,7 +280,7 @@ export function CommunityModerationView() {
               title="Unable to load moderation queue"
               description={error}
               action={
-                <Button type="button" variant="outline" onClick={() => void loadReports(statusFilter)}>
+                <Button type="button" variant="outline" onClick={() => !loading && void loadReports(statusFilter)}>
                   Retry
                 </Button>
               }
@@ -282,6 +292,7 @@ export function CommunityModerationView() {
           <CardContent className="p-8">
             <EmptyState
               icon={Flag}
+              action={<Button variant="outline" onClick={() => setStatusFilter('all')}>View all reports</Button>}
               title={
                 statusFilter === 'open'
                   ? 'No open reports'
@@ -406,7 +417,14 @@ export function CommunityModerationView() {
                   )}
 
                   {/* Actions */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
+                  <div onClickCapture={e => {
+                    const button = (e.target as Element).closest('button');
+                    if (button) {
+                      opener.current = button;
+                      setModReason('');
+                      setResolutionNote('');
+                    }
+                  }} className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
                     <div className="flex flex-wrap items-center gap-2">
                       {targetId && targetStatus !== 'hidden' && (
                         <Button
@@ -431,7 +449,7 @@ export function CommunityModerationView() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="text-destructive border-destructive/30 hover:bg-[#fef2f2]"
+                          className="text-destructive border-destructive/30 hover:bg-muted"
                           onClick={() =>
                             setModDialog({
                               targetType: report.targetType,
@@ -500,7 +518,7 @@ export function CommunityModerationView() {
 
       {/* Moderate Content Dialog */}
       <Dialog open={modDialog !== null} onOpenChange={(open) => !open && setModDialog(null)}>
-        <DialogContent>
+        <DialogContent onCloseAutoFocus={restoreFocus} className="max-h-[90dvh] overflow-y-auto [&>button]:size-11 [&_h2]:pr-10">
           <DialogHeader>
             <DialogTitle>
               {modDialog?.nextStatus === 'active'
@@ -510,7 +528,7 @@ export function CommunityModerationView() {
                   : 'Remove Content'}
             </DialogTitle>
             <DialogDescription>
-              Update moderation status for {modDialog?.label}. This action is recorded in audit logs.
+              Update moderation status for {modDialog?.label}. {isDemo ? 'Sample only.' : 'This action is recorded in audit logs.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleModerateSubmit} className="space-y-4">
@@ -549,7 +567,7 @@ export function CommunityModerationView() {
         open={resolveDialog !== null}
         onOpenChange={(open) => !open && setResolveDialog(null)}
       >
-        <DialogContent>
+        <DialogContent onCloseAutoFocus={restoreFocus} className="max-h-[90dvh] overflow-y-auto [&>button]:size-11 [&_h2]:pr-10">
           <DialogHeader>
             <DialogTitle>
               {resolveDialog?.nextStatus === 'action_taken'

@@ -36,7 +36,7 @@ Jalankan dari folder berisi `package.json` dan `bun.lock`. Perintah berikut dico
 
 **Di cloud** gunakan langkah 1–2 saat penyiapan dan 3–5 di ruang kerja yang sama. Bila Bun belum ada, gunakan lingkungan yang menyediakannya. Sesi ini memakai salinan sementara dari cache cloud. Perintah penyiapan global di [alur kerja](ALUR-KERJA.md) **belum dicoba** di sesi ini. Buka alamat Local dari browser di lingkungan yang sama. Jika perlu, hentikan proses sebelumnya dan jalankan `bun run demo --host 127.0.0.1`. Cara ini sudah diuji di Chromium. Alamat lokal cloud tidak bisa dikirim sebagai pratinjau publik.
 
-**Hasil awal** tanpa `.env` atau login, Home menampilkan Nara, 100 XP dan pemilih “Mode contoh” Karyawan/Admin. Buka Explore Learning (12 modul), lalu Knowledge Hub (80 materi). Ketik “Grafik”, coba filter dan bookmark. Muat ulang menghapus bookmark. Lihat [bukti S10](UJI-S10.md). Periksa jaringan untuk memastikan tidak ada permintaan ke `/api` atau layanan autentikasi. Font eksternal bisa dimuat terpisah.
+**Hasil awal** tanpa `.env` atau login, Home menampilkan Nara, 100 XP dan pemilih **Demo role** dengan Employee sebagai pilihan awal. Buka Explore Learning (12 modul), lalu Knowledge Hub (80 materi). Ketik “Grafik”, coba filter dan bookmark. Muat ulang menghapus bookmark. Lihat [bukti S10](UJI-S10.md). Periksa jaringan untuk memastikan tidak ada permintaan ke `/api` atau layanan autentikasi. Font eksternal bisa dimuat terpisah.
 
 ### Galeri S2
 
@@ -55,7 +55,7 @@ Di samping pilihan peran, klik **Komponen**. Coba Isi → Lanjutkan → Atur ula
 ### Pratinjau S4
 
 1. Dari folder proyek, jalankan `bun run build --mode demo --base=/lead-lms/`.
-2. Jalankan `bun run preview --host 127.0.0.1 --base=/lead-lms/` dan buka alamat Local dengan akhiran `/lead-lms/`. Home memuat gambar utama dan pemilih “Mode contoh”. Coba Explore Learning lalu muat ulang `#/explore`.
+2. Jalankan `bun run preview --host 127.0.0.1 --base=/lead-lms/` dan buka alamat Local dengan akhiran `/lead-lms/`. Home memuat gambar utama dan pemilih **Demo role**. Coba Explore Learning lalu muat ulang `#/explore`.
 3. Untuk penerbitan, pemilik membuka **Settings → Pages → Build and deployment → Source** dan memilih **GitHub Actions**. Sesudah PR digabung, cek proses di **Actions**, lalu buka [demo LEAD LMS](https://najwaluthfiyas-cpu.github.io/lead-lms/).
 
 `vite.config.ts` menambahkan `noindex` dan ikon tab pada HTML contoh. Impor gambar mengikuti alamat dasar Vite. `authFetch` membaca data rekaan dari `src/demo/` di mode ini.
@@ -186,3 +186,8 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 
 ### S17 · Tutor
 - Uji Esc segera sesudah membuka dialog di detail Knowledge Hub dan setelah fokus stabil. Jaga dialog induk tetap terbuka. Pemutar demo berada di StudyRoom. Lihat [UJI-S17](UJI-S17.md).
+
+
+### S18 · Admin demo
+- Uji alamat dari Employee sebelum memilih peran staf. Muat ulang selalu kembali ke Employee. Gunakan [langkah uji](UJI-S18.md) untuk memeriksa menu, riwayat dan jawaban demo secara terpisah. Di demo, `#/employee-registry` hanya untuk Learning Academy. Coba Import CSV → Use sample CSV → Preview rows. Pindah ke System Admin tanpa memuat ulang untuk memeriksa Pending di User Management. Pakai hanya data rekaan berlabel Contoh dan `@example.invalid`.
+- Periksa juga lebar teks setiap tombol dialog pada 320 px. Aturan ukuran untuk tombol Close bisa memotong label aksi lain meski lebar halaman tetap benar.
