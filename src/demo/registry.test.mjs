@@ -50,3 +50,18 @@ test('registration and lifecycle are separate, protected and preserve learning r
   assert.equal(applyPeopleAction({kind:'reactivate',id:11}),null);
   assert.deepEqual(peopleSnapshot().users[0],before);
 });
+
+test('sample import rejects formulas, malformed cells and batches above test limits', () => {
+  for (const prefix of ['=', '+', '-', '@', '\t=', '＝', '＋', '－', '＠']) {
+    for (const field of Object.keys(record)) {
+      assert.equal(checkRows([{ ...record, [field]: ' ' + prefix + record[field] }], [])[0].status, 'Invalid');
+    }
+  }
+  const file = n => header + '\n' + Array.from({length:n}, (_, i) => i + ',Sample,s' + i + '@example.invalid').join('\n');
+  assert.equal(previewCsv(file(500), []).rows.length, 500);
+  assert.ok(previewCsv(file(501), []).error);
+  assert.ok(previewCsv(file(1) + 'é'.repeat(500000), []).error);
+  for (const fullName of ['Sample\0', 'Sam\tple', 'Sample\ufffd']) {
+    assert.equal(checkRows([{...record, fullName}], [])[0].status, 'Invalid');
+  }
+});

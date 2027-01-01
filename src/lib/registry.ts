@@ -15,6 +15,8 @@ export interface PreviewRow {
   message: string;
 }
 
+export const maxCsvBytes = 1_000_000;
+export const maxRows = 500;
 export const header = 'employee_id,full_name,email';
 
 export function checkRows(records: Registration[], existing: Registration[]): PreviewRow[] {
@@ -27,6 +29,9 @@ export function checkRows(records: Registration[], existing: Registration[]): Pr
     const email = raw.email.trim().toLowerCase();
     const record = { employeeCode, fullName, email };
     const invalid = (message: string): PreviewRow => ({ line, record, status: 'Invalid', message });
+    if ([employeeCode, fullName, email].some(cell => /^[=+@\-]/.test(cell.normalize('NFKC').trimStart()) ||
+      /[\p{Cc}\p{Cf}\p{Cs}\ufffd]/u.test(cell))) return invalid('Remove formula prefixes or control characters.');
+    if (employeeCode.length > 120 || fullName.length > 120 || email.length > 254) return invalid('Shorten this sample entry.');
     if (!/^[A-Z0-9][A-Z0-9_-]*$/.test(employeeCode)) return invalid('Enter an ID using letters, numbers, hyphens or underscores.');
     if (!fullName || !/\p{L}/u.test(fullName)) return invalid('Enter a sample name.');
     if (!/^[a-z0-9_+%-]+(?:\.[a-z0-9_+%-]+)*@example\.invalid$/.test(email)) {
@@ -67,13 +72,18 @@ function csvFields(line: string) {
 }
 
 export function previewCsv(csv: string, existing: Registration[]) {
+  if (new TextEncoder().encode(csv).length > maxCsvBytes) return { rows: [], error: 'Use a file of 1 MB or less.' };
   const [first, ...lines] = csv.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
   const fields = csvFields(first);
   if (fields.length !== 3 || fields.join(',').toLowerCase() !== header) {
     return { rows: [], error: 'Use this header in order: ' + header };
   }
-  const entries = lines.map((text, i) => ({ line: i + 2, fields: csvFields(text), text }))
-    .filter(row => row.text.trim());
+  const entries: { line: number; fields: string[] }[] = [];
+  for (const [i, text] of lines.entries()) {
+    if (!text.trim()) continue;
+    if (entries.length >= maxRows) return { rows: [], error: 'Use up to 500 sample records.' };
+    entries.push({ line: i + 2, fields: csvFields(text) });
+  }
   const records = entries.map(({ fields }) => ({
     employeeCode: fields.length === 3 ? fields[0] : '', fullName: fields[1] ?? '', email: fields[2] ?? '',
   }));

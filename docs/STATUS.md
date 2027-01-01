@@ -1,8 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **S21 siap ditinjau Dot untuk lingkup uji M3** · [Draf #22](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22) · `s21-akses` dari `8be3f07`. [Bukti S21 dan batasnya](UJI-S21.md) · [CI revisi terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22/checks). Sebelumnya email luar mendapat 200 dan membuat satu Employee. Sekarang 403 tanpa baris pengguna baru. Ganti kata sandi awal dan masuk ulang wajib untuk akun Sample. Google lama tetap terikat tanpa perubahan.
-- **Batas S21** · Penyedia dan identitas rekaan, PostgreSQL 16 terisolasi. Server biasa menutup login kata sandi Sample. Firebase asli, konfigurasi PO, transfer dan pemulihan belum diuji. Jangan anggap bukti ini sebagai persetujuan aktivasi. AI eksternal mati, 103 kebutuhan tetap wajib. Dot memeriksa pagar sebelum penggabungan. [S22](sesi/B-akun-data.md#s22) belum dimulai.
+- **S22 dikerjakan** · `s22-karyawan` dari `c23a121`. Uji CSV dan akses dengan data rekaan.
+- **S21 sudah digabung** di `c23a121` · [PR #22](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22) · `s21-akses` dari `8be3f07`. [Bukti S21 dan batasnya](UJI-S21.md) · [CI revisi terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22/checks). Sebelumnya email luar mendapat 200 dan membuat satu Employee. Sekarang 403 tanpa baris pengguna baru. Ganti kata sandi awal dan masuk ulang wajib untuk akun Sample. Google lama tetap terikat tanpa perubahan.
+- **Batas S21** · Penyedia dan identitas rekaan, PostgreSQL 16 terisolasi. Server biasa menutup login kata sandi Sample. Firebase asli, konfigurasi PO, transfer dan pemulihan belum diuji. Jangan anggap bukti ini sebagai persetujuan aktivasi. AI eksternal mati, 103 kebutuhan tetap wajib. Dot memeriksa pagar sebelum penggabungan.
 - **S20 sudah digabung** di `8be3f07` · [PR #21](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21) · `s20-database` dari `50840380c635d7409f369cfaf74703c991575caa` sesudah #20. [M3 disetujui](KEPUTUSAN.md#ringkasan-m3) 1 Jan 2027 pukul 09.35 WIB dan ditegaskan 09.38 WIB. [Panduan dan bukti](UJI-S20.md).
 - **Hasil S20** · SQL lama berhenti di 0002. Tambahan 17 tabel, 9 CHECK dan 3 indeks membuat hasil dari kosong dan db:push cocok. 35 tabel + pencatat, nol migrasi tambahan, data rekaan utuh, health 200. Lint, 80 materi, 34 regresi, 2 tes Bun dan dua build lulus. Pada `f0924e9` [server-tests](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53077724367) dan [demo](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53077724309) hijau. [CI revisi akhir](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21/checks).
 - **Batas S20** · PostgreSQL 16 terisolasi. Database asli belum diketahui, akun lama dilindungi, AI eksternal mati. Peringatan ukuran bundel biasa tetap. Login asli, uji portabilitas PO dan pemulihan S34 belum dilakukan.
@@ -62,7 +63,8 @@
 | T11 | AI Learning Companion | Digabung | Codex | [S17](UJI-S17.md) |
 | T12 | Halaman admin dan pemeriksaan akhir | S18 dan S19 digabung | Codex | [#19](UJI-S18.md) · [#20 · s19-periksa](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20) |
 | S20 | Database dari nol | Digabung | Codex | [#21](UJI-S20.md) |
-| S21 | Akses akun terdaftar | Menunggu diperiksa | Codex | [#22](UJI-S21.md) |
+| S21 | Akses akun terdaftar | Digabung | Codex | [#22](UJI-S21.md) |
+| S22 | Registri dan akun karyawan | Dikerjakan | Codex | s22-karyawan |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 
