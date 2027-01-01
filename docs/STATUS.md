@@ -1,9 +1,10 @@
 # Status proyek
 
 ## Sekarang
-- **S26 menunggu tinjauan Dot** · [Draf #27](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27) · `s26-penyunting` dari `34206e7`. Learning Academy → Module Management → Create Module. [Cara mencoba dan bukti](UJI-S26.md) · [API](PETA-API.md#s26--penyunting-modul) · [CI revisi terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27/checks).
+- **S27 berjalan** · `s27-sambung-belajar` · [Kartu](sesi/C-belajar-admin.md#s27). Audit dan dua modul Sample untuk API Academy siap diuji. Berikutnya lingkungan lokal, kontrak, pemulihan dan bukti. Belum untuk digabung.
+- **S26 digabung di 26f40237a57445b78a3e978ef45dc56f2c463a08** · [#27](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27) · [Bukti](UJI-S26.md).
 - **Hasil S26** · Lima tahap, lima soal, tinjauan dan hak per versi. Lint, 80 materi, 37 tes Node, dua build, 46 tes Bun, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses, dua tab, rollback dan Chromium lima lebar serta simulasi 200% lulus. Perubahan draf tidak menyentuh bonus aktif atau riwayat.
-- **Batas S26** · Hanya Sample lokal. Kartu media tanpa pemutaran. Penyatuan revisi konflik manual. S27 untuk alur peserta lengkap, S28 untuk akses dan unduhan, M4 untuk unggahan. [Portabilitas PO](PORTABILITAS.md) belum diuji. Jangan menggabungkan atau memulai S27 sebelum tinjauan independen Dot.
+- **Batas S26** · Hanya Sample lokal. Kartu media tanpa pemutaran. Penyatuan revisi konflik manual. S27 untuk alur peserta lengkap, S28 untuk akses dan unduhan, M4 untuk unggahan. [Portabilitas PO](PORTABILITAS.md) belum diuji.
 - **S25 digabung di 34206e7** · [#26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26) · [Bukti](UJI-S25.md).
 - **Diagnosis disetujui PO 2 Jan 2027 pukul 05.35 WIB** · [Validasi produksi](UJI-S25.md#diagnosis-startup-dan-perbaikan) kini mendahului pemuatan database dan SDK. Tiga konfigurasi tidak sah keluar dengan kode 1 dalam 380–790 ms di uji lokal. Batas lima detik tetap. Lint, 80 materi, 37 tes Node, dua build dan 46 tes Bun terisolasi (5.010 pemeriksaan) lulus termasuk SIGTERM, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses dan rollback.
 - **Batas S25** · Hanya Sample dan PostgreSQL 16 lokal. Bonus mati tanpa konfigurasi sah. Pengaturan Academy, publikasi dan bukti Base XP menunggu feedback wajib tetap S26–27. Lencana peristiwa S30, hadiah dan AI eksternal nonaktif. Advisori esbuild S23 tetap. [Portabilitas](PORTABILITAS.md#s25--nilai-dan-xp) belum dibuktikan.
