@@ -3,6 +3,8 @@ import type { DecodedIdToken } from 'firebase-admin/auth';
 import { z } from 'zod';
 import { resolvePrimaryRole, type AccessCode, type AuthUserProfile, type RoleCode } from '../shared/types.ts';
 import { db } from './index.ts';
+import { peopleLock } from './people-lock.ts';
+import { registry } from './people-schema.ts';
 import { userPasswordAccess } from './password-schema.ts';
 import { auditLogs, roles, userRoles, users } from './schema.ts';
 
@@ -13,6 +15,7 @@ const credentials = z.object({
 
 export interface AccessOptions {
   initialAdminEmail?: string;
+  provisionSample?: (input: { email: string; initialPassword: string }) => Promise<boolean>;
   // Test-only adapter. Must authenticate the current password for this exact
   // identity and confirm replacement at the provider before returning true.
   changeInitialPassword?: (input: z.infer<typeof credentials> & { uid: string; email: string }) => Promise<boolean>;
@@ -38,7 +41,7 @@ export async function syncAuthenticatedUser(
   return db.transaction(async (tx): Promise<AccessResult> => {
     // Lock before looking up either identity. Unlike a per-process mutex this
     // also orders concurrent bootstrap requests and role writes across apps.
-    if (candidate) await tx.execute(sql`LOCK TABLE users, user_roles IN SHARE ROW EXCLUSIVE MODE`);
+    if (candidate) await tx.execute(sql.raw(peopleLock));
     const matches = await tx.select().from(users)
       .where(or(eq(users.uid, uid), sql`lower(trim(${users.email})) = ${email}`))
       .orderBy(users.id).for('update');
@@ -59,6 +62,8 @@ export async function syncAuthenticatedUser(
       if (!roleCodes.length) return { code: 'NOT_INVITED' };
     } else {
       if (!candidate) return { code: 'NOT_INVITED' };
+      const [reserved] = await tx.select({ code: registry.employeeCode }).from(registry).where(eq(registry.email, email));
+      if (reserved) return { code: 'NOT_INVITED' };
       const [admin] = await tx.select({ id: roles.id }).from(roles).where(eq(roles.code, 'system_admin'));
       if (!admin) return { code: 'NOT_INVITED' };
       const [active] = await tx.select({ id: users.id }).from(users)
