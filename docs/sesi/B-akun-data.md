@@ -21,6 +21,7 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 5. Tes dua keadaan: database kosong, dan database yang dibuat langsung dari skema lama dengan `db:push` berisi data rekaan.
 6. Pisahkan pembuatan `app` dari `listen` di `server.ts` supaya bisa diuji. Pemeriksa token diganti oleh tes lewat parameter kode, **bukan** lewat variabel lingkungan, karena saklar seperti itu bisa membuka pintu di produksi.
 7. Tambah pekerjaan `server-tests` di GitHub Actions dengan layanan PostgreSQL. Jangan mengubah pekerjaan penerbitan demo.
+- Bandingkan katalog PostgreSQL dengan hasil langsung `db:push` sebelum migrasi, termasuk nilai bawaan dan CHECK. Uji skema menyimpang dan pengulangan lewat skrip pengguna.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Bandingkan hasil akhir dua jalur awal dalam satu daftar selisih skema. Catat jumlah baris rekaan sebelum dan sesudah pengulangan migrasi untuk bukti pemulihan S34.
 - **Lulus bila:** database kosong menjadi 35 tabel ditambah tabel pencatat, menjalankan migrasi dua kali tidak berubah apa pun, data rekaan tidak hilang, dan `/api/health` menjawab 200.
 - **Bila M3 menjawab sudah ada database berisi data:** jangan menjalankan apa pun di sana. Siapkan langkah pencadangan untuk S34.
