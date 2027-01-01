@@ -42,3 +42,5 @@ Checkpoint B disetujui PO pada 1 Jan 2027 pukul 00.39 WIB. Keputusan bisnis beri
 Tulis di sini: `tanggal | usulan | manfaat | biaya dan risiko | menunggu siapa`
 
 31 Des 2026 | S8 · [M1 nomor 1–7](riset/USULAN-M1.md), dua revisi panduan dan lima perbandingan galeri | Cek kemudahan mencari dan melanjutkan modul serta meneruskan pekerjaan | Rp0, tanpa paket baru. Risiko gerak mengganggu, fokus hilang dan pemeriksaan berulang | [M1 disetujui untuk uji S9 saja](OTOMASI.md#jawaban-titik-manusia).
+
+1 Jan 2027 | S23 · Tinjau pembaruan rantai drizzle-kit yang membawa esbuild 0.18.20 setelah ada izin | [Advisori sedang](UJI-S23.md#audit-dan-tindak-lanjut) pada server pengembangan. Rp0 saat ini, tanpa perubahan paket. Periksa kompatibilitas, lisensi, ukuran dan seluruh jalur migrasi sebelum memilih versi | Menunggu PO.

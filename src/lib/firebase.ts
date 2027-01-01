@@ -7,7 +7,12 @@ import {
   signOut,
 } from 'firebase/auth';
 import type { AccessCode, SignInMethods } from '../shared/types';
-import firebaseConfig from '../../firebase-applet-config.json';
+
+const projectId = document.querySelector<HTMLMetaElement>('meta[name="firebase-project"]')?.content || 'sample-s23';
+const firebaseConfig = {
+  projectId, authDomain: projectId + '.firebaseapp.com',
+  apiKey: document.querySelector<HTMLMetaElement>('meta[name="firebase-web-key"]')?.content || 'sample-only',
+};
 
 export const isDemo = import.meta.env.MODE === 'demo';
 export const auth = isDemo ? null : getAuth(getApps().length ? getApp() : initializeApp(firebaseConfig));
@@ -28,6 +33,8 @@ export async function signInWithEmail(email: string, password: string) {
 
 export const signInWithGoogle = async () => {
   if (!auth || !googleAuthProvider) throw new Error('Sign-in is unavailable in the demo.');
+  const response = await fetch('/api/auth/methods', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Sign-in is unavailable.');
   return signInWithPopup(auth, googleAuthProvider);
 };
 export const logOut = async () => {

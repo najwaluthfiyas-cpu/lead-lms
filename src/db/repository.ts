@@ -16,7 +16,6 @@ import {
   notificationEvents,
   notifications,
   roles,
-  systemTestRecords,
   userLearningInterests,
   userRoles,
   users,
@@ -207,7 +206,7 @@ export async function checkDatabaseHealth(): Promise<HealthStatus> {
       },
     };
   } catch (error) {
-    console.error('Database health check failed:', error);
+    console.error('Database health check failed.');
     return {
       status: 'degraded',
       service: 'LEAD LMS API',
@@ -229,7 +228,6 @@ export async function ensureBaseRolesExist(): Promise<void> {
         .onConflictDoNothing({ target: roles.code });
     }
   } catch (error) {
-    console.error('Failed to ensure base roles exist:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -282,7 +280,6 @@ export async function syncReferenceData(actorUserId?: number): Promise<void> {
         .onConflictDoNothing({ target: moduleCategories.slug });
     }
   } catch (error) {
-    console.error('Failed to sync reference data:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -302,20 +299,20 @@ export async function getUserRolesByUserId(userId: number): Promise<RoleCode[]> 
       );
     return validCodes;
   } catch (error) {
-    console.error('Failed to load user roles:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
+
+// Audit only controlled state. No free text, addresses or request headers.
+type AuditState = { status: string; allowDownload?: boolean } | { stageCount: number };
 
 export async function recordAuditLog(entry: {
   actorUserId: number | null;
   action: string;
   resourceType: string;
   resourceId?: string | null;
-  beforeState?: Record<string, unknown> | null;
-  afterState?: Record<string, unknown> | null;
-  ipAddress?: string | null;
-  userAgent?: string | null;
+  beforeState?: AuditState;
+  afterState?: AuditState;
 }): Promise<void> {
   try {
     await db.insert(auditLogs).values({
@@ -325,11 +322,9 @@ export async function recordAuditLog(entry: {
       resourceId: entry.resourceId ?? null,
       beforeState: entry.beforeState ?? null,
       afterState: entry.afterState ?? null,
-      ipAddress: entry.ipAddress ?? null,
-      userAgent: entry.userAgent ?? null,
     });
   } catch (error) {
-    console.error('Failed to write audit log:', error);
+    console.error('Failed to write audit log.');
   }
 }
 
@@ -350,7 +345,6 @@ export async function listRoles(): Promise<RoleDefinition[]> {
         r.code === 'system_admin',
     );
   } catch (error) {
-    console.error('Failed to list roles:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -409,7 +403,6 @@ export async function listUsersWithRoles(): Promise<AdminUserRow[]> {
       roles: roleMap.get(u.id) ?? [],
     }));
   } catch (error) {
-    console.error('Failed to list users with roles:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -431,7 +424,6 @@ export async function listXpRules(): Promise<XpRuleSummary[]> {
       .from(xpRules)
       .orderBy(xpRules.xpAmount);
   } catch (error) {
-    console.error('Failed to list XP rules:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -444,7 +436,6 @@ export async function countConfiguredLevels(): Promise<number> {
       .where(eq(levels.isConfigured, true));
     return row?.count ?? 0;
   } catch (error) {
-    console.error('Failed to count configured levels:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -469,7 +460,6 @@ export async function listNotificationEvents(): Promise<NotificationEventSummary
       deliveryMechanism: r.deliveryMechanism as DeliveryMechanism,
     }));
   } catch (error) {
-    console.error('Failed to list notification events:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -482,150 +472,17 @@ export async function listRecentAuditLogs(): Promise<AuditLogRow[]> {
         action: auditLogs.action,
         resourceType: auditLogs.resourceType,
         resourceId: auditLogs.resourceId,
-        actorEmail: users.email,
-        actorName: users.fullName,
-        beforeState: auditLogs.beforeState,
-        afterState: auditLogs.afterState,
         createdAt: auditLogs.createdAt,
       })
       .from(auditLogs)
-      .leftJoin(users, eq(auditLogs.actorUserId, users.id))
       .orderBy(desc(auditLogs.createdAt))
       .limit(50);
 
     return rows.map((r) => ({
-      ...r,
+      ...r, actorEmail:null, actorName:null, beforeState:null, afterState:null,
       createdAt: r.createdAt.toISOString(),
     }));
   } catch (error) {
-    console.error('Failed to list audit logs:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Isolated System CRUD Verification Repository (`system_test_records`)
-// ---------------------------------------------------------------------------
-
-export interface SystemTestRecordRow {
-  id: number;
-  testIdentifier: string;
-  testValue: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-function mapSystemTestRecord(row: typeof systemTestRecords.$inferSelect): SystemTestRecordRow {
-  return {
-    id: row.id,
-    testIdentifier: row.testIdentifier,
-    testValue: row.testValue,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
-function isUniqueConstraintError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-  const err = error as { code?: string; cause?: { code?: string } };
-  return err.code === '23505' || err.cause?.code === '23505';
-}
-
-export async function createSystemTestRecord(input: {
-  testIdentifier: string;
-  testValue: string;
-}): Promise<SystemTestRecordRow> {
-  try {
-    const now = new Date();
-    const [inserted] = await db
-      .insert(systemTestRecords)
-      .values({
-        testIdentifier: input.testIdentifier,
-        testValue: input.testValue,
-        createdAt: now,
-        updatedAt: now,
-      })
-      .returning();
-    return mapSystemTestRecord(inserted);
-  } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      throw new Error('DUPLICATE_TEST_IDENTIFIER', { cause: error });
-    }
-    console.error('Failed to create system test record:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
-export async function listSystemTestRecords(
-  testIdentifier?: string,
-): Promise<SystemTestRecordRow[]> {
-  try {
-    const rows = testIdentifier
-      ? await db
-          .select()
-          .from(systemTestRecords)
-          .where(eq(systemTestRecords.testIdentifier, testIdentifier))
-          .orderBy(desc(systemTestRecords.id))
-          .limit(50)
-      : await db
-          .select()
-          .from(systemTestRecords)
-          .orderBy(desc(systemTestRecords.id))
-          .limit(50);
-    return rows.map(mapSystemTestRecord);
-  } catch (error) {
-    console.error('Failed to list system test records:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
-export async function getSystemTestRecordById(
-  id: number,
-): Promise<SystemTestRecordRow | null> {
-  try {
-    const [row] = await db
-      .select()
-      .from(systemTestRecords)
-      .where(eq(systemTestRecords.id, id))
-      .limit(1);
-    return row ? mapSystemTestRecord(row) : null;
-  } catch (error) {
-    console.error('Failed to read system test record:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
-export async function updateSystemTestRecord(
-  id: number,
-  testValue: string,
-): Promise<SystemTestRecordRow | null> {
-  try {
-    const [updated] = await db
-      .update(systemTestRecords)
-      .set({
-        testValue,
-        updatedAt: new Date(),
-      })
-      .where(eq(systemTestRecords.id, id))
-      .returning();
-    return updated ? mapSystemTestRecord(updated) : null;
-  } catch (error) {
-    console.error('Failed to update system test record:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
-export async function deleteSystemTestRecord(
-  id: number,
-): Promise<SystemTestRecordRow | null> {
-  try {
-    const [deleted] = await db
-      .delete(systemTestRecords)
-      .where(eq(systemTestRecords.id, id))
-      .returning();
-    return deleted ? mapSystemTestRecord(deleted) : null;
-  } catch (error) {
-    console.error('Failed to delete system test record:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -704,7 +561,6 @@ export async function getUserLearningSummaryByUserId(
       dataSource: 'postgresql',
     };
   } catch (error) {
-    console.error('Failed to load user learning summary:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1207,7 +1063,6 @@ export async function getEmployeeHomeDashboardData(
       fetchedAt: now.toISOString(),
     };
   } catch (error) {
-    console.error('Failed to load employee home dashboard data:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }

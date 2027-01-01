@@ -4,26 +4,25 @@ import { peopleRoutes } from './src/middleware/people.ts';
 
 import express, { type Request, type Response } from 'express';
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { pool } from './src/db/index.ts';
+import { loginLimit } from './src/middleware/limits.ts';
+import { safeError, securityHeaders, validateProduction } from './src/middleware/security.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
   checkDatabaseHealth,
   countConfiguredLevels,
-  createSystemTestRecord,
-  deleteSystemTestRecord,
   getEmployeeHomeDashboardData,
-  getSystemTestRecordById,
   getUserLearningSummaryByUserId,
   listNotificationEvents,
   listRecentAuditLogs,
   listRoles,
-  listSystemTestRecords,
   listUsersWithRoles,
   listXpRules,
   recordAuditLog,
   syncReferenceData,
-  updateSystemTestRecord,
 } from './src/db/repository.ts';
 import {
   LearningError,
@@ -116,26 +115,14 @@ const __dirname = path.dirname(__filename);
 
 export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}) {
   const app = express();
-  const access = { initialAdminEmail: process.env.INITIAL_ADMIN_EMAIL, ...options };
-  const requireAuth = createRequireAuth(verifyToken, access);
+  const requireAuth = createRequireAuth(verifyToken, options);
 
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.use(securityHeaders(process.env.FIREBASE_PROJECT_ID || 'sample-s23'));
+  app.use('/api/auth', loginLimit);
   // Allow JSON escaping around the 1 MB CSV. Enforce the decoded byte limit in previewCsv.
   app.use(['/api/admin/registry/import','/api/admin/registry/preview'], express.json({ limit: '3mb' }));
   app.use(express.json({ limit: '1mb' }));
-  app.use(((error, _req, res, _next) => {
-    const status = error.status === 413 ? 413 : 400;
-    res.status(status).json({ error: status === 413 ? 'Request too large.' : 'Invalid request.' });
-  }) satisfies express.ErrorRequestHandler);
-
-  // Security headers suitable for iframe preview and Cloud Run
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    next();
-  });
-
   // ---------------------------------------------------------------------------
   // Public Health Check Endpoint (backend + PostgreSQL lazy check)
   // ---------------------------------------------------------------------------
@@ -147,12 +134,12 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   // ---------------------------------------------------------------------------
   // Public capability only. No account lookup or switch for enabling a provider.
   app.get('/api/auth/methods', (_req, res: Response<SignInMethods>) => {
-    res.set('Cache-Control', 'no-store').json({ samplePassword: Boolean(access.changeInitialPassword) });
+    res.set('Cache-Control', 'no-store').json({ samplePassword: Boolean(options.changeInitialPassword) });
   });
 
   // Authenticated Profile Routes (Any authenticated user)
   // ---------------------------------------------------------------------------
-  app.post('/api/auth/initial-password', createRequireAuth(verifyToken, access, true));
+  app.post('/api/auth/initial-password', createRequireAuth(verifyToken, options, true));
   app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res: Response) => {
     const user = req.currentUser!;
     try {
@@ -187,7 +174,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         },
       });
     } catch (error) {
-      console.error('Failed to fetch gamification reference:', error);
       res.status(500).json({ error: 'Failed to load gamification rules.' });
     }
   });
@@ -197,7 +183,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       const events = await listNotificationEvents();
       res.json({ events });
     } catch (error) {
-      console.error('Failed to fetch notification event types:', error);
       res.status(500).json({ error: 'Failed to load notification events.' });
     }
   });
@@ -218,7 +203,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         }
         res.json({ summary });
       } catch (error) {
-        console.error('Failed to load employee learning summary:', error);
         res.status(500).json({ error: 'Failed to load learning summary.' });
       }
     },
@@ -239,7 +223,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         }
         res.json({ dashboard });
       } catch (error) {
-        console.error('Failed to load employee home dashboard:', error);
         res.status(500).json({ error: 'Failed to load employee home dashboard.' });
       }
     },
@@ -258,7 +241,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const data = await getEmployeeMyLearningData(req.currentUser!.id, statusFilter);
         res.json({ myLearning: data });
       } catch (error) {
-        console.error('Failed to load employee My Learning records:', error);
         res.status(500).json({ error: 'Failed to load My Learning records.' });
       }
     },
@@ -273,7 +255,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const data = await listEmployeeNotifications(req.currentUser!.id);
         res.json({ notifications: data });
       } catch (error) {
-        console.error('Failed to load employee notifications:', error);
         res.status(500).json({ error: 'Failed to load notifications.' });
       }
     },
@@ -298,7 +279,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         }
         res.json({ ok: true });
       } catch (error) {
-        console.error('Failed to mark notification read:', error);
         res.status(500).json({ error: 'Failed to update notification.' });
       }
     },
@@ -313,7 +293,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const updatedCount = await markAllNotificationsRead(req.currentUser!.id);
         res.json({ ok: true, updatedCount });
       } catch (error) {
-        console.error('Failed to mark all notifications read:', error);
         res.status(500).json({ error: 'Failed to update notifications.' });
       }
     },
@@ -338,10 +317,9 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         INVALID_STATUS: 400,
         VALIDATION_ERROR: 400,
       };
-      res.status(statusMap[error.code] ?? 400).json({ error: error.message, code: error.code });
+      res.status(statusMap[error.code] ?? 400).json({ error: 'Could not process request.', code: error.code });
       return;
     }
-    console.error(fallbackMessage, error);
     res.status(500).json({ error: fallbackMessage });
   }
 
@@ -521,7 +499,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid worksheet submission.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -558,7 +535,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid evaluation answers payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -596,7 +572,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid feedback input.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -650,7 +625,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           },
         });
       } catch (error) {
-        console.error('Admin overview failed:', error);
         res.status(500).json({ error: 'Failed to load admin overview.' });
       }
     },
@@ -665,7 +639,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const roleDefs = await listRoles();
         res.json({ roles: roleDefs });
       } catch (error) {
-        console.error('Failed to list roles:', error);
         res.status(500).json({ error: 'Failed to load roles.' });
       }
     },
@@ -680,18 +653,17 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const userRows = await listUsersWithRoles();
         res.json({ users: userRows });
       } catch (error) {
-        console.error('Failed to list users:', error);
         res.status(500).json({ error: 'Failed to load users.' });
       }
     },
   );
 
-  peopleRoutes(app, requireAuth, access);
+  peopleRoutes(app, requireAuth, options);
 
   app.get(
     '/api/admin/users/:userId/learning-summary',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const targetUserId = Number(req.params['userId']);
       if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
@@ -707,7 +679,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         }
         res.json({ summary });
       } catch (error) {
-        console.error('Failed to load admin user learning summary:', error);
         res.status(500).json({ error: 'Failed to load user learning summary.' });
       }
     },
@@ -722,7 +693,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const logs = await listRecentAuditLogs();
         res.json({ logs });
       } catch (error) {
-        console.error('Failed to fetch audit logs:', error);
         res.status(500).json({ error: 'Failed to load audit logs.' });
       }
     },
@@ -739,13 +709,9 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           actorUserId: req.currentUser!.id,
           action: 'reference_data.synced',
           resourceType: 'system',
-          afterState: { synced: ['roles', 'xp_rules', 'notification_events', 'module_categories'] },
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
         });
         res.json({ ok: true });
       } catch (error) {
-        console.error('Reference sync failed:', error);
         res.status(500).json({ error: 'Failed to synchronize reference data.' });
       }
     },
@@ -811,7 +777,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/learning/topics',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const payload = await listAdminAuthoringTopicSuggestions();
@@ -825,7 +791,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/modules',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const modules = await listAdminModules();
@@ -839,7 +805,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/modules/:moduleId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const moduleId = Number(req.params['moduleId']);
       if (!Number.isInteger(moduleId) || moduleId <= 0) {
@@ -863,13 +829,12 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/modules',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const parsed = moduleUpsertSchema.safeParse(req.body);
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid module configuration.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -888,10 +853,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
               estimatedMinutes: s.estimatedMinutes ?? null,
             })),
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.status(201).json({ module: created });
       } catch (error) {
@@ -903,7 +864,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.patch(
     '/api/admin/modules/:moduleId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const moduleId = Number(req.params['moduleId']);
       if (!Number.isInteger(moduleId) || moduleId <= 0) {
@@ -915,7 +876,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid module update payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -935,10 +895,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
               estimatedMinutes: s.estimatedMinutes ?? null,
             })),
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ module: updated });
       } catch (error) {
@@ -954,7 +910,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/modules/:moduleId/status',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const moduleId = Number(req.params['moduleId']);
       if (!Number.isInteger(moduleId) || moduleId <= 0) {
@@ -973,10 +929,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           req.currentUser!.id,
           moduleId,
           parsed.data.status as ModuleStatus,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ module: updated });
       } catch (error) {
@@ -1003,10 +955,9 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         METADATA_INCOMPLETE: 400,
         VALIDATION_ERROR: 400,
       };
-      res.status(statusMap[error.code] ?? 400).json({ error: error.message, code: error.code });
+      res.status(statusMap[error.code] ?? 400).json({ error: 'Could not process request.', code: error.code });
       return;
     }
-    console.error(fallbackMessage, error);
     res.status(500).json({ error: fallbackMessage });
   }
 
@@ -1254,7 +1205,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/knowledge/owners',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const owners = await listKnowledgeOwners();
@@ -1268,7 +1219,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/knowledge/resources',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const data = await listAdminKnowledgeResources();
@@ -1282,7 +1233,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/knowledge/resources/:resourceId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const resourceId = Number(req.params['resourceId']);
       if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -1305,13 +1256,12 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/knowledge/resources',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const parsed = knowledgeUpsertSchema.safeParse(req.body);
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid knowledge resource payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1328,10 +1278,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
             version: parsed.data.version ?? null,
             reviewDate: parsed.data.reviewDate ?? null,
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.status(201).json({ resource: created });
       } catch (error) {
@@ -1343,7 +1289,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.patch(
     '/api/admin/knowledge/resources/:resourceId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const resourceId = Number(req.params['resourceId']);
       if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -1354,7 +1300,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid knowledge resource update payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1372,10 +1317,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
             version: parsed.data.version ?? null,
             reviewDate: parsed.data.reviewDate ?? null,
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1387,7 +1328,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/knowledge/resources/:resourceId/status',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const resourceId = Number(req.params['resourceId']);
       if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -1404,10 +1345,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           req.currentUser!.id,
           resourceId,
           parsed.data.status as KnowledgeResourceStatus,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1432,10 +1369,9 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         DUPLICATE_REPORT: 409,
         VALIDATION_ERROR: 400,
       };
-      res.status(statusMap[error.code] ?? 400).json({ error: error.message, code: error.code });
+      res.status(statusMap[error.code] ?? 400).json({ error: 'Could not process request.', code: error.code });
       return;
     }
-    console.error(fallbackMessage, error);
     res.status(500).json({ error: fallbackMessage });
   }
 
@@ -1520,7 +1456,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid community post payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1556,7 +1491,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid comment payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1679,7 +1613,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid report payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1701,7 +1634,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/community/reports',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const rawStatus = typeof req.query['status'] === 'string' ? req.query['status'] : 'open';
       const statusFilter: CommunityReportStatus | 'all' =
@@ -1724,7 +1657,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/community/reports/:reportId/resolve',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const reportId = Number(req.params['reportId']);
       if (!Number.isInteger(reportId) || reportId <= 0) {
@@ -1736,7 +1669,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid resolution payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1747,10 +1679,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           reportId,
           parsed.data.status,
           parsed.data.resolutionNote ?? null,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ report });
       } catch (error) {
@@ -1762,7 +1690,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/community/posts/:postId/moderate',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const postId = Number(req.params['postId']);
       if (!Number.isInteger(postId) || postId <= 0) {
@@ -1774,7 +1702,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid moderation payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1785,10 +1712,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           postId,
           parsed.data.status as CommunityModerationStatus,
           parsed.data.reason ?? null,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ post: result });
       } catch (error) {
@@ -1800,7 +1723,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/community/comments/:commentId/moderate',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const commentId = Number(req.params['commentId']);
       if (!Number.isInteger(commentId) || commentId <= 0) {
@@ -1812,7 +1735,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid moderation payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1823,10 +1745,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           commentId,
           parsed.data.status as CommunityModerationStatus,
           parsed.data.reason ?? null,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ comment: result });
       } catch (error) {
@@ -1847,14 +1765,13 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         INVALID_INTEREST: 400,
         VALIDATION_ERROR: 400,
       };
-      res.status(statusMap[error.code] ?? 400).json({ error: error.message, code: error.code });
+      res.status(statusMap[error.code] ?? 400).json({ error: 'Could not process request.', code: error.code });
       return;
     }
     if (error instanceof AiGatewayError) {
-      res.status(error.statusCode).json({ error: error.message, code: error.code });
+      res.status(error.statusCode).json({ error: 'Could not process request.', code: error.code });
       return;
     }
-    console.error(fallbackMessage, error);
     res.status(500).json({ error: fallbackMessage });
   }
 
@@ -1911,7 +1828,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid learning interests payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1934,7 +1850,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid learning interest payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -1981,7 +1896,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid Learning Advisor request.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -2044,7 +1958,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid conversation payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -2124,7 +2037,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid message payload.',
-          details: parsed.error.flatten().fieldErrors,
         });
         return;
       }
@@ -2143,199 +2055,25 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   );
 
   // ---------------------------------------------------------------------------
-  // Isolated System CRUD Verification Routes (System Admin only)
-  // ---------------------------------------------------------------------------
-  const createSystemTestSchema = z.object({
-    testIdentifier: z
-      .string()
-      .trim()
-      .min(3, 'testIdentifier must be at least 3 characters.')
-      .max(120),
-    testValue: z.string().trim().min(1, 'testValue is required.').max(500),
-  });
-
-  const updateSystemTestSchema = z.object({
-    testValue: z.string().trim().min(1, 'testValue is required.').max(500),
-  });
-
-  app.get(
-    '/api/admin/system-test-records',
-    requireAuth,
-    requireRole('system_admin'),
-    async (req: AuthRequest, res: Response) => {
-      try {
-        const testIdentifier =
-          typeof req.query['testIdentifier'] === 'string' && req.query['testIdentifier'].trim()
-            ? req.query['testIdentifier'].trim()
-            : undefined;
-        const records = await listSystemTestRecords(testIdentifier);
-        res.json({ records });
-      } catch (error) {
-        console.error('Failed to list system test records:', error);
-        res.status(500).json({ error: 'Database query failed. Please try again later.' });
-      }
-    },
-  );
-
-  app.get(
-    '/api/admin/system-test-records/:id',
-    requireAuth,
-    requireRole('system_admin'),
-    async (req: AuthRequest, res: Response) => {
-      const id = Number(req.params['id']);
-      if (!Number.isInteger(id) || id <= 0) {
-        res.status(400).json({ error: 'Invalid record ID.' });
-        return;
-      }
-
-      try {
-        const record = await getSystemTestRecordById(id);
-        if (!record) {
-          res.status(404).json({ error: 'Test record not found.' });
-          return;
-        }
-        res.json({ record });
-      } catch (error) {
-        console.error('Failed to get system test record:', error);
-        res.status(500).json({ error: 'Database query failed. Please try again later.' });
-      }
-    },
-  );
-
-  app.post(
-    '/api/admin/system-test-records',
-    requireAuth,
-    requireRole('system_admin'),
-    async (req: AuthRequest, res: Response) => {
-      const parsed = createSystemTestSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({
-          error: 'Invalid test record payload.',
-          details: parsed.error.flatten().fieldErrors,
-        });
-        return;
-      }
-
-      try {
-        const record = await createSystemTestRecord(parsed.data);
-        await recordAuditLog({
-          actorUserId: req.currentUser!.id,
-          action: 'system_test_record.created',
-          resourceType: 'system_test_records',
-          resourceId: String(record.id),
-          afterState: { testIdentifier: record.testIdentifier, testValue: record.testValue },
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
-        });
-        res.status(201).json({ record });
-      } catch (error) {
-        if (error instanceof Error && error.message === 'DUPLICATE_TEST_IDENTIFIER') {
-          res.status(409).json({
-            error: 'A test record with this identifier already exists.',
-          });
-          return;
-        }
-        console.error('Failed to create system test record:', error);
-        res.status(500).json({ error: 'Database query failed. Please try again later.' });
-      }
-    },
-  );
-
-  app.patch(
-    '/api/admin/system-test-records/:id',
-    requireAuth,
-    requireRole('system_admin'),
-    async (req: AuthRequest, res: Response) => {
-      const id = Number(req.params['id']);
-      if (!Number.isInteger(id) || id <= 0) {
-        res.status(400).json({ error: 'Invalid record ID.' });
-        return;
-      }
-
-      const parsed = updateSystemTestSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({
-          error: 'Invalid update payload.',
-          details: parsed.error.flatten().fieldErrors,
-        });
-        return;
-      }
-
-      try {
-        const existing = await getSystemTestRecordById(id);
-        if (!existing) {
-          res.status(404).json({ error: 'Test record not found.' });
-          return;
-        }
-        const record = await updateSystemTestRecord(id, parsed.data.testValue);
-        await recordAuditLog({
-          actorUserId: req.currentUser!.id,
-          action: 'system_test_record.updated',
-          resourceType: 'system_test_records',
-          resourceId: String(id),
-          beforeState: { testValue: existing.testValue },
-          afterState: { testValue: record?.testValue ?? null },
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
-        });
-        res.json({ record });
-      } catch (error) {
-        console.error('Failed to update system test record:', error);
-        res.status(500).json({ error: 'Database query failed. Please try again later.' });
-      }
-    },
-  );
-
-  app.delete(
-    '/api/admin/system-test-records/:id',
-    requireAuth,
-    requireRole('system_admin'),
-    async (req: AuthRequest, res: Response) => {
-      const id = Number(req.params['id']);
-      if (!Number.isInteger(id) || id <= 0) {
-        res.status(400).json({ error: 'Invalid record ID.' });
-        return;
-      }
-
-      try {
-        const deleted = await deleteSystemTestRecord(id);
-        if (!deleted) {
-          res.status(404).json({ error: 'Test record not found.' });
-          return;
-        }
-        await recordAuditLog({
-          actorUserId: req.currentUser!.id,
-          action: 'system_test_record.deleted',
-          resourceType: 'system_test_records',
-          resourceId: String(id),
-          beforeState: { testIdentifier: deleted.testIdentifier, testValue: deleted.testValue },
-          afterState: null,
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
-        });
-        res.json({ deleted });
-      } catch (error) {
-        console.error('Failed to delete system test record:', error);
-        res.status(500).json({ error: 'Database query failed. Please try again later.' });
-      }
-    },
-  );
-
   // Catch unknown /api routes with JSON 404
-  app.all('/api/*', (_req: Request, res: Response) => {
+  app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  app.use(safeError);
   return app;
 }
 
 // ---------------------------------------------------------------------------
 // Frontend Serving (Vite middleware in dev, dist static in production)
 // ---------------------------------------------------------------------------
+const isProduction = process.env.NODE_ENV !== 'development' || process.argv[2] !== '--dev';
+
 async function startServer() {
+  if (isProduction) validateProduction();
   const app = createApp();
   const PORT = Number(process.env['PORT'] ?? 3000);
-  const isProduction = process.env['NODE_ENV'] === 'production';
+
   const isHmrDisabled = process.env['DISABLE_HMR'] === 'true';
   const httpServer = http.createServer(app);
 
@@ -2354,26 +2092,42 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    const file = await readFile(path.join(distPath, 'index.html'), 'utf8');
+    if (!file.includes('/assets/') || file.includes('noindex')) throw new Error('Build the application first.');
+    // Only the validated public Web configuration is shared with the browser.
+    const html = file.replace('<head>', `<head><meta name="firebase-project" content="${process.env.FIREBASE_PROJECT_ID}">
+      <meta name="firebase-web-key" content="${process.env.FIREBASE_WEB_API_KEY}">`);
+    app.use('/assets', express.static(path.join(distPath, 'assets'), { fallthrough:false }));
+    app.use('/src/assets', express.static(path.join(distPath, 'src/assets'), { fallthrough:false }));
+    app.get('/favicon.svg', (_req, res) => res.sendFile(path.join(distPath, 'favicon.svg')));
+    app.get(['/', '/index.html'], (_req, res) => res.type('html').send(html));
+    app.use((_req, res) => res.status(404).send('Not found.'));
+    app.use(safeError);
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(
-      `LEAD LMS server listening on http://0.0.0.0:${PORT} (HMR: ${isHmrDisabled ? 'disabled' : 'enabled'})`,
-    );
+  httpServer.once('error', () => {
+    console.error('Could not open server port.');
+    process.exitCode = 1;
+  });
+  httpServer.listen(PORT, '127.0.0.1', () => {
+    console.info(isProduction ? 'production listening' : 'development listening');
+  });
+  process.once('SIGTERM', () => {
+    console.info('draining');
+    const deadline = setTimeout(() => process.exit(1), 30000);
+    deadline.unref();
+    httpServer.close(async () => {
+      await pool.end();
+      clearTimeout(deadline);
+      console.info('closed');
+    });
   });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  process.on('unhandledRejection', (reason) => {
-    console.error('Unhandled promise rejection on server:', reason);
-  });
-
-  startServer().catch((err) => {
-    console.error('Failed to start LEAD LMS server:', err);
+  process.on('unhandledRejection', () => console.error('Unexpected server error.'));
+  startServer().catch(() => {
+    console.error('Could not start server. Check configuration and build.');
     process.exit(1);
   });
 }

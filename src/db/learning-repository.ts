@@ -146,7 +146,7 @@ async function notifyEmployeesOfPublishedModule(mod: {
       });
     }
   } catch (err) {
-    console.error('Failed to generate publish notifications:', err);
+    console.error('Failed to generate publish notifications.');
   }
 }
 
@@ -568,7 +568,7 @@ async function finalizeModuleCompletionIfEligible(
         relatedModuleId: null,
       });
     } catch (err) {
-      console.error('Failed to generate streak milestone notification:', err);
+      console.error('Failed to generate streak milestone notification.');
     }
   }
 
@@ -706,7 +706,7 @@ async function finalizeModuleCompletionIfEligible(
         relatedModuleId: mod.id,
       });
     } catch (err) {
-      console.error('Failed to generate completion notification:', err);
+      console.error('Failed to generate completion notification.');
     }
   }
 
@@ -738,7 +738,6 @@ export async function listModuleCategories(): Promise<ModuleCategorySummary[]> {
       .where(eq(moduleCategories.isActive, true))
       .orderBy(asc(moduleCategories.sortOrder), asc(moduleCategories.name));
   } catch (error) {
-    console.error('Failed to list module categories:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -861,7 +860,6 @@ export async function listPublishedCatalogModules(
       };
     });
   } catch (error) {
-    console.error('Failed to list published catalog modules:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1075,7 +1073,6 @@ export async function getPublishedModuleDetailForUser(
       },
     };
   } catch (error) {
-    console.error('Failed to get published module detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1645,7 +1642,6 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
       updatedAt: r.updatedAt.toISOString(),
     }));
   } catch (error) {
-    console.error('Failed to list admin modules:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1710,7 +1706,6 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
       })),
     };
   } catch (error) {
-    console.error('Failed to get admin module detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1750,7 +1745,6 @@ function normalizeStageForWrite(
 export async function createAdminModule(
   actorUserId: number,
   input: AdminModuleUpsertInput,
-  meta?: { ipAddress?: string | null; userAgent?: string | null },
 ): Promise<AdminModuleDetailPayload> {
   validateStagesInput(input.stages);
 
@@ -1829,17 +1823,7 @@ export async function createAdminModule(
     action: 'learning_module.created',
     resourceType: 'learning_modules',
     resourceId: String(createdId),
-    afterState: {
-      code: input.code.trim().toUpperCase(),
-      title: input.title.trim(),
-      learningTier: input.learningTier,
-      competencyLevel: input.competencyLevel,
-      navigationMode: input.navigationMode,
-      worksheetRequirement: input.worksheetRequirement,
-      stageCount: normalizedStages.length,
-    },
-    ipAddress: meta?.ipAddress ?? null,
-    userAgent: meta?.userAgent ?? null,
+    afterState: { stageCount: normalizedStages.length },
   });
 
   return (await getAdminModuleDetail(createdId))!;
@@ -1849,7 +1833,6 @@ export async function updateAdminModule(
   actorUserId: number,
   moduleId: number,
   input: AdminModuleUpsertInput,
-  meta?: { ipAddress?: string | null; userAgent?: string | null },
 ): Promise<AdminModuleDetailPayload> {
   validateStagesInput(input.stages);
 
@@ -1930,18 +1913,7 @@ export async function updateAdminModule(
     action: 'learning_module.updated',
     resourceType: 'learning_modules',
     resourceId: String(moduleId),
-    beforeState: {
-      code: existing.code,
-      title: existing.title,
-      stageCount: existing.stages.length,
-    },
-    afterState: {
-      code: input.code.trim().toUpperCase(),
-      title: input.title.trim(),
-      stageCount: normalizedStages.length,
-    },
-    ipAddress: meta?.ipAddress ?? null,
-    userAgent: meta?.userAgent ?? null,
+    afterState: { stageCount: normalizedStages.length },
   });
 
   return (await getAdminModuleDetail(moduleId))!;
@@ -1951,7 +1923,6 @@ export async function setAdminModuleStatus(
   actorUserId: number,
   moduleId: number,
   status: ModuleStatus,
-  meta?: { ipAddress?: string | null; userAgent?: string | null },
 ): Promise<AdminModuleDetailPayload> {
   const existing = await getAdminModuleDetail(moduleId);
   if (!existing) {
@@ -1997,8 +1968,6 @@ export async function setAdminModuleStatus(
     resourceId: String(moduleId),
     beforeState: { status: existing.status },
     afterState: { status },
-    ipAddress: meta?.ipAddress ?? null,
-    userAgent: meta?.userAgent ?? null,
   });
 
   if (status === 'published' && existing.status !== 'published') {
@@ -2243,7 +2212,6 @@ export async function getEmployeeMyLearningData(
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error('Failed to load employee My Learning data:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -2291,7 +2259,6 @@ export async function listEmployeeNotifications(
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error('Failed to list employee notifications:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }

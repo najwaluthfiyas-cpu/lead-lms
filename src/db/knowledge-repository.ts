@@ -209,7 +209,6 @@ export async function listKnowledgeResourceTypes(): Promise<KnowledgeResourceTyp
       .where(eq(knowledgeResourceTypes.isActive, true))
       .orderBy(asc(knowledgeResourceTypes.sortOrder), asc(knowledgeResourceTypes.id));
   } catch (error) {
-    console.error('Failed to list knowledge resource types:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -233,7 +232,6 @@ export async function listAvailableTopics(): Promise<string[]> {
     }
     return Array.from(topicMap.values()).sort((a, b) => a.localeCompare(b));
   } catch (error) {
-    console.error('Failed to list knowledge topics:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -250,7 +248,6 @@ export async function listKnowledgeOwners(): Promise<Array<{ id: number; fullNam
       .where(eq(users.isActive, true))
       .orderBy(asc(users.fullName), asc(users.id));
   } catch (error) {
-    console.error('Failed to list content owners:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -382,7 +379,6 @@ export async function listPublishedKnowledgeResources(
         };
       });
   } catch (error) {
-    console.error('Failed to list published knowledge resources:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -543,7 +539,6 @@ export async function getPublishedKnowledgeResourceDetail(
       relatedModules,
     };
   } catch (error) {
-    console.error('Failed to get published knowledge resource detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -773,7 +768,6 @@ export async function getEmployeeKnowledgePersonalData(
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error('Failed to load employee personal knowledge data:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -923,7 +917,6 @@ export async function listAdminKnowledgeResources(): Promise<{
       },
     };
   } catch (error) {
-    console.error('Failed to list admin knowledge resources:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1027,7 +1020,6 @@ export async function getAdminKnowledgeResourceDetail(
       updatedAt: row.updatedAt.toISOString(),
     };
   } catch (error) {
-    console.error('Failed to get admin knowledge resource detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1071,7 +1063,6 @@ async function validateForeignReferences(input: AdminKnowledgeUpsertInput): Prom
 export async function createAdminKnowledgeResource(
   actorUserId: number,
   input: AdminKnowledgeUpsertInput,
-  meta?: { ipAddress?: string | null; userAgent?: string | null },
 ): Promise<AdminKnowledgeResourceDetail> {
   await validateForeignReferences(input);
 
@@ -1154,16 +1145,7 @@ export async function createAdminKnowledgeResource(
     action: 'knowledge_resource.created',
     resourceType: 'knowledge_resources',
     resourceId: String(createdId),
-    afterState: {
-      title: input.title.trim(),
-      categoryId: input.categoryId,
-      resourceTypeId: input.resourceTypeId,
-      contentFormat: input.contentFormat,
-      allowDownload: Boolean(input.allowDownload),
-      status: 'draft',
-    },
-    ipAddress: meta?.ipAddress ?? null,
-    userAgent: meta?.userAgent ?? null,
+    afterState: { status: 'draft' },
   });
 
   return (await getAdminKnowledgeResourceDetail(createdId))!;
@@ -1173,7 +1155,6 @@ export async function updateAdminKnowledgeResource(
   actorUserId: number,
   resourceId: number,
   input: AdminKnowledgeUpsertInput,
-  meta?: { ipAddress?: string | null; userAgent?: string | null },
 ): Promise<AdminKnowledgeResourceDetail> {
   const existing = await getAdminKnowledgeResourceDetail(resourceId);
   if (!existing) {
@@ -1271,20 +1252,8 @@ export async function updateAdminKnowledgeResource(
     action: 'knowledge_resource.updated',
     resourceType: 'knowledge_resources',
     resourceId: String(resourceId),
-    beforeState: {
-      title: existing.title,
-      status: existing.status,
-      allowDownload: existing.allowDownload,
-      version: existing.version,
-    },
-    afterState: {
-      title: input.title.trim(),
-      status: existing.status,
-      allowDownload: Boolean(input.allowDownload),
-      version: input.version?.trim() || null,
-    },
-    ipAddress: meta?.ipAddress ?? null,
-    userAgent: meta?.userAgent ?? null,
+    beforeState: { status: existing.status },
+    afterState: { status: existing.status, allowDownload: Boolean(input.allowDownload) },
   });
 
   return (await getAdminKnowledgeResourceDetail(resourceId))!;
@@ -1294,7 +1263,6 @@ export async function setAdminKnowledgeResourceStatus(
   actorUserId: number,
   resourceId: number,
   status: KnowledgeResourceStatus,
-  meta?: { ipAddress?: string | null; userAgent?: string | null },
 ): Promise<AdminKnowledgeResourceDetail> {
   const existing = await getAdminKnowledgeResourceDetail(resourceId);
   if (!existing) {
@@ -1350,8 +1318,6 @@ export async function setAdminKnowledgeResourceStatus(
     resourceId: String(resourceId),
     beforeState: { status: existing.status },
     afterState: { status },
-    ipAddress: meta?.ipAddress ?? null,
-    userAgent: meta?.userAgent ?? null,
   });
 
   return (await getAdminKnowledgeResourceDetail(resourceId))!;

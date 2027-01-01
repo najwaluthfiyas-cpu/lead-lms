@@ -21,8 +21,7 @@ export async function accountList() {
     coalesce(u.full_name,e.full_name) AS "fullName", coalesce(u.is_active,false) AS "isActive",
     u.id IS NULL AS unprovisioned, u.uid LIKE 'pending:%' AS "awaitingBinding",
     ARRAY(SELECT r.code FROM roles r JOIN user_roles ur ON r.id=ur.role_id WHERE user_id=u.id ORDER BY r.code) AS roles,
-    ARRAY(SELECT member_id FROM supervisor_members WHERE supervisor_id=u.id AND active ORDER BY member_id) AS "memberIds",
-    ${progress}
+    ARRAY(SELECT member_id FROM supervisor_members WHERE supervisor_id=u.id AND active ORDER BY member_id) AS "memberIds"
     FROM employee_registry e FULL JOIN users u ON u.id=e.user_id
     WHERE lower(trim(coalesce(u.email,e.email))) LIKE '%@example.invalid' ORDER BY 2,1`);
   return { users:rows };

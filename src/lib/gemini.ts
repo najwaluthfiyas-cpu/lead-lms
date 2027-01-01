@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import type { GoogleGenAI } from '@google/genai';
 
 const DEFAULT_MODEL = 'gemini-helium';
 
@@ -13,24 +13,9 @@ export class AiGatewayError extends Error {
   }
 }
 
-let cachedClient: GoogleGenAI | null = null;
-
+// M3 keeps external processing off even when an old environment contains a key.
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env['GEMINI_API_KEY']?.trim();
-  if (!apiKey) {
-    throw new AiGatewayError(
-      'KEY_MISSING',
-      503,
-      'AI service is temporarily unavailable because the server API key is not configured.',
-    );
-  }
-  if (!cachedClient) {
-    cachedClient = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
-  }
-  return cachedClient;
+  throw new AiGatewayError('KEY_MISSING', 503, 'AI service is unavailable.');
 }
 
 export interface StructuredGeminiRequest {
@@ -91,7 +76,6 @@ export async function callGeminiStructuredJson<T>(
         'AI request quota has been temporarily reached. Please try again shortly.',
       );
     }
-    console.error('Server-side Gemini call failed:', message);
     throw new AiGatewayError(
       'UPSTREAM_ERROR',
       502,

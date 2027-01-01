@@ -987,7 +987,7 @@ export function SystemSettingsView() {
                         {log.resourceId ? ` #${log.resourceId}` : ''}
                       </td>
                       <td className="py-3.5 px-4 text-xs text-muted-foreground">
-                        {log.actorEmail || 'System'}
+                        {log.actorEmail || 'Withheld'}
                       </td>
                       <td className="py-3.5 px-6 text-right font-mono text-xs text-muted-foreground tabular-nums whitespace-nowrap">
                         {new Date(log.createdAt).toLocaleString('en-US', {

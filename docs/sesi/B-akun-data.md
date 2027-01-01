@@ -68,5 +68,6 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 7. Pesan galat ke pengguna umum saja. Log memakai nomor permintaan dan tidak memuat token, isi jawaban, atau email lengkap.
 8. Jalankan pemeriksa paket rentan dan pemindai rahasia pilihan S7. Bila belum ada yang disetujui, pakai `bun audit` dan pencarian pola.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Petakan peran dan kepemilikan per rute. Uji konsistensi batas permintaan saat proses berbeda menangani pengguna sama. Tanpa izin alat baru gunakan jalur bawaan langkah 8. Simpan ringkasan hasil tanpa nilai sensitif.
+- Cocokkan daftar dengan method dan pola URL terdaftar di Express. Periksa penolakan sebelum input ditafsirkan oleh handler, pembatasan bersama pada dua proses, serta SIGTERM ketika masih ada permintaan aktif.
 - **Lulus bila:** semua baris daftar alamat punya tes, tidak ada celah berat atau kritis terbuka, dan server berhenti dengan rapi saat menerima `SIGTERM`.
 - **Jangan** menonaktifkan pemeriksaan supaya tes lulus.

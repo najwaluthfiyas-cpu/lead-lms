@@ -19,7 +19,7 @@ async function main() {
     const users = await listUsersWithRoles();
     console.log(
       JSON.stringify(
-        users.map((u) => ({ id: u.id, email: u.email, roles: u.roles, isActive: u.isActive })),
+        users.map((u) => ({ id: u.id, roles: u.roles, isActive: u.isActive })),
         null,
         2,
       ),
@@ -35,8 +35,8 @@ async function main() {
   if (!email || !roleArg) {
     console.error(
       'Usage:\n' +
-        '  npm run rbac:grant -- --email=user@company.com --role=employee [--reason="Dual workspace"]\n' +
-        '  npm run rbac:grant -- --email=user@company.com --role=employee --revoke\n' +
+        '  npm run rbac:grant -- --email=sample@example.invalid --role=employee [--reason="Dual workspace"]\n' +
+        '  npm run rbac:grant -- --email=sample@example.invalid --role=employee --revoke\n' +
         '  npm run rbac:grant -- --list',
     );
     process.exitCode = 1;
@@ -44,7 +44,7 @@ async function main() {
   }
 
   if (!VALID_ROLES.includes(roleArg as RoleCode)) {
-    console.error(`Invalid role "${roleArg}". Allowed values: ${VALID_ROLES.join(', ')}`);
+    console.error(`Invalid role. Allowed values: ${VALID_ROLES.join(', ')}`);
     process.exitCode = 1;
     return;
   }
@@ -56,13 +56,13 @@ async function main() {
     reason,
   });
 
-  console.log(JSON.stringify(result, null, 2));
+  const { changed, beforeRoles, afterRoles } = result;
+  console.log(JSON.stringify({ changed, beforeRoles, afterRoles }, null, 2));
 }
 
 main()
-  .catch((error) => {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error('RBAC CLI operation failed:', message);
+  .catch(() => {
+    console.error('RBAC CLI operation failed. Check the sample account and role.');
     process.exitCode = 1;
   })
   .finally(async () => {
