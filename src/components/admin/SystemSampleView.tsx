@@ -63,22 +63,22 @@ export function SystemSampleView({ users: initial, route, navigate, actor = 14 }
       <p>Supervisor access is limited to an employee’s assigned team. It does not grant admin access.</p>
     </Card>
   </>;
-  const results = users.filter(user => [user.employeeCode, user.fullName, ...user.roles.map(r => ROLE_LABELS[r])]
+  const results = users.filter(user => [user.employeeCode, user.email, user.fullName, ...user.roles.map(r => ROLE_LABELS[r])]
     .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   return <>
     <h2 className={heading}>User accounts</h2>
-    <label className="block">Search by name, ID, or role
+    <label className="block">Search by name, email, ID, or role
       <Input className="mt-1 h-11" type="search" ref={input} value={query} onChange={e => { search(e.target.value); announce(''); }} />
     </label>
     <p role="status" tabIndex={-1} ref={status} className="scroll-mt-24">{notice} {results.length} of {users.length} accounts</p>
     {results.length ? <Card className="divide-y">
-      {results.map(user => <article key={user.id || user.employeeCode} className="flex flex-wrap items-center justify-between gap-3 p-5">
+      {results.map(user => <article key={user.id || 'record-' + user.employeeCode} className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-base font-bold text-primary">{user.fullName}</h3>
             <Badge variant={user.isActive ? 'lime' : 'neutral'}>{(user.unprovisioned ?? !user.roles.length) ? 'Pending' : !user.isActive ? 'Inactive' : user.awaitingBinding ? 'First sign-in required' : 'Active'}</Badge>
           </div>
-          <p className="text-muted-foreground">{user.employeeCode} · {user.roles.map(r => ROLE_LABELS[r]).join(', ') || 'No account yet'}</p>
+          <p className="text-muted-foreground">{user.employeeCode || user.email} · {user.roles.map(r => ROLE_LABELS[r]).join(', ') || 'No account yet'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ProgressDialog item={user} />

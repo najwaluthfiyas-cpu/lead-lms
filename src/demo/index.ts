@@ -121,7 +121,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
   )) return Response.json({ error: 'Employee only.' }, { status: 403 });
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());
-    if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, primaryRole: demoRole(), roles: [demoRole()] } });
+    if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, hasAssignedTeam: false, primaryRole: demoRole(), roles: [demoRole()] } });
     if (url.pathname === '/api/employee/home-dashboard') {
       return Response.json({ dashboard: learningRecord().dashboard });
     }

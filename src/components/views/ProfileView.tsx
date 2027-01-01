@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { authFetch, isDemo } from '@/src/lib/firebase';
-import { canAccessEmployeeWorkspace, ROLE_LABELS, type AuthUserProfile, type UserLearningInterestsPayload } from '@/src/shared/types';
+import { canAccessEmployeeWorkspace, ROLE_LABELS, type AuthUserProfile, type TeamMember, type UserLearningInterestsPayload } from '@/src/shared/types';
 import { Achievements } from '../learning/Achievements';
 import { dashboardFor, readEmployee, useEmployeeData } from '../learning/data';
 import { Button } from '../ui/button';
@@ -112,6 +112,21 @@ function LearningProfile({ userId }: { userId: number }) {
   );
 }
 
+function loadTeam(_id: number, signal: AbortSignal) {
+  return readEmployee<{ members: TeamMember[] }>('team', signal);
+}
+
+function AssignedTeam({ userId }: { userId: number }) {
+  const { data, failed, retry } = useEmployeeData(userId, loadTeam);
+  if (failed) return <ErrorState message="Could not load your team. Check your access and try again." onRetry={retry} />;
+  if (!data) return <LoadingState label="Loading assigned team…" />;
+  return <Card className="space-y-3 p-5">
+    <h2 className="text-lg font-bold text-primary">Assigned team</h2>
+    <ul className="divide-y text-sm">{data.members.map(member =>
+      <li className="py-2" key={member.id}>{member.fullName} · {member.employeeCode || 'ID not provided'}</li>)}</ul>
+  </Card>;
+}
+
 export function ProfileView({ user }: { user: AuthUserProfile }) {
   return (
     <div className="@container space-y-6 [overflow-wrap:anywhere]">
@@ -120,6 +135,7 @@ export function ProfileView({ user }: { user: AuthUserProfile }) {
         <h2 className="text-lg font-bold text-primary">{user.fullName}</h2>
         <dl className="grid gap-3 text-sm @[38rem]:grid-cols-3">
           {[
+            ['Employee ID', user.employeeCode], ['Email', user.email],
             ['Department', user.department], ['Job title', user.jobTitle],
             ['Role', user.roles.map(role => ROLE_LABELS[role]).join(', ')],
           ].map(([label, value]) => (
@@ -129,8 +145,9 @@ export function ProfileView({ user }: { user: AuthUserProfile }) {
             </div>
           ))}
         </dl>
-        <p className="text-sm text-muted-foreground">Only an admin can change your department or job title.</p>
+        <p className="text-sm text-muted-foreground">Your identity and work details are read-only. Contact Learning Academy to request a correction.</p>
       </Card>
+      {user.hasAssignedTeam && <AssignedTeam userId={user.id} />}
       {canAccessEmployeeWorkspace(user.roles) && <LearningProfile userId={user.id} />}
     </div>
   );

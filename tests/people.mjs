@@ -90,7 +90,18 @@ export async function checkPeople({ pool, start, session, google, password, admi
   expect(imported.map(r => r.status).sort()).toEqual([200,400]);
   expect((await call(academy, registry + '/import', batch)).status).toBe(400);
   expect((await call(academy, registry)).data.registry).toHaveLength(2);
+  const validCsv = header + Array.from({ length:500 }, (_,i) => '\nB' + i + ',Sample Bulk,b' + i + '@example.invalid').join('');
+  const all = Array.from({ length:500 }, (_,i) => i+2);
+  for (const bad of [header + ',role\nB0,Sample,b0@example.invalid,system_admin',
+    validCsv + '\nB500,Sample,b500@example.invalid', validCsv + ' '.repeat(1000001)]) {
+    expect((await call(academy, registry + '/import', { csv:bad, selected:[2] })).status).toBe(400);
+  }
+  expect((await call(academy, registry + '/import', { csv:validCsv.padEnd(1000000), selected:all })).data.saved).toBe(500);
+  expect((await call(academy, registry)).data.registry).toHaveLength(502);
   const path = accounts + '/EX22/provision';
+  const failed = await start({ ...options, provisionSample: async () => false });
+  expect((await call(admin, path, provision, 'POST', failed)).status).toBe(503);
+  expect(await rows('SELECT id FROM users WHERE email=$1',[provision.email])).toHaveLength(0);
   expect((await call(admin, path, provision, 'POST', base)).status).toBe(503);
   expect((await call(admin, path, {...provision, role: 'supervisor'})).status).toBe(400);
   expect((await call(admin, path, provision)).status).toBe(200);
@@ -116,11 +127,13 @@ export async function checkPeople({ pool, start, session, google, password, admi
   expect((await call(active,team)).status).toBe(403);
   expect((await setTeam([boss.id])).status).toBe(400);
   expect((await setTeam([worker.id])).status).toBe(200);
+  expect((await call(active,'/api/auth/me')).data.user.hasAssignedTeam).toBe(true);
   expect((await call(active,team + '?memberId=' + outsider.id)).data.members.map(m=>m.id)).toEqual([worker.id]);
   expect((await call(active,accounts)).status).toBe(403);
   expect((await call(active,users + outsider.id + '/learning-summary')).status).toBe(403);
   expect((await call(active,'/api/auth/me')).data.user.roles).toEqual(['employee']);
   expect((await setTeam([])).status).toBe(200);
+  expect((await call(active,'/api/auth/me')).data.user.hasAssignedTeam).toBe(false);
   expect((await call(active,team)).status).toBe(403);
   await rows("INSERT INTO module_progress(user_id,module_id,status,progress_percent) VALUES ($1,1,'in_progress',40)",[id]);
   const progress = () => rows('SELECT * FROM module_progress ORDER BY id');
@@ -144,6 +157,12 @@ export async function checkPeople({ pool, start, session, google, password, admi
       expect((await action(winner ? admin : other.token,winner ? other.id : boss.id,kind,{roles:['system_admin']})).status).toBe(200);
     }
   }
+  const { grantOrRevokeRoleViaCli } = await import('../src/db/accounts.ts');
+  const [last] = await rows("SELECT email FROM users JOIN user_roles ON users.id=user_id JOIN roles ON roles.id=role_id WHERE is_active AND code='system_admin'");
+  await grantOrRevokeRoleViaCli({ email:last.email, mode:'grant', roleCode:'employee' });
+  await expect(grantOrRevokeRoleViaCli({ email:last.email, mode:'revoke', roleCode:'system_admin' }))
+    .rejects.toThrow('Keep at least one active System Admin.');
+  expect(await count()).toBe(1);
   const audit = JSON.stringify(await rows('SELECT * FROM audit_logs'));
   for (const value of [initial,newPassword,...[...samples.values()].map(p=>p.secret)]) expect(audit.includes(value)).toBe(false);
 }

@@ -33,7 +33,7 @@ export function AccountDialog({ item, kind, onChange, employees = [] }: {
       if (!snapshot.users) throw new Error('Refresh your accounts.');
       const next = snapshot.users.find(user => id ? user.id === id : user.employeeCode === item.employeeCode)!;
       show(false);
-      onChange(snapshot.users, kind === 'team' ? `Assigned team members: ${members.length}.` : `${item.employeeCode} · ${ROLE_LABELS[next.roles[0]]} · ${next.isActive ? 'Active' : 'Inactive'}`);
+      onChange(snapshot.users, kind === 'team' ? `Assigned team members: ${members.length}.` : `${item.employeeCode || item.fullName} · ${ROLE_LABELS[next.roles[0]] || 'No role'} · ${!next.isActive ? 'Inactive' : next.awaitingBinding ? 'First sign-in required' : 'Active'}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not update the sample account. Try again.');
     } finally {

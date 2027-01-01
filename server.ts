@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { assignedTeam } from './src/db/accounts.ts';
 import { peopleRoutes } from './src/middleware/people.ts';
 
 import express, { type Request, type Response } from 'express';
@@ -153,7 +154,14 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   // ---------------------------------------------------------------------------
   app.post('/api/auth/initial-password', createRequireAuth(verifyToken, access, true));
   app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res: Response) => {
-    res.json({ user: req.currentUser });
+    const user = req.currentUser!;
+    try {
+      const hasAssignedTeam = user.primaryRole === 'employee' && user.email.toLowerCase().endsWith('@example.invalid')
+        && (await assignedTeam(user.id)).length > 0;
+      res.json({ user: { ...user, hasAssignedTeam } });
+    } catch {
+      res.status(503).json({ error: 'Could not check access. Try again.' });
+    }
   });
 
   app.patch('/api/profile', requireAuth, (_req, res) => {

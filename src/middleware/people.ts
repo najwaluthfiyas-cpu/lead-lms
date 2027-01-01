@@ -53,5 +53,9 @@ export function peopleRoutes(app: Express, auth: RequestHandler, options: Access
     changeAccount(actor,target(req),z.strictObject({ isActive:z.boolean() }).parse(req.body))));
   app.put(user + '/team', ...allow('system_admin', (actor, req) =>
     changeAccount(actor,target(req),z.strictObject({ memberIds:z.array(id) }).parse(req.body))));
-  app.get('/api/employee/team', ...allow('employee', assignedTeam));
+  app.get('/api/employee/team', ...allow('employee', async actor => {
+    const members = await assignedTeam(actor);
+    if (!members.length) throw new PeopleError(403, 'No assigned team.');
+    return { members };
+  }));
 }

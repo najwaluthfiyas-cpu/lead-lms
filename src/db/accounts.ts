@@ -152,6 +152,5 @@ export async function assignedTeam(id: number) {
       AND (SELECT array_agg(code) FROM roles JOIN user_roles ON roles.id=role_id WHERE user_id=u.id)=ARRAY['employee']
       AND (SELECT array_agg(code) FROM roles JOIN user_roles ON roles.id=role_id WHERE user_id=a.id)=ARRAY['employee']
     ORDER BY u.id`, [id]);
-  if (!result.rowCount) throw new PeopleError(403, 'No assigned team.');
-  return { members: result.rows };
+  return result.rows;
 }
