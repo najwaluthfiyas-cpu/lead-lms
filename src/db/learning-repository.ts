@@ -1,3 +1,7 @@
+import { moduleEditions, moduleEdits } from './edit-schema.ts';
+import { blocksSchema } from './authoring-validation.ts';
+import type { LessonBlock } from '../shared/types.ts';
+
 import { grantOptionalBonus } from './bonus.ts';
 import { activityTypes } from '../shared/types.ts';
 import { activityResponses, learningPositions } from './response-schema.ts';
@@ -24,21 +28,17 @@ import {
   xpTransactions,
 } from './schema.ts';
 import { eligibleBaseRules, readStreak, requiredStageCounts } from './metrics.ts';
-import { recordAuditLog } from './repository.ts';
-import { normalizeTopicKeywords } from '../shared/types.ts';
 import type {
   ActivityConfigAdmin,
   ActivityConfigPublic,
   AdminModuleDetailPayload,
   AdminModuleRow,
-  AdminModuleUpsertInput,
   CatalogModuleItem,
   CompetencyLevel,
   EmployeeMyLearningData,
   EmployeeNotificationsData,
   EvaluationAttemptResult,
   EvaluationQuestionAdmin,
-  LearningStageAdmin,
   LearningStagePublic,
   LearningTier,
   ModuleCategorySummary,
@@ -122,7 +122,7 @@ async function createInAppNotificationIfMissing(params: {
   });
 }
 
-async function notifyEmployeesOfPublishedModule(mod: {
+export async function notifyEmployeesOfPublishedModule(mod: {
   id: number;
   code: string;
   title: string;
@@ -188,6 +188,11 @@ interface CatalogFilters {
 
 type StageRow = typeof learningStages.$inferSelect;
 type ModuleRow = typeof learningModules.$inferSelect;
+
+function readBlocks(stage: typeof learningStages.$inferSelect): LessonBlock[] {
+  const result = blocksSchema.safeParse(stage.activityConfig?.blocks);
+  return result.success ? result.data : [{type:'text',text:stage.contentBody}];
+}
 
 function stripEvaluationAnswers(rawConfig: Record<string, unknown> | null): ActivityConfigPublic {
   if (!rawConfig || typeof rawConfig !== 'object') return {};
@@ -257,7 +262,6 @@ function isEvaluationStageRequired(
   stage: Pick<StageRow, 'stageType' | 'isRequired'>,
   requiresMandatoryEvaluation: boolean,
 ): boolean {
-  if (stage.stageType === 'feedback') return false;
   if (stage.stageType === 'evaluation') return requiresMandatoryEvaluation;
   return stage.isRequired;
 }
@@ -277,7 +281,6 @@ function computeStageLockState(
     const earlierRequired = orderedStages.filter(
       (s) =>
         s.sortOrder < stage.sortOrder &&
-        s.stageType !== 'feedback' &&
         isEvaluationStageRequired(s, requiresMandatoryEvaluation),
     );
     const blocking = earlierRequired.find((s) => !completedKeys.has(s.stageKey));
@@ -292,7 +295,7 @@ function computeStageLockState(
 
   // Hybrid mode:
   // - overview/content/activity stages follow sequential order among themselves
-  // - worksheet & optional feedback unlock after the first content (or overview if none) stage
+  // - worksheet & feedback unlock after the first content (or overview if none) stage
   // - evaluation unlocks after all core required overview/content/activity stages are completed
   const coreStages = orderedStages.filter((s) =>
     s.stageType === 'overview' || s.stageType === 'content' || s.stageType === 'activity',
@@ -352,6 +355,7 @@ function computeProgressPercent(
   completedKeys: Set<string>,
   worksheetSubmitted: boolean,
   evaluationPassed: boolean,
+  feedbackSubmitted: boolean,
 ): number {
   const requiredCore = getRequiredCoreStages(stages);
   const worksheetRequired =
@@ -370,6 +374,10 @@ function computeProgressPercent(
     if (evaluationPassed) completedWeight += 1;
   }
 
+  if (mod.feedbackIsMandatory) {
+    totalWeight += 1;
+    if (feedbackSubmitted) completedWeight += 1;
+  }
   if (totalWeight === 0) return 0;
   return Math.min(100, Math.round((completedWeight / totalWeight) * 100));
 }
@@ -380,6 +388,7 @@ function getRemainingMandatoryRequirements(
   completedKeys: Set<string>,
   worksheetSubmitted: boolean,
   evaluationPassed: boolean,
+  feedbackSubmitted: boolean,
 ): string[] {
   const remaining: string[] = [];
   for (const stage of getRequiredCoreStages(stages)) {
@@ -393,6 +402,7 @@ function getRemainingMandatoryRequirements(
   if (mod.requiresMandatoryEvaluation && !evaluationPassed) {
     remaining.push(`Mandatory Evaluation (min. ${mod.evaluationPassingScore ?? 70}%)`);
   }
+  if (mod.feedbackIsMandatory && !feedbackSubmitted) remaining.push('Required feedback');
   return remaining;
 }
 
@@ -467,11 +477,13 @@ async function finalizeModuleCompletionIfEligible(
     completedKeys,
     progressRow.worksheetSubmitted,
     progressRow.evaluationPassed,
+    progressRow.feedbackSubmitted,
   );
 
   // Threshold reminders await a separate decision. Keep historical notifications intact.
   await recomputeUserWeeklyStreak(userId, now, tx);
 
+  if (progressRow.status === 'completed') return 0;
   if (remaining.length > 0) {
     const percent = computeProgressPercent(
       mod,
@@ -479,13 +491,14 @@ async function finalizeModuleCompletionIfEligible(
       completedKeys,
       progressRow.worksheetSubmitted,
       progressRow.evaluationPassed,
+      progressRow.feedbackSubmitted,
     );
     await tx
       .update(moduleProgress)
       .set({
         progressPercent: percent,
         mandatoryRequirementsMet: false,
-        status: progressRow.status === 'completed' ? 'completed' : 'in_progress',
+        status: 'in_progress',
         lastAccessedAt: now,
         updatedAt: now,
       })
@@ -526,7 +539,7 @@ async function finalizeModuleCompletionIfEligible(
           worksheetSubmitted: progressRow.worksheetSubmitted,
           requiresMandatoryEvaluation: mod.requiresMandatoryEvaluation,
           evaluationPassed: progressRow.evaluationPassed,
-          feedbackIsMandatory: false,
+          feedbackIsMandatory: mod.feedbackIsMandatory,
           completedStages: Array.from(completedKeys),
         },
       })
@@ -656,6 +669,7 @@ export async function listPublishedCatalogModules(
           competencyLevel: learningModules.competencyLevel,
           navigationMode: learningModules.navigationMode,
           worksheetRequirement: learningModules.worksheetRequirement,
+          feedbackIsMandatory: learningModules.feedbackIsMandatory,
           requiresWorksheet: learningModules.requiresWorksheet,
           requiresMandatoryEvaluation: learningModules.requiresMandatoryEvaluation,
           estimatedMinutes: learningModules.estimatedMinutes,
@@ -715,7 +729,7 @@ export async function listPublishedCatalogModules(
         worksheetRequirement: row.worksheetRequirement as WorksheetRequirement,
         requiresWorksheet: row.requiresWorksheet,
         requiresMandatoryEvaluation: row.requiresMandatoryEvaluation,
-        feedbackIsMandatory: false,
+        feedbackIsMandatory: row.feedbackIsMandatory,
         estimatedMinutes: row.estimatedMinutes,
         baseXp: xpMap.get(tier)?.xpAmount ?? 0,
         imageUrl: row.imageUrl,
@@ -742,6 +756,7 @@ export function getPublishedModuleDetailForUser(userId: number, moduleId: number
 
 function configuredStages(mod: ModuleRow, stages: StageRow[]) {
   return stages.flatMap(stage => {
+    if (stage.stageType === 'feedback') return [{ ...stage, isRequired: mod.feedbackIsMandatory }];
     if (stage.stageType !== 'worksheet') return [stage];
     if (mod.worksheetRequirement === 'none' && !mod.requiresWorksheet) return [];
     return [{ ...stage, isRequired: mod.worksheetRequirement === 'required' || mod.requiresWorksheet }];
@@ -833,6 +848,9 @@ async function readDetail(
     const worksheet = worksheetRows[0] ?? null;
     const latestEval = evalAttemptRows[0] ?? null;
     const feedback = feedbackRows[0] ?? null;
+    // Older feedback submissions set the Boolean without adding the stage key.
+    const feedbackStage = stageRows.find(s=>s.stageType==='feedback');
+    if (feedbackStage && prog?.feedbackSubmitted) completedKeys.add(feedbackStage.stageKey);
     const navigationMode = mod.navigationMode as NavigationMode;
 
     const stagesPublic: LearningStagePublic[] = stageRows.map((stage) => {
@@ -861,6 +879,7 @@ async function readDetail(
         stageType: stage.stageType as StageType,
         isRequired: isEvaluationStageRequired(stage, mod.requiresMandatoryEvaluation),
         contentBody: stage.contentBody,
+        blocks: readBlocks(stage),
         estimatedMinutes: stage.estimatedMinutes,
         activityConfig: stripEvaluationAnswers(stage.activityConfig),
         latestResponse: receipt ? {
@@ -882,6 +901,7 @@ async function readDetail(
       completedKeys,
       worksheetSubmitted,
       evaluationPassed,
+      Boolean(prog?.feedbackSubmitted || feedback),
     );
 
     const tier = mod.learningTier as LearningTier;
@@ -905,7 +925,7 @@ async function readDetail(
         requiresWorksheet: mod.requiresWorksheet,
         requiresMandatoryEvaluation: mod.requiresMandatoryEvaluation,
         evaluationPassingScore: mod.evaluationPassingScore ?? 70,
-        feedbackIsMandatory: false,
+        feedbackIsMandatory: mod.feedbackIsMandatory,
         estimatedMinutes: mod.estimatedMinutes,
         baseXp: xpMap.get(tier)?.xpAmount ?? 0,
         imageUrl: mod.imageUrl,
@@ -959,7 +979,7 @@ async function readDetail(
         ...totals,
         streakUpdated: streak.currentStreakWeeks > 0,
         currentStreakWeeks: streak.currentStreakWeeks,
-        remainingRequirements: remaining,
+        remainingRequirements: prog?.status === 'completed' ? [] : remaining,
       },
     };
   } catch (error) {
@@ -997,6 +1017,8 @@ async function lockedProgress(tx: Tx, userId: number, moduleId: number) {
     .for('update');
   if (!progress) throw new LearningError('NOT_ENROLLED', 'Start the module first.');
   const completed = new Set<string>(Array.isArray(progress.completedStages) ? progress.completedStages : []);
+  const feedbackStage = stages.find(s=>s.stageType==='feedback');
+  if (feedbackStage && progress.feedbackSubmitted) completed.add(feedbackStage.stageKey);
   function unlocked(stage: StageRow) {
     return !computeStageLockState(mod.navigationMode as NavigationMode, stage, stages,
       completed, mod.requiresMandatoryEvaluation).isLocked;
@@ -1293,24 +1315,28 @@ export async function submitEvaluationAttempt(
   });
 }
 
-export async function submitOptionalModuleFeedback(
+export async function submitModuleFeedback(
   userId: number,
   moduleId: number,
   input: { rating: number; comment?: string | null },
 ): Promise<ModuleDetailPayload> {
   await db.transaction(async tx => {
-    const { stages, progress, requireStage, position } = await lockedProgress(tx, userId, moduleId);
+    const { mod, stages, progress, completed, requireStage, position } = await lockedProgress(tx, userId, moduleId);
     const stage = stages.find(s => s.stageType === 'feedback');
-    if (stage) {
-      requireStage(stage.stageKey);
-      await position(stage.stageKey);
-    }
+    if (!stage) throw new LearningError('VALIDATION_ERROR','Feedback is not configured.');
+    requireStage(stage.stageKey);
+    await position(stage.stageKey);
     const now = new Date();
     const fields = { rating: input.rating, comment: input.comment?.trim() || null, submittedAt: now };
     await tx.insert(moduleFeedback).values({ userId, moduleId, ...fields })
       .onConflictDoUpdate({ target: [moduleFeedback.userId, moduleFeedback.moduleId], set: fields });
-    await tx.update(moduleProgress).set({ feedbackSubmitted: true, lastAccessedAt: now, updatedAt: now })
-      .where(eq(moduleProgress.id, progress.id));
+    completed.add(stage.stageKey);
+    const [updated] = await tx.update(moduleProgress).set({ feedbackSubmitted: true,
+      completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now })
+      .where(eq(moduleProgress.id, progress.id)).returning();
+    if (mod.feedbackIsMandatory && !progress.feedbackSubmitted) {
+      await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, null, now);
+    }
   });
   return updatedDetail(userId, moduleId);
 }
@@ -1323,6 +1349,9 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
   try {
     const rows = await db
       .select({
+        revision: moduleEdits.revision,
+        draft: moduleEdits.draft,
+        editedAt: moduleEdits.updatedAt,
         id: learningModules.id,
         code: learningModules.code,
         title: learningModules.title,
@@ -1343,8 +1372,10 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
         updatedAt: learningModules.updatedAt,
       })
       .from(learningModules)
-      .leftJoin(moduleCategories, eq(learningModules.categoryId, moduleCategories.id))
-      .orderBy(desc(learningModules.updatedAt), desc(learningModules.id));
+      .leftJoin(moduleEdits, eq(learningModules.id, moduleEdits.moduleId))
+      .leftJoin(moduleCategories, sql`${moduleCategories.id}=case when ${moduleEdits.draft} is null
+        then ${learningModules.categoryId} else (${moduleEdits.draft}->>'categoryId')::int end`)
+      .orderBy(desc(sql`coalesce(${moduleEdits.updatedAt},${learningModules.updatedAt})`), desc(learningModules.id));
 
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
@@ -1381,27 +1412,29 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
     const compMap = new Map(compCounts.map((r) => [r.moduleId, r.count]));
 
     return rows.map((r) => ({
+      revision: r.revision ?? 0,
+      hasDraft: Boolean(r.draft),
       id: r.id,
-      code: r.code,
-      title: r.title,
-      summary: r.summary,
-      categoryId: r.categoryId,
+      code: r.draft?.code ?? r.code,
+      title: r.draft?.title || r.title,
+      summary: r.draft ? r.draft.summary ?? null : r.summary,
+      categoryId: r.draft ? r.draft.categoryId : r.categoryId,
       categorySlug: r.categorySlug,
       categoryName: r.categoryName,
-      learningTier: r.learningTier as LearningTier,
-      competencyLevel: r.competencyLevel as CompetencyLevel,
-      navigationMode: r.navigationMode as NavigationMode,
-      worksheetRequirement: r.worksheetRequirement as WorksheetRequirement,
-      requiresMandatoryEvaluation: r.requiresMandatoryEvaluation,
-      evaluationPassingScore: r.evaluationPassingScore ?? 70,
+      learningTier: r.draft?.learningTier ?? r.learningTier as LearningTier,
+      competencyLevel: r.draft?.competencyLevel ?? r.competencyLevel as CompetencyLevel,
+      navigationMode: r.draft?.navigationMode ?? r.navigationMode as NavigationMode,
+      worksheetRequirement: r.draft?.worksheetRequirement ?? r.worksheetRequirement as WorksheetRequirement,
+      requiresMandatoryEvaluation: r.draft?.requiresMandatoryEvaluation ?? r.requiresMandatoryEvaluation,
+      evaluationPassingScore: r.draft?.evaluationPassingScore ?? r.evaluationPassingScore ?? 70,
       estimatedMinutes: r.estimatedMinutes,
       topics: Array.isArray(r.topics) ? r.topics : [],
       status: r.status as ModuleStatus,
-      stageCount: stageMap.get(r.id) ?? 0,
+      stageCount: r.draft?.stages.length ?? stageMap.get(r.id) ?? 0,
       enrollmentCount: enrollMap.get(r.id) ?? 0,
       completionCount: compMap.get(r.id) ?? 0,
       publishedAt: r.publishedAt ? r.publishedAt.toISOString() : null,
-      updatedAt: r.updatedAt.toISOString(),
+      updatedAt: (r.editedAt ?? r.updatedAt).toISOString(),
     }));
   } catch (error) {
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
@@ -1409,8 +1442,8 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
 }
 
 export async function getAdminModuleDetail(moduleId: number): Promise<AdminModuleDetailPayload | null> {
-  try {
-    const [row] = await db
+  return db.transaction(async tx => {
+    const [row] = await tx
       .select({
         mod: learningModules,
         categorySlug: moduleCategories.slug,
@@ -1423,14 +1456,20 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
 
     if (!row) return null;
 
-    const stageRows = await db
+    const stageRows = await tx
       .select()
       .from(learningStages)
       .where(eq(learningStages.moduleId, moduleId))
       .orderBy(asc(learningStages.sortOrder), asc(learningStages.id));
 
+    const [edit] = await tx.select().from(moduleEdits).where(eq(moduleEdits.moduleId,moduleId));
+    const [edition] = await tx.select().from(moduleEditions).where(eq(moduleEditions.moduleId,moduleId))
+      .orderBy(desc(moduleEditions.revision)).limit(1);
     const mod = row.mod;
     return {
+      rights: edit?.draft ? edit.draft.rights : edition?.snapshot.rights,
+      revision: edit?.revision ?? 0,
+      hasDraft: Boolean(edit?.draft),
       id: mod.id,
       code: mod.code,
       title: mod.title,
@@ -1448,7 +1487,7 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
       requiresWorksheet: mod.requiresWorksheet,
       requiresMandatoryEvaluation: mod.requiresMandatoryEvaluation,
       evaluationPassingScore: mod.evaluationPassingScore ?? 70,
-      feedbackIsMandatory: false,
+      feedbackIsMandatory: mod.feedbackIsMandatory,
       estimatedMinutes: mod.estimatedMinutes,
       imageUrl: mod.imageUrl,
       status: mod.status as ModuleStatus,
@@ -1456,6 +1495,7 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
       createdAt: mod.createdAt.toISOString(),
       updatedAt: mod.updatedAt.toISOString(),
       stages: stageRows.map((s) => ({
+        blocks: readBlocks(s),
         id: s.id,
         stageKey: s.stageKey,
         sortOrder: s.sortOrder,
@@ -1464,288 +1504,21 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
         isRequired: isEvaluationStageRequired(s, mod.requiresMandatoryEvaluation),
         contentBody: s.contentBody,
         estimatedMinutes: s.estimatedMinutes,
-        activityConfig: (s.activityConfig ?? {}) as ActivityConfigAdmin,
+        activityConfig: adminConfig(s,edit?.publishedBonus),
       })),
+      ...edit?.draft,
+      ...(edit?.draft && {requiresWorksheet:edit.draft.worksheetRequirement==='required'}),
     };
-  } catch (error) {
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
+  }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
 
-function validateStagesInput(stages: LearningStageAdmin[]): void {
-  const seenKeys = new Set<string>();
-  for (const s of stages) {
-    if (seenKeys.has(s.stageKey)) {
-      throw new LearningError(
-        'DUPLICATE_STAGE_KEY',
-        `Duplicate stage key "${s.stageKey}" is not allowed.`,
-      );
-    }
-    seenKeys.add(s.stageKey);
-  }
+function adminConfig(stage: StageRow, amounts?: Record<string, number>): ActivityConfigAdmin {
+  const { blocks, bonus, ...rest } = stage.activityConfig;
+  const key = stage.stageType === 'worksheet' ? 'worksheet' : 'activity:' + stage.stageKey;
+  const amount = amounts?.[key];
+  return { ...rest, ...(amount && bonus ? { bonus: { ...bonus, amount } } : {}) } as ActivityConfigAdmin;
 }
 
-function normalizeStageForWrite(
-  s: LearningStageAdmin,
-  index: number,
-  requiresMandatoryEvaluation: boolean,
-) {
-  const isFeedback = s.stageType === 'feedback';
-  const isEvaluation = s.stageType === 'evaluation';
-  return {
-    stageKey: s.stageKey.trim(),
-    sortOrder: Number.isFinite(s.sortOrder) ? s.sortOrder : index,
-    title: s.title.trim(),
-    stageType: s.stageType,
-    isRequired: isFeedback ? false : isEvaluation ? Boolean(requiresMandatoryEvaluation) : Boolean(s.isRequired),
-    contentBody: s.contentBody ?? '',
-    estimatedMinutes: s.estimatedMinutes ?? null,
-    activityConfig: (s.activityConfig ?? {}) as Record<string, unknown>,
-  };
-}
-
-export async function createAdminModule(
-  actorUserId: number,
-  input: AdminModuleUpsertInput,
-): Promise<AdminModuleDetailPayload> {
-  validateStagesInput(input.stages);
-
-  if (input.categoryId !== null) {
-    const [cat] = await db
-      .select({ id: moduleCategories.id })
-      .from(moduleCategories)
-      .where(eq(moduleCategories.id, input.categoryId))
-      .limit(1);
-    if (!cat) {
-      throw new LearningError('INVALID_CATEGORY', 'Selected module category does not exist.');
-    }
-  }
-
-  const requiresWorksheet = input.worksheetRequirement === 'required';
-  const normalizedStages = input.stages.map((s, idx) =>
-    normalizeStageForWrite(s, idx, input.requiresMandatoryEvaluation),
-  );
-  const requiredStagesConfig = normalizedStages
-    .filter((s) => s.isRequired && s.stageType !== 'feedback')
-    .map((s) => s.stageKey);
-
-  let createdId: number;
-  try {
-    createdId = await db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(learningModules)
-        .values({
-          code: input.code.trim().toUpperCase(),
-          title: input.title.trim(),
-          summary: input.summary?.trim() || null,
-          categoryId: input.categoryId,
-          learningTier: input.learningTier,
-          competencyLevel: input.competencyLevel,
-          navigationMode: input.navigationMode,
-          worksheetRequirement: input.worksheetRequirement,
-          worksheetPrompt: input.worksheetPrompt?.trim() || null,
-          learningObjectives: input.learningObjectives.map((o) => o.trim()).filter(Boolean),
-          topics: normalizeTopicKeywords(input.topics ?? []),
-          requiresWorksheet,
-          requiresMandatoryEvaluation: input.requiresMandatoryEvaluation,
-          evaluationPassingScore: input.evaluationPassingScore,
-          feedbackIsMandatory: false, // Always optional per governance rules
-          requiredStagesConfig,
-          estimatedMinutes: input.estimatedMinutes ?? null,
-          imageUrl: input.imageUrl?.trim() || null,
-          status: 'draft',
-          createdBy: actorUserId,
-        })
-        .returning({ id: learningModules.id });
-
-      if (normalizedStages.length > 0) {
-        await tx.insert(learningStages).values(
-          normalizedStages.map((s) => ({
-            moduleId: created!.id,
-            ...s,
-          })),
-        );
-      }
-
-      return created!.id;
-    });
-  } catch (error) {
-    const pgErr = error as { code?: string; cause?: { code?: string } };
-    if (pgErr.code === '23505' || pgErr.cause?.code === '23505') {
-      throw new LearningError(
-        'DUPLICATE_MODULE_CODE',
-        'A learning module with this code already exists.',
-      );
-    }
-    throw error;
-  }
-
-  await recordAuditLog({
-    actorUserId,
-    action: 'learning_module.created',
-    resourceType: 'learning_modules',
-    resourceId: String(createdId),
-    afterState: { stageCount: normalizedStages.length },
-  });
-
-  return (await getAdminModuleDetail(createdId))!;
-}
-
-export async function updateAdminModule(
-  actorUserId: number,
-  moduleId: number,
-  input: AdminModuleUpsertInput,
-): Promise<AdminModuleDetailPayload> {
-  validateStagesInput(input.stages);
-
-  const existing = await getAdminModuleDetail(moduleId);
-  if (!existing) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Learning module not found.');
-  }
-
-  if (input.categoryId !== null) {
-    const [cat] = await db
-      .select({ id: moduleCategories.id })
-      .from(moduleCategories)
-      .where(eq(moduleCategories.id, input.categoryId))
-      .limit(1);
-    if (!cat) {
-      throw new LearningError('INVALID_CATEGORY', 'Selected module category does not exist.');
-    }
-  }
-
-  const requiresWorksheet = input.worksheetRequirement === 'required';
-  const normalizedStages = input.stages.map((s, idx) =>
-    normalizeStageForWrite(s, idx, input.requiresMandatoryEvaluation),
-  );
-  const requiredStagesConfig = normalizedStages
-    .filter((s) => s.isRequired && s.stageType !== 'feedback')
-    .map((s) => s.stageKey);
-
-  try {
-    await db.transaction(async (tx) => {
-      await tx
-        .update(learningModules)
-        .set({
-          code: input.code.trim().toUpperCase(),
-          title: input.title.trim(),
-          summary: input.summary?.trim() || null,
-          categoryId: input.categoryId,
-          learningTier: input.learningTier,
-          competencyLevel: input.competencyLevel,
-          navigationMode: input.navigationMode,
-          worksheetRequirement: input.worksheetRequirement,
-          worksheetPrompt: input.worksheetPrompt?.trim() || null,
-          learningObjectives: input.learningObjectives.map((o) => o.trim()).filter(Boolean),
-          topics: normalizeTopicKeywords(input.topics ?? []),
-          requiresWorksheet,
-          requiresMandatoryEvaluation: input.requiresMandatoryEvaluation,
-          evaluationPassingScore: input.evaluationPassingScore,
-          feedbackIsMandatory: false, // Always optional
-          requiredStagesConfig,
-          estimatedMinutes: input.estimatedMinutes ?? null,
-          imageUrl: input.imageUrl?.trim() || null,
-          updatedAt: new Date(),
-        })
-        .where(eq(learningModules.id, moduleId));
-
-      await tx.delete(learningStages).where(eq(learningStages.moduleId, moduleId));
-      if (normalizedStages.length > 0) {
-        await tx.insert(learningStages).values(
-          normalizedStages.map((s) => ({
-            moduleId,
-            ...s,
-          })),
-        );
-      }
-    });
-  } catch (error) {
-    const pgErr = error as { code?: string; cause?: { code?: string } };
-    if (pgErr.code === '23505' || pgErr.cause?.code === '23505') {
-      throw new LearningError(
-        'DUPLICATE_MODULE_CODE',
-        'A learning module with this code already exists.',
-      );
-    }
-    throw error;
-  }
-
-  await recordAuditLog({
-    actorUserId,
-    action: 'learning_module.updated',
-    resourceType: 'learning_modules',
-    resourceId: String(moduleId),
-    afterState: { stageCount: normalizedStages.length },
-  });
-
-  return (await getAdminModuleDetail(moduleId))!;
-}
-
-export async function setAdminModuleStatus(
-  actorUserId: number,
-  moduleId: number,
-  status: ModuleStatus,
-): Promise<AdminModuleDetailPayload> {
-  const existing = await getAdminModuleDetail(moduleId);
-  if (!existing) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Learning module not found.');
-  }
-
-  if (status === 'published') {
-    const coreStages = existing.stages.filter(
-      (s) => s.stageType === 'overview' || s.stageType === 'content' || s.stageType === 'activity',
-    );
-    if (coreStages.length === 0) {
-      throw new LearningError(
-        'INVALID_PUBLISH_STATE',
-        'Module must have at least one overview, content, or activity stage before publishing.',
-      );
-    }
-    if (existing.requiresMandatoryEvaluation) {
-      const evalStage = existing.stages.find((s) => s.stageType === 'evaluation');
-      const questions = evalStage ? evalStage.activityConfig.questions ?? [] : [];
-      if (questions.length === 0) {
-        throw new LearningError(
-          'INVALID_PUBLISH_STATE',
-          'Mandatory evaluation is enabled, so add an evaluation stage with at least one question before publishing.',
-        );
-      }
-    }
-  }
-
-  const now = new Date();
-  await db
-    .update(learningModules)
-    .set({
-      status,
-      publishedAt: status === 'published' ? (existing.publishedAt ? new Date(existing.publishedAt) : now) : existing.publishedAt ? new Date(existing.publishedAt) : null,
-      updatedAt: now,
-    })
-    .where(eq(learningModules.id, moduleId));
-
-  await recordAuditLog({
-    actorUserId,
-    action: `learning_module.status_${status}`,
-    resourceType: 'learning_modules',
-    resourceId: String(moduleId),
-    beforeState: { status: existing.status },
-    afterState: { status },
-  });
-
-  if (status === 'published' && existing.status !== 'published') {
-    await notifyEmployeesOfPublishedModule({
-      id: existing.id,
-      code: existing.code,
-      title: existing.title,
-      learningTier: existing.learningTier,
-      competencyLevel: existing.competencyLevel,
-    });
-  }
-
-  return (await getAdminModuleDetail(moduleId))!;
-}
-
-// ---------------------------------------------------------------------------
 // Employee My Learning & Notifications (Live PostgreSQL)
 // ---------------------------------------------------------------------------
 

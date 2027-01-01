@@ -1,4 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
+import { moduleEdits } from './edit-schema.ts';
 import { z } from 'zod';
 import type { db } from './index.ts';
 import { roles, userRoles, xpRules, xpTransactions, type learningModules, type learningStages } from './schema.ts';
@@ -32,13 +33,25 @@ export async function grantOptionalBonus(
   } else return 0;
 
   const scope = `module:${mod.id}:${key}`;
-  const [rule] = await tx.select({ id: xpRules.id, amount: xpRules.xpAmount }).from(xpRules)
-    .innerJoin(userRoles, eq(userRoles.userId, xpRules.updatedBy))
-    .innerJoin(roles, eq(roles.id, userRoles.roleId))
-    .where(and(eq(roles.code, 'learning_academy'), eq(xpRules.ruleCode, 'bonus:' + scope),
+  const [rule] = await tx.select({ id: xpRules.id, amount: xpRules.xpAmount, author: xpRules.updatedBy }).from(xpRules)
+    .where(and(eq(xpRules.ruleCode, 'bonus:' + scope),
       eq(xpRules.awardType, 'bonus'), eq(xpRules.isEligible, true), eq(xpRules.isActive, true),
       isNull(xpRules.learningTier))).for('share');
   if (!rule || !Number.isSafeInteger(rule.amount) || rule.amount <= 0) return 0;
+
+  // S26 validates the actor under the account lock at publication. Later
+  // role changes must not invalidate an already approved rule. Ignore drafts.
+  const [edition] = await tx.select({ author: moduleEdits.publishedBy, amounts: moduleEdits.publishedBonus })
+    .from(moduleEdits).where(eq(moduleEdits.moduleId,mod.id));
+  if (edition?.author) {
+    if (rule.author !== edition.author || edition.amounts[key] !== rule.amount) return 0;
+  } else {
+    // Legacy S25 rules carry no publication record.
+    if (!rule.author) return 0;
+    const [academy] = await tx.select({id:userRoles.id}).from(userRoles).innerJoin(roles,eq(roles.id,userRoles.roleId))
+      .where(and(eq(userRoles.userId,rule.author),eq(roles.code,'learning_academy')));
+    if (!academy) return 0;
+  }
 
   const [inserted] = await tx.insert(xpTransactions).values({
     userId, moduleId: mod.id, activityEventId: event.id, xpRuleId: rule.id,

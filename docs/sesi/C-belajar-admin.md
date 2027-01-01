@@ -33,6 +33,8 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 - **Lulus bila:** semua angka di Home, My Learning, Profile, dan admin berasal dari fungsi yang sama.
 
 ## S26
+- Catat sumber, hak dan pilihan izin unduh per versi terbit. Tolak bila hak belum jelas. Izin unduh bawaan mati.
+- Uji revisi saat simpan, tinjau dan terbit, terbit ulang setelah peran penerbit berubah serta dua jalur migrasi P-02 dengan riwayat lama.
 **Penyunting modul.** Cabang `s26-penyunting`. Memakai rancangan S18. Boleh dipecah S26a (isi tahap) dan S26b (soal, pratinjau, terbitkan).
 
 **Masalahnya:** isi tahap baru berupa teks di `contentBody`.
@@ -59,6 +61,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 - **Lulus bila:** alur 1 di `PRODUK.md` berjalan dengan database, bertahan setelah server dinyalakan ulang, dan versi produksi tidak memuat berkas `src/demo/` atau pintu percobaan.
 
 ## S28
+- Tegakkan izin lihat dan unduh di server termasuk alamat langsung. Tanpa sumber, hak jelas dan izin unduh aktif Academy pada versi terbit, tolak unduhan termasuk materi lama. Lihat [keputusan S26](../KEPUTUSAN.md).
 **Knowledge Hub dan Community sungguhan.** Cabang `s28-sambung-isi`.
 1. Sambungkan Knowledge Hub, Knowledge Management, Community, dan moderasi ke server asli.
 2. E-book ditambahkan sebagai jenis materi lewat `db:seed`. Perbarui validasi yang masih menganggap ada 7 jenis.

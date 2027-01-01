@@ -36,6 +36,8 @@ Supervisor adalah izin Employee untuk tim yang ditugaskan. Lihat [keputusan PO](
 - Evaluasi: Optional atau Required. Bila Required, harus ada minimal satu soal.
 - Aktivitas (8): knowledge check, matching, sequencing, interactive video, guided practice, scenario, case analysis, simulation.
 
+Sebelum terbit, Learning Academy mencatat sumber serta hak penggunaan setiap materi. Bila belum jelas, pertahankan draf. Izin unduh bawaan mati dan memerlukan hak jelas serta pilihan aktif Academy. Lihat [keputusan S26](KEPUTUSAN.md).
+
 ## Jenis materi Knowledge Hub
 Presentation & Training Materials, Video, Template & Tools, Article & Short Reads, Practical Guide, Tips & Best Practices, FAQ. E-book ditambahkan atas permintaan pemilik sebagai jenis ke-8 untuk tampilan contoh.
 

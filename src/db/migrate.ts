@@ -5,7 +5,7 @@ import { Client } from 'pg';
 import { catalog } from './catalog.ts';
 
 // PostgreSQL 16 catalog after each file on an empty database. For db:push
-// only the full S20–S24 snapshots are recognized. Never accept a partial match.
+// only the full S20–S26 snapshots are recognized. Never accept a partial match.
 const expected: Record<string, string> = {
   '0000_baseline.sql': '3e5f2776f3d09e02e5dfe3b0c344ed583e0385b8964084eb2be26661ae84c17b',
   '0001_create_system_test_records.sql': 'c3fd514b71a7e7c8f05fa3fc1bfc98d911960227d07afb949637b76aa1bdf304',
@@ -19,9 +19,11 @@ const expected: Record<string, string> = {
   '0009_employee_registry.sql': '3079642f096bb435c2d3e150915db9f077cfa9f205a65514f5aedbfec007fd6e',
   '0010_request_windows.sql': 'cd9c8c073a00d03411dc6622894353c3bf43f39753427499a7c6063b1067b648',
   '0011_activity_responses.sql': '29a673eed0917de78c8c2b47f16377f038d6b0f65c51cdae133c4eb4588edb1c',
+  '0012_module_edits.sql': '25f6a464ed9329dc407bc5f78e613e5c8c80746a22f9c11d0eac4c59b63a4c81',
+  '0013_module_editions.sql': '67ca5ca275d057b8338b9a4dc29480e530be01241b5351139cce01b0a744b0ec',
 };
 const pushVersions = ['0007_learning_constraints.sql', '0008_password_access.sql', '0009_employee_registry.sql',
-  '0010_request_windows.sql', '0011_activity_responses.sql'];
+  '0010_request_windows.sql', '0011_activity_responses.sql', '0012_module_edits.sql', '0013_module_editions.sql'];
 class MigrationError extends Error {}
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -78,7 +80,9 @@ async function migrate() {
     for (const [index, file] of pending.entries()) {
       if (index > 0 && (!pushVersion || file.filename > pushVersion)) await client.query('BEGIN');
       console.log('Applying', file.filename);
-      await client.query(file.sql);
+      // A verified S26 push may already contain mandatory feedback. Replaying
+      // 0007 would temporarily forbid it. Baseline the exact snapshot only.
+      if (!pushVersion || pushVersion < '0012_module_edits.sql' || file.filename > pushVersion) await client.query(file.sql);
       const target = pushVersion && file.filename <= pushVersion ? signature : expected[file.filename];
       if (digest(JSON.stringify(await catalog(client))) !== target) {
         throw new MigrationError('Unexpected schema after ' + file.filename);

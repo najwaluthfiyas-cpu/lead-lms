@@ -39,7 +39,7 @@ function ModuleCard({ item, open }: { item: CatalogModuleItem; open: () => void 
     <button id={'module-' + item.id} onClick={open} type="button"
       className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-brand-blue focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 cursor-pointer scroll-my-32">
       <span className="relative grid h-24 w-full place-items-center bg-primary text-primary-foreground">
-        {item.imageUrl && !failed ?
+        {item.imageUrl && !item.imageUrl.startsWith('https://example.invalid/') && !failed ?
           <img src={item.imageUrl} width={320} height={100} loading="lazy" alt=""
             onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" /> :
           <BookOpen aria-hidden />}
