@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S26 dikerjakan** di `s26-penyunting` dari `34206e7`. [Premis dan riset](UJI-S26.md). Hak materi menunggu PO. Hanya Sample. Migrasi 0012 dan lint lulus dari kosong dan db:push terkini.
+- **S26 dikerjakan** di `s26-penyunting` dari `34206e7`. [Premis dan riset](UJI-S26.md). Hak materi diputuskan, hanya Sample. Tes API terarah lulus, UI dan regresi masih berjalan.
 - **S25 digabung di 34206e7** · [#26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26) · [Bukti](UJI-S25.md).
 - **Diagnosis disetujui PO 2 Jan 2027 pukul 05.35 WIB** · [Validasi produksi](UJI-S25.md#diagnosis-startup-dan-perbaikan) kini mendahului pemuatan database dan SDK. Tiga konfigurasi tidak sah keluar dengan kode 1 dalam 380–790 ms di uji lokal. Batas lima detik tetap. Lint, 80 materi, 37 tes Node, dua build dan 46 tes Bun terisolasi (5.010 pemeriksaan) lulus termasuk SIGTERM, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses dan rollback.
 - **Batas S25** · Hanya Sample dan PostgreSQL 16 lokal. Bonus mati tanpa konfigurasi sah. Pengaturan Academy, publikasi dan bukti Base XP menunggu feedback wajib tetap S26–27. Lencana peristiwa S30, hadiah dan AI eksternal nonaktif. Advisori esbuild S23 tetap. [Portabilitas](PORTABILITAS.md#s25--nilai-dan-xp) belum dibuktikan.

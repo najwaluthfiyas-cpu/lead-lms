@@ -348,6 +348,7 @@ export interface EvaluationQuestionPublic {
 
 export interface EvaluationQuestionAdmin extends EvaluationQuestionPublic {
   correctIndex: number;
+  explanation?: string;
 }
 
 export const activityTypes = [
@@ -371,7 +372,13 @@ export interface ActivityConfigPublic {
   questions?: EvaluationQuestionPublic[];
 }
 
+export type LessonBlock =
+  | { type: 'text'; text: string; style?: 'plain' | 'bold' | 'italic' }
+  | { type: 'callout' | 'activity'; text: string }
+  | { type: 'image' | 'video' | 'document'; text: string; url: string };
+
 export interface ActivityConfigAdmin {
+  bonus?: { enabled: true; criterion: 'stage_completed' | 'worksheet_submitted'; amount: number };
   activityType?: typeof activityTypes[number];
   prompt?: string;
   checklistItems?: string[];
@@ -392,7 +399,7 @@ export interface CatalogModuleItem {
   worksheetRequirement: WorksheetRequirement;
   requiresWorksheet: boolean;
   requiresMandatoryEvaluation: boolean;
-  feedbackIsMandatory: false;
+  feedbackIsMandatory: boolean;
   estimatedMinutes: number | null;
   baseXp: number;
   imageUrl: string | null;
@@ -413,6 +420,7 @@ export interface LearningStagePublic {
   title: string;
   stageType: StageType;
   isRequired: boolean;
+  blocks?: LessonBlock[];
   contentBody: string;
   estimatedMinutes: number | null;
   activityConfig: ActivityConfigPublic;
@@ -429,6 +437,7 @@ export interface LearningStageAdmin {
   title: string;
   stageType: StageType;
   isRequired: boolean;
+  blocks?: LessonBlock[];
   contentBody: string;
   estimatedMinutes: number | null;
   activityConfig: ActivityConfigAdmin;
@@ -492,7 +501,7 @@ export interface ModuleDetailPayload {
     requiresWorksheet: boolean;
     requiresMandatoryEvaluation: boolean;
     evaluationPassingScore: number;
-    feedbackIsMandatory: false;
+    feedbackIsMandatory: boolean;
     estimatedMinutes: number | null;
     baseXp: number;
     imageUrl: string | null;
@@ -530,6 +539,8 @@ export interface EvaluationAttemptResult {
 }
 
 export interface AdminModuleRow {
+  revision: number;
+  hasDraft: boolean;
   id: number;
   code: string;
   title: string;
@@ -553,7 +564,17 @@ export interface AdminModuleRow {
   updatedAt: string;
 }
 
+export interface MaterialRights {
+  source: string;
+  usage: string;
+  confirmed: boolean;
+  download: boolean;
+}
+
 export interface AdminModuleDetailPayload {
+  rights?: MaterialRights;
+  revision: number;
+  hasDraft: boolean;
   id: number;
   code: string;
   title: string;
@@ -571,7 +592,7 @@ export interface AdminModuleDetailPayload {
   requiresWorksheet: boolean;
   requiresMandatoryEvaluation: boolean;
   evaluationPassingScore: number;
-  feedbackIsMandatory: false;
+  feedbackIsMandatory: boolean;
   estimatedMinutes: number | null;
   imageUrl: string | null;
   status: ModuleStatus;
@@ -582,6 +603,8 @@ export interface AdminModuleDetailPayload {
 }
 
 export interface AdminModuleUpsertInput {
+  rights?: MaterialRights;
+  feedbackIsMandatory: boolean;
   code: string;
   title: string;
   summary?: string | null;

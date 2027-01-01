@@ -46,6 +46,10 @@ Persetujuan PO ini untuk rancangan dan pengembangan. Pengesahan perusahaan dan a
 - S25 menguji perhitungan dengan aturan rekaan terisolasi. S26 menyiapkan konfigurasi Academy dan publikasi. P-02 tetap berlaku. Kontrak lama masih membatasi feedback wajib dengan nilai false. S26–27 harus membuktikan bahwa Base XP menunggu feedback wajib dan tidak menunggu feedback opsional.
 - Tahan notifikasi otomatis untuk ambang streak 1, 2, 4, 8, 12, 24 dan 52 minggu. Simpan riwayat. Enam level XP terpisah dari pencapaian berbasis peristiwa, lencana dan riwayatnya di S30. Penghargaan bersyarat tetap nonaktif.
 
+## S26 · Hak materi, 2 Januari 2027, 05.52 WIB
+
+Learning Academy wajib mencatat sumber dan hak penggunaan setiap materi sebelum terbit. Hak belum jelas berarti tetap draf. Izin unduh mati secara bawaan, hanya boleh aktif bila haknya jelas dan Academy memilihnya. Catat per versi. S28 wajib menegakkan izin pada akses dan unduhan sumber daya. Masih hanya Sample tanpa unggah atau aktivasi sumber asli.
+
 ## Usulan
 Tulis di sini: `tanggal | usulan | manfaat | biaya dan risiko | menunggu siapa`
 

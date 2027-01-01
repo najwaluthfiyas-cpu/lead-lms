@@ -4,9 +4,10 @@ import { categories, modules } from './catalog';
 
 type SampleDraft = AdminModuleUpsertInput & { id: number; status: ModuleStatus };
 const drafts: SampleDraft[] = [{
+  rights:{ source:'Sample author', usage:'Original Sample exercise', confirmed:true, download:false },
   id: 101, code: 'EX-01', title: 'Writing a clear handoff', summary: 'Plan the next step together.',
   categoryId: 2, learningTier: 'light', competencyLevel: 'L1', navigationMode: 'sequential',
-  worksheetRequirement: 'none', learningObjectives: [], status: 'draft',
+  feedbackIsMandatory: false, worksheetRequirement: 'none', learningObjectives: ['Plan a handoff'], status: 'draft',
   requiresMandatoryEvaluation: false, evaluationPassingScore: 70,
   stages: ['Name the next action', 'Confirm ownership'].map((title, i) => ({
     stageKey: 'step-' + i, sortOrder: i, title, stageType: 'content', isRequired: true,

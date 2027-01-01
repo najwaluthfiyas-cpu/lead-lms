@@ -20,9 +20,10 @@ const expected: Record<string, string> = {
   '0010_request_windows.sql': 'cd9c8c073a00d03411dc6622894353c3bf43f39753427499a7c6063b1067b648',
   '0011_activity_responses.sql': '29a673eed0917de78c8c2b47f16377f038d6b0f65c51cdae133c4eb4588edb1c',
   '0012_module_edits.sql': '25f6a464ed9329dc407bc5f78e613e5c8c80746a22f9c11d0eac4c59b63a4c81',
+  '0013_module_editions.sql': '67ca5ca275d057b8338b9a4dc29480e530be01241b5351139cce01b0a744b0ec',
 };
 const pushVersions = ['0007_learning_constraints.sql', '0008_password_access.sql', '0009_employee_registry.sql',
-  '0010_request_windows.sql', '0011_activity_responses.sql', '0012_module_edits.sql'];
+  '0010_request_windows.sql', '0011_activity_responses.sql', '0012_module_edits.sql', '0013_module_editions.sql'];
 class MigrationError extends Error {}
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -81,7 +82,7 @@ async function migrate() {
       console.log('Applying', file.filename);
       // A verified S26 push may already contain mandatory feedback. Replaying
       // 0007 would temporarily forbid it. Baseline the exact snapshot only.
-      if (pushVersion !== '0012_module_edits.sql') await client.query(file.sql);
+      if (!pushVersion || pushVersion < '0012_module_edits.sql' || file.filename > pushVersion) await client.query(file.sql);
       const target = pushVersion && file.filename <= pushVersion ? signature : expected[file.filename];
       if (digest(JSON.stringify(await catalog(client))) !== target) {
         throw new MigrationError('Unexpected schema after ' + file.filename);

@@ -1,3 +1,4 @@
+import { checkAuthoring } from './authoring.mjs';
 import { checkBonus } from './bonus.mjs';
 import { checkScores } from './gamification.mjs';
 import { checkResponses } from './responses.mjs';
@@ -77,6 +78,7 @@ export async function checkLimits(client, database) {
     await checkResponses(client, origins);
     await checkScores(client, origins);
     await checkBonus(client, origins);
+    await checkAuthoring(client, origins);
     expect(output).toContain('requestId');
     expect(output).not.toMatch(/sample23|Bearer|example.invalid|192\.0\.2|Sample Private/);
   } finally {

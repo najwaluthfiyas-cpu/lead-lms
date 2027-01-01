@@ -16,7 +16,6 @@ import type {
   KnowledgeContentFormat,
   KnowledgeResourceStatus,
   LearningTier,
-  ModuleStatus,
   NavigationMode,
   SignInMethods,
 } from './src/shared/types.ts';
@@ -64,7 +63,6 @@ const {
 const {
   LearningError,
   completeLearningStage,
-  createAdminModule,
   enrollUserInModule,
   getAdminModuleDetail,
   getEmployeeMyLearningData,
@@ -77,10 +75,8 @@ const {
   markNotificationRead,
   saveLearningPosition,
   saveWorksheetSubmission,
-  setAdminModuleStatus,
   submitEvaluationAttempt,
-  submitOptionalModuleFeedback,
-  updateAdminModule,
+  submitModuleFeedback,
 } = await import('./src/db/learning-repository.ts');
 const {
   KnowledgeError,
@@ -133,7 +129,9 @@ const {
 } = await import('./src/db/ai-companion-repository.ts');
 const { AiGatewayError } = await import('./src/lib/gemini.ts');
 const { createRequireAuth, requireRole } = await import('./src/middleware/auth.ts');
-const { activityTypes } = await import('./src/shared/types.ts');
+const { changeStatus, saveDraft } = await import('./src/db/authoring.ts');
+const { draftSchema, revision, statusSchema } = await import('./src/db/authoring-validation.ts');
+const { PeopleError } = await import('./src/db/accounts.ts');
 
 export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}) {
   const app = express();
@@ -621,7 +619,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       }
 
       try {
-        const detail = await submitOptionalModuleFeedback(req.currentUser!.id, moduleId, {
+        const detail = await submitModuleFeedback(req.currentUser!.id, moduleId, {
           rating: parsed.data.rating,
           comment: parsed.data.comment ?? null,
         });
@@ -764,60 +762,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   // ---------------------------------------------------------------------------
   // Module Management Routes (Learning Academy & System Admin)
   // ---------------------------------------------------------------------------
-  const evaluationQuestionAdminSchema = z.object({
-    id: z.string().trim().min(1).max(60),
-    prompt: z.string().trim().min(1).max(500),
-    options: z.array(z.string().trim().min(1).max(300)).min(2).max(6),
-    correctIndex: z.number().int().min(0).max(5),
-  });
-
-  const learningStageAdminSchema = z.object({
-    stageKey: z
-      .string()
-      .trim()
-      .min(2)
-      .max(80)
-      .regex(/^[a-z0-9_-]+$/i, 'Stage key may only contain letters, numbers, hyphens, and underscores.'),
-    sortOrder: z.number().int().min(0).max(200),
-    title: z.string().trim().min(2).max(160),
-    stageType: z.enum(['overview', 'content', 'activity', 'worksheet', 'evaluation', 'feedback']),
-    isRequired: z.boolean(),
-    contentBody: z.string().max(25000).default(''),
-    estimatedMinutes: z.number().int().min(1).max(600).nullable().optional(),
-    activityConfig: z
-      .object({
-        activityType: z.enum(activityTypes).optional(),
-        prompt: z.string().trim().max(2000).optional(),
-        checklistItems: z.array(z.string().trim().min(1).max(300)).max(20).optional(),
-        questions: z.array(evaluationQuestionAdminSchema).max(30).optional(),
-      })
-      .default({}),
-  });
-
-  const moduleUpsertSchema = z.object({
-    code: z
-      .string()
-      .trim()
-      .min(2, 'Module code is required.')
-      .max(40)
-      .regex(/^[a-zA-Z0-9_-]+$/, 'Module code may only contain letters, numbers, hyphens, and underscores.'),
-    title: z.string().trim().min(3, 'Module title must be at least 3 characters.').max(180),
-    summary: z.string().trim().max(1000).nullable().optional(),
-    categoryId: z.number().int().positive().nullable(),
-    learningTier: z.enum(['light', 'standard', 'extended']),
-    competencyLevel: z.enum(['L1', 'L2', 'L3', 'L4']),
-    navigationMode: z.enum(['sequential', 'guided_flexible', 'hybrid']),
-    worksheetRequirement: z.enum(['none', 'optional', 'required']),
-    worksheetPrompt: z.string().trim().max(3000).nullable().optional(),
-    learningObjectives: z.array(z.string().trim().min(1).max(400)).max(20),
-    topics: z.array(z.string().trim().min(1).max(80)).max(20).optional().default([]),
-    requiresMandatoryEvaluation: z.boolean(),
-    evaluationPassingScore: z.number().int().min(0).max(100).default(70),
-    estimatedMinutes: z.number().int().min(1).max(2400).nullable().optional(),
-    imageUrl: z.string().trim().max(500).nullable().optional(),
-    stages: z.array(learningStageAdminSchema).max(40),
-  });
-
   app.get(
     '/api/admin/learning/topics',
     requireAuth,
@@ -870,116 +814,36 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     },
   );
 
-  app.post(
-    '/api/admin/modules',
-    requireAuth,
-    requireRole('learning_academy'),
-    async (req: AuthRequest, res: Response) => {
-      const parsed = moduleUpsertSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({
-          error: 'Invalid module configuration.',
+  function edit(action: 'create' | 'update' | 'status') {
+    return async (req: AuthRequest, res: Response) => {
+      const id = Number(req.params.moduleId);
+      if (action!=='create' && (!Number.isSafeInteger(id) || id<=0)) {
+        res.status(400).json({error:'Invalid module ID.'});
+        return;
+      }
+      try {
+        const actor = req.currentUser!.id;
+        if (action==='status') {
+          const module = await changeStatus(actor,id,statusSchema.parse(req.body));
+          res.json({module});
+          return;
+        }
+        const {revision: version, ...form} = req.body ?? {};
+        const module = await saveDraft(actor,draftSchema.parse(form),action==='create' ? undefined : id,
+          action==='create' ? 0 : revision.parse(version));
+        res.status(action==='create' ? 201 : 200).json({module});
+      } catch (error) {
+        if (error instanceof PeopleError) res.status(error.status).json({error:error.message});
+        else if (error instanceof z.ZodError) res.status(400).json({
+          error:'Check the fields, Sample links and bonus settings. HTML is not supported.',
         });
-        return;
+        else handleLearningError(res,error,'Could not save changes. Try again.');
       }
-
-      try {
-        const created = await createAdminModule(
-          req.currentUser!.id,
-          {
-            ...parsed.data,
-            summary: parsed.data.summary ?? null,
-            worksheetPrompt: parsed.data.worksheetPrompt ?? null,
-            estimatedMinutes: parsed.data.estimatedMinutes ?? null,
-            imageUrl: parsed.data.imageUrl ?? null,
-            stages: parsed.data.stages.map((s) => ({
-              ...s,
-              estimatedMinutes: s.estimatedMinutes ?? null,
-            })),
-          },
-        );
-        res.status(201).json({ module: created });
-      } catch (error) {
-        handleLearningError(res, error, 'Failed to create learning module.');
-      }
-    },
-  );
-
-  app.patch(
-    '/api/admin/modules/:moduleId',
-    requireAuth,
-    requireRole('learning_academy'),
-    async (req: AuthRequest, res: Response) => {
-      const moduleId = Number(req.params['moduleId']);
-      if (!Number.isInteger(moduleId) || moduleId <= 0) {
-        res.status(400).json({ error: 'Invalid module ID.' });
-        return;
-      }
-
-      const parsed = moduleUpsertSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({
-          error: 'Invalid module update payload.',
-        });
-        return;
-      }
-
-      try {
-        const updated = await updateAdminModule(
-          req.currentUser!.id,
-          moduleId,
-          {
-            ...parsed.data,
-            summary: parsed.data.summary ?? null,
-            worksheetPrompt: parsed.data.worksheetPrompt ?? null,
-            estimatedMinutes: parsed.data.estimatedMinutes ?? null,
-            imageUrl: parsed.data.imageUrl ?? null,
-            stages: parsed.data.stages.map((s) => ({
-              ...s,
-              estimatedMinutes: s.estimatedMinutes ?? null,
-            })),
-          },
-        );
-        res.json({ module: updated });
-      } catch (error) {
-        handleLearningError(res, error, 'Failed to update learning module.');
-      }
-    },
-  );
-
-  const moduleStatusSchema = z.object({
-    status: z.enum(['draft', 'published', 'archived']),
-  });
-
-  app.post(
-    '/api/admin/modules/:moduleId/status',
-    requireAuth,
-    requireRole('learning_academy'),
-    async (req: AuthRequest, res: Response) => {
-      const moduleId = Number(req.params['moduleId']);
-      if (!Number.isInteger(moduleId) || moduleId <= 0) {
-        res.status(400).json({ error: 'Invalid module ID.' });
-        return;
-      }
-
-      const parsed = moduleStatusSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({ error: 'Invalid module status.' });
-        return;
-      }
-
-      try {
-        const updated = await setAdminModuleStatus(
-          req.currentUser!.id,
-          moduleId,
-          parsed.data.status as ModuleStatus,
-        );
-        res.json({ module: updated });
-      } catch (error) {
-        handleLearningError(res, error, 'Failed to update module status.');
-      }
-    },
-  );
+    };
+  }
+  app.post('/api/admin/modules',requireAuth,requireRole('learning_academy'),edit('create'));
+  app.patch('/api/admin/modules/:moduleId',requireAuth,requireRole('learning_academy'),edit('update'));
+  app.post('/api/admin/modules/:moduleId/status',requireAuth,requireRole('learning_academy'),edit('status'));
 
   // ---------------------------------------------------------------------------
   // Knowledge Hub Routes (Draft LMS 3.3.5 & 5.1–5.8 — Zero Gamification / XP)
