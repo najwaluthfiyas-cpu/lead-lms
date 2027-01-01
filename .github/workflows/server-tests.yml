@@ -1,0 +1,51 @@
+name: Server regression
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  server-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: s20_test
+          POSTGRES_USER: s20_runner
+          # Disposable local service only. No repository secrets.
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        options: >-
+          --publish 127.0.0.1:5432:5432
+          --health-cmd "pg_isready -U s20_runner -d s20_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run lint
+      - run: bun src/demo/check.ts
+      - run: TZ=Asia/Jakarta node --import tsx --test src/demo/*.test.mjs src/lib/*.test.mjs
+      - run: bun run build
+      - run: bun test tests/server.test.mjs
+        env:
+          SQL_HOST: 127.0.0.1
+          SQL_PORT: '5432'
+          SQL_DB_NAME: s20_test
+          SQL_ADMIN_USER: s20_runner
+          SQL_ADMIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
