@@ -1,18 +1,54 @@
 import 'dotenv/config';
-import { assignedTeam } from './src/db/accounts.ts';
-import { peopleRoutes } from './src/middleware/people.ts';
-
-import { configuredLevels as listLevels } from './src/db/metrics.ts';
-import express, { type Request, type Response } from 'express';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { pool } from './src/db/index.ts';
-import { loginLimit } from './src/middleware/limits.ts';
-import { safeError, securityHeaders, validateProduction } from './src/middleware/security.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { z } from 'zod';
-import {
+import { safeError, securityHeaders, validateProduction } from './src/middleware/security.ts';
+import type { Request, Response } from 'express';
+import type { AccessOptions } from './src/db/access.ts';
+import type { AuthRequest, VerifyToken } from './src/middleware/auth.ts';
+import type {
+  AiCompanionMode,
+  CommunityFeedMode,
+  CommunityModerationStatus,
+  CommunityReportStatus,
+  CompetencyLevel,
+  KnowledgeContentFormat,
+  KnowledgeResourceStatus,
+  LearningTier,
+  ModuleStatus,
+  NavigationMode,
+  SignInMethods,
+} from './src/shared/types.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const isEntry = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+const isProduction = process.env.NODE_ENV !== 'development' || process.argv[2] !== '--dev';
+
+function startupFailed(): never {
+  console.error('Could not start server. Check configuration and build.');
+  process.exit(1);
+}
+
+// Reject invalid settings before resolving the database, auth SDK or route graph.
+// Importers create their own app and do not launch a production listener.
+if (isEntry && isProduction) {
+  try {
+    validateProduction();
+  } catch {
+    startupFailed();
+  }
+}
+
+const { default: express } = await import('express');
+const { z } = await import('zod');
+const { pool } = await import('./src/db/index.ts');
+const { assignedTeam } = await import('./src/db/accounts.ts');
+const { peopleRoutes } = await import('./src/middleware/people.ts');
+const { configuredLevels: listLevels } = await import('./src/db/metrics.ts');
+const { loginLimit } = await import('./src/middleware/limits.ts');
+const {
   checkDatabaseHealth,
   countConfiguredLevels,
   getEmployeeHomeDashboardData,
@@ -24,8 +60,8 @@ import {
   listXpRules,
   recordAuditLog,
   syncReferenceData,
-} from './src/db/repository.ts';
-import {
+} = await import('./src/db/repository.ts');
+const {
   LearningError,
   completeLearningStage,
   createAdminModule,
@@ -45,8 +81,8 @@ import {
   submitEvaluationAttempt,
   submitOptionalModuleFeedback,
   updateAdminModule,
-} from './src/db/learning-repository.ts';
-import {
+} = await import('./src/db/learning-repository.ts');
+const {
   KnowledgeError,
   addKnowledgeBookmark,
   createAdminKnowledgeResource,
@@ -63,8 +99,8 @@ import {
   removeKnowledgeBookmark,
   setAdminKnowledgeResourceStatus,
   updateAdminKnowledgeResource,
-} from './src/db/knowledge-repository.ts';
-import {
+} = await import('./src/db/knowledge-repository.ts');
+const {
   CommunityError,
   createCommunityComment,
   createCommunityPost,
@@ -80,8 +116,8 @@ import {
   saveCommunityPost,
   unlikeCommunityPost,
   unsaveCommunityPost,
-} from './src/db/community-repository.ts';
-import {
+} = await import('./src/db/community-repository.ts');
+const {
   AiCompanionError,
   addUserLearningInterest,
   createOrReuseUserAiConversation,
@@ -94,27 +130,10 @@ import {
   replaceUserLearningInterests,
   runLearningAdvisor,
   sendAiConversationMessage,
-} from './src/db/ai-companion-repository.ts';
-import { AiGatewayError } from './src/lib/gemini.ts';
-import type { AccessOptions } from './src/db/access.ts';
-import { createRequireAuth, requireRole, type AuthRequest, type VerifyToken } from './src/middleware/auth.ts';
-import { activityTypes } from './src/shared/types.ts';
-import type {
-  AiCompanionMode,
-  CommunityFeedMode,
-  CommunityModerationStatus,
-  CommunityReportStatus,
-  CompetencyLevel,
-  KnowledgeContentFormat,
-  KnowledgeResourceStatus,
-  LearningTier,
-  ModuleStatus,
-  NavigationMode,
-  SignInMethods,
-} from './src/shared/types.ts';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+} = await import('./src/db/ai-companion-repository.ts');
+const { AiGatewayError } = await import('./src/lib/gemini.ts');
+const { createRequireAuth, requireRole } = await import('./src/middleware/auth.ts');
+const { activityTypes } = await import('./src/shared/types.ts');
 
 export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}) {
   const app = express();
@@ -307,7 +326,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   function handleLearningError(res: Response, error: unknown, fallbackMessage: string): void {
     if (error instanceof LearningError) {
-      const statusMap: Record<LearningError['code'], number> = {
+      const statusMap: Record<typeof error.code, number> = {
         MODULE_NOT_FOUND: 404,
         STAGE_NOT_FOUND: 404,
         STAGE_LOCKED: 409,
@@ -968,7 +987,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   function handleKnowledgeError(res: Response, error: unknown, fallbackMessage: string): void {
     if (error instanceof KnowledgeError) {
-      const statusMap: Record<KnowledgeError['code'], number> = {
+      const statusMap: Record<typeof error.code, number> = {
         RESOURCE_NOT_FOUND: 404,
         INVALID_CATEGORY: 400,
         INVALID_RESOURCE_TYPE: 400,
@@ -1384,7 +1403,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   function handleCommunityError(res: Response, error: unknown, fallbackMessage: string): void {
     if (error instanceof CommunityError) {
-      const statusMap: Record<CommunityError['code'], number> = {
+      const statusMap: Record<typeof error.code, number> = {
         POST_NOT_FOUND: 404,
         COMMENT_NOT_FOUND: 404,
         REPORT_NOT_FOUND: 404,
@@ -1784,7 +1803,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   function handleAiError(res: Response, error: unknown, fallbackMessage: string): void {
     if (error instanceof AiCompanionError) {
-      const statusMap: Record<AiCompanionError['code'], number> = {
+      const statusMap: Record<typeof error.code, number> = {
         CONVERSATION_NOT_FOUND: 404,
         INVALID_CONTEXT: 400,
         INVALID_INTEREST: 400,
@@ -2092,10 +2111,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 // ---------------------------------------------------------------------------
 // Frontend Serving (Vite middleware in dev, dist static in production)
 // ---------------------------------------------------------------------------
-const isProduction = process.env.NODE_ENV !== 'development' || process.argv[2] !== '--dev';
-
 async function startServer() {
-  if (isProduction) validateProduction();
   const app = createApp();
   const PORT = Number(process.env['PORT'] ?? 3000);
 
@@ -2149,10 +2165,7 @@ async function startServer() {
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+if (isEntry) {
   process.on('unhandledRejection', () => console.error('Unexpected server error.'));
-  startServer().catch(() => {
-    console.error('Could not start server. Check configuration and build.');
-    process.exit(1);
-  });
+  startServer().catch(startupFailed);
 }
