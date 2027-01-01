@@ -1,7 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **S22 dikerjakan** · `s22-karyawan` dari `c23a121`. Uji CSV dan akses dengan data rekaan.
+- **S22 menunggu tinjauan Dot** · [Draf #23](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/23) · `s22-karyawan` dari `c23a121`. [Cara mencoba, bukti layar dan batas](UJI-S22.md) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/23/checks). Learning Academy mendaftarkan dan mengimpor. System Admin menyiapkan akun, mengatur peran, status dan tim. Employee baru berhasil masuk dengan penyedia uji. Nonaktif langsung menolak permintaan berikutnya tanpa mengubah progres.
+- **Hasil S22** · Pada `b30268f` kedua pekerjaan CI hijau. Enam jalur migrasi, 38 tabel aplikasi dan pencatat, 594 pemeriksaan Bun, 35 regresi Node, lint, 80 materi, dua build dan Chromium lima lebar lulus. Peringatan ukuran bundel biasa tetap.
+- **Batas S22** · PostgreSQL dan akun rekaan saja. AI eksternal mati, 103 kebutuhan tetap wajib. Aktivasi Firebase, uji akun baru PO, pemulihan dan [portabilitas S34/M4](PORTABILITAS.md#s22--akun-uji) belum dilakukan. S23 belum dimulai.
 - **S21 sudah digabung** di `c23a121` · [PR #22](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22) · `s21-akses` dari `8be3f07`. [Bukti S21 dan batasnya](UJI-S21.md) · [CI revisi terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22/checks). Sebelumnya email luar mendapat 200 dan membuat satu Employee. Sekarang 403 tanpa baris pengguna baru. Ganti kata sandi awal dan masuk ulang wajib untuk akun Sample. Google lama tetap terikat tanpa perubahan.
 - **Batas S21** · Penyedia dan identitas rekaan, PostgreSQL 16 terisolasi. Server biasa menutup login kata sandi Sample. Firebase asli, konfigurasi PO, transfer dan pemulihan belum diuji. Jangan anggap bukti ini sebagai persetujuan aktivasi. AI eksternal mati, 103 kebutuhan tetap wajib. Dot memeriksa pagar sebelum penggabungan.
 - **S20 sudah digabung** di `8be3f07` · [PR #21](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21) · `s20-database` dari `50840380c635d7409f369cfaf74703c991575caa` sesudah #20. [M3 disetujui](KEPUTUSAN.md#ringkasan-m3) 1 Jan 2027 pukul 09.35 WIB dan ditegaskan 09.38 WIB. [Panduan dan bukti](UJI-S20.md).
@@ -64,7 +66,7 @@
 | T12 | Halaman admin dan pemeriksaan akhir | S18 dan S19 digabung | Codex | [#19](UJI-S18.md) · [#20 · s19-periksa](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20) |
 | S20 | Database dari nol | Digabung | Codex | [#21](UJI-S20.md) |
 | S21 | Akses akun terdaftar | Digabung | Codex | [#22](UJI-S21.md) |
-| S22 | Registri dan akun karyawan | Dikerjakan | Codex | s22-karyawan |
+| S22 | Registri dan akun karyawan | Menunggu diperiksa | Codex | [#23](UJI-S22.md) |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 

@@ -18,3 +18,9 @@ Pelengkap [antrean](OTOMASI.md) dan [peta sesi](PETA-SESI.md), sesuai arahan PO 
 | Sebelum serah terima final | Lakukan checkout bersih dari SHA acuan di lingkungan testing yang dikendalikan PO. Ulangi instalasi, migrasi, seed, login, alur utama dan tes dari panduan. Lampirkan hasil tanpa rahasia dan minta PO memverifikasi. |
 
 Setelah S34 sebelum S35 hanya waktu kandidat untuk menilai kesiapan aplikasi, desain, basis data, autentikasi dan hosting. Kesiapan teknis, izin transfer, dan izin deployment pilot adalah keputusan terpisah. Jika bukti belum lengkap, catat kekurangan dan penanggung jawab di [STATUS](STATUS.md). Titik M1–M6 tetap berlaku.
+
+## S22 · Akun uji
+
+[Enam jalur migrasi dan uji akses](UJI-S22.md) dijalankan dengan PostgreSQL 16 terisolasi. `bun run start` tidak memasang adaptor pemberian akun ataupun penggantian kata sandi. GitHub Pages hanya menyajikan simulasi lokal. Test runner menyuntikkan penyedia rekaan lewat kode. Aktifkan layanan asli hanya sesudah keputusan terpisah.
+
+S34 dan M4 masih memerlukan checkout bersih di lingkungan PO, inventaris pasangan UID dan email lama yang disetujui, prosedur pemulihan dan rekonsiliasi bila layanan identitas berhasil tetapi COMMIT lokal gagal. Buktikan perubahan kata sandi, pencabutan sesi, distribusi dan pemulihan yang disetujui. Jangan memasukkan kredensial ke repo. Tanpa itu, pengujian ini belum membuktikan kesiapan transfer atau aktivasi.

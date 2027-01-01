@@ -4,6 +4,24 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S22 · Karyawan
+
+[Otorisasi dan rute](../src/middleware/people.ts) · [klien](../src/lib/demoActions.ts) · [kontrak S18–22](../src/lib/registry.ts) · [bukti](UJI-S22.md). Semua rute berikut memerlukan autentikasi. Gunakan akun rekaan `@example.invalid`. Pencarian dan detail memakai daftar yang sudah disaring server sesuai peran. Demo tetap memakai memori.
+
+| Akses | Metode dan alamat | Isi dan hasil |
+|---|---|---|
+| Learning Academy | GET / POST `/api/admin/registry` | Daftar registri, ringkasan progres dan penanda email terkunci. Tambah satu `employeeCode, fullName, email` tanpa akun. |
+| Learning Academy | PATCH `/api/admin/registry/:code` | Tiga kolom yang sama. ID tetap, email terkunci setelah tertaut. Nama ikut diperbarui pada akun tertaut. |
+| Learning Academy | POST `/api/admin/registry/preview` | `csv` menghasilkan nomor baris, rekaman, status dan alasan. Tidak ada penulisan. |
+| Learning Academy | POST `/api/admin/registry/import` | `csv` asli dan `selected` berisi nomor baris. Validasi ulang, semua pilihan disimpan bersama atau ditolak. |
+| System Admin | GET `/api/admin/accounts` | Akun uji dan entri yang belum disiapkan. Entri tanpa akun memakai ID penanda 0, diidentifikasi melalui kode karyawan. |
+| System Admin | POST `/api/admin/accounts/:code/provision` | `role` dan email yang dilihat admin. Mengembalikan ID saja. 503 bila adaptor uji tidak tersedia. |
+| System Admin | PUT `/api/admin/users/:userId/roles` | `roles` berisi satu dari tiga peran. Tidak menerima Supervisor. |
+| System Admin | PUT `/api/admin/users/:userId/status` | `isActive` boolean. Menonaktifkan atau memulihkan akses, tanpa mengubah progres. |
+| System Admin | PUT `/api/admin/users/:userId/team` | `memberIds` menggantikan penugasan Employee. Daftar kosong mencabut izin. |
+| Employee yang ditugaskan | GET `/api/employee/team` | ID, kode dan nama anggota aktif sesuai identitas sesi. Tanpa tim mendapat 403. [Profile](../src/components/views/ProfileView.tsx) memakai `hasAssignedTeam` dari GET `/api/auth/me` untuk menampilkan bagian ini. |
+| Semua peran | PATCH `/api/profile` | 403. Identitas hanya baca. Endpoint minat tetap terpisah. |
+
 ## S21 · Akses
 
 | Alamat | Kontrak | Demo |
@@ -18,11 +36,11 @@ Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/inde
 
 | Rencana | Batas |
 |---|---|
-| Rencana S22 | Registri dan impor milik Learning Academy. Penyediaan akun dan pengaturan peran milik System Admin. Penegakan hak dan penyimpanan nyata masih direncanakan. |
+| Rencana S22 | Registri dan impor milik Learning Academy. Penyediaan akun dan pengaturan peran milik System Admin. Lihat [hasil S22](UJI-S22.md). |
 | Rencana S26 | Validasi dan penyimpanan tahap, soal, pilihan umpan balik dan publikasi nyata. Tanda tinjauan Academy hanya dipakai pada simulasi lokal. Publikasi contoh tidak menulis katalog peserta atau memberikan XP. |
 | Rencana S29 | Laporan dari data peserta, periode dan penyebut terdefinisi per metrik. Demo memakai dua bulan rekaan. |
 
-Ketiga rencana belum memiliki alamat baru yang disetujui. Tidak ada perubahan kontrak server.
+Bagian S18 mencatat keadaan demo saat itu. Kontrak S22 di atas berlaku untuk build biasa.
 
 ## Daftar pemanggil
 
@@ -92,9 +110,9 @@ Ketiga rencana belum memiliki alamat baru yang disetujui. Tidak ada perubahan ko
 | Pengaturan (biasa) | `/api/health` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
 | Pengaturan | `/api/admin/audit-logs` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
 | Pengaturan | `/api/admin/reference/sync` | POST | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
-| Pengguna | `/api/admin/users/{id}/learning-summary` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
-| Pengguna | `/api/admin/users/{id}/roles` | PUT | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
-| Pengguna | `/api/admin/users` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengguna (riwayat sebelum S22) | `/api/admin/users/{id}/learning-summary` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengguna (riwayat sebelum S22) | `/api/admin/users/{id}/roles` | PUT | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
+| Pengguna (riwayat sebelum S22) | `/api/admin/users` | GET | Belum | [AdminViews](../src/components/views/AdminViews.tsx) |
 | Profil saat masuk | `/api/auth/me` | GET | Sudah | [App:214](../src/App.tsx#L214) |
 | Profile | `/api/employee/learning-interests` | GET | Kategori per peserta | [ProfileView](../src/components/views/ProfileView.tsx) |
 | Profile | `/api/employee/learning-interests` | PUT | Kategori per peserta | [ProfileView](../src/components/views/ProfileView.tsx) |
