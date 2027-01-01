@@ -894,72 +894,59 @@ async function readDetail(
 
     const mod = modRow.mod;
 
-    const [
-      rawStages,
-      receipts,
-      positions,
-      progressRows,
-      worksheetRows,
-      evalAttemptRows,
-      feedbackRows,
-      streakRows,
-      xpTxRows,
-      xpMap,
-    ] = await Promise.all([
-      tx
-        .select()
-        .from(learningStages)
-        .where(eq(learningStages.moduleId, moduleId))
-        .orderBy(asc(learningStages.sortOrder), asc(learningStages.id)),
-      tx.selectDistinctOn([activityResponses.stageKey]).from(activityResponses)
-        .where(and(eq(activityResponses.userId, userId), eq(activityResponses.moduleId, moduleId)))
-        .orderBy(activityResponses.stageKey, desc(activityResponses.attemptNumber)),
-      tx.select({ key: learningPositions.stageKey }).from(learningPositions)
-        .innerJoin(moduleProgress, eq(learningPositions.progressId, moduleProgress.id))
-        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId))),
-      tx
-        .select()
-        .from(moduleProgress)
-        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
-        .limit(1),
-      tx
-        .select()
-        .from(worksheetSubmissions)
-        .where(
-          and(
-            eq(worksheetSubmissions.userId, userId),
-            eq(worksheetSubmissions.moduleId, moduleId),
-          ),
-        )
-        .limit(1),
-      tx
-        .select()
-        .from(evaluationAttempts)
-        .where(
-          and(
-            eq(evaluationAttempts.userId, userId),
-            eq(evaluationAttempts.moduleId, moduleId),
-          ),
-        )
-        .orderBy(desc(evaluationAttempts.attemptedAt), desc(evaluationAttempts.id))
-        .limit(1),
-      tx
-        .select()
-        .from(moduleFeedback)
-        .where(and(eq(moduleFeedback.userId, userId), eq(moduleFeedback.moduleId, moduleId)))
-        .limit(1),
-      tx
-        .select({ currentStreakWeeks: learningStreaks.currentStreakWeeks })
-        .from(learningStreaks)
-        .where(eq(learningStreaks.userId, userId))
-        .limit(1),
-      tx
-        .select({ xpDelta: xpTransactions.xpDelta })
-        .from(xpTransactions)
-        .where(eq(xpTransactions.idempotencyKey, `base_xp:user:${userId}:module:${moduleId}`))
-        .limit(1),
-      getBaseXpMap(tx),
-    ]);
+    const rawStages = await tx
+      .select()
+      .from(learningStages)
+      .where(eq(learningStages.moduleId, moduleId))
+      .orderBy(asc(learningStages.sortOrder), asc(learningStages.id));
+    const receipts = await tx.selectDistinctOn([activityResponses.stageKey]).from(activityResponses)
+      .where(and(eq(activityResponses.userId, userId), eq(activityResponses.moduleId, moduleId)))
+      .orderBy(activityResponses.stageKey, desc(activityResponses.attemptNumber));
+    const positions = await tx.select({ key: learningPositions.stageKey }).from(learningPositions)
+      .innerJoin(moduleProgress, eq(learningPositions.progressId, moduleProgress.id))
+      .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)));
+    const progressRows = await tx
+      .select()
+      .from(moduleProgress)
+      .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
+      .limit(1);
+    const worksheetRows = await tx
+      .select()
+      .from(worksheetSubmissions)
+      .where(
+        and(
+          eq(worksheetSubmissions.userId, userId),
+          eq(worksheetSubmissions.moduleId, moduleId),
+        ),
+      )
+      .limit(1);
+    const evalAttemptRows = await tx
+      .select()
+      .from(evaluationAttempts)
+      .where(
+        and(
+          eq(evaluationAttempts.userId, userId),
+          eq(evaluationAttempts.moduleId, moduleId),
+        ),
+      )
+      .orderBy(desc(evaluationAttempts.attemptedAt), desc(evaluationAttempts.id))
+      .limit(1);
+    const feedbackRows = await tx
+      .select()
+      .from(moduleFeedback)
+      .where(and(eq(moduleFeedback.userId, userId), eq(moduleFeedback.moduleId, moduleId)))
+      .limit(1);
+    const streakRows = await tx
+      .select({ currentStreakWeeks: learningStreaks.currentStreakWeeks })
+      .from(learningStreaks)
+      .where(eq(learningStreaks.userId, userId))
+      .limit(1);
+    const xpTxRows = await tx
+      .select({ xpDelta: xpTransactions.xpDelta })
+      .from(xpTransactions)
+      .where(eq(xpTransactions.idempotencyKey, `base_xp:user:${userId}:module:${moduleId}`))
+      .limit(1);
+    const xpMap = await getBaseXpMap(tx);
 
     const stageRows = configuredStages(mod, rawStages);
     const byKey = new Map(receipts.map(r => [r.stageKey, r]));
@@ -1390,6 +1377,12 @@ export async function submitEvaluationAttempt(
     const now = new Date();
     requireStage(evalStage.stageKey);
     await position(evalStage.stageKey);
+
+    if (Object.keys(answers).length !== questions.length || questions.some(q =>
+      !Object.hasOwn(answers, q.id) || !Number.isInteger(answers[q.id]) ||
+      answers[q.id] < 0 || answers[q.id] >= q.options.length)) {
+      throw new LearningError('VALIDATION_ERROR', 'Invalid selection.');
+    }
 
     // Authoritative server-side grading — client score/pass flags are never accepted.
     let correctCount = 0;

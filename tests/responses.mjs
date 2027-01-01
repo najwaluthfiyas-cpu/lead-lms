@@ -78,6 +78,7 @@ export async function checkResponses(client, origins) {
   await submit('check',{choices:[0]},2);
   await Promise.all([0,1].map(i=>submit('check',correct,3,i)));
   expect((await rows()).map(r=>r.score_percent)).toEqual([null,null,0,0,100]);
+  await send('/position',{stageKey:'think',userId:user.id},1,'sample23a',400);
   await send('/position',{stageKey:'think'});
   await submit('check',correct,3,1);
   expect((await send('',undefined,1)).progress.lastStageKey).toBe('think');
@@ -92,6 +93,7 @@ export async function checkResponses(client, origins) {
   expect(other.worksheet).toBeNull();
   expect(other.progress.lastStageKey).toBeNull();
   expect(other.stages.every(s=>!s.latestResponse)).toBe(true);
+  await send('/worksheet',{...draft,responseText:'Outdated'},0,uid,409);
   sheet.previousUpdatedAt = reread.worksheet.updatedAt;
   await Promise.all([0,1].map(i=>send('/worksheet',sheet,i)));
   await send('/worksheet',draft,0,uid,409);
@@ -101,6 +103,7 @@ export async function checkResponses(client, origins) {
   expect(done.completion.completed).toBe(true);
   expect(done.completion.awardedXp).toBe(50);
   expect(done.progress.completedStages).toEqual(['think','check','sheet','read']);
+  await send('/evaluation/attempt',{answers:{}},0,uid,400);
   for (const table of ['module_progress','completion_records','xp_transactions','worksheet_submissions']) {
     expect(await query('SELECT * FROM '+table+' WHERE module_id=$1',[moduleId])).toHaveLength(1);
   }
@@ -118,4 +121,34 @@ export async function checkResponses(client, origins) {
     if (req==='optional') await send('/worksheet',{...sheet,previousUpdatedAt:result.worksheet.updatedAt});
     expect(await query('SELECT * FROM xp_transactions WHERE module_id=$1',[moduleId])).toHaveLength(1);
   }
+  // Force a late failure in the disposable database after the answer, event,
+  // progress and completion have been written. Sequence increments survive rollback.
+  const [module] = await query(`INSERT INTO learning_modules(code,title,learning_tier,status)
+    VALUES ('S24-atomic','Sample atomic','light','published') RETURNING id`);
+  moduleId = module.id;
+  await query(`INSERT INTO learning_stages(module_id,stage_key,title,stage_type,activity_config)
+    VALUES ($1,'only','Sample activity','activity',$2)`,[moduleId,{activityType:'scenario',questions:[question]}]);
+  await query(`CREATE SEQUENCE sample_failure;
+    CREATE FUNCTION sample_xp_failure() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF nextval('sample_failure') = 1 THEN RAISE EXCEPTION 'Sample Private'; END IF;
+      RETURN NEW;
+    END $$;
+    CREATE TRIGGER sample_fail_once BEFORE INSERT ON xp_transactions FOR EACH ROW
+      WHEN (NEW.module_id = ${moduleId}) EXECUTE FUNCTION sample_xp_failure()`);
+  await submit('only',correct,1,0,403);
+  await send('/enroll',{});
+  const before = await send();
+  await submit('only',correct,1,0,500);
+  expect(await send()).toEqual(before);
+  for (const table of ['activity_events','activity_responses','completion_records','xp_transactions']) {
+    const list = await query('SELECT * FROM '+table+' WHERE module_id=$1',[moduleId]);
+    expect(list).toHaveLength(table==='activity_events' ? 1 : 0);
+  }
+  await Promise.all([0,1].map(i=>submit('only',correct,1,i)));
+  expect(await rows()).toHaveLength(1);
+  expect((await send()).completion.awardedXp).toBe(50);
+  expect(await query('SELECT * FROM xp_transactions WHERE module_id=$1',[moduleId])).toHaveLength(1);
+  expect(await query('SELECT * FROM completion_records WHERE module_id=$1',[moduleId])).toHaveLength(1);
+  expect(JSON.stringify(await query('SELECT * FROM audit_logs'))).not.toContain('Sample Private');
 }
