@@ -40,11 +40,17 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
   }
   if (!history.startedAt) return reject('Start the module first.', 403);
 
-  let data: { attemptNumber?: number; answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
+  let data: { stageKey?: string; attemptNumber?: number; answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
   try {
     data = JSON.parse(typeof body === 'string' ? body : '{}');
   } catch {
     return reject('Check your answers and try again.');
+  }
+  if (action === 'position') {
+    const target = detail.stages.find(s => s.stageKey === data?.stageKey);
+    if (!target || target.isLocked) return reject('Stage unavailable.', 409);
+    history.lastStageKey = target.stageKey;
+    return Response.json({ stageKey: target.stageKey });
   }
   const quiz = action === 'evaluation/attempt';
   const index = detail.stages.findIndex(s => quiz ? s.stageType === 'evaluation'
@@ -58,11 +64,22 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     if (stage.practice) {
       const result = gradePractice(item.id, stage.practice, data?.activityResponse?.choices);
       if (!result) return reject('Choose each option once.');
+      const receipts = history.receipts.get(stage.stageKey) ?? [];
+      const attemptNumber = data.attemptNumber ?? receipts.length + 1;
+      const answer = { choices: result.choices };
+      if (attemptNumber !== receipts.length + 1) {
+        return JSON.stringify(receipts[attemptNumber - 1]?.answer) === JSON.stringify(answer)
+          ? Response.json({ detail }) : reject('Refresh progress.', 409);
+      }
+      receipts.push({ answer, scorePercent: result.correct ? 100 : 0, answeredAt: now, attemptNumber });
+      history.receipts.set(stage.stageKey, receipts);
       history.submissions.set(stage.stageKey, result);
       if (result.correct) recordStage(item, index);
     } else {
       recordStage(item, index);
     }
+    history.lastStageKey = stage.practice ? stage.stageKey :
+      moduleDetail(item)?.stages.find(s => !s.isLocked && !s.isCompleted)?.stageKey ?? stage.stageKey;
     return Response.json({ detail: moduleDetail(item) });
   }
 

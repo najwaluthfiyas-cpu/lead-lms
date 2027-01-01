@@ -109,7 +109,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
   }));
   const { enrollment } = item;
   const completed = enrollment.status === 'completed';
-  const { done, startedAt, submissions, quiz } = historyFor(item.id, item.stageCount);
+  const { done, startedAt, submissions, receipts, lastStageKey, quiz } = historyFor(item.id, item.stageCount);
   const missing = parts.findIndex((_, i) => !done.has(i));
   const stages = parts.map(({ title, body, minutes, practice }, i): RoomStage => {
     const last = i === parts.length - 1;
@@ -126,6 +126,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
       contentBody: body, estimatedMinutes: minutes, isRequired: true, practice,
       activityConfig: evaluation && lesson ? { questions: lesson.evaluation.map(publicQuestion) }
         : practice ? { prompt: 'Write your answer and explain your reasoning.' } : {},
+      latestResponse: receipts.get(stageKey)?.at(-1) ?? null,
       submission: submissions.get(stageKey), isCompleted: done.has(i), isLocked: locked,
       lockReason: locked ? item.navigationMode === 'hybrid' ? 'Complete all earlier stages.'
         : 'Complete “' + parts[missing].title + '” first.' : null,
@@ -136,7 +137,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
       worksheetPrompt: null, evaluationPassingScore: 80 },
     stages, progress: {
       ...enrollment, enrolled: enrollment.status !== 'not_started', startedAt,
-      lastStageKey: stages.find(s => !s.isLocked && !s.isCompleted)?.stageKey ?? null,
+      lastStageKey: lastStageKey ?? null,
       completedStages: stages.filter(s => s.isCompleted).map(s => s.stageKey),
       worksheetSubmitted: false, evaluationPassed: completed && item.requiresMandatoryEvaluation, mandatoryRequirementsMet: completed, feedbackSubmitted: false,
     },

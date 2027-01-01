@@ -141,7 +141,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
     return interestResponse(method, init.body);
   }
   const route = url.pathname.match(/^\/api\/learning\/modules\/(\d+)\/(.+)$/);
-  if (method === 'POST' && route) {
+  if (route && (route[2] === 'position' ? method === 'PUT' : method === 'POST')) {
     const item = modules.find(m => m.id === Number(route[1]));
     if (!item) return Response.json({ error: 'Module not found. Choose another module.' }, { status: 404 });
     return submit(item, route[2], init.body);

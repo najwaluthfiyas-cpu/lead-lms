@@ -1,12 +1,14 @@
 import { weeklyStreak } from './streak';
 import { demoLearner } from '../lib/demoLearner';
 import type { PracticeResult, QuizResult } from '../lib/roomTypes';
-import type { CatalogModuleItem } from '../shared/types';
+import type { ActivityReceipt, CatalogModuleItem } from '../shared/types';
 
 interface History {
   events: Date[];
   done: Set<number>;
   submissions: Map<string, PracticeResult>;
+  receipts: Map<string, ActivityReceipt[]>;
+  lastStageKey?: string;
   quiz?: QuizResult;
   startedAt: string | null;
   lastAccessedAt: string | null;
@@ -27,6 +29,7 @@ export function historyFor(id: number, count: number): History {
     events: Array.from({ length }, () => new Date(start!)),
     done: new Set(Array.from({ length }, (_, i) => i)),
     submissions: new Map<string, PracticeResult>(),
+    receipts: new Map<string, ActivityReceipt[]>(),
     startedAt: start, lastAccessedAt: start, completedAt: complete ? start : null,
   };
   histories.set(key, history);
