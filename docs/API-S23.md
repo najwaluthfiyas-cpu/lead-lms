@@ -2,6 +2,7 @@
 
 [Tes otomatis](../tests/policy.mjs) membandingkan setiap pasangan metode dan pola alamat dengan router yang dimuat, lalu mengirim permintaan HTTP. Semua GET juga diuji dengan HEAD. OPTIONS dan metode yang tidak terdaftar ditolak 404. Tidak ada izin CORS lintas situs.
 
+- Status tabel berlaku selama jatah masih tersedia. [Batas 60 per 60 detik](UJI-S23.md#tinjauan-dot-putaran-1) berlaku per IP untuk /api/auth dan kegagalan autentikasi lain, serta per UID untuk penulisan. Jika habis, server mengembalikan 429 dan Retry-After.
 - Publik hanya untuk kesehatan layanan dan kemampuan metode masuk. Semua baris lain memerlukan token (401 bila tidak ada). Peran di luar kolom izin mendapat 403. E = Employee, A = Learning Academy, S = System Admin. T = Employee dengan tim aktif, hanya anggota yang ditugaskan. Semua E juga mencakup T.
 - Awal = semua peran pada tahap wajib ganti kata sandi dengan adaptor uji S21. Akun Google lama mendapat 403. Terkunci = tidak ada peran yang boleh mengubah identitas di profil. Ketentuan akun Sample di [S22](PETA-API.md#s22--karyawan) tetap berlaku.
 - Angka adalah status untuk peran yang diizinkan dengan input uji. GET daftar memakai data rekaan, ID dinamis memakai 0 dan penulisan memakai objek dengan parameter tidak valid agar berhenti pada validasi (400). Jalur valid dan isolasi objek diperiksa terpisah. Angka ini menguji batas akses, tanpa menyimpulkan fitur S24–S31 sudah selesai.
