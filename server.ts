@@ -95,6 +95,7 @@ import {
   sendAiConversationMessage,
 } from './src/db/ai-companion-repository.ts';
 import { AiGatewayError } from './src/lib/gemini.ts';
+import type { AccessOptions } from './src/db/access.ts';
 import { createRequireAuth, requireRole, type AuthRequest, type VerifyToken } from './src/middleware/auth.ts';
 import type {
   AiCompanionMode,
@@ -113,9 +114,10 @@ import type {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function createApp(verifyToken?: VerifyToken) {
+export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}) {
   const app = express();
-  const requireAuth = createRequireAuth(verifyToken);
+  const access = { initialAdminEmail: process.env.INITIAL_ADMIN_EMAIL, ...options };
+  const requireAuth = createRequireAuth(verifyToken, access);
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -139,6 +141,7 @@ export function createApp(verifyToken?: VerifyToken) {
   // ---------------------------------------------------------------------------
   // Authenticated Profile Routes (Any authenticated user)
   // ---------------------------------------------------------------------------
+  app.post('/api/auth/initial-password', createRequireAuth(verifyToken, access, true));
   app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res: Response) => {
     res.json({ user: req.currentUser });
   });

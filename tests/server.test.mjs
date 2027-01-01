@@ -1,4 +1,5 @@
-import { test, expect, beforeAll } from 'bun:test';
+import { checkAccess } from './access.mjs';
+import { test, expect, beforeAll, afterAll } from 'bun:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { once } from 'node:events';
 import { createHash, randomBytes } from 'node:crypto';
@@ -186,7 +187,6 @@ test('HTTP health and auth use the real app, with token injection scoped to one 
   process.env.SQL_USER = SQL_ADMIN_USER;
   process.env.SQL_PASSWORD = SQL_ADMIN_PASSWORD;
   const { createApp } = await import('../server.ts');
-  const { pool } = await import('../src/db/index.ts');
   const servers = [];
   async function start(app) {
     const server = app.listen(0, '127.0.0.1');
@@ -211,6 +211,19 @@ test('HTTP health and auth use the real app, with token injection scoped to one 
     expect((await fetch(real + '/api/auth/me', options)).status).toBe(401);
   } finally {
     await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));
-    await pool.end();
   }
 }, 20000);
+
+test('invitation, password and first admin gates protect direct HTTP requests', async () => {
+  process.env.SQL_DB_NAME = fresh;
+  process.env.SQL_USER = SQL_ADMIN_USER;
+  process.env.SQL_PASSWORD = SQL_ADMIN_PASSWORD;
+  const { createApp } = await import('../server.ts');
+  const { pool } = await import('../src/db/index.ts');
+  await checkAccess(createApp, pool);
+}, 30000);
+
+afterAll(async () => {
+  const { pool } = await import('../src/db/index.ts');
+  await pool.end();
+});
