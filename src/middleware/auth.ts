@@ -21,6 +21,10 @@ export const createRequireAuth = (
 ) => async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   res.set('Cache-Control', 'no-store');
   async function deny(code: AccessCode) {
+    // /api/auth was charged before parsing. Bound every other failed
+    // authentication by the same socket IP budget before writing audit rows.
+    if (!req.route.path.startsWith('/api/auth/') &&
+        await limited(res, 'login', req.socket.remoteAddress ?? 'unknown')) return;
     await db.insert(auditLogs).values({
       action: 'auth.denied', resourceType: 'authentication', afterState: { code, email: '***@***' },
     });
@@ -30,11 +34,7 @@ export const createRequireAuth = (
   try {
     const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
     const identity = token ? await verifyToken(token).catch(() => null) : null;
-    if (!identity) {
-      if (token && !req.route.path.startsWith('/api/auth/') &&
-        await limited(res, 'login', req.socket.remoteAddress ?? 'unknown')) return;
-      return await deny('INVALID_TOKEN');
-    }
+    if (!identity) return await deny('INVALID_TOKEN');
     // A tracked Knowledge Hub read also records usage. Count it even for implicit HEAD.
     const recordsUsage = req.route.path === '/api/knowledge/resources/:resourceId' && req.query.track !== 'false';
     const writes = !['GET','HEAD'].includes(req.method) || recordsUsage;

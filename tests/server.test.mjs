@@ -246,7 +246,8 @@ test('invitation, password and first admin gates protect direct HTTP requests', 
 
 test('production startup, redaction and SIGTERM while busy', async () => {
   const { checkStart } = await import('./start.mjs');
-  await checkStart(fresh);
+  // Keep the production process independent of earlier invitation attempts.
+  await checkStart(history22);
 }, 30000);
 
 test("shared limits apply across two Node processes", async () => {

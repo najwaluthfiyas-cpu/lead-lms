@@ -46,6 +46,31 @@ export async function checkLimits(client, database) {
     await client.query("UPDATE request_windows SET expires_at=now()-interval '1 second'");
     expect(await send(0,'/api/auth/me')).toBe(401);
     expect(await send(1,'/api/profile','sample23a')).toBe(403);
+    // The anonymous audit budget must cover all protected routes, across
+    // workers, missing headers and invalid credentials. Keep the earlier history.
+    const denials = async () => (await client.query(
+      "SELECT id,after_state FROM audit_logs WHERE action='auth.denied' ORDER BY id"
+    )).rows;
+    for (const uid of [null, 'invalid']) {
+      await client.query("UPDATE request_windows SET expires_at=now()-interval '1 second'");
+      const before = await denials();
+      const results = await Promise.all(Array.from({length:62}, (_,i) =>
+        send(i, i%3 ? '/api/employee/notifications' : '/api/profile', uid)));
+      const after = await denials();
+      console.log(uid ? 'invalid' : 'missing', 'non-auth denials:', after.length - before.length);
+      expect(results.filter(x => x===401)).toHaveLength(60);
+      expect(results.filter(x => x===429)).toHaveLength(2);
+      expect(after.slice(0,before.length)).toEqual(before);
+      expect(after.slice(before.length).map(row=>row.after_state.code)).toEqual(Array(60).fill('INVALID_TOKEN'));
+      for (const i of [0,1]) {
+        expect(await send(i,'/api/admin/users',null)).toBe(429);
+        expect(await send(i,'/api/employee/home-dashboard','invalid')).toBe(429);
+        expect(await send(i,'/api/employee/home-dashboard','sample23outside')).toBe(429);
+        expect(await send(i,'/api/auth/me')).toBe(429);
+        expect(await send(i,'/api/employee/notifications','sample23a')).toBe(200);
+      }
+      expect(await denials()).toEqual(after);
+    }
     expect(output).toContain('requestId');
     expect(output).not.toMatch(/sample23|Bearer|example.invalid|192\.0\.2|Sample Private/);
   } finally {

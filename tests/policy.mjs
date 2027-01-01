@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fork } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { checkOwnership } from './ownership.mjs';
 
@@ -49,10 +50,24 @@ export async function checkPolicy(app, client, database) {
       if (!r.ok) expect(text).not.toMatch(/example\.invalid|sample23|Sample Private|stack|SQL_|Drizzle|\bat .*\.ts:/i);
       return {status:r.status, data:text ? JSON.parse(text) : {}, text};
     }
+    // One real loopback client. Advance only its login window between
+    // batches on this disposable database. Assert the full charge each time.
+    const bucket = createHash('sha256').update('login:127.0.0.1').digest('hex');
+    let anonymous = 0;
     const mismatches = [];
     for (const [,method,path,permission,status] of routes) {
       for (const verb of method==='GET' ? ['GET','HEAD'] : [method]) {
         for (const role of ['','E','A','S','T']) {
+          if (!role) {
+            if (anonymous === 40 || anonymous === 80) {
+              // First batch includes 2 free health probes and 5 auth probes × 4 signed-in roles.
+              const rows = await query(
+                "UPDATE request_windows SET expires_at=now()-interval '1 second' WHERE bucket=$1 RETURNING hits",
+                [bucket]);
+              expect(rows).toEqual([{hits:anonymous === 40 ? 58 : 40}]);
+            }
+            anonymous++;
+          }
           const target = path.replace(/:\w+/g,'0');
           const response = await call(role,target,verb,{topics:'invalid',availableMinutes:-1});
           const allowed = permission==='Publik' || role && (permission.includes(role) || role==='T' && permission.includes('E'));
@@ -68,6 +83,9 @@ export async function checkPolicy(app, client, database) {
       }
     }
     console.log('API rows, HTTP probes including HEAD:', routes.length,seen.size);
+    expect(anonymous).toBe(122);
+    expect(seen.size).toBe(610);
+    expect(await query('SELECT hits FROM request_windows WHERE bucket=$1',[bucket])).toEqual([{hits:42}]);
     expect(mismatches).toEqual([]);
     for (const role of ['','E','A','S','T']) {
       for (const [verb,tail] of [['GET',''],['GET','/1'],['POST',''],['PATCH','/1'],['DELETE','/1']]) {
