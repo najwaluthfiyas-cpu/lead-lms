@@ -80,7 +80,7 @@ function myLearning(status: string | null) {
       evaluationPassed: completed && m.requiresMandatoryEvaluation,
       bestEvaluationScore: attempts.length ? Math.max(...attempts.map(q => q.attempt.scorePercent)) : null,
       latestEvaluationScore: quiz?.attempt.scorePercent ?? null, latestEvaluationAt: quiz?.attempt.attemptedAt ?? null,
-      awardedXp: completed ? m.baseXp : 0, eligibleBaseXp: m.baseXp,
+      bonusXp: 0, awardedXp: completed ? m.baseXp : 0, eligibleBaseXp: m.baseXp,
     };
   });
   const completed = records.filter(r => r.status === 'completed');

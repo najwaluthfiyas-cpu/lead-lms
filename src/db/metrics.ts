@@ -9,7 +9,7 @@ import { weeklyStreak } from '../shared/streak.ts';
 export const learningTotals = `
   (SELECT count(*)::int FROM completion_records WHERE user_id=u.id) AS "completedModules",
   (SELECT count(*)::int FROM module_progress WHERE user_id=u.id AND status='in_progress') AS "inProgressModules",
-  (SELECT coalesce(sum(xp_delta),0)::int FROM xp_transactions WHERE user_id=u.id) AS "totalXp"`;
+  (SELECT coalesce(sum(xp_delta),0)::float8 FROM xp_transactions WHERE user_id=u.id) AS "totalXp"`;
 
 export async function configuredLevels() {
   const rows = await db.select({ levelNumber: levels.levelNumber, title: levels.title, minXp: levels.minXp })

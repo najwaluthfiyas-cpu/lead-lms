@@ -457,10 +457,17 @@ export interface ModuleFeedbackState {
   submittedAt: string;
 }
 
+// Deltas for one request only. Stored module totals remain on completion.
+export interface XpGranted {
+  baseXp: number;
+  bonusXp: number;
+}
+
 export interface ModuleCompletionSummary {
   completed: boolean;
   completedAt: string | null;
   awardedXp: number;
+  bonusXp: number;
   streakUpdated: boolean;
   currentStreakWeeks: number;
   remainingRequirements: string[];
@@ -654,6 +661,7 @@ export interface MyLearningRecordItem {
   latestEvaluationScore: number | null;
   latestEvaluationAt: string | null;
   awardedXp: number;
+  bonusXp: number;
   eligibleBaseXp: number;
   startedAt: string | null;
   completedAt: string | null;

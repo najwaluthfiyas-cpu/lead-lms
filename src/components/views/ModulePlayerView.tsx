@@ -39,6 +39,7 @@ import {
   type LearningTier,
   type ModuleDetailPayload,
   type StageType,
+  type XpGranted,
 } from '@/src/shared/types';
 
 const StudyRoom = import.meta.env.MODE === 'demo' ? lazy(() => import('../room/StudyRoom')) : null;
@@ -86,6 +87,16 @@ export function ModulePlayerView({
     }
   }, [showOverview, overview]);
   const { notify } = useToast();
+
+  function showGrant({ baseXp, bonusXp }: XpGranted) {
+    if (!baseXp && !bonusXp) return;
+    notify({
+      title: baseXp ? 'Module completed' : 'Optional work completed',
+      description: [baseXp && `+${baseXp} Base XP`, bonusXp && `+${bonusXp} Bonus XP`].filter(Boolean).join(' · '),
+      tone: 'success',
+    });
+  }
+
   const [detail, setDetail] = useState<ModuleDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -227,7 +238,6 @@ export function ModulePlayerView({
           : 'Could not confirm the save. Try again.');
       }
       const payload = data.detail as ModuleDetailPayload;
-      const wasCompleted = detail?.completion.completed ?? false;
       const saved = payload.stages.find(s => s.stageKey === stage.stageKey);
       if (!saved || (activityResponse && !saved.latestResponse)) throw new Error('Try again.');
       setDetail(payload);
@@ -241,13 +251,7 @@ export function ModulePlayerView({
       onProgressChanged?.();
       if (saved.latestResponse && saved.latestResponse.scorePercent !== null &&
         saved.latestResponse.scorePercent < 100) return;
-      if (payload.completion.completed && !wasCompleted) {
-        notify({
-          title: 'Module Completed!',
-          description: `Congratulations! Earned ${payload.completion.awardedXp} Base XP.`,
-          tone: 'success',
-        });
-      }
+      showGrant(data.granted);
     } catch (err) {
       notify({
         title: 'Unable to save progress',
@@ -287,18 +291,11 @@ export function ModulePlayerView({
         throw new Error('Could not confirm the save. Try again.');
       }
       const payload = data.detail as ModuleDetailPayload;
-      const wasCompleted = detail?.completion.completed ?? false;
       setDetail(payload);
       syncFormStateFromDetail(payload);
       onProgressChanged?.();
 
-      if (status === 'submitted' && payload.completion.completed && !wasCompleted) {
-        notify({
-          title: 'Module Completed!',
-          description: `Worksheet submitted and ${payload.completion.awardedXp} Base XP awarded.`,
-          tone: 'success',
-        });
-      }
+      showGrant(data.granted);
     } catch (err) {
       notify({
         title: 'Worksheet save failed',
@@ -339,9 +336,9 @@ export function ModulePlayerView({
 
       if (result.attempt.passed) {
         notify({
-          title: result.completion.completed && !detail?.completion.completed ? 'Module Completed!' : 'Evaluation passed!',
-          description: result.completion.completed
-            ? `Score: ${result.attempt.scorePercent}%. Module total: ${result.completion.awardedXp} Base XP.`
+          title: data.granted.baseXp > 0 ? 'Module Completed!' : 'Evaluation passed!',
+          description: data.granted.baseXp > 0
+            ? `Score: ${result.attempt.scorePercent}%. +${data.granted.baseXp} Base XP.`
             : `Score: ${result.attempt.scorePercent}% (passing: ${result.passingScore}%).`,
           tone: 'success',
         });
@@ -571,6 +568,10 @@ export function ModulePlayerView({
         )}
       </Card>
 
+      {completion.bonusXp > 0 && (
+        <p className="text-sm font-semibold text-primary">{completion.bonusXp} Bonus XP recorded for this module</p>
+      )}
+
       {/* Completion Banner */}
       {completion.completed && (
         <Card variant="lime" className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -589,7 +590,7 @@ export function ModulePlayerView({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="lime" className="tabular-nums">
-              +{completion.awardedXp} Base XP
+              {completion.awardedXp} Base XP
             </Badge>
             <Badge variant="blue" className="tabular-nums">
               <Flame className="h-3.5 w-3.5" />

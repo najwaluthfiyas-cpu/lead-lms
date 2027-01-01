@@ -144,7 +144,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
     },
     bestEvaluationScore: attempts.length ? Math.max(...attempts.map(q => q.attempt.scorePercent)) : null,
     worksheet: null, quiz, latestEvaluationAttempt: quiz?.attempt ?? null, feedback: null,
-    completion: { completed, completedAt: enrollment.completedAt, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
+    completion: { completed, completedAt: enrollment.completedAt, bonusXp: 0, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
       currentStreakWeeks: learnerStreak().currentStreakWeeks, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Complete every stage and pass the quiz.' : 'Complete every stage.'] },
   };
 }

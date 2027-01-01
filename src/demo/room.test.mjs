@@ -96,7 +96,9 @@ for (const [id, topic, check, scenario, key] of [
     assert.equal(failed.completion.awardedXp, 0);
     assert.equal(learningRecord().summary.totalXp, prior);
     miss[1] = key[1];
-    const passed = (await attempt(id, answers(topic, miss)).json()).result;
+    const receipt = await attempt(id, answers(topic, miss)).json();
+    const passed = receipt.result;
+    assert.deepEqual(receipt.granted, { baseXp: 100, bonusXp: 0 });
     assert.equal(passed.attempt.scorePercent, 80);
     assert.equal(passed.passingScore, 80);
     assert.equal(passed.attempt.passed, true);
@@ -105,6 +107,7 @@ for (const [id, topic, check, scenario, key] of [
       answers: answers(topic, miss), attemptNumber: passed.attempt.id,
     }).json();
     assert.deepEqual(resend.result, passed);
+    assert.deepEqual(resend.granted, { baseXp: 0, bonusXp: 0 });
     assert.equal(activityCount(), before + 1);
     const repeat = await Promise.all([0, 1].map(() => attempt(id, answers(topic, key)).json()));
     for (const { result } of repeat) {

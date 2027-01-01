@@ -428,6 +428,7 @@ export async function listXpRules(): Promise<XpRuleSummary[]> {
         isActive: xpRules.isActive,
       })
       .from(xpRules)
+      .where(eq(xpRules.awardType, 'base'))
       .orderBy(xpRules.xpAmount);
   } catch (error) {
     throw new Error(DB_ERROR_MESSAGE, { cause: error });

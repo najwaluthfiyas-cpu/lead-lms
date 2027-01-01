@@ -1,3 +1,4 @@
+import { grantOptionalBonus } from './bonus.ts';
 import { activityTypes } from '../shared/types.ts';
 import { activityResponses, learningPositions } from './response-schema.ts';
 import { gradeActivity } from './activity.ts';
@@ -41,7 +42,7 @@ import type {
   LearningStagePublic,
   LearningTier,
   ModuleCategorySummary,
-  ModuleCompletionSummary,
+  XpGranted,
   ModuleDetailPayload,
   ModuleStatus,
   MyLearningRecordItem,
@@ -55,8 +56,6 @@ import type {
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Executor = Tx | typeof db;
 const DB_ERROR_MESSAGE = 'Database query failed. Please try again later.';
-
-const STREAK_MILESTONES = [1, 2, 4, 8, 12, 24, 52] as const;
 
 async function getNotificationEventIdByCode(eventCode: string, executor: Executor): Promise<number | null> {
   const [evt] = await executor
@@ -457,7 +456,7 @@ async function finalizeModuleCompletionIfEligible(
   progressRow: typeof moduleProgress.$inferSelect,
   activityEventId: number | null,
   now: Date,
-): Promise<ModuleCompletionSummary> {
+): Promise<number> {
   const completedKeys = new Set<string>(
     Array.isArray(progressRow.completedStages) ? progressRow.completedStages : [],
   );
@@ -470,29 +469,8 @@ async function finalizeModuleCompletionIfEligible(
     progressRow.evaluationPassed,
   );
 
-  const streakStats = await recomputeUserWeeklyStreak(userId, now, tx);
-
-  if (
-    activityEventId !== null &&
-    STREAK_MILESTONES.includes(streakStats.currentStreakWeeks as (typeof STREAK_MILESTONES)[number])
-  ) {
-    try {
-      const weeks = streakStats.currentStreakWeeks;
-      await createInAppNotificationIfMissing({
-        userId,
-        eventCode: 'weekly_consistency',
-        category: 'Weekly Consistency',
-        title: `Streak Milestone: ${weeks} ${weeks === 1 ? 'Week' : 'Weeks'} Active`,
-        body:
-          weeks === 1
-            ? 'Great start! You completed a qualifying learning activity this ISO week.'
-            : `Awesome consistency! You have maintained your learning streak for ${weeks} consecutive weeks.`,
-        relatedModuleId: null,
-      }, tx);
-    } catch (err) {
-      console.error('Failed to generate streak milestone notification.');
-    }
-  }
+  // Threshold reminders await a separate decision. Keep historical notifications intact.
+  await recomputeUserWeeklyStreak(userId, now, tx);
 
   if (remaining.length > 0) {
     const percent = computeProgressPercent(
@@ -513,14 +491,7 @@ async function finalizeModuleCompletionIfEligible(
       })
       .where(eq(moduleProgress.id, progressRow.id));
 
-    return {
-      completed: false,
-      completedAt: null,
-      awardedXp: 0,
-      streakUpdated: streakStats.currentStreakWeeks > 0,
-      currentStreakWeeks: streakStats.currentStreakWeeks,
-      remainingRequirements: remaining,
-    };
+    return 0;
   }
 
   // All mandatory requirements are met — finalize completion & award Base XP idempotently
@@ -577,7 +548,7 @@ async function finalizeModuleCompletionIfEligible(
       updatedAt: now,
     })
     .where(eq(moduleProgress.id, progressRow.id));
-  if (xpRule) {
+  if (xpRule && newlyCompleted) {
     const insertedXp = await tx
       .insert(xpTransactions)
       .values({
@@ -598,16 +569,6 @@ async function finalizeModuleCompletionIfEligible(
     }
   }
 
-  // Always check total awarded Base XP for this module if caller inspects completed state
-  if (awardedXp === 0) {
-    const [existingXp] = await tx
-      .select({ xpDelta: xpTransactions.xpDelta })
-      .from(xpTransactions)
-      .where(eq(xpTransactions.idempotencyKey, idempotencyKey))
-      .limit(1);
-    awardedXp = existingXp?.xpDelta ?? 0;
-  }
-
   if (newlyCompleted) {
     try {
       await createInAppNotificationIfMissing({
@@ -626,14 +587,7 @@ async function finalizeModuleCompletionIfEligible(
     }
   }
 
-  return {
-    completed: true,
-    completedAt: completedAt.toISOString(),
-    awardedXp,
-    streakUpdated: streakStats.currentStreakWeeks > 0,
-    currentStreakWeeks: streakStats.currentStreakWeeks,
-    remainingRequirements: [],
-  };
+  return awardedXp;
 }
 
 // ---------------------------------------------------------------------------
@@ -863,10 +817,11 @@ async function readDetail(
       .limit(1);
     const streak = await readStreak(userId, new Date(), tx);
     const xpTxRows = await tx
-      .select({ xpDelta: xpTransactions.xpDelta })
+      .select({ type: xpTransactions.transactionType, amount: xpTransactions.xpDelta })
       .from(xpTransactions)
-      .where(eq(xpTransactions.idempotencyKey, `base_xp:user:${userId}:module:${moduleId}`))
-      .limit(1);
+      .where(and(eq(xpTransactions.userId, userId), eq(xpTransactions.moduleId, moduleId),
+        inArray(xpTransactions.transactionType, ['base', 'bonus'])));
+    const totals = moduleXp(xpTxRows);
     const xpMap = await getBaseXpMap(tx);
 
     const stageRows = configuredStages(mod, rawStages);
@@ -1001,7 +956,7 @@ async function readDetail(
       completion: {
         completed: prog?.status === 'completed',
         completedAt: prog?.completedAt ? prog.completedAt.toISOString() : null,
-        awardedXp: xpTxRows[0]?.xpDelta ?? 0,
+        ...totals,
         streakUpdated: streak.currentStreakWeeks > 0,
         currentStreakWeeks: streak.currentStreakWeeks,
         remainingRequirements: remaining,
@@ -1105,14 +1060,24 @@ async function updatedDetail(userId: number, moduleId: number) {
   return detail;
 }
 
+function moduleXp(rows: { type: string; amount: number }[]) {
+  let awardedXp = 0;
+  let bonusXp = 0;
+  for (const row of rows) {
+    if (row.type === 'base') awardedXp += row.amount;
+    if (row.type === 'bonus') bonusXp += row.amount;
+  }
+  return { awardedXp, bonusXp };
+}
+
 export async function completeLearningStage(
   userId: number,
   moduleId: number,
   stageKey: string,
   activityResponse?: Record<string, unknown>,
   attemptNumber?: number,
-): Promise<ModuleDetailPayload> {
-  await db.transaction(async tx => {
+): Promise<{ detail: ModuleDetailPayload; granted: XpGranted }> {
+  const granted = await db.transaction(async tx => {
     const state = await lockedProgress(tx, userId, moduleId);
     const { mod, stages, progress, completed } = state;
     const target = stages.find(s => s.stageKey === stageKey);
@@ -1157,13 +1122,16 @@ export async function completeLearningStage(
       isQualifyingForStreak: true, isOptionalActivity: !stage.isRequired,
       metadata: { stageType: stage.stageType, hasActivityResponse: stage.stageType === 'activity' },
       occurredAt: now,
-    }).returning({ id: activityEvents.id });
+    }).returning({ id: activityEvents.id, eventType: activityEvents.eventType,
+      isOptionalActivity: activityEvents.isOptionalActivity });
     const [updated] = await tx.update(moduleProgress).set({
       completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now,
     }).where(eq(moduleProgress.id, progress.id)).returning();
-    await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, event.id, now);
+    const baseXp = await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, event.id, now);
+    const bonusXp = await grantOptionalBonus(tx, userId, mod, stage, event, now);
+    return { baseXp, bonusXp };
   });
-  return updatedDetail(userId, moduleId);
+  return { detail: await updatedDetail(userId, moduleId), granted: granted ?? { baseXp: 0, bonusXp: 0 } };
 }
 
 export async function saveWorksheetSubmission(
@@ -1173,8 +1141,8 @@ export async function saveWorksheetSubmission(
     responseText: string; actionPlan: string | null; status: 'draft' | 'submitted';
     previousUpdatedAt?: string | null;
   },
-): Promise<ModuleDetailPayload> {
-  await db.transaction(async tx => {
+): Promise<{ detail: ModuleDetailPayload; granted: XpGranted }> {
+  const granted = await db.transaction(async tx => {
     const state = await lockedProgress(tx, userId, moduleId);
     const { mod, stages, progress, completed } = state;
     if (mod.worksheetRequirement === 'none' && !mod.requiresWorksheet) {
@@ -1208,23 +1176,26 @@ export async function saveWorksheetSubmission(
     }
     const [event] = await tx.insert(activityEvents).values({
       userId, moduleId, eventType: 'worksheet_submitted', activityKey: `worksheet:module:${moduleId}`,
-      isQualifyingForStreak: true, isOptionalActivity: mod.worksheetRequirement === 'optional',
+      isQualifyingForStreak: true, isOptionalActivity: mod.worksheetRequirement === 'optional' && !mod.requiresWorksheet,
       metadata: { requirement: mod.worksheetRequirement }, occurredAt: now,
-    }).returning({ id: activityEvents.id });
+    }).returning({ id: activityEvents.id, eventType: activityEvents.eventType,
+      isOptionalActivity: activityEvents.isOptionalActivity });
     if (stage) completed.add(stage.stageKey);
     const [updated] = await tx.update(moduleProgress).set({
       worksheetSubmitted: true, completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now,
     }).where(eq(moduleProgress.id, progress.id)).returning();
-    await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, event.id, now);
+    const baseXp = await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, event.id, now);
+    const bonusXp = await grantOptionalBonus(tx, userId, mod, stage, event, now);
+    return { baseXp, bonusXp };
   });
-  return updatedDetail(userId, moduleId);
+  return { detail: await updatedDetail(userId, moduleId), granted: granted ?? { baseXp: 0, bonusXp: 0 } };
 }
 
 export async function submitEvaluationAttempt(
   userId: number,
   moduleId: number,
   answers: Record<string, number>,
-): Promise<EvaluationAttemptResult> {
+): Promise<{ result: EvaluationAttemptResult; granted: XpGranted }> {
   // Keep the S24 progress lock through grading, ledger writes and receipt.
   return db.transaction(async tx => {
     const { mod, stages, progress, completed: completedKeys, requireStage, position } = await lockedProgress(tx, userId, moduleId);
@@ -1296,13 +1267,14 @@ export async function submitEvaluationAttempt(
       })
       .returning({ id: activityEvents.id });
 
+    let baseXp = 0;
     if (passed) {
       completedKeys.add(evalStage.stageKey);
       const [updated] = await tx.update(moduleProgress).set({
         evaluationPassed: true, completedStages: Array.from(completedKeys),
         lastAccessedAt: now, updatedAt: now,
       }).where(eq(moduleProgress.id, progress.id)).returning();
-      await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated!, evt!.id, now);
+      baseXp = await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated!, evt!.id, now);
     } else {
       await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
         .where(eq(moduleProgress.id, progress.id));
@@ -1310,13 +1282,14 @@ export async function submitEvaluationAttempt(
 
     const detail = await readDetail(tx, userId, moduleId);
     if (!detail) throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-    return {
+    const result = {
       attempt: {
         id: attempt!.id, scorePercent, passed, attemptedAt: now.toISOString(),
       },
       passingScore, totalQuestions, correctCount, moduleProgress: detail.progress,
       completion: { ...detail.completion, streakUpdated: passed },
     };
+    return { result, granted: { baseXp, bonusXp: 0 } };
   });
 }
 
@@ -1903,25 +1876,26 @@ export async function getEmployeeMyLearningData(
       db
         .select({
           moduleId: xpTransactions.moduleId,
-          xpDelta: xpTransactions.xpDelta,
+          amount: xpTransactions.xpDelta, type: xpTransactions.transactionType,
         })
         .from(xpTransactions)
         .where(
           and(
             eq(xpTransactions.userId, userId),
             inArray(xpTransactions.moduleId, moduleIds),
-            eq(xpTransactions.transactionType, 'base'),
+            inArray(xpTransactions.transactionType, ['base', 'bonus']),
           ),
         ),
     ]);
 
     const worksheetByModule = new Map(worksheetRows.map((w) => [w.moduleId, w]));
     const hasEvalStageSet = new Set(evalStageRows.map((s) => s.moduleId));
-    const xpByModule = new Map<number, number>();
-    for (const tx of xpTxRows) {
-      if (tx.moduleId !== null) {
-        xpByModule.set(tx.moduleId, (xpByModule.get(tx.moduleId) ?? 0) + tx.xpDelta);
-      }
+    const xpByModule = new Map<number, typeof xpTxRows>();
+    for (const row of xpTxRows) {
+      if (row.moduleId === null) continue;
+      const items = xpByModule.get(row.moduleId) ?? [];
+      items.push(row);
+      xpByModule.set(row.moduleId, items);
     }
 
     const evalCountByModule = new Map<number, number>();
@@ -1976,7 +1950,7 @@ export async function getEmployeeMyLearningData(
         bestEvaluationScore: bestScores.get(row.moduleId) ?? null,
         latestEvaluationScore: latestEval ? latestEval.scorePercent : null,
         latestEvaluationAt: latestEval ? latestEval.attemptedAt.toISOString() : null,
-        awardedXp: xpByModule.get(row.moduleId) ?? 0,
+        ...moduleXp(xpByModule.get(row.moduleId) ?? []),
         eligibleBaseXp: xpMap.get(tier)?.xpAmount ?? 0,
         startedAt: row.startedAt ? row.startedAt.toISOString() : null,
         completedAt: row.completedAt ? row.completedAt.toISOString() : null,

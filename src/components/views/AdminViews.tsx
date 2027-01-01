@@ -715,7 +715,7 @@ export function GamificationConfigView() {
               tracks consecutive active weeks.
             </p>
             <p>
-              Bonus XP is off. Only optional activities approved by Learning Academy can qualify.
+              Bonus XP is off by default. Learning Academy can set a one-time bonus for each optional activity or worksheet.
             </p>
           </CardContent>
         </Card>

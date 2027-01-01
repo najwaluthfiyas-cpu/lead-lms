@@ -487,14 +487,14 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       }
 
       try {
-        const detail = await completeLearningStage(
+        const receipt = await completeLearningStage(
           req.currentUser!.id,
           moduleId,
           stageKey,
           parsed.data.activityResponse,
           parsed.data.attemptNumber,
         );
-        res.json({ detail });
+        res.json(receipt);
       } catch (error) {
         handleLearningError(res, error, 'Failed to save stage progress.');
       }
@@ -528,13 +528,13 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       }
 
       try {
-        const detail = await saveWorksheetSubmission(req.currentUser!.id, moduleId, {
+        const receipt = await saveWorksheetSubmission(req.currentUser!.id, moduleId, {
           responseText: parsed.data.responseText,
           previousUpdatedAt: parsed.data.previousUpdatedAt,
           actionPlan: parsed.data.actionPlan ?? null,
           status: parsed.data.status,
         });
-        res.json({ detail });
+        res.json(receipt);
       } catch (error) {
         handleLearningError(res, error, 'Failed to save worksheet.');
       }
@@ -565,12 +565,12 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       }
 
       try {
-        const result = await submitEvaluationAttempt(
+        const receipt = await submitEvaluationAttempt(
           req.currentUser!.id,
           moduleId,
           parsed.data.answers,
         );
-        res.json({ result });
+        res.json(receipt);
       } catch (error) {
         handleLearningError(res, error, 'Failed to grade evaluation attempt.');
       }

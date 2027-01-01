@@ -102,6 +102,7 @@ export async function checkScores(client, origins) {
       expect(await query('SELECT id FROM xp_transactions WHERE module_id=$1',[id])).toHaveLength(0);
     }
     const pair = await Promise.all([attempt(3),attempt(3,1)]);
+    expect(pair.map(r=>r.granted.baseXp).sort((a,b)=>a-b)).toEqual([0,xp]);
     for (const {result} of pair) expect([result.attempt.scorePercent,result.attempt.passed,result.completion.awardedXp]).toEqual([75,true,xp]);
     await attempt(4);
     await attempt(1);
