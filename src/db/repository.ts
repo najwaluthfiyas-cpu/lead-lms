@@ -1,7 +1,8 @@
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
-import { db } from './index.ts';
+import { db, pool } from './index.ts';
+import { configuredLevels, learningTotals, readStreak } from './metrics.ts';
+import { levels as milestones, levelForXp } from '../shared/levels.ts';
 import {
-  activityEvents,
   auditLogs,
   completionRecords,
   knowledgeBookmarks,
@@ -9,7 +10,6 @@ import {
   knowledgeResourceTypes,
   knowledgeUsageEvents,
   learningModules,
-  learningStreaks,
   levels,
   moduleCategories,
   moduleProgress,
@@ -236,6 +236,12 @@ export async function syncReferenceData(actorUserId?: number): Promise<void> {
   try {
     await ensureBaseRolesExist();
 
+    for (const [i, level] of milestones.entries()) {
+      const next = milestones[i + 1];
+      const values = { ...level, maxXp: next ? next.minXp - 1 : null, isConfigured: true, isActive: true };
+      await db.insert(levels).values(values).onConflictDoUpdate({ target: levels.levelNumber, set: values });
+    }
+
     for (const rule of SEED_XP_RULES) {
       await db
         .insert(xpRules)
@@ -430,11 +436,7 @@ export async function listXpRules(): Promise<XpRuleSummary[]> {
 
 export async function countConfiguredLevels(): Promise<number> {
   try {
-    const [row] = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(levels)
-      .where(eq(levels.isConfigured, true));
-    return row?.count ?? 0;
+    return (await configuredLevels()).length;
   } catch (error) {
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
@@ -492,40 +494,14 @@ export async function listRecentAuditLogs(): Promise<AuditLogRow[]> {
 // ---------------------------------------------------------------------------
 
 export async function getUserLearningSummaryByUserId(
-  userId: number,
+  userId: number, now = new Date(),
 ): Promise<UserLearningSummary | null> {
   try {
-    const [userRow] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    if (!userRow) return null;
-
-    const [xpSumRow, completedRow, inProgressRow, streakRow, recentTx] = await Promise.all([
-      db
-        .select({ totalXp: sql<number>`coalesce(sum(${xpTransactions.xpDelta}), 0)::int` })
-        .from(xpTransactions)
-        .where(eq(xpTransactions.userId, userId)),
-      db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(completionRecords)
-        .where(eq(completionRecords.userId, userId)),
-      db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(moduleProgress)
-        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.status, 'in_progress'))),
-      db
-        .select({
-          currentStreakWeeks: learningStreaks.currentStreakWeeks,
-          longestStreakWeeks: learningStreaks.longestStreakWeeks,
-          lastActiveIsoWeek: learningStreaks.lastActiveIsoWeek,
-          totalActiveWeeks: learningStreaks.totalActiveWeeks,
-        })
-        .from(learningStreaks)
-        .where(eq(learningStreaks.userId, userId))
-        .limit(1),
+    const [totals, milestones, streak, recentTx] = await Promise.all([
+      pool.query<Pick<UserLearningSummary, 'totalXp' | 'completedModules' | 'inProgressModules'>>(
+        `SELECT ${learningTotals} FROM users u WHERE u.id=$1`, [userId]),
+      configuredLevels(),
+      readStreak(userId, now),
       db
         .select({
           id: xpTransactions.id,
@@ -540,17 +516,10 @@ export async function getUserLearningSummaryByUserId(
         .limit(10),
     ]);
 
+    const counts = totals.rows[0];
+    if (!counts) return null;
     return {
-      userId: userRow.id,
-      totalXp: xpSumRow[0]?.totalXp ?? 0,
-      completedModules: completedRow[0]?.count ?? 0,
-      inProgressModules: inProgressRow[0]?.count ?? 0,
-      streak: streakRow[0] ?? {
-        currentStreakWeeks: 0,
-        longestStreakWeeks: 0,
-        lastActiveIsoWeek: null,
-        totalActiveWeeks: 0,
-      },
+      userId, ...counts, level: levelForXp(counts.totalXp, milestones), streak,
       recentXpTransactions: recentTx.map((tx) => ({
         id: tx.id,
         transactionType: tx.transactionType,
@@ -575,69 +544,31 @@ export { grantOrRevokeRoleViaCli } from './accounts.ts';
 // Employee Home Dashboard Aggregation (PostgreSQL only — zero fabricated data)
 // ---------------------------------------------------------------------------
 
-export function toIsoWeekParts(input: Date): { weekLabel: string; isoWeek: string } {
-  const date = new Date(Date.UTC(input.getUTCFullYear(), input.getUTCMonth(), input.getUTCDate()));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  const padded = String(weekNo).padStart(2, '0');
-  return {
-    weekLabel: `W${padded}`,
-    isoWeek: `${date.getUTCFullYear()}-W${padded}`,
-  };
-}
-
 function getCurrentQuarterStartUtc(now: Date): Date {
   const quarterStartMonth = Math.floor(now.getUTCMonth() / 3) * 3;
   return new Date(Date.UTC(now.getUTCFullYear(), quarterStartMonth, 1, 0, 0, 0, 0));
 }
 
-function getRecentIsoWeeks(now: Date, count: number): Array<{ weekLabel: string; isoWeek: string }> {
-  const weeks: Array<{ weekLabel: string; isoWeek: string }> = [];
-  for (let offset = count - 1; offset >= 0; offset -= 1) {
-    const d = new Date(now.getTime() - offset * 7 * 86400000);
-    weeks.push(toIsoWeekParts(d));
-  }
-  return weeks;
-}
-
 export async function getEmployeeHomeDashboardData(
-  userId: number,
+  userId: number, now = new Date(),
 ): Promise<EmployeeHomeDashboardData | null> {
   try {
     // Reuse existing single-source-of-truth summary helper
-    const summary = await getUserLearningSummaryByUserId(userId);
+    const summary = await getUserLearningSummaryByUserId(userId, now);
     if (!summary) return null;
 
-    const now = new Date();
     const quarterStart = getCurrentQuarterStartUtc(now);
-    const recentWeekBuckets = getRecentIsoWeeks(now, 8);
-    const eightWeeksAgo = new Date(now.getTime() - 8 * 7 * 86400000);
-
     const [
       xpRuleRows,
-      configuredLevelRows,
       quarterCompletedRow,
       avgProgressRow,
       unreadRow,
       notificationRows,
-      streakEventRows,
       inProgressRows,
       userModuleHistoryRows,
       publishedModuleRows,
     ] = await Promise.all([
       listXpRules(),
-      db
-        .select({
-          levelNumber: levels.levelNumber,
-          title: levels.title,
-          minXp: levels.minXp,
-          maxXp: levels.maxXp,
-        })
-        .from(levels)
-        .where(and(eq(levels.isConfigured, true), eq(levels.isActive, true)))
-        .orderBy(levels.levelNumber),
       db
         .select({ count: sql<number>`count(*)::int` })
         .from(completionRecords)
@@ -672,16 +603,6 @@ export async function getEmployeeHomeDashboardData(
         .where(eq(notifications.userId, userId))
         .orderBy(desc(notifications.createdAt))
         .limit(5),
-      db
-        .select({ occurredAt: activityEvents.occurredAt })
-        .from(activityEvents)
-        .where(
-          and(
-            eq(activityEvents.userId, userId),
-            eq(activityEvents.isQualifyingForStreak, true),
-            sql`${activityEvents.occurredAt} >= ${eightWeeksAgo}`,
-          ),
-        ),
       db
         .select({
           moduleId: learningModules.id,
@@ -742,61 +663,6 @@ export async function getEmployeeHomeDashboardData(
         baseXpByTier.set(rule.learningTier, rule.xpAmount);
       }
     }
-
-    // Resolve level strictly from configured PostgreSQL level thresholds (never fabricate)
-    let levelStatus: EmployeeHomeDashboardData['gamification']['level'];
-    if (configuredLevelRows.length === 0) {
-      levelStatus = {
-        configured: false,
-        configuredCount: 0,
-        current: null,
-        next: null,
-        status: 'pending',
-      };
-    } else {
-      const sortedLevels = [...configuredLevelRows].sort(
-        (a, b) => (a.minXp ?? 0) - (b.minXp ?? 0),
-      );
-      let currentLevel = sortedLevels[0] ?? null;
-      for (const lvl of sortedLevels) {
-        if (lvl.minXp !== null && summary.totalXp >= lvl.minXp) {
-          currentLevel = lvl;
-        }
-      }
-      const nextLevel =
-        sortedLevels.find((lvl) => lvl.minXp !== null && lvl.minXp > summary.totalXp) ?? null;
-
-      levelStatus = {
-        configured: true,
-        configuredCount: configuredLevelRows.length,
-        current: currentLevel,
-        next: nextLevel
-          ? {
-              levelNumber: nextLevel.levelNumber,
-              title: nextLevel.title,
-              minXp: nextLevel.minXp,
-            }
-          : null,
-        status: 'active',
-      };
-    }
-
-    // Aggregate qualifying weekly streak activities from real activity_events
-    const weeklyCounts = new Map<string, number>();
-    for (const evt of streakEventRows) {
-      const { isoWeek } = toIsoWeekParts(evt.occurredAt);
-      weeklyCounts.set(isoWeek, (weeklyCounts.get(isoWeek) ?? 0) + 1);
-    }
-
-    const recentWeeks = recentWeekBuckets.map((b) => {
-      const activities = weeklyCounts.get(b.isoWeek) ?? 0;
-      return {
-        week: b.weekLabel,
-        isoWeek: b.isoWeek,
-        activities,
-        active: activities > 0,
-      };
-    });
 
     // Build Continue Learning (in-progress only)
     const continueLearning = inProgressRows.map((row) => {
@@ -1032,14 +898,8 @@ export async function getEmployeeHomeDashboardData(
       gamification: {
         totalXp: summary.totalXp,
         xpRules: xpRuleRows,
-        level: levelStatus,
-        streak: {
-          currentStreakWeeks: summary.streak.currentStreakWeeks,
-          longestStreakWeeks: summary.streak.longestStreakWeeks,
-          lastActiveIsoWeek: summary.streak.lastActiveIsoWeek,
-          totalActiveWeeks: summary.streak.totalActiveWeeks,
-          recentWeeks,
-        },
+        level: summary.level,
+        streak: summary.streak,
       },
       continueLearning,
       recommendedLearning,

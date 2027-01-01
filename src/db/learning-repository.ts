@@ -22,7 +22,8 @@ import {
   xpRules,
   xpTransactions,
 } from './schema.ts';
-import { recordAuditLog, toIsoWeekParts } from './repository.ts';
+import { readStreak } from './metrics.ts';
+import { recordAuditLog } from './repository.ts';
 import { normalizeTopicKeywords } from '../shared/types.ts';
 import type {
   ActivityConfigAdmin,
@@ -188,19 +189,6 @@ interface CatalogFilters {
 
 type StageRow = typeof learningStages.$inferSelect;
 type ModuleRow = typeof learningModules.$inferSelect;
-
-function getIsoWeekNumberValue(isoWeek: string): number {
-  const match = /^(\d{4})-W(\d{2})$/.exec(isoWeek);
-  if (!match) return 0;
-  const year = Number(match[1]);
-  const week = Number(match[2]);
-  // Compute Thursday UTC of the ISO week to compare exact week differences reliably.
-  const jan4 = new Date(Date.UTC(year, 0, 4));
-  const dayNum = jan4.getUTCDay() || 7;
-  const week1Monday = new Date(jan4.getTime() - (dayNum - 1) * 86400000);
-  const targetThursday = new Date(week1Monday.getTime() + (week - 1) * 7 * 86400000 + 3 * 86400000);
-  return Math.floor(targetThursday.getTime() / (7 * 86400000));
-}
 
 function stripEvaluationAnswers(rawConfig: Record<string, unknown> | null): ActivityConfigPublic {
   if (!rawConfig || typeof rawConfig !== 'object') return {};
@@ -441,68 +429,7 @@ export async function recomputeUserWeeklyStreak(
   lastActiveIsoWeek: string | null;
   totalActiveWeeks: number;
 }> {
-  const events = await executor
-    .select({ occurredAt: activityEvents.occurredAt })
-    .from(activityEvents)
-    .where(
-      and(
-        eq(activityEvents.userId, userId),
-        eq(activityEvents.isQualifyingForStreak, true),
-      ),
-    )
-    .orderBy(asc(activityEvents.occurredAt));
-
-  if (events.length === 0) {
-    return {
-      currentStreakWeeks: 0,
-      longestStreakWeeks: 0,
-      lastActiveIsoWeek: null,
-      totalActiveWeeks: 0,
-    };
-  }
-
-  const weekMap = new Map<number, string>();
-  for (const evt of events) {
-    const { isoWeek } = toIsoWeekParts(evt.occurredAt);
-    weekMap.set(getIsoWeekNumberValue(isoWeek), isoWeek);
-  }
-
-  const sortedWeekNums = Array.from(weekMap.keys()).sort((a, b) => a - b);
-  let longest = 1;
-  let running = 1;
-  for (let i = 1; i < sortedWeekNums.length; i += 1) {
-    if (sortedWeekNums[i]! - sortedWeekNums[i - 1]! === 1) {
-      running += 1;
-      if (running > longest) longest = running;
-    } else {
-      running = 1;
-    }
-  }
-
-  const currentIsoWeek = toIsoWeekParts(now).isoWeek;
-  const currentWeekNum = getIsoWeekNumberValue(currentIsoWeek);
-  const lastWeekNum = sortedWeekNums[sortedWeekNums.length - 1]!;
-  const lastActiveIsoWeek = weekMap.get(lastWeekNum) ?? null;
-
-  // Current streak remains active if the latest qualifying activity was this ISO week or last ISO week.
-  let currentStreak = 0;
-  if (currentWeekNum - lastWeekNum <= 1) {
-    currentStreak = 1;
-    for (let i = sortedWeekNums.length - 2; i >= 0; i -= 1) {
-      if (sortedWeekNums[i + 1]! - sortedWeekNums[i]! === 1) {
-        currentStreak += 1;
-      } else {
-        break;
-      }
-    }
-  }
-
-  const stats = {
-    currentStreakWeeks: currentStreak,
-    longestStreakWeeks: longest,
-    lastActiveIsoWeek,
-    totalActiveWeeks: sortedWeekNums.length,
-  };
+  const stats = await readStreak(userId, now, executor);
 
   await executor
     .insert(learningStreaks)
@@ -921,7 +848,11 @@ async function readDetail(
       )
       .limit(1);
     const evalAttemptRows = await tx
-      .select()
+      .select({
+        id: evaluationAttempts.id, scorePercent: evaluationAttempts.scorePercent,
+        attemptedAt: evaluationAttempts.attemptedAt, passed: evaluationAttempts.passed,
+        best: sql<number>`max(${evaluationAttempts.scorePercent}) over ()`,
+      })
       .from(evaluationAttempts)
       .where(
         and(
@@ -936,11 +867,7 @@ async function readDetail(
       .from(moduleFeedback)
       .where(and(eq(moduleFeedback.userId, userId), eq(moduleFeedback.moduleId, moduleId)))
       .limit(1);
-    const streakRows = await tx
-      .select({ currentStreakWeeks: learningStreaks.currentStreakWeeks })
-      .from(learningStreaks)
-      .where(eq(learningStreaks.userId, userId))
-      .limit(1);
+    const streak = await readStreak(userId, new Date(), tx);
     const xpTxRows = await tx
       .select({ xpDelta: xpTransactions.xpDelta })
       .from(xpTransactions)
@@ -1060,6 +987,7 @@ async function readDetail(
             updatedAt: worksheet.updatedAt.toISOString(),
           }
         : null,
+      bestEvaluationScore: latestEval?.best ?? null,
       latestEvaluationAttempt: latestEval
         ? {
             id: latestEval.id,
@@ -1080,8 +1008,8 @@ async function readDetail(
         completed: prog?.status === 'completed',
         completedAt: prog?.completedAt ? prog.completedAt.toISOString() : null,
         awardedXp: xpTxRows[0]?.xpDelta ?? 0,
-        streakUpdated: (streakRows[0]?.currentStreakWeeks ?? 0) > 0,
-        currentStreakWeeks: streakRows[0]?.currentStreakWeeks ?? 0,
+        streakUpdated: streak.currentStreakWeeks > 0,
+        currentStreakWeeks: streak.currentStreakWeeks,
         remainingRequirements: remaining,
       },
     };
@@ -1303,9 +1231,8 @@ export async function submitEvaluationAttempt(
   moduleId: number,
   answers: Record<string, number>,
 ): Promise<EvaluationAttemptResult> {
-  // Evaluation writes the same completedStages array. Serialize it with
-  // activities and worksheets without changing its scoring or streak policy.
-  const { attempt, passingScore, totalQuestions, correctCount, completion } = await db.transaction(async tx => {
+  // Keep the S24 progress lock through grading, ledger writes and receipt.
+  return db.transaction(async tx => {
     const { mod, stages, progress, completed: completedKeys, requireStage, position } = await lockedProgress(tx, userId, moduleId);
     const evalStage = stages.find((s) => s.stageType === 'evaluation');
     const questions = evalStage ? parseAdminQuestions(evalStage.activityConfig) : [];
@@ -1368,60 +1295,35 @@ export async function submitEvaluationAttempt(
         moduleId: mod.id,
         eventType: 'evaluation_attempted',
         activityKey: `evaluation:module:${mod.id}:attempt:${attempt!.id}`,
-        isQualifyingForStreak: true,
+        isQualifyingForStreak: passed,
         isOptionalActivity: !mod.requiresMandatoryEvaluation,
         metadata: { scorePercent, passed, passingScore },
         occurredAt: now,
       })
       .returning({ id: activityEvents.id });
 
-    const alreadyPassed = Boolean(progress.evaluationPassed);
-    const nextEvaluationPassed = alreadyPassed || passed;
-    if (nextEvaluationPassed) {
+    if (passed) {
       completedKeys.add(evalStage.stageKey);
+      const [updated] = await tx.update(moduleProgress).set({
+        evaluationPassed: true, completedStages: Array.from(completedKeys),
+        lastAccessedAt: now, updatedAt: now,
+      }).where(eq(moduleProgress.id, progress.id)).returning();
+      await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated!, evt!.id, now);
+    } else {
+      await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
+        .where(eq(moduleProgress.id, progress.id));
     }
 
-    const [updatedProgress] = await tx
-      .update(moduleProgress)
-      .set({
-        evaluationPassed: nextEvaluationPassed,
-        completedStages: Array.from(completedKeys),
-        lastAccessedAt: now,
-        updatedAt: now,
-      })
-      .where(eq(moduleProgress.id, progress.id))
-      .returning();
-
-    const completion = await finalizeModuleCompletionIfEligible(
-      tx, userId,
-      mod,
-      stages,
-      updatedProgress!,
-      evt?.id ?? null,
-      now,
-    );
-
-    return { attempt, passingScore, totalQuestions, correctCount, completion };
+    const detail = await readDetail(tx, userId, moduleId);
+    if (!detail) throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
+    return {
+      attempt: {
+        id: attempt!.id, scorePercent, passed, attemptedAt: now.toISOString(),
+      },
+      passingScore, totalQuestions, correctCount, moduleProgress: detail.progress,
+      completion: { ...detail.completion, streakUpdated: passed },
+    };
   });
-
-  const refreshedDetail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!refreshedDetail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
-
-  return {
-    attempt: {
-      id: attempt!.id,
-      scorePercent: attempt!.scorePercent,
-      passed: attempt!.passed,
-      attemptedAt: attempt!.attemptedAt.toISOString(),
-    },
-    passingScore,
-    totalQuestions,
-    correctCount,
-    moduleProgress: refreshedDetail.progress,
-    completion,
-  };
 }
 
 export async function submitOptionalModuleFeedback(
@@ -2029,8 +1931,10 @@ export async function getEmployeeMyLearningData(
     }
 
     const evalCountByModule = new Map<number, number>();
+    const bestScores = new Map<number, number>();
     const latestEvalByModule = new Map<number, (typeof evalAttemptRows)[number]>();
     for (const attempt of evalAttemptRows) {
+      bestScores.set(attempt.moduleId, Math.max(bestScores.get(attempt.moduleId) ?? 0, attempt.scorePercent));
       evalCountByModule.set(attempt.moduleId, (evalCountByModule.get(attempt.moduleId) ?? 0) + 1);
       if (!latestEvalByModule.has(attempt.moduleId)) {
         latestEvalByModule.set(attempt.moduleId, attempt);
@@ -2075,6 +1979,7 @@ export async function getEmployeeMyLearningData(
         hasEvaluationStage: hasEvalStageSet.has(row.moduleId),
         evaluationAttemptsCount: evalCountByModule.get(row.moduleId) ?? 0,
         evaluationPassed: row.evaluationPassed,
+        bestEvaluationScore: bestScores.get(row.moduleId) ?? null,
         latestEvaluationScore: latestEval ? latestEval.scorePercent : null,
         latestEvaluationAt: latestEval ? latestEval.attemptedAt.toISOString() : null,
         awardedXp: xpByModule.get(row.moduleId) ?? 0,

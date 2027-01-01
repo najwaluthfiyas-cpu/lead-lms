@@ -96,10 +96,13 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     review.push({ selected: q.options[choice], expected: q.options[q.correctIndex], explanation: q.explanation });
   }
   // If the response was lost, replay the receipt for this submission only.
-  const previous = history.quiz;
+  const previous = data.attemptNumber ? history.attempts[data.attemptNumber - 1] : undefined;
   if (previous && data.attemptNumber === previous.attempt.id &&
       review.every((answer, i) => answer.selected === previous.review[i].selected)) {
     return Response.json({ result: previous, detail });
+  }
+  if (data.attemptNumber !== undefined && data.attemptNumber !== history.attempts.length + 1) {
+    return reject('Refresh progress.', 409);
   }
   const passingScore = detail.module.evaluationPassingScore;
   const scorePercent = Math.round(100 * correctCount / questions.length);
@@ -107,10 +110,10 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
   if (passed) recordStage(item, index);
   const updated = moduleDetail(item)!;
   const result: QuizResult = {
-    attempt: { id: (history.quiz?.attempt.id ?? 0) + 1, scorePercent, passed, attemptedAt: now },
+    attempt: { id: history.attempts.length + 1, scorePercent, passed, attemptedAt: now },
     review, passingScore, correctCount, totalQuestions: questions.length,
-    moduleProgress: updated.progress, completion: updated.completion,
+    moduleProgress: updated.progress, completion: { ...updated.completion, streakUpdated: passed },
   };
-  history.quiz = result;
+  history.attempts.push(result);
   return Response.json({ result, detail: moduleDetail(item) });
 }

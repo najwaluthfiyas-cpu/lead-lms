@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { assignedTeam } from './src/db/accounts.ts';
 import { peopleRoutes } from './src/middleware/people.ts';
 
+import { configuredLevels as listLevels } from './src/db/metrics.ts';
 import express, { type Request, type Response } from 'express';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -162,16 +163,16 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   // ---------------------------------------------------------------------------
   app.get('/api/reference/gamification', requireAuth, async (_req: AuthRequest, res: Response) => {
     try {
-      const [rules, configuredLevelsCount] = await Promise.all([
+      const [rules, levels] = await Promise.all([
         listXpRules(),
-        countConfiguredLevels(),
+        listLevels(),
       ]);
       res.json({
         sourceReference: '3.3.9 Gamification & Learning Progress',
         rules,
-        configuredLevelsCount,
+        levels, configuredLevelsCount: levels.length,
         notes: {
-          levelThresholdsPending: configuredLevelsCount === 0,
+          levelThresholdsPending: levels.length === 0,
           feedbackMandatory: false,
         },
       });

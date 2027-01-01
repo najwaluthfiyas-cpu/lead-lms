@@ -1,3 +1,4 @@
+import { checkSeed, checkCalendarAndLevels } from './gamification.mjs';
 import './activity.mjs';
 import { checkAccess } from './access.mjs';
 import { test, expect, beforeAll, afterAll } from 'bun:test';
@@ -23,6 +24,8 @@ const push22 = 's23_push_' + suffix;
 const history22 = 's23_history_' + suffix;
 const push23 = 's24_push_' + suffix;
 const history23 = 's24_history_' + suffix;
+const history24 = 's25_history_' + suffix;
+const push24 = 's25_push_' + suffix;
 const legacy = 's20_push_' + suffix;
 
 function connect(database) {
@@ -65,6 +68,8 @@ beforeAll(async () => {
   await setup.connect();
   try {
     await setup.query('CREATE DATABASE ' + fresh);
+    await setup.query('CREATE DATABASE ' + push24);
+    await setup.query('CREATE DATABASE ' + history24);
     await setup.query('CREATE DATABASE ' + push23);
     await setup.query('CREATE DATABASE ' + history23);
     await setup.query('CREATE DATABASE ' + push22);
@@ -126,6 +131,7 @@ test('two isolated databases match db:push, preserve records and seed reproducib
         name === fresh ? 'empty database' : counts(fixture), '→', counts(first), '→', counts(second));
       for (let attempt = 0; attempt < 2; attempt++) {
         run(name, 'db:seed');
+        await checkSeed(client);
         const { rows } = await client.query(`
           SELECT (SELECT count(*)::int FROM roles) AS roles,
             (SELECT count(*)::int FROM notification_events) AS events,
@@ -142,7 +148,7 @@ test('two isolated databases match db:push, preserve records and seed reproducib
   }
 }, 90000);
 
-test('S20, S21, S22 and S23 db:push and recorded migrations both upgrade without rewriting rows or history', async () => {
+test('S20, S21, S22, S23 and S24 db:push and recorded migrations both upgrade without rewriting rows or history', async () => {
   const { catalog } = await import('../src/db/catalog.ts');
   const reference = connect(legacy);
   await reference.connect();
@@ -151,18 +157,20 @@ test('S20, S21, S22 and S23 db:push and recorded migrations both upgrade without
     run(push21, 's21:push');
     run(push22, 's22:push');
     run(push23, 's23:push');
-    for (const name of [oldPush, oldHistory, push21, history21, push22, history22, push23, history23]) {
+    run(push24, 'db:push'); // S25 keeps the exact S24 catalog fingerprint below.
+    for (const name of [oldPush, oldHistory, push21, history21, push22, history22, push23, history23, push24, history24]) {
+      const is24 = name === push24 || name === history24;
       const is23 = name === push23 || name === history23;
       const is22 = name === push22 || name === history22;
       const is21 = name === push21 || name === history21;
-      const tracked = name === oldHistory || name === history21 || name === history22 || name === history23;
+      const tracked = name === oldHistory || name === history21 || name === history22 || name === history23 || name === history24;
       const client = connect(name);
       await client.connect();
       try {
         if (tracked) {
           await client.query(`CREATE TABLE schema_migrations (
             filename text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT clock_timestamp())`);
-          for (const filename of readdirSync('drizzle').filter(f => /^00[01][0-9]_.*sql$/.test(f)).sort().slice(0, is23 ? 11 : is22 ? 10 : is21 ? 9 : 8)) {
+          for (const filename of readdirSync('drizzle').filter(f => /^00[01][0-9]_.*sql$/.test(f)).sort().slice(0, is24 ? 12 : is23 ? 11 : is22 ? 10 : is21 ? 9 : 8)) {
             const sql = readFileSync('drizzle/' + filename, 'utf8').replaceAll('\r\n', '\n');
             await client.query(sql);
             await client.query('INSERT INTO schema_migrations(filename,checksum) VALUES ($1,$2)',
@@ -170,14 +178,15 @@ test('S20, S21, S22 and S23 db:push and recorded migrations both upgrade without
           }
         }
         const original = await catalog(client);
-        expect(original.tables).toHaveLength(is23 ? 39 : is22 ? 38 : is21 ? 36 : 35);
+        expect(original.tables).toHaveLength(is24 ? 41 : is23 ? 39 : is22 ? 38 : is21 ? 36 : 35);
         expect(createHash('sha256').update(JSON.stringify(original)).digest('hex'))
-          .toBe(is23 ? 'cd9c8c073a00d03411dc6622894353c3bf43f39753427499a7c6063b1067b648'
+          .toBe(is24 ? '29a673eed0917de78c8c2b47f16377f038d6b0f65c51cdae133c4eb4588edb1c'
+            : is23 ? 'cd9c8c073a00d03411dc6622894353c3bf43f39753427499a7c6063b1067b648'
             : is22 ? '3079642f096bb435c2d3e150915db9f077cfa9f205a65514f5aedbfec007fd6e'
             : is21 ? 'a92b1bba5f7755c4d16da73bdf2dc55747f6ffb530a34116918229ea98be1060'
             : '305ff2ea9252a77298057f909145cf529b1304839a4acf5202e84d02a613ef92');
         const recorded = tracked ? await history(client) : [];
-        expect(recorded).toHaveLength(tracked ? (is23 ? 11 : is22 ? 10 : is21 ? 9 : 8) : 0);
+        expect(recorded).toHaveLength(tracked ? (is24 ? 12 : is23 ? 11 : is22 ? 10 : is21 ? 9 : 8) : 0);
         await client.query(`
           INSERT INTO users(uid,email,full_name) VALUES ('sample','sample@example.invalid','Sample Employee');
           INSERT INTO roles(code,name) VALUES ('employee','Employee');
@@ -185,11 +194,20 @@ test('S20, S21, S22 and S23 db:push and recorded migrations both upgrade without
           INSERT INTO learning_modules(code,title,learning_tier) VALUES ('SAMPLE','Sample Module','light');
           INSERT INTO module_progress(user_id,module_id,status,progress_percent) VALUES (1,1,'in_progress',40);
         `);
-        if (is21 || is22 || is23) await client.query('INSERT INTO user_password_access(user_id) VALUES(1)');
-        if (is22 || is23) await client.query(`INSERT INTO employee_registry(employee_code,full_name,email,user_id)
+        if (is21 || is22 || is23 || is24) await client.query('INSERT INTO user_password_access(user_id) VALUES(1)');
+        if (is22 || is23 || is24) await client.query(`INSERT INTO employee_registry(employee_code,full_name,email,user_id)
           VALUES('EX23','Sample Employee','sample@example.invalid',1)`);
         const registry = async () => (await client.query('SELECT * FROM employee_registry')).rows;
-        const registered = is22 || is23 ? await registry() : [];
+        const registered = is22 || is23 || is24 ? await registry() : [];
+        if (is24) await client.query(`
+          INSERT INTO learning_positions(progress_id,stage_key) VALUES(1,'test');
+          INSERT INTO activity_responses(user_id,module_id,stage_key,answer,attempt_number)
+            VALUES (1,1,'practice','{"choices":[1]}',1);
+          INSERT INTO activity_events(user_id,module_id,event_type,activity_key,is_qualifying_for_streak,metadata)
+            VALUES (1,1,'evaluation_attempted','legacy',true,'{"passed":false}');`);
+        const previous = async () => Promise.all(['learning_positions','activity_responses','activity_events']
+          .map(async table => (await client.query('SELECT * FROM '+table)).rows));
+        const saved = is24 ? await previous() : [];
         const before = await records(client);
         expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (12 - recorded.length));
         const applied = await history(client);
@@ -200,8 +218,13 @@ test('S20, S21, S22 and S23 db:push and recorded migrations both upgrade without
         expect(run(name, 'db:migrate')).toContain('Migrations applied: 0');
         expect(await history(client)).toEqual(applied);
         expect(await records(client)).toEqual(before);
+        if (is24) {
+          run(name, 'db:seed');
+          expect(await previous()).toEqual(saved);
+          await checkSeed(client);
+        }
         expect(await registry()).toEqual(registered);
-        expect((await client.query('SELECT * FROM user_password_access')).rows).toEqual(is21 || is22 || is23 ? [{user_id:1, changed_at:null}] : []);
+        expect((await client.query('SELECT * FROM user_password_access')).rows).toEqual(is21 || is22 || is23 || is24 ? [{user_id:1, changed_at:null}] : []);
       } finally {
         await client.end();
       }
@@ -273,6 +296,11 @@ test("every route matches its access table and protects other owners", async () 
   await client.connect();
   try { await checkPolicy(createApp(), client, push22); } finally { await client.end(); }
 }, 30000);
+
+test('WIB calendar and XP use the same data on all surfaces', async () => {
+  const { pool } = await import('../src/db/index.ts');
+  await checkCalendarAndLevels(pool);
+}, 15000);
 
 afterAll(async () => {
   const { pool } = await import('../src/db/index.ts');

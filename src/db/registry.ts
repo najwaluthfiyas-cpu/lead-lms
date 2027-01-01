@@ -3,14 +3,11 @@ import { checkRows, previewCsv, type Registration } from '../lib/registry.ts';
 import { audit, PeopleError, writePeople } from './accounts.ts';
 import { pool } from './index.ts';
 
-const progress = `
-  (SELECT count(*)::int FROM completion_records WHERE user_id=u.id) AS "completedModules",
-  (SELECT count(*)::int FROM module_progress WHERE user_id=u.id AND status='in_progress') AS "inProgressModules",
-  (SELECT coalesce(sum(xp_delta),0)::int FROM xp_transactions WHERE user_id=u.id) AS "totalXp"`;
+import { learningTotals } from './metrics.ts';
 
 export async function registryList() {
   const { rows } = await pool.query(`SELECT e.employee_code AS "employeeCode", e.full_name AS "fullName",
-    e.email, e.user_id IS NOT NULL AS linked, ${progress}
+    e.email, e.user_id IS NOT NULL AS linked, ${learningTotals}
     FROM employee_registry e LEFT JOIN users u ON u.id=e.user_id ORDER BY e.employee_code`);
   return { registry:rows };
 }

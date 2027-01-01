@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S25 dikerjakan Codex** · `s25-xp` dari `3987fb3`. Uji Minggu 23.59 ke Senin 00.01 WIB mereproduksi 1 alih-alih 0. Kalender Sample diperbaiki. Penyamaan server, nilai dan uji lengkap menyusul. Bonus tetap mati.
+- **S25 dikerjakan Codex** · `s25-xp` dari `3987fb3`. [Draf #26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26). Kalender, level, nilai dan transaksi lulus tes awal PostgreSQL 16 dua proses serta 615 pemeriksaan HTTP. Uji tambahan riwayat S24, layar dan CI menyusul. Bonus tetap mati.
 - **S24 sudah digabung di 3987fb3** · [Draf #25](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/25) · `s24-jawaban` dari `c1c3b87`. Jawaban, posisi dan worksheet pulih setelah keluar dan masuk lagi di sesi uji lain. [Cara mencoba dan bukti](UJI-S24.md) · [API](PETA-API.md#s24--jawaban-dan-posisi) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/25/checks).
 - **Hasil S24** · Aplikasi `762a792`, [server-tests](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53140991344) dan [demo](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53140991313) hijau. Lint, 80 materi, 35 tes Node, 43 tes Bun terisolasi, dua build, 10 jalur migrasi, 615 pemeriksaan HTTP atas 85 operasi, rollback, dua proses, dua tab dan Chromium lima lebar serta 200% lulus.
 - **Batas S24** · PostgreSQL 16 dan identitas Sample di loopback. Belum menguji akun atau perangkat asli. AI eksternal mati, 103 kebutuhan tetap wajib. Peringatan ukuran build dan advisori esbuild S23 tetap. [Portabilitas PO](PORTABILITAS.md#s24--jawaban-dan-posisi) belum terbukti.
