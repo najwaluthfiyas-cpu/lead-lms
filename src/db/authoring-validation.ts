@@ -41,7 +41,7 @@ const stage = z.strictObject({
 });
 export const revision = z.int().nonnegative();
 export const draftSchema = z.strictObject({
-  rights:z.strictObject({source:text(2000), usage:text(2000), confirmed:z.boolean(), download:z.boolean()})
+  rights:z.strictObject({source:text(2000), usage:text(2000), confirmed:z.boolean(), download:z.boolean().default(false)})
     .refine(r=>!r.download || (r.confirmed && !!r.source.trim() && !!r.usage.trim())).optional(),
   code:text(40).trim().toUpperCase().regex(/^[A-Z0-9_-]{2,40}$/), title:text(180),
   summary:text(1000).nullish(), categoryId:z.int().positive().nullable(),

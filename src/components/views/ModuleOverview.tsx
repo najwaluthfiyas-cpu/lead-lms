@@ -65,6 +65,10 @@ export function ModuleOverview({ detail, onBack, onEnter }: {
             <dd>{mod.requiresWorksheet ? worksheet.required : worksheet[mod.worksheetRequirement]}</dd>
             <dt className="font-semibold">Evaluation</dt>
             <dd>{evaluation}</dd>
+            {stages.some(s=>s.stageType==='feedback') && <>
+              <dt className="font-semibold">Feedback</dt>
+              <dd>{mod.feedbackIsMandatory ? 'Required' : 'Optional'}</dd>
+            </>}
           </dl>
         </Card>
         <Card className="rounded-2xl p-5">

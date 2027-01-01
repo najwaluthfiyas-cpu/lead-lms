@@ -190,7 +190,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         levels, configuredLevelsCount: levels.length,
         notes: {
           levelThresholdsPending: levels.length === 0,
-          feedbackMandatory: false,
+          feedbackPolicy: 'per_module',
         },
       });
     } catch (error) {

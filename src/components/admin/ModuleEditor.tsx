@@ -45,7 +45,12 @@ export default function ModuleEditor({initial,id,revision,published,categories,s
   const stages = form.stages;
   const stage = stages[index];
   const rights = form.rights ?? {source:'',usage:'',confirmed:false,download:false};
-  const patch = (values:Partial<Form>)=>setForm(prev=>({...prev,...values}));
+  const patch = (values:Partial<Form>)=>setForm(prev=>({
+    ...prev,...values,
+    // New or changed materials need a fresh permission check before review.
+    ...(prev.rights && (values.stages || values.imageUrl!==undefined) &&
+      {rights:{...prev.rights,confirmed:false,download:false}}),
+  }));
   function choose(next:number) {
     select(next);
     requestAnimationFrame(()=>editor.current?.focus());
@@ -80,9 +85,7 @@ export default function ModuleEditor({initial,id,revision,published,categories,s
     select(next);
   }
   async function closeSaved() {
-    if (!dirty && id && initial===form && !isDemo) {
-      if (await save()) done();
-    } else if ((!dirty && !isDemo) || await save()) done();
+    if ((!dirty && initial!==form && !isDemo) || await save()) done();
     else { show(false); window.scrollTo(0,0); }
   }
   const issue = moduleIssue(form);
@@ -162,12 +165,14 @@ export default function ModuleEditor({initial,id,revision,published,categories,s
           value={form.evaluationPassingScore} onChange={e=>patch({evaluationPassingScore:Number(e.target.value)})}/></label>}
         {stage.stageType==='activity' && <>
           <label className="block">Activity type<select className={field} value={stage.activityConfig.activityType ?? 'reflection'}
-            disabled={Boolean(stage.id)} onChange={e=>update({activityConfig:{...stage.activityConfig,
-              activityType:e.target.value as typeof activityTypes[number]}})}>
+            disabled={Boolean(stage.id || stage.activityConfig.questions?.length || stage.activityConfig.checklistItems?.some(Boolean))} onChange={e=>update({activityConfig:{...stage.activityConfig,
+              checklistItems:undefined,activityType:e.target.value as typeof activityTypes[number]}})}>
             {activityTypes.map(type=><option key={type} value={type}>{type.replaceAll('_',' ')}</option>)}
           </select></label>
           <label className="block">Instructions<textarea className={field} value={stage.activityConfig.prompt ?? ''}
             onChange={e=>update({activityConfig:{...stage.activityConfig,prompt:e.target.value}})}/></label>
+          {!stage.id && (Boolean(stage.activityConfig.questions?.length) || stage.activityConfig.checklistItems?.some(Boolean)) &&
+            <p>Remove all questions or checklist items to change the activity type.</p>}
           {stage.activityConfig.activityType==='checklist' && <label>Checklist (one item per line)<textarea className={field}
             value={stage.activityConfig.checklistItems?.join('\n') ?? ''}
             onChange={e=>update({activityConfig:{...stage.activityConfig,checklistItems:e.target.value.split('\n')}})}/></label>}

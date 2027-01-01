@@ -61,5 +61,5 @@ export function useModuleDraft(initial:Form,id?:number,revision=0) {
     error ? 'Not saved' : isDemo ? 'Sample only. Reloading clears changes.' :
     dirty ? 'Unsaved changes' : version.current.id ? 'Saved · Revision '+version.current.revision : 'New module';
   return {form,setForm,save,saving,status,dirty,error,canSave:codeReady && !saving && !badAmount,
-    retry:()=>void save(),clearError:()=>setError('')};
+    retry:()=>void save()};
 }

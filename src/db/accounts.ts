@@ -10,10 +10,22 @@ export class PeopleError extends Error {
 }
 
 export async function writePeople<T>(actor: number | null, role: RoleCode, work: (tx: PoolClient) => Promise<T>) {
+  return authorizedWrite(actor,role,work,peopleLock);
+}
+
+// Allow learners' foreign-key checks to finish while a publication waits
+// on their module lock. Role/status writes still require the exclusive lock.
+// Serialize edits including reservations for codes in unpublished drafts.
+export function writeContent<T>(actor:number, work:(tx:PoolClient)=>Promise<T>) {
+  return authorizedWrite(actor,'learning_academy',work,
+    'LOCK TABLE users, user_roles IN ROW SHARE MODE; LOCK TABLE module_edits IN SHARE ROW EXCLUSIVE MODE');
+}
+
+async function authorizedWrite<T>(actor:number|null, role:RoleCode, work:(tx:PoolClient)=>Promise<T>, lock:string) {
   const tx = await pool.connect();
   try {
     await tx.query('BEGIN');
-    await tx.query(peopleLock);
+    await tx.query(lock);
     // The middleware may have run before a competing role/status change.
     if (actor !== null) {
       const current = await account(tx, actor);

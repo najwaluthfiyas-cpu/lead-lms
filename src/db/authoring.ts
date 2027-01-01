@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { AdminModuleUpsertInput } from '../shared/types.ts';
 import { blocksOf } from '../shared/lesson.ts';
 import { draftSchema, publishIssue, type statusSchema } from './authoring-validation.ts';
-import { PeopleError, writePeople } from './accounts.ts';
+import { PeopleError, writeContent } from './accounts.ts';
 import { notifyEmployeesOfPublishedModule } from './learning-repository.ts';
 
 type Form = AdminModuleUpsertInput;
@@ -30,10 +30,11 @@ async function checkIdentity(tx: PoolClient, id: number, form: Form) {
     WHERE m.id<>$1 AND (upper(m.code)=$2 OR e.draft->>'code'=$2)`,[id,form.code])).rowCount) {
     throw new PeopleError(409,'Choose another module code.');
   }
-  const {rows} = await tx.query('SELECT id,stage_key,stage_type FROM learning_stages WHERE module_id=$1',[id]);
+  const {rows} = await tx.query('SELECT id,stage_key,stage_type,activity_config FROM learning_stages WHERE module_id=$1',[id]);
   // Preserve both identifiers. A swap of keys between two existing stages is also a conflict.
   if (rows.some(row => !form.stages.some(s => s.id===row.id && s.stageKey===row.stage_key &&
-    s.stageType===row.stage_type)) || form.stages.some(s=>s.id && !rows.some(row=>row.id===s.id &&
+    s.stageType===row.stage_type && (s.stageType!=='activity' ||
+      row.activity_config.activityType===s.activityConfig.activityType))) || form.stages.some(s=>s.id && !rows.some(row=>row.id===s.id &&
       row.stage_key===s.stageKey))) {
     throw new PeopleError(409,'Existing stage identities must be preserved. Reopen the module.');
   }
@@ -56,8 +57,8 @@ async function audit(tx: PoolClient, actor: number, state: State, action: string
 }
 
 export function saveDraft(actor: number, form: Form, id?: number, revision=0) {
-  return writePeople(actor,'learning_academy',async tx=>{
-    // writePeople checks the active Sample Academy role under the common account lock.
+  return writeContent(actor,async tx=>{
+    // writeContent checks the active Sample Academy role under the common account lock.
     if (!id) {
       const { rows } = await tx.query(`INSERT INTO learning_modules(code,title,learning_tier,created_by)
         VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id`,
@@ -118,7 +119,7 @@ async function publish(tx: PoolClient, actor: number, state: State, form: Form) 
 
 export async function changeStatus(actor: number, id: number, input: Status) {
   const {status,revision} = input;
-  const notify = await writePeople(actor,'learning_academy',async tx=>{
+  const notify = await writeContent(actor,async tx=>{
     const state = await current(tx,id,revision);
     if (status==='archived' || status==='draft') {
       if (status==='draft' && state.status==='published') throw new PeopleError(400,'Save a separate revision instead.');

@@ -2,10 +2,6 @@ import { moduleEditions, moduleEdits } from './edit-schema.ts';
 import { blocksSchema } from './authoring-validation.ts';
 import type { LessonBlock } from '../shared/types.ts';
 
-function readBlocks(stage: typeof learningStages.$inferSelect): LessonBlock[] {
-  const result = blocksSchema.safeParse(stage.activityConfig?.blocks);
-  return result.success ? result.data : [{type:'text',text:stage.contentBody}];
-}
 import { grantOptionalBonus } from './bonus.ts';
 import { activityTypes } from '../shared/types.ts';
 import { activityResponses, learningPositions } from './response-schema.ts';
@@ -193,6 +189,11 @@ interface CatalogFilters {
 type StageRow = typeof learningStages.$inferSelect;
 type ModuleRow = typeof learningModules.$inferSelect;
 
+function readBlocks(stage: typeof learningStages.$inferSelect): LessonBlock[] {
+  const result = blocksSchema.safeParse(stage.activityConfig?.blocks);
+  return result.success ? result.data : [{type:'text',text:stage.contentBody}];
+}
+
 function stripEvaluationAnswers(rawConfig: Record<string, unknown> | null): ActivityConfigPublic {
   if (!rawConfig || typeof rawConfig !== 'object') return {};
   const result: ActivityConfigPublic = {};
@@ -294,7 +295,7 @@ function computeStageLockState(
 
   // Hybrid mode:
   // - overview/content/activity stages follow sequential order among themselves
-  // - worksheet & optional feedback unlock after the first content (or overview if none) stage
+  // - worksheet & feedback unlock after the first content (or overview if none) stage
   // - evaluation unlocks after all core required overview/content/activity stages are completed
   const coreStages = orderedStages.filter((s) =>
     s.stageType === 'overview' || s.stageType === 'content' || s.stageType === 'activity',
@@ -847,6 +848,9 @@ async function readDetail(
     const worksheet = worksheetRows[0] ?? null;
     const latestEval = evalAttemptRows[0] ?? null;
     const feedback = feedbackRows[0] ?? null;
+    // Older feedback submissions set the Boolean without adding the stage key.
+    const feedbackStage = stageRows.find(s=>s.stageType==='feedback');
+    if (feedbackStage && prog?.feedbackSubmitted) completedKeys.add(feedbackStage.stageKey);
     const navigationMode = mod.navigationMode as NavigationMode;
 
     const stagesPublic: LearningStagePublic[] = stageRows.map((stage) => {
@@ -1013,6 +1017,8 @@ async function lockedProgress(tx: Tx, userId: number, moduleId: number) {
     .for('update');
   if (!progress) throw new LearningError('NOT_ENROLLED', 'Start the module first.');
   const completed = new Set<string>(Array.isArray(progress.completedStages) ? progress.completedStages : []);
+  const feedbackStage = stages.find(s=>s.stageType==='feedback');
+  if (feedbackStage && progress.feedbackSubmitted) completed.add(feedbackStage.stageKey);
   function unlocked(stage: StageRow) {
     return !computeStageLockState(mod.navigationMode as NavigationMode, stage, stages,
       completed, mod.requiresMandatoryEvaluation).isLocked;
@@ -1317,19 +1323,18 @@ export async function submitModuleFeedback(
   await db.transaction(async tx => {
     const { mod, stages, progress, completed, requireStage, position } = await lockedProgress(tx, userId, moduleId);
     const stage = stages.find(s => s.stageType === 'feedback');
-    if (stage) {
-      requireStage(stage.stageKey);
-      await position(stage.stageKey);
-    }
+    if (!stage) throw new LearningError('VALIDATION_ERROR','Feedback is not configured.');
+    requireStage(stage.stageKey);
+    await position(stage.stageKey);
     const now = new Date();
     const fields = { rating: input.rating, comment: input.comment?.trim() || null, submittedAt: now };
     await tx.insert(moduleFeedback).values({ userId, moduleId, ...fields })
       .onConflictDoUpdate({ target: [moduleFeedback.userId, moduleFeedback.moduleId], set: fields });
-    if (stage) completed.add(stage.stageKey);
+    completed.add(stage.stageKey);
     const [updated] = await tx.update(moduleProgress).set({ feedbackSubmitted: true,
       completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now })
       .where(eq(moduleProgress.id, progress.id)).returning();
-    if (mod.feedbackIsMandatory && stage && !progress.feedbackSubmitted) {
+    if (mod.feedbackIsMandatory && !progress.feedbackSubmitted) {
       await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, null, now);
     }
   });
@@ -1368,8 +1373,9 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
       })
       .from(learningModules)
       .leftJoin(moduleEdits, eq(learningModules.id, moduleEdits.moduleId))
-      .leftJoin(moduleCategories, eq(learningModules.categoryId, moduleCategories.id))
-      .orderBy(desc(learningModules.updatedAt), desc(learningModules.id));
+      .leftJoin(moduleCategories, sql`${moduleCategories.id}=case when ${moduleEdits.draft} is null
+        then ${learningModules.categoryId} else (${moduleEdits.draft}->>'categoryId')::int end`)
+      .orderBy(desc(sql`coalesce(${moduleEdits.updatedAt},${learningModules.updatedAt})`), desc(learningModules.id));
 
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
@@ -1411,16 +1417,16 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
       id: r.id,
       code: r.draft?.code ?? r.code,
       title: r.draft?.title || r.title,
-      summary: r.summary,
-      categoryId: r.categoryId,
+      summary: r.draft ? r.draft.summary ?? null : r.summary,
+      categoryId: r.draft ? r.draft.categoryId : r.categoryId,
       categorySlug: r.categorySlug,
       categoryName: r.categoryName,
-      learningTier: r.learningTier as LearningTier,
-      competencyLevel: r.competencyLevel as CompetencyLevel,
-      navigationMode: r.navigationMode as NavigationMode,
-      worksheetRequirement: r.worksheetRequirement as WorksheetRequirement,
-      requiresMandatoryEvaluation: r.requiresMandatoryEvaluation,
-      evaluationPassingScore: r.evaluationPassingScore ?? 70,
+      learningTier: r.draft?.learningTier ?? r.learningTier as LearningTier,
+      competencyLevel: r.draft?.competencyLevel ?? r.competencyLevel as CompetencyLevel,
+      navigationMode: r.draft?.navigationMode ?? r.navigationMode as NavigationMode,
+      worksheetRequirement: r.draft?.worksheetRequirement ?? r.worksheetRequirement as WorksheetRequirement,
+      requiresMandatoryEvaluation: r.draft?.requiresMandatoryEvaluation ?? r.requiresMandatoryEvaluation,
+      evaluationPassingScore: r.draft?.evaluationPassingScore ?? r.evaluationPassingScore ?? 70,
       estimatedMinutes: r.estimatedMinutes,
       topics: Array.isArray(r.topics) ? r.topics : [],
       status: r.status as ModuleStatus,

@@ -63,12 +63,28 @@ export async function checkAuthoring(client, origins) {
   await request(e,publicPath,'GET',undefined,404);
   await review(draft.revision,400);
   await status(draft.revision,'published',400);
-  const changes = await Promise.all([a,b].map(user=>request(user,path,'PATCH',{...form,revision:draft.revision},0)));
+  let current = draft;
+  for (const change of [
+    t=>{t.stages[0].isRequired=false;t.stages[3].isRequired=false;t.requiresMandatoryEvaluation=false;
+      t.stages[4].isRequired=false;t.feedbackIsMandatory=false},
+    t=>{t.stages[3].activityConfig.questions=[]}, t=>{t.stages[3].activityConfig.questions[0].options=['A',' a ']},
+    t=>{t.stages.splice(3,1)}, t=>{t.stages.pop()}, t=>{t.stages.splice(2,1)}, t=>{delete t.rights},
+  ]) {
+    const incomplete = structuredClone(form);
+    change(incomplete);
+    current = (await request(a,path,'PATCH',{...incomplete,revision:current.revision})).module;
+    await review(current.revision,400);
+    await status(current.revision,'published',400);
+  }
+  const changes = await Promise.all([a,b].map(user=>request(user,path,'PATCH',{...form,revision:current.revision},0)));
   expect(changes.map(c=>c.http).sort()).toEqual([200,409]);
   const saved = (await request(a,path)).module;
   await status(saved.revision,'reviewed',400);
   await status(saved.revision,'published',400);
   await review(saved.revision);
+  for (const user of [sys,e,b]) {
+    await request(user,path+'/status','POST',{revision:saved.revision,status:'published'},user===b?400:403);
+  }
   await status(saved.revision,'published');
   const detail = (await request(e,publicPath)).detail;
   expect(detail.module.feedbackIsMandatory).toBe(true);
@@ -125,6 +141,8 @@ export async function checkAuthoring(client, origins) {
     'module_progress','completion_records','xp_transactions'].map(table=>rows(
       'SELECT * FROM '+table+' WHERE module_id=$1 AND user_id=$2 ORDER BY id',[draft.id,e.id])));
   const before = await history();
+  const catalog = await request(e,'learning/modules');
+  expect(catalog.modules.find(m=>m.id===draft.id).feedbackIsMandatory).toBe(true);
   await review(next.revision);
   await rows(`CREATE SEQUENCE abort_edition_${draft.id};
     CREATE FUNCTION fail_edition_${draft.id}() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -159,4 +177,51 @@ export async function checkAuthoring(client, origins) {
   expect(audit[1].created_at).toBeTruthy();
   expect(audit[1].before_state.published).toEqual({'activity:key-1':7,worksheet:11});
   expect(audit[1].after_state.published).toEqual({'activity:key-1':19});
+
+  // A submitted worksheet without bonus is not a new submission when re-enabled.
+  const republish = async patch=>{
+    const prior = (await request(b,path)).module;
+    const stages = prior.stages;
+    patch(stages);
+    const {revision} = await edit({revision:prior.revision,stages,feedbackIsMandatory:true,
+      worksheetRequirement:stages.find(s=>s.stageType==='worksheet').isRequired?'required':'optional'});
+    await request(b,path+'/status','POST',{status:'reviewed',revision,accuracy:true,relevance:true,rights:true,sampleOnly:true});
+    await request(b,path+'/status','POST',{status:'published',revision});
+  };
+  await republish(stages=>{
+    stages[0].isRequired=true;
+    stages[2].activityConfig={bonus:{enabled:true,criterion:'worksheet_submitted',amount:17}};
+  });
+  const repeated = await learn(f,'/worksheet',{responseText:'Revised Sample answer',status:'submitted',
+    previousUpdatedAt:(await request(f,publicPath)).detail.worksheet.updatedAt},'PUT');
+  expect(repeated.granted).toEqual({baseXp:0,bonusXp:0});
+  expect(repeated.detail.progress.progressPercent).toBe(100);
+  expect(repeated.detail.completion.remainingRequirements).toEqual([]);
+  await republish(stages=>{
+    stages[2].isRequired=true;
+    stages[2].activityConfig={};
+    stages[3].isRequired=true;
+    delete stages[3].activityConfig.bonus;
+  });
+  const g = await account('g');
+  await learn(g,'/enroll',{});
+  expect((await activity(g)).granted.bonusXp).toBe(0);
+  expect((await finish(g)).granted.baseXp).toBe(0);
+  expect((await learn(g,'/feedback',{rating:5},'PUT')).detail.completion.completed).toBe(false);
+  expect((await sheet(g)).granted).toEqual({baseXp:50,bonusXp:0});
+  expect((await request(f,publicPath)).detail.completion.awardedXp).toBe(50);
+  const [{id:oldId}] = await rows(`INSERT INTO learning_modules(code,title,learning_tier,status)
+    VALUES($1,'Sample legacy','light','published') RETURNING id`,['old-'+a.id]);
+  const oldText='Sample <strong>legacy</strong>';
+  await rows(`INSERT INTO learning_stages(module_id,stage_key,stage_type,title,content_body)
+    VALUES($1,'old','content','Sample legacy',$2)`,[oldId,oldText]);
+  const old = (await request(b,admin+'/'+oldId)).module;
+  expect(old.rights).toBeUndefined();
+  expect(old.stages[0].blocks).toEqual([{type:'text',text:oldText}]);
+  expect((await request(g,'learning/modules/'+oldId)).detail.stages[0].blocks).toEqual(old.stages[0].blocks);
+  await request(b,admin+'/'+oldId+'/status','POST',{status:'published',revision:0},400);
+  await learn(g,'/feedback',{rating:4},'PUT');
+  const legacyPath='learning/modules/'+oldId;
+  await request(g,legacyPath+'/enroll','POST',{});
+  await request(g,legacyPath+'/feedback','PUT',{rating:4},400);
 }
