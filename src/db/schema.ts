@@ -103,7 +103,6 @@ export const learningModules = pgTable(
     imageUrl: text('image_url'),
     estimatedMinutes: integer('estimated_minutes'),
     status: text('status').notNull().default('draft'),
-    // Completion rules: end-of-module feedback is explicitly NOT mandatory
     requiresWorksheet: boolean('requires_worksheet').notNull().default(false),
     requiresMandatoryEvaluation: boolean('requires_mandatory_evaluation').notNull().default(false),
     feedbackIsMandatory: boolean('feedback_is_mandatory').notNull().default(false),
@@ -141,7 +140,6 @@ export const learningModules = pgTable(
       'chk_learning_modules_status',
       sql`${table.status} IN ('draft', 'published', 'archived')`,
     ),
-    check('chk_feedback_never_mandatory', sql`${table.feedbackIsMandatory} = false`),
   ],
 );
 
@@ -169,10 +167,6 @@ export const learningStages = pgTable(
     check(
       'chk_learning_stages_type',
       sql`${table.stageType} IN ('overview', 'content', 'activity', 'worksheet', 'evaluation', 'feedback')`,
-    ),
-    check(
-      'chk_learning_stages_feedback_optional',
-      sql`${table.stageType} <> 'feedback' OR ${table.isRequired} = false`,
     ),
   ],
 );
@@ -263,7 +257,7 @@ export const moduleProgress = pgTable(
     worksheetSubmitted: boolean('worksheet_submitted').notNull().default(false),
     evaluationPassed: boolean('evaluation_passed').notNull().default(false),
     mandatoryRequirementsMet: boolean('mandatory_requirements_met').notNull().default(false),
-    feedbackSubmitted: boolean('feedback_submitted').notNull().default(false), // Optional only
+    feedbackSubmitted: boolean('feedback_submitted').notNull().default(false),
     startedAt: timestamp('started_at', { withTimezone: true }),
     completedAt: timestamp('completed_at', { withTimezone: true }),
     lastAccessedAt: timestamp('last_accessed_at', { withTimezone: true }),
