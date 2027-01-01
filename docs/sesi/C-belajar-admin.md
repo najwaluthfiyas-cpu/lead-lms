@@ -11,6 +11,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 3. Tahap aktivitas wajib tidak bisa selesai tanpa jawaban yang sah.
 4. Simpan posisi terakhir supaya karyawan melanjutkan di tahap yang sama. Simpan draf worksheet. Bedakan draf dan kiriman, uji syarat None, Optional dan Required serta kirim ulang setelah gangguan.
 5. Penyelesaian tahap berjalan dalam satu transaksi dengan penguncian baris progres.
+- Uji batas byte UTF-8 dan kunci jawaban, balasan hilang dibanding percobaan baru, serta dua proses yang menulis progres yang sama. Bandingkan posisi dari sesi kedua.
 - **Tes wajib:** jawaban kosong, terlalu besar, jenis salah, tahap terkunci, tombol ditekan dua kali, dan dua tab bersamaan.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Cocokkan status draf dan terkirim S13 dengan hasil baca ulang. Dua pengiriman yang sama harus menghasilkan satu penyelesaian dan satu posisi lanjutan yang konsisten.
 - **Lulus bila:** setelah keluar dan masuk lagi dari perangkat lain, jawaban dan posisi masih ada.
