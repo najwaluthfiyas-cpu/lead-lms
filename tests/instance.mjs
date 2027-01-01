@@ -1,6 +1,6 @@
 // Spawned only from the isolated Bun harness. No runnable test route or switch in server.ts.
 import { once } from 'node:events';
-if (process.env.SQL_HOST !== '127.0.0.1' || !/^s20_push_[a-f0-9]{12}$/.test(process.env.SQL_DB_NAME)
+if (process.env.SQL_HOST !== '127.0.0.1' || !/^(s20|s23)_push_[a-f0-9]{12}$/.test(process.env.SQL_DB_NAME)
   || process.env.SQL_USER !== 's20_runner' || process.env.SQL_PORT !== '5432' || !process.send) {
   throw new Error('Disposable test database required.');
 }

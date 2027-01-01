@@ -7,7 +7,6 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { AccountDialog } from './AccountDialog';
-import { ProgressDialog } from './EmployeeRegistry';
 import { EmptyState } from '../ui/feedback';
 import { Input } from '../ui/input';
 
@@ -81,7 +80,6 @@ export function SystemSampleView({ users: initial, route, navigate, actor = 14 }
           <p className="text-muted-foreground">{user.employeeCode || user.email} · {user.roles.map(r => ROLE_LABELS[r]).join(', ') || 'No account yet'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ProgressDialog item={user} />
           {user.id === actor ? <span className="self-center">Your account</span> : (user.unprovisioned ?? !user.roles.length) ? <AccountDialog item={user} kind="provision" onChange={update} /> : <>
             {user.isActive && <AccountDialog item={user} kind="assign" onChange={update} />}
             {user.isActive && user.roles.join() === 'employee' && <AccountDialog item={user} kind="team"

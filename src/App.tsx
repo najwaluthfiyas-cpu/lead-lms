@@ -153,7 +153,7 @@ function resolveAllowedWorkspaceState(
         (isAdminRoute(preferred.activeRoute) &&
           (preferred.activeRoute !== 'employee-registry' || user.primaryRole === 'learning_academy') &&
           (!isSystemAdminOnlyRoute(preferred.activeRoute) || isSysAdmin) &&
-          (!isDemo || allowsDemoRoute(user.primaryRole, preferred.activeRoute)));
+          allowsDemoRoute(user.primaryRole, preferred.activeRoute));
       return {
         workspace: 'admin',
         activeRoute: validRoute ? preferred.activeRoute : 'admin-dashboard',

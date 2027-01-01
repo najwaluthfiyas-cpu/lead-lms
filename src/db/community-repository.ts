@@ -683,6 +683,7 @@ export async function unlikeCommunityPost(
   userId: number,
   postId: number,
 ): Promise<{ liked: boolean; likeCount: number }> {
+  await assertActivePostExists(postId);
   await db
     .delete(communityReactions)
     .where(and(eq(communityReactions.postId, postId), eq(communityReactions.userId, userId)));
@@ -715,6 +716,7 @@ export async function unsaveCommunityPost(
   userId: number,
   postId: number,
 ): Promise<{ saved: boolean }> {
+  await assertActivePostExists(postId);
   await db
     .delete(communitySavedPosts)
     .where(and(eq(communitySavedPosts.postId, postId), eq(communitySavedPosts.userId, userId)));
@@ -812,7 +814,9 @@ export async function createCommunityReport(
   const [commentRow] = await db
     .select({ id: communityComments.id })
     .from(communityComments)
-    .where(and(eq(communityComments.id, input.targetId), eq(communityComments.status, 'active')))
+    .innerJoin(communityPosts, eq(communityPosts.id, communityComments.postId))
+    .where(and(eq(communityComments.id, input.targetId), eq(communityComments.status, 'active'),
+      eq(communityPosts.status, 'active')))
     .limit(1);
   if (!commentRow) {
     throw new CommunityError(

@@ -195,7 +195,7 @@ export function AppShell({
 
   const adminItems = ADMIN_NAV_ITEMS.filter(item =>
     (item.id !== 'employee-registry' || user.primaryRole === 'learning_academy') &&
-    (!item.requiresSystemAdmin || isSystemAdmin) && (!demoControls || allowsDemoRoute(user.primaryRole, item.id)));
+    (!item.requiresSystemAdmin || isSystemAdmin) && allowsDemoRoute(user.primaryRole, item.id));
   const navItems =
     workspace === 'admin' && canAccessAdmin
       ? adminItems

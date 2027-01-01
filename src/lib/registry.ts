@@ -2,7 +2,7 @@ import type { AdminUserRow, RoleCode, UserLearningSummary } from '../shared/type
 
 export type Registration = Pick<AdminUserRow, 'fullName' | 'email'> & { employeeCode: string };
 export type RecordSummary = Registration & { linked?: boolean } & Pick<UserLearningSummary, 'completedModules' | 'inProgressModules' | 'totalXp'>;
-export type Account = RecordSummary & Pick<AdminUserRow, 'id' | 'roles' | 'isActive'> & {
+export type Account = Registration & Pick<AdminUserRow, 'id' | 'roles' | 'isActive'> & {
   unprovisioned?: boolean;
   awaitingBinding?: boolean;
   memberIds?: number[];

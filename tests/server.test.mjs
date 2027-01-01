@@ -256,6 +256,15 @@ test("shared limits apply across two Node processes", async () => {
   try { await checkLimits(client, legacy); } finally { await client.end(); }
 }, 30000);
 
+test("every route matches its access table and protects other owners", async () => {
+  const { checkPolicy } = await import("./policy.mjs");
+  const { createApp } = await import("../server.ts");
+  run(push22, "db:seed");
+  const client = connect(push22);
+  await client.connect();
+  try { await checkPolicy(createApp(), client, push22); } finally { await client.end(); }
+}, 30000);
+
 afterAll(async () => {
   const { pool } = await import('../src/db/index.ts');
   await pool.end();

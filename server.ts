@@ -664,7 +664,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/users/:userId/learning-summary',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const targetUserId = Number(req.params['userId']);
       if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
@@ -781,7 +781,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/learning/topics',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const payload = await listAdminAuthoringTopicSuggestions();
@@ -795,7 +795,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/modules',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const modules = await listAdminModules();
@@ -809,7 +809,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/modules/:moduleId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const moduleId = Number(req.params['moduleId']);
       if (!Number.isInteger(moduleId) || moduleId <= 0) {
@@ -833,7 +833,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/modules',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const parsed = moduleUpsertSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -872,7 +872,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.patch(
     '/api/admin/modules/:moduleId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const moduleId = Number(req.params['moduleId']);
       if (!Number.isInteger(moduleId) || moduleId <= 0) {
@@ -922,7 +922,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/modules/:moduleId/status',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const moduleId = Number(req.params['moduleId']);
       if (!Number.isInteger(moduleId) || moduleId <= 0) {
@@ -1221,7 +1221,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/knowledge/owners',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const owners = await listKnowledgeOwners();
@@ -1235,7 +1235,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/knowledge/resources',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (_req: AuthRequest, res: Response) => {
       try {
         const data = await listAdminKnowledgeResources();
@@ -1249,7 +1249,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/knowledge/resources/:resourceId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const resourceId = Number(req.params['resourceId']);
       if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -1272,7 +1272,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/knowledge/resources',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const parsed = knowledgeUpsertSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -1309,7 +1309,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.patch(
     '/api/admin/knowledge/resources/:resourceId',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const resourceId = Number(req.params['resourceId']);
       if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -1352,7 +1352,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/knowledge/resources/:resourceId/status',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const resourceId = Number(req.params['resourceId']);
       if (!Number.isInteger(resourceId) || resourceId <= 0) {
@@ -1662,7 +1662,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.get(
     '/api/admin/community/reports',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const rawStatus = typeof req.query['status'] === 'string' ? req.query['status'] : 'open';
       const statusFilter: CommunityReportStatus | 'all' =
@@ -1685,7 +1685,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/community/reports/:reportId/resolve',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const reportId = Number(req.params['reportId']);
       if (!Number.isInteger(reportId) || reportId <= 0) {
@@ -1722,7 +1722,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/community/posts/:postId/moderate',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const postId = Number(req.params['postId']);
       if (!Number.isInteger(postId) || postId <= 0) {
@@ -1759,7 +1759,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   app.post(
     '/api/admin/community/comments/:commentId/moderate',
     requireAuth,
-    requireRole('learning_academy', 'system_admin'),
+    requireRole('learning_academy'),
     async (req: AuthRequest, res: Response) => {
       const commentId = Number(req.params['commentId']);
       if (!Number.isInteger(commentId) || commentId <= 0) {

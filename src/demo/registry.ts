@@ -2,7 +2,7 @@ import { demoRole } from '../lib/demoAdmin';
 import { previewCsv, checkRows, type Account, type PeopleAction, type RecordSummary } from '../lib/registry';
 import { ROLE_LABELS } from '../shared/types';
 
-const accounts: Account[] = [
+const accounts: (Account & RecordSummary)[] = [
   { id: 11, employeeCode: 'EX-11', fullName: 'Mika Awan (Sample)', email: 'mika@example.invalid',
     roles: ['employee'], isActive: true, completedModules: 2, inProgressModules: 1, totalXp: 150 },
   { id: 12, employeeCode: 'EX-12', fullName: 'Laras Pagi (Sample)', email: 'laras@example.invalid',
@@ -14,7 +14,7 @@ const accounts: Account[] = [
 ];
 
 export function peopleSnapshot() {
-  if (demoRole() === 'system_admin') return { users: structuredClone(accounts) };
+  if (demoRole() === 'system_admin') return { users: structuredClone(accounts.map(({ completedModules, inProgressModules, totalXp, ...account }) => account)) };
   if (demoRole() !== 'learning_academy') return null;
   const registry: RecordSummary[] = accounts.map(({ roles, employeeCode, fullName, email, totalXp, completedModules, inProgressModules }) =>
     ({ linked: !!roles.length, employeeCode, fullName, email, totalXp, completedModules, inProgressModules }));

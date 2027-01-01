@@ -63,7 +63,10 @@ export const requireRole = (...allowedRoles: RoleCode[]) => {
       return;
     }
 
-    const hasAllowedRole = user.roles.some((role) => allowedRoles.includes(role));
+    // Preserve explicit legacy employee access. Staff tools follow the active
+    // primary role, including accounts with an older secondary staff grant.
+    const hasAllowedRole = allowedRoles.includes(user.primaryRole) ||
+      (allowedRoles.includes('employee') && user.roles.includes('employee'));
     if (!hasAllowedRole) {
       res.status(403).json({
         error: 'Forbidden: You do not have permission to access this resource.',
