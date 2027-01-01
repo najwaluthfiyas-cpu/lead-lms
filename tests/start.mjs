@@ -23,10 +23,22 @@ export async function checkStart(database) {
     { FIREBASE_AUTH_EMULATOR_HOST:'127.0.0.1:9099' },
   ]) {
     const result = spawnSync('bun', args, { env:{ ...env, SQL_USER:marker, ...invalid }, encoding:'utf8', timeout:5000 });
+    expect(result.error?.code).toBeUndefined();
+    expect(result.signal).toBeNull();
     expect(result.status).toBe(1);
     for (const name of Object.keys(invalid)) expect(result.stderr).toContain(name);
     expect(result.stderr + result.stdout).not.toContain(marker);
     expect(result.stderr + result.stdout).not.toContain(SQL_ADMIN_PASSWORD);
+  }
+  // Keep all three uninstrumented checks above. Also guard the order of startup.
+  const early = spawnSync('bun', args, {
+    env:{ ...env, SQL_USER:marker, SQL_PORT:'0', NODE_OPTIONS:'--import=./tests/early-config.mjs' },
+    encoding:'utf8', timeout:5000,
+  });
+  expect([early.status,early.signal,early.error?.code]).toEqual([1,null,undefined]);
+  expect(early.stderr).toContain('SQL_PORT');
+  for (const value of [marker,SQL_ADMIN_PASSWORD,env.FIREBASE_WEB_API_KEY]) {
+    expect(early.stderr + early.stdout).not.toContain(value);
   }
   const child = spawn('bun', args, { env:{ ...env, ENABLE_SYSTEM_TEST_RECORDS:'true' }, stdio:['ignore','pipe','pipe'] });
   const exit = once(child,'exit');

@@ -11,7 +11,7 @@ async function main() {
   }
   await syncReferenceData();
   await syncKnowledgeResourceTypes();
-  console.log('Seeded roles, confirmed 3.3.9 XP rules, notification event types, and 7 official Knowledge Hub resource types.');
+  console.log('Seeded roles, six XP levels, confirmed 3.3.9 XP rules, notification event types, and 7 official Knowledge Hub resource types.');
 }
 
 main()

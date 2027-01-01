@@ -1,3 +1,4 @@
+import { baseXp } from '../shared/levels';
 import { demoLearner, type DemoLearner } from '../lib/demoLearner';
 import { practiceVideos } from './knowledge/practice';
 import { enrollmentFor } from './progress';
@@ -21,7 +22,7 @@ function moduleItem(id: number, title: string, summary: string, category: Module
     learningTier, competencyLevel, navigationMode, worksheetRequirement: 'none',
     requiresWorksheet: false, requiresMandatoryEvaluation: Boolean(lessons[id]), feedbackIsMandatory: false,
     estimatedMinutes: { light: 10, standard: 20, extended: 40 }[learningTier],
-    baseXp: { light: 50, standard: 100, extended: 150 }[learningTier],
+    baseXp: baseXp[learningTier],
     imageUrl: cover(id), stageCount: lessons[id] ? 6 : 4, publishedAt,
     get enrollment(): CatalogModuleItem['enrollment'] {
       return enrollmentFor(id, this.stageCount);

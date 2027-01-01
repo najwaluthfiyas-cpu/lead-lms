@@ -131,9 +131,10 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
       if (!response.ok) throw new Error();
-      const updated: RoomDetail = (await response.json()).detail;
+      const receipt = await response.json();
+      const updated: RoomDetail = receipt.detail;
       if (!updated?.stages?.length) throw new Error();
-      setAwarded(!completion.completed && updated.completion.completed);
+      setAwarded(receipt.granted.baseXp > 0);
       setDetail(updated);
       setDrafts(prev => {
         const copy = { ...prev };
@@ -196,7 +197,7 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
                 {editing && <p className="text-sm font-semibold text-brand-blue">
                   {busy ? 'Submitting…' : 'Draft · Not submitted'}
                 </p>}
-                {evaluation ? quiz ? <Review quiz={quiz} questions={questions} /> : (
+                {evaluation ? quiz ? <Review quiz={quiz} questions={questions} best={detail.bestEvaluationScore} /> : (
                   <>
                     <p className="text-sm">Passing score {mod.evaluationPassingScore}%. Review answers after submission.</p>
                     <Quiz {...{ questions, values, page, change, submit }} error={error} turn={i => edit(values, i)} />

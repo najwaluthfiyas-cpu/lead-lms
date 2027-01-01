@@ -22,18 +22,21 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 **Masalahnya:** `submitEvaluationAttempt` menandai setiap percobaan `isQualifyingForStreak: true`, juga saat gagal. Level juga belum dihitung dari XP.
 1. Evaluasi hanya dihitung untuk streak saat lulus. Tahap yang selesai tetap dihitung. Jangan mengubah riwayat lama tanpa izin.
 2. Isi tabel `levels` lewat `db:seed` sesuai `PRODUK.md`, dengan P-03 yang telah disetujui. Level dihitung dari jumlah `xp_transactions`, tidak disimpan ganda.
-3. XP modul hanya sekali, dijaga oleh `idempotencyKey` yang unik di database. Uji tier 50/100/150 dan nol XP di luar pembelajaran. Bonus hanya bila memenuhi kebijakan, paling banyak sekali, tanpa mengasumsikan nominal.
+3. XP modul hanya sekali, dijaga oleh `idempotencyKey` yang unik di database. Uji tier 50/100/150 dan nol XP di luar pembelajaran. Uji [Bonus XP](../KEPUTUSAN.md#s25--keputusan-produk-1-jan-2027-2342-wib) per aktivitas dan worksheet opsional, mati secara bawaan. Uji aturan hilang, rusak, nonaktif, wajib, draf, dua proses, pengulangan dan pembatalan transaksi. Pisahkan XP baru dari total terdahulu.
 4. Minggu memakai ISO dan zona waktu `Asia/Jakarta`, disimpan di satu tempat. Bila zona waktu perusahaan berbeda, cukup ganti satu nilai.
 5. Batas lulus diambil dari modul. Riwayat semua percobaan tersimpan, dan nilai terbaik yang ditampilkan.
 6. Penyimpanan percobaan, progres, XP, dan penyelesaian berjalan dalam satu transaksi.
 - **Tes wajib:** gagal, lulus, mengulang setelah lulus, dua kiriman bersamaan, tepat di batas nilai, batas tiap level kurang satu dan pas, serta Minggu 23.59 dan Senin 00.01 WIB.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Pakai satu kumpulan kasus batas untuk layar peserta dan laporan. Cocokkan transaksi unik dengan jumlah XP setelah pengulangan dan dua kiriman bersamaan.
+- Tahan ambang notifikasi streak. S25 membuktikan syarat aktif saat ini. Kontrak false untuk feedback wajib masih harus ditangani di S26–27.
+- Periksa tujuan Senin 00.01 WIB sesudah Minggu 23.59, tahun ISO dan jeda tanpa menulis ulang riwayat. Cocokkan enam tonggak XP terpisah dari lencana peristiwa.
 - **Lulus bila:** semua angka di Home, My Learning, Profile, dan admin berasal dari fungsi yang sama.
 
 ## S26
 **Penyunting modul.** Cabang `s26-penyunting`. Memakai rancangan S18. Boleh dipecah S26a (isi tahap) dan S26b (soal, pratinjau, terbitkan).
 
 **Masalahnya:** isi tahap baru berupa teks di `contentBody`.
+- Sediakan pengaturan Academy per aktivitas dan worksheet opsional untuk kelayakan bonus, kriteria selesai dan nominal positif tanpa nilai bawaan. Jaga kunci aktivitas saat menyunting. Uji validasi, hak terbit dan pemisahan draf. Terapkan pilihan feedback wajib atau opsional termasuk penggantian batas false pada skema lama.
 1. Isi tahap berupa susunan blok di JSON tervalidasi: teks, gambar, video, dokumen, catatan penting, dan aktivitas. `contentBody` lama tetap terbaca sebagai satu blok teks.
 2. Video dan dokumen memakai tautan `https` dari daftar situs yang diizinkan. **Unggah berkas ditunda** sampai tempat penyimpanan diputuskan di M4. Catat keterbatasan ini di layar.
 3. Teks kaya dibersihkan di server. Jangan menampilkan HTML mentah.
@@ -46,6 +49,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 
 ## S27
 **Alur belajar sungguhan.** Cabang `s27-sambung-belajar`.
+- Buktikan Base XP baru masuk setelah feedback wajib terkirim dan tetap bisa masuk tanpa feedback opsional. Uji bonus dari modul yang benar-benar diterbitkan Academy, kiriman ulang dan riwayat lintas sesi.
 1. Sambungkan Home, Explore, ruang belajar, My Learning, Profile, dan pencarian ke server asli. Bersihkan sisa data tiruan yang tertulis langsung di halaman.
 2. Buat tes kontrak: balasan server dan balasan mode contoh diperiksa dengan skema yang sama.
 3. Buat perintah `dev:local` yang menyalakan aplikasi dengan database percobaan, 1 admin, 3 karyawan rekaan, dan modul contoh. Pintu masuk percobaannya hanya ada di berkas pengembangan yang tidak ikut ke produksi.
@@ -66,6 +70,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 
 ## S29
 **Pemantauan dan laporan.** Cabang `s29-laporan`. Memakai rancangan S18.
+- Cocokkan nilai terbaik, seluruh usaha, Base XP, Bonus XP dan total transaksi dengan sumber S25 termasuk sesudah pengulangan.
 1. Halaman Evaluasi: nilai per modul, tingkat lulus, dan soal yang paling sering salah.
 2. Pemantauan: siapa belum mulai, sedang belajar, atau selesai, dengan filter departemen, modul, dan tanggal.
 3. Detail karyawan: modul, tahap, nilai terbaik, riwayat percobaan, dan XP. **Inilah syarat K2 "admin bisa melihatnya".**
@@ -78,6 +83,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 
 ## S30
 **Notifikasi dan pencapaian.** Cabang `s30-notifikasi`.
+- Pisahkan tonggak level XP dari pencapaian peristiwa, lencana dan riwayat. Tunggu keputusan ambang notifikasi streak serta kebijakan penghargaan. Jangan mengaktifkan hadiah otomatis.
 1. Notifikasi dalam aplikasi untuk modul baru, balasan, pencapaian, dan pengingat modul yang berhenti sesuai kebijakan. Tujuh hari hanya contoh pengujian. Jadwal dan kanal menunggu keputusan. Tiap jenis bisa dimatikan lewat `notification_preferences`.
 2. Pencapaian dihitung dari `criteriaConfig` di server dan diberikan sekali. Mulai dengan 6 pencapaian sederhana. Tidak ada papan peringkat (K-05).
 3. Pengingat dijalankan oleh satu perintah terjadwal yang aman bila dijalankan dua kali.

@@ -1,5 +1,5 @@
 import { peopleSnapshot } from './registry';
-import { levels } from './levels';
+import { levels } from '../shared/levels';
 import { materials, modules } from './catalog';
 import { LEARNING_TIER_LABELS } from '../shared/types';
 import { authoringResponse } from './authoring';

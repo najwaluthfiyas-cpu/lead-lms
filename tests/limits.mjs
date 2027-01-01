@@ -1,3 +1,5 @@
+import { checkBonus } from './bonus.mjs';
+import { checkScores } from './gamification.mjs';
 import { checkResponses } from './responses.mjs';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
@@ -73,6 +75,8 @@ export async function checkLimits(client, database) {
       expect(await denials()).toEqual(after);
     }
     await checkResponses(client, origins);
+    await checkScores(client, origins);
+    await checkBonus(client, origins);
     expect(output).toContain('requestId');
     expect(output).not.toMatch(/sample23|Bearer|example.invalid|192\.0\.2|Sample Private/);
   } finally {

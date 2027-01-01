@@ -129,11 +129,13 @@ export function canUseDualWorkspace(roles: RoleCode[]): boolean {
 }
 
 export interface UserLearningSummary {
+  level: HomeLevelStatus;
   userId: number;
   totalXp: number;
   completedModules: number;
   inProgressModules: number;
   streak: {
+    recentWeeks: HomeWeeklyStreakCell[];
     currentStreakWeeks: number;
     longestStreakWeeks: number;
     lastActiveIsoWeek: string | null;
@@ -185,7 +187,14 @@ export interface HomeWeeklyStreakCell {
   active: boolean;
 }
 
+export interface XpMilestone {
+  levelNumber: number;
+  title: string;
+  minXp: number;
+}
+
 export interface HomeLevelStatus {
+  milestones: XpMilestone[];
   configured: boolean;
   configuredCount: number;
   current: {
@@ -297,7 +306,7 @@ export interface EmployeeHomeDashboardData {
     unreadCount: number;
     items: HomeNotificationItem[];
   };
-  dataSource: 'postgresql';
+  dataSource: 'postgresql' | 'demo';
   fetchedAt: string;
 }
 
@@ -448,10 +457,17 @@ export interface ModuleFeedbackState {
   submittedAt: string;
 }
 
+// Deltas for one request only. Stored module totals remain on completion.
+export interface XpGranted {
+  baseXp: number;
+  bonusXp: number;
+}
+
 export interface ModuleCompletionSummary {
   completed: boolean;
   completedAt: string | null;
   awardedXp: number;
+  bonusXp: number;
   streakUpdated: boolean;
   currentStreakWeeks: number;
   remainingRequirements: string[];
@@ -498,6 +514,7 @@ export interface ModuleDetailPayload {
     lastAccessedAt: string | null;
   };
   worksheet: WorksheetSubmissionState | null;
+  bestEvaluationScore: number | null;
   latestEvaluationAttempt: EvaluationAttemptState | null;
   feedback: ModuleFeedbackState | null;
   completion: ModuleCompletionSummary;
@@ -640,9 +657,11 @@ export interface MyLearningRecordItem {
   hasEvaluationStage: boolean;
   evaluationAttemptsCount: number;
   evaluationPassed: boolean;
+  bestEvaluationScore: number | null;
   latestEvaluationScore: number | null;
   latestEvaluationAt: string | null;
   awardedXp: number;
+  bonusXp: number;
   eligibleBaseXp: number;
   startedAt: string | null;
   completedAt: string | null;

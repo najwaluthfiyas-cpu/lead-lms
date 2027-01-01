@@ -1,4 +1,5 @@
-import { levels } from './levels';
+import { learnerTotals, sampleLearner } from './totals';
+import { levels } from '../shared/levels';
 import { adminResponse } from './admin';
 import { demoRole } from '../lib/demoAdmin';
 import { companionExamples } from './companion';
@@ -11,24 +12,16 @@ import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardD
 
 const now = new Date().toISOString();
 const user: AuthUserProfile = {
-  id: -1, uid: 'demo', fullName: 'Nara Langit (Sample)', email: 'contoh@example.invalid',
-  avatarUrl: null, department: 'Operations', jobTitle: 'Analyst', employeeCode: 'DEMO',
+  id: -1, uid: 'demo', ...sampleLearner,
+  avatarUrl: null, department: 'Operations', jobTitle: 'Analyst',
   isActive: true, lastLoginAt: now, createdAt: now, primaryRole: 'employee',
   roles: ['employee'],
 };
 
-export function achievements(completed: { baseXp: number }[]) {
-  const totalXp = completed.reduce((sum, m) => sum + m.baseXp, 0);
-  const current = levels.filter(level => level.minXp <= totalXp).at(-1)!;
-  const next = levels[current.levelNumber] ?? null;
-  return { totalXp, level: { configured: true, configuredCount: levels.length, status: 'active' as const,
-    current: { ...current, maxXp: next ? next.minXp - 1 : null }, next } };
-}
+export { achievements } from './totals';
 
 export function learningRecord() {
-  const completed = modules.filter(m => m.enrollment.status === 'completed');
-  const active = modules.filter(m => m.enrollment.status === 'in_progress');
-  const { totalXp, level } = achievements(completed);
+  const { completed, active, totalXp, level } = learnerTotals();
   const streak = learnerStreak();
   const notifications = learnerNotifications();
   const unreadCount = notifications.filter(n => !n.isRead).length;
@@ -64,9 +57,9 @@ export function learningRecord() {
   };
   const summary = {
     userId: user.id, totalXp, completedModules: completed.length, inProgressModules: active.length,
-    dataSource: 'demo', streak,
+    dataSource: 'demo', streak, level,
     recentXpTransactions: completed.map(m => ({
-      id: m.id, transactionType: 'module_completion', xpDelta: m.baseXp,
+      id: m.id, transactionType: 'base', xpDelta: m.baseXp,
       reason: m.title, awardedAt: m.enrollment.completedAt,
     })),
   };
@@ -76,7 +69,8 @@ export function learningRecord() {
 // Project the same completed stages onto the existing My Learning table.
 function myLearning(status: string | null) {
   const records = modules.filter(m => m.enrollment.status !== 'not_started').map((m): MyLearningRecordItem => {
-    const { done, startedAt, quiz } = historyFor(m.id, m.stageCount);
+    const { done, startedAt, attempts } = historyFor(m.id, m.stageCount);
+    const quiz = attempts.at(-1);
     const completed = m.enrollment.status === 'completed';
     return {
       ...m, ...m.enrollment, moduleId: m.id, startedAt,
@@ -84,8 +78,9 @@ function myLearning(status: string | null) {
       worksheetStatus: 'none', worksheetUpdatedAt: null,
       hasEvaluationStage: m.requiresMandatoryEvaluation, evaluationAttemptsCount: quiz?.attempt.id ?? 0,
       evaluationPassed: completed && m.requiresMandatoryEvaluation,
+      bestEvaluationScore: attempts.length ? Math.max(...attempts.map(q => q.attempt.scorePercent)) : null,
       latestEvaluationScore: quiz?.attempt.scorePercent ?? null, latestEvaluationAt: quiz?.attempt.attemptedAt ?? null,
-      awardedXp: completed ? m.baseXp : 0, eligibleBaseXp: m.baseXp,
+      bonusXp: 0, awardedXp: completed ? m.baseXp : 0, eligibleBaseXp: m.baseXp,
     };
   });
   const completed = records.filter(r => r.status === 'completed');
@@ -131,7 +126,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
     if (url.pathname === '/api/employee/my-learning') {
       return Response.json({ myLearning: myLearning(url.searchParams.get('status')) });
     }
-    if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [] });
+    if (url.pathname === '/api/reference/gamification') return Response.json({ rules: [], levels, configuredLevelsCount: levels.length });
     if (url.pathname === '/api/employee/knowledge-personal') {
       const savedResources = materials.filter(m => m.isBookmarked).map(m => ({ ...m, resourceId: m.id }));
       return Response.json({ knowledgePersonal: { userId: user.id, fetchedAt: now, savedResources, accessHistory: recentResources(), dataSource: 'demo' } });

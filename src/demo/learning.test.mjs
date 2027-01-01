@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { achievements, demoFetch, learningRecord } from './index.ts';
-import { weeklyStreak } from './streak.ts';
+import { weeklyStreak } from '../shared/streak.ts';
 import { selectDemoLearner } from '../lib/demoLearner.ts';
 
 globalThis.window = { location: { origin: 'https://localhost' } };
@@ -16,8 +16,8 @@ test('XP thresholds, including the last level', () => {
   assert.equal(achievements([{ baseXp: 3000 }]).level.current.title, 'Lifelong Learner');
 });
 
-test('Monday UTC, multiple activities, week 53, grace week and gap', () => {
-  const dates = ['2027-01-03T23:59Z', '2027-01-04', '2027-01-06'].map(day => new Date(day));
+test('Monday WIB, multiple activities, week 53, grace week and gap', () => {
+  const dates = ['2027-01-03T23:59+07:00', '2027-01-04', '2027-01-06'].map(day => new Date(day));
   const at = day => weeklyStreak(dates, new Date(day));
   const streak = at('2027-01-06');
   assert.equal(streak.recentWeeks[2].isoWeek, '2026-W53');
@@ -88,4 +88,19 @@ test('only newly completed stages count as weekly activities', async () => {
   const { myLearning } = await demoFetch('/api/employee/my-learning?status=in_progress', {}).json();
   assert.deepEqual(myLearning.records.map(record => record.moduleId), [4]);
   assert.equal(myLearning.records[0].progressPercent, 50);
+});
+
+test('Jakarta Monday starts a new goal across the ISO year', () => {
+  const sunday = new Date('2027-01-03T16:59:00Z');
+  const monday = new Date('2027-01-03T17:01:00Z');
+  const before = weeklyStreak([sunday], monday);
+  assert.equal(before.recentWeeks.at(-1).activities, 0);
+  assert.equal(before.lastActiveIsoWeek, '2026-W53');
+  const after = weeklyStreak([sunday, monday], monday);
+  assert.deepEqual(after.recentWeeks.slice(-2).map(w => [w.isoWeek, w.activities]),
+    [['2026-W53', 1], ['2027-W01', 1]]);
+  assert.equal(after.currentStreakWeeks, 2);
+  const gap = weeklyStreak([sunday, monday], new Date('2027-01-17T17:00Z'));
+  assert.equal(gap.currentStreakWeeks, 0);
+  assert.equal(gap.longestStreakWeeks, 2);
 });

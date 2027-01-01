@@ -1,4 +1,4 @@
-import { weeklyStreak } from './streak';
+import { weeklyStreak } from '../shared/streak';
 import { demoLearner } from '../lib/demoLearner';
 import type { PracticeResult, QuizResult } from '../lib/roomTypes';
 import type { ActivityReceipt, CatalogModuleItem } from '../shared/types';
@@ -9,7 +9,7 @@ interface History {
   submissions: Map<string, PracticeResult>;
   receipts: Map<string, ActivityReceipt[]>;
   lastStageKey?: string;
-  quiz?: QuizResult;
+  attempts: QuizResult[];
   startedAt: string | null;
   lastAccessedAt: string | null;
   completedAt: string | null;
@@ -26,6 +26,7 @@ export function historyFor(id: number, count: number): History {
   const length = complete ? count : demoLearner === 'learning' && id === 1 ? 3 : 0;
   const start = length ? new Date().toISOString() : null;
   const history = {
+    attempts: [],
     events: Array.from({ length }, () => new Date(start!)),
     done: new Set(Array.from({ length }, (_, i) => i)),
     submissions: new Map<string, PracticeResult>(),
@@ -47,7 +48,7 @@ export function enrollmentFor(id: number, count: number): CatalogModuleItem['enr
 
 export function recordStage(item: CatalogModuleItem, index: number) {
   const history = historyFor(item.id, item.stageCount);
-  if (!history.done.has(index)) history.events.push(new Date());
+  if (!history.done.has(index) || (item.requiresMandatoryEvaluation && index === item.stageCount - 1)) history.events.push(new Date());
   history.done.add(index);
   history.lastAccessedAt = new Date().toISOString();
   if (history.done.size === item.stageCount) history.completedAt ??= history.lastAccessedAt;
@@ -56,5 +57,5 @@ export function recordStage(item: CatalogModuleItem, index: number) {
 export function learnerStreak() {
   const events = [...histories].flatMap(([key, history]) =>
     key.startsWith(demoLearner + '/') ? history.events : []);
-  return weeklyStreak(events, new Date());
+  return weeklyStreak(events, new Date(), 8);
 }

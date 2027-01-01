@@ -32,7 +32,7 @@ Supervisor adalah izin Employee untuk tim yang ditugaskan. Lihat [keputusan PO](
   - *Guided Flexible Learning*: ada urutan yang disarankan, tetapi boleh melompat.
   - *Hybrid Navigation*: sebagian tahap terkunci, sisanya bebas.
 - Worksheet: None, Optional, atau Required. Bila Required, modul belum selesai sebelum worksheet dikirim.
-- Feedback akhir modul mengikuti konfigurasi.
+- Feedback akhir modul bisa wajib atau opsional sesuai konfigurasi Academy. Bila wajib, pengiriman menjadi syarat penyelesaian dan Base XP. Pembuktian menyeluruh di S26–27.
 - Evaluasi: Optional atau Required. Bila Required, harus ada minimal satu soal.
 - Aktivitas (8): knowledge check, matching, sequencing, interactive video, guided practice, scenario, case analysis, simulation.
 
@@ -41,7 +41,9 @@ Presentation & Training Materials, Video, Template & Tools, Article & Short Read
 
 ## XP, level, streak
 - XP dasar per modul: Light 50, Standard 100, Extended 150.
-- XP hanya dari belajar yang selesai. Satu modul tidak memberi XP dua kali.
+- Base XP satu kali setelah semua persyaratan wajib selesai. Login, klik, pencarian, akses materi mandiri, interaksi sosial, AI dan notifikasi tidak memberi XP.
+- Bonus XP terpisah, sekali per peserta dan aktivitas dalam modul. Learning Academy dapat mengaktifkannya per aktivitas atau worksheet opsional dengan kriteria selesai dan jumlah bulat positif. Tanpa konfigurasi sah, bonus mati. Aktivitas wajib, worksheet wajib dan draf tidak memenuhi syarat. Tidak ada nominal bawaan. Lihat [keputusan S25](KEPUTUSAN.md#s25--keputusan-produk-1-jan-2027-2342-wib).
+- Total transaksi menentukan level dan enam tonggak XP. Simpan setiap usaha evaluasi, tampilkan nilai terbaik dan gunakan batas lulus modul.
 
 | Level | Mulai dari XP |
 |---|---|
@@ -52,8 +54,8 @@ Presentation & Training Materials, Video, Template & Tools, Article & Short Read
 | Learning Enthusiast | 1.750 |
 | Lifelong Learner | 2.500 |
 
-- Streak bertambah bila ada minimal satu aktivitas belajar selesai dalam satu minggu kalender.
-- Penghargaan: hak belajar tambahan, pengakuan pribadi, voucher.
+- Minggu ISO dimulai Senin pukul 00.00 WIB. Tahap selesai, worksheet terkirim, evaluasi lulus atau penyelesaian modul yang memenuhi syarat dapat mengisi tujuan mingguan. Kelayakan bonus tidak menentukan streak. Ambang notifikasi streak masih ditahan.
+- Pencapaian berbasis peristiwa, lencana dan riwayatnya terpisah dari level. Contoh penghargaan seperti hak belajar tambahan atau voucher tetap di arsip. Penghargaan bersyarat nonaktif dan tidak dibagikan otomatis.
 
 ## Menu admin
 Dashboard, pengguna, konten, modul, moderasi komunitas, evaluasi, pemantauan aktivitas, gamifikasi, notifikasi, analitik, pengaturan.

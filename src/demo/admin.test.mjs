@@ -127,3 +127,19 @@ test('system sample is read-only and unavailable to Academy', async () => {
   selectDemoRole('learning_academy');
   assert.equal((await overview().json()).sample.users, undefined);
 });
+
+test('Academy shows the active Sample learner’s own XP and all six thresholds', async () => {
+  const { selectDemoLearner } = await import('../lib/demoLearner.ts');
+  for (const learner of ['new', 'learning', 'finished']) {
+    selectDemoLearner(learner);
+    selectDemoRole('employee');
+    const { dashboard } = await demoFetch('/api/employee/home-dashboard', {}).json();
+    selectDemoRole('learning_academy');
+    const { sample } = await overview().json();
+    assert.equal(sample.registry.find(row => row.employeeCode === 'DEMO')?.totalXp, dashboard.gamification.totalXp);
+    assert.deepEqual(sample.levels, dashboard.gamification.level.milestones);
+    assert.equal(sample.levels.length, 6);
+  }
+  selectDemoRole('employee');
+  selectDemoLearner('learning');
+});

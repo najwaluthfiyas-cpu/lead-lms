@@ -4,6 +4,25 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S25 · Nilai dan XP
+
+[85 operasi dan akses S23](API-S23.md) tetap. Tidak ada alamat, peran atau akses tambahan. [Kontrak bersama](../src/shared/types.ts) dan [pengujian](../tests/gamification.mjs).
+
+| Permintaan | Data dan aturan |
+|---|---|
+| POST `/api/learning/modules/{id}/evaluation/attempt` | Employee terdaftar, tahap terbuka. Kirim `answers` berupa objek ID soal ke indeks pilihan. Setiap kiriman server yang sah menjadi satu usaha, termasuk saat nilai sama. Server menilai, membulatkan persentase seperti sebelumnya dan membandingkannya dengan batas modul secara inklusif. `result.attempt` menggambarkan usaha ini. `completion.awardedXp` adalah total Base XP untuk modul. Gagal tidak membatalkan kelulusan. |
+| GET `/api/learning/modules/{id}` dan `/api/employee/my-learning` | `detail.bestEvaluationScore` dan `myLearning.records[].bestEvaluationScore` berisi persentase terbaik milik peserta atau null. `latestEvaluationAttempt`, `latestEvaluationScore`, waktu terakhir dan jumlah usaha tetap tersedia. Jawaban evaluasi dan kunci tidak disertakan. |
+| GET `/api/employee/home-dashboard`, `/api/employee/learning-summary`, `/api/admin/users/{userId}/learning-summary` | `dashboard.gamification` dan `summary` berbagi `totalXp`, `level` dan `streak`. Admin mengikuti izin Academy. Jumlah semua transaksi menentukan level. `level.milestones` memuat ambang aktif, `current` dan `next` menunjukkan posisi. Belum di-seed berarti pending. `next` null pada level teratas. `recentWeeks` mencakup delapan minggu ISO WIB berurutan, layar memakai empat terakhir. Tujuan minggu ini mengikuti `active` terakhir. |
+| GET `/api/admin/registry` dan `/api/reference/gamification` | Registri Academy memakai [jumlah yang sama](../src/db/metrics.ts). Referensi terautentikasi menambahkan `levels` serta mempertahankan jumlah dan aturan. Seed menetapkan enam level dan tiga aturan dasar. Bonus mati secara bawaan. Referensi umum hanya menampilkan aturan dasar. |
+
+Home dan My Learning membandingkan kunci tahap wajib yang selesai dengan daftar tahap wajib. Pekerjaan opsional tetap tercatat terpisah.
+
+Balasan penyelesaian tahap, simpan worksheet dan kiriman evaluasi memuat `granted.baseXp` dan `granted.bonusXp` untuk transaksi baru permintaan tersebut. Draf, kiriman yang diulang tanpa pemberian baru dan percobaan gagal menghasilkan nol. `completion.awardedXp` dan `records[].awardedXp` tetap Base XP historis. `bonusXp` di kedua objek adalah jumlah bonus modul yang tercatat. Total peserta selalu berasal dari seluruh transaksi.
+
+Kontrak internal [mesin bonus](../src/db/bonus.ts) memakai konfigurasi tahap terbit `activityConfig.bonus` dengan `enabled: true` dan `criterion` tepat `stage_completed` untuk aktivitas atau `worksheet_submitted` untuk worksheet. Syarat tersebut hanya terpenuhi setelah validasi server. Aturan aktif bertipe bonus tanpa tier harus eligible, berjumlah bulat positif dan ditautkan melalui `updated_by` ke peran Learning Academy. Kode aturan `bonus:module:{id}:activity:{stageKey}` atau `bonus:module:{id}:worksheet` mengikat cakupan. Kunci transaksi menambahkan pengguna dan tidak memakai ID percobaan atau ID peristiwa. Setiap transaksi menyimpan referensi peristiwa dan aturan. S25 tidak membuka rute pengaturan, menambahkan contoh ke seed, atau memberikan hak konfigurasi melalui kiriman peserta.
+
+Sample menggunakan memori tab. Pemutar Sample juga mengenali pengiriman ulang bernomor sama ketika balasan hilang. Nomor ini tidak menjadi kontrak evaluasi server. Dua usaha sah di server tetap hanya menghasilkan satu penyelesaian dan satu Base XP. [Bukti S25](UJI-S25.md).
+
 ## S24 · Jawaban dan posisi
 
 [85 operasi termasuk posisi](API-S23.md) · [tipe bersama](../src/shared/types.ts) · [tes HTTP](../tests/responses.mjs). Awalan `/api/learning/modules/{id}`. Employee aktif, termasuk Employee dengan izin tim, hanya untuk progres sendiri. Identitas berasal dari token. Mulai dengan POST `/enroll` untuk modul terbit. Mutasi berikut memerlukan pendaftaran. Alamat ini tidak menerima pemilihan pemilik. Parameter kueri tidak mengubah pemilik.

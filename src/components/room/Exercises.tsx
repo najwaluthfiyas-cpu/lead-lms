@@ -127,13 +127,14 @@ export function Quiz({ questions, values, change, page, turn, submit, error }: C
   );
 }
 
-export function Review({ quiz, questions }: { quiz: QuizResult; questions: EvaluationQuestionPublic[] }) {
+export function Review({ quiz, questions, best }: { best: number | null; quiz: QuizResult; questions: EvaluationQuestionPublic[] }) {
   const { attempt, passingScore, correctCount, totalQuestions } = quiz;
   return (
     <>
       <div className="space-y-1 rounded-lg bg-brand-blue-soft p-4" role="status">
         <p className="text-sm">Quiz submitted · Attempt {attempt.id}</p>
         <p className="text-section font-bold text-primary">{attempt.passed ? 'Passed' : 'Not passed'} · {attempt.scorePercent}%</p>
+        {best !== null && <p className="font-semibold">Best score: {best}%</p>}
         <p>{correctCount} of {totalQuestions} correct · Passing score {passingScore}%</p>
         {!attempt.passed && quiz.completion.completed && <p>Your previous pass and XP still count.</p>}
         {!attempt.passed && <p>Review the answers and try again.</p>}

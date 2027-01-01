@@ -52,6 +52,10 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     history.lastStageKey = target.stageKey;
     return Response.json({ stageKey: target.stageKey });
   }
+  const granted = () => ({
+    baseXp: !detail.completion.completed && history.completedAt ? item.baseXp : 0,
+    bonusXp: 0,
+  });
   const quiz = action === 'evaluation/attempt';
   const index = detail.stages.findIndex(s => quiz ? s.stageType === 'evaluation'
     : action === 'stages/' + s.stageKey + '/complete');
@@ -69,7 +73,7 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
       const answer = { choices: result.choices };
       if (attemptNumber !== receipts.length + 1) {
         return JSON.stringify(receipts[attemptNumber - 1]?.answer) === JSON.stringify(answer)
-          ? Response.json({ detail }) : reject('Refresh progress.', 409);
+          ? Response.json({ detail, granted: granted() }) : reject('Refresh progress.', 409);
       }
       receipts.push({ answer, scorePercent: result.correct ? 100 : 0, answeredAt: now, attemptNumber });
       history.receipts.set(stage.stageKey, receipts);
@@ -80,7 +84,7 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     }
     history.lastStageKey = stage.practice ? stage.stageKey :
       moduleDetail(item)?.stages.find(s => !s.isLocked && !s.isCompleted)?.stageKey ?? stage.stageKey;
-    return Response.json({ detail: moduleDetail(item) });
+    return Response.json({ detail: moduleDetail(item), granted: granted() });
   }
 
   const questions = lessons[item.id]?.evaluation;
@@ -96,10 +100,13 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     review.push({ selected: q.options[choice], expected: q.options[q.correctIndex], explanation: q.explanation });
   }
   // If the response was lost, replay the receipt for this submission only.
-  const previous = history.quiz;
+  const previous = data.attemptNumber ? history.attempts[data.attemptNumber - 1] : undefined;
   if (previous && data.attemptNumber === previous.attempt.id &&
       review.every((answer, i) => answer.selected === previous.review[i].selected)) {
-    return Response.json({ result: previous, detail });
+    return Response.json({ result: previous, detail, granted: granted() });
+  }
+  if (data.attemptNumber !== undefined && data.attemptNumber !== history.attempts.length + 1) {
+    return reject('Refresh progress.', 409);
   }
   const passingScore = detail.module.evaluationPassingScore;
   const scorePercent = Math.round(100 * correctCount / questions.length);
@@ -107,10 +114,10 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
   if (passed) recordStage(item, index);
   const updated = moduleDetail(item)!;
   const result: QuizResult = {
-    attempt: { id: (history.quiz?.attempt.id ?? 0) + 1, scorePercent, passed, attemptedAt: now },
+    attempt: { id: history.attempts.length + 1, scorePercent, passed, attemptedAt: now },
     review, passingScore, correctCount, totalQuestions: questions.length,
-    moduleProgress: updated.progress, completion: updated.completion,
+    moduleProgress: updated.progress, completion: { ...updated.completion, streakUpdated: passed },
   };
-  history.quiz = result;
-  return Response.json({ result, detail: moduleDetail(item) });
+  history.attempts.push(result);
+  return Response.json({ result, detail: moduleDetail(item), granted: granted() });
 }

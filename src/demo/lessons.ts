@@ -109,7 +109,8 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
   }));
   const { enrollment } = item;
   const completed = enrollment.status === 'completed';
-  const { done, startedAt, submissions, receipts, lastStageKey, quiz } = historyFor(item.id, item.stageCount);
+  const { done, startedAt, submissions, receipts, lastStageKey, attempts } = historyFor(item.id, item.stageCount);
+  const quiz = attempts.at(-1);
   const missing = parts.findIndex((_, i) => !done.has(i));
   const stages = parts.map(({ title, body, minutes, practice }, i): RoomStage => {
     const last = i === parts.length - 1;
@@ -141,8 +142,9 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
       completedStages: stages.filter(s => s.isCompleted).map(s => s.stageKey),
       worksheetSubmitted: false, evaluationPassed: completed && item.requiresMandatoryEvaluation, mandatoryRequirementsMet: completed, feedbackSubmitted: false,
     },
+    bestEvaluationScore: attempts.length ? Math.max(...attempts.map(q => q.attempt.scorePercent)) : null,
     worksheet: null, quiz, latestEvaluationAttempt: quiz?.attempt ?? null, feedback: null,
-    completion: { completed, completedAt: enrollment.completedAt, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
+    completion: { completed, completedAt: enrollment.completedAt, bonusXp: 0, awardedXp: completed ? item.baseXp : 0, streakUpdated: false,
       currentStreakWeeks: learnerStreak().currentStreakWeeks, remainingRequirements: completed ? [] : [item.requiresMandatoryEvaluation ? 'Complete every stage and pass the quiz.' : 'Complete every stage.'] },
   };
 }

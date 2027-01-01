@@ -108,3 +108,5 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 1 Jan 2027 | S22 | Validasi ulang baris pilihan dan urutkan kunci bersama S21 | Pratinjau bisa kedaluwarsa dan pergantian peran bisa melewati perlindungan admin terakhir |
 | 1 Jan 2027 | S23 | Cocokkan daftar dengan Express, uji dua proses dan penghentian saat sibuk | Rute terpisah di middleware, penghitung lokal dan pemeriksaan saat sepi saja bisa memberi hasil keliru |
 | 1 Jan 2027 | S24 | Uji byte UTF-8, pengulangan lintas proses serta posisi di sesi baru | Batas karakter dan satu tab tidak membuktikan batas ukuran atau keutuhan progres |
+| 1 Jan 2027 | S25 | Uji pergantian tahun WIB dan enam tonggak XP | Sample memakai UTC dan hanya menampilkan tiga contoh lencana |
+| 1 Jan 2027 | S25 | Uji Bonus XP terpisah, tahan ambang notifikasi streak, perjelas pembuktian S26–27 dan S29–30 | Keputusan PO untuk pengembangan. Konfigurasi feedback wajib dan publikasi Academy masih perlu dibuktikan |
