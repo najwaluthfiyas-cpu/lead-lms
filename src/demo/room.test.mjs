@@ -85,7 +85,10 @@ for (const [id, topic, check, scenario, key] of [
     assert.equal(attempt(id, answers(topic, [1, 2, 3, 0, -1])).status, 400);
     assert.equal((await get(id)).latestEvaluationAttempt, null);
     const miss = key.map((v, i) => i < 2 ? (v + 1) % 3 : v);
+    const activityCount = () => learningRecord().summary.streak.recentWeeks.at(-1).activities;
+    const before = activityCount();
     const failed = (await attempt(id, answers(topic, miss)).json()).result;
+    assert.equal(activityCount(), before);
     assert.equal(failed.attempt.scorePercent, 60);
     assert.equal(failed.attempt.passed, false);
     assert.equal(failed.review.length, 5);
@@ -102,6 +105,7 @@ for (const [id, topic, check, scenario, key] of [
       answers: answers(topic, miss), attemptNumber: passed.attempt.id,
     }).json();
     assert.deepEqual(resend.result, passed);
+    assert.equal(activityCount(), before + 1);
     const repeat = await Promise.all([0, 1].map(() => attempt(id, answers(topic, key)).json()));
     for (const { result } of repeat) {
       assert.equal(result.attempt.scorePercent, 100);
@@ -120,6 +124,7 @@ for (const [id, topic, check, scenario, key] of [
     const again = await attempt(id, answers(topic, [0, 0, 0, 0, 0])).json();
     assert.equal(again.result.attempt.passed, false);
     assert.equal(again.detail.bestEvaluationScore, 100);
+    assert.equal(activityCount(), before + 3);
     const after = await demoFetch("/api/employee/my-learning", {}).json();
     assert.equal(after.myLearning.records.find(r => r.moduleId === id).bestEvaluationScore, 100);
     assert.equal(again.detail.progress.evaluationPassed, true);

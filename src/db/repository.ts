@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, pool } from './index.ts';
-import { configuredLevels, learningTotals, readStreak } from './metrics.ts';
-import { levels as milestones, levelForXp } from '../shared/levels.ts';
+import { configuredLevels, eligibleBaseRules, learningTotals, readStreak } from './metrics.ts';
+import { baseXp, levels as milestones, levelForXp } from '../shared/levels.ts';
 import {
   auditLogs,
   completionRecords,
@@ -74,7 +74,7 @@ export const SEED_XP_RULES: Array<{
     ruleCode: 'base_light_learning',
     learningTier: 'light',
     awardType: 'base',
-    xpAmount: 50,
+    xpAmount: baseXp.light,
     description:
       'Base XP awarded once after all mandatory completion requirements for a Light Learning module are met.',
   },
@@ -82,7 +82,7 @@ export const SEED_XP_RULES: Array<{
     ruleCode: 'base_standard_learning',
     learningTier: 'standard',
     awardType: 'base',
-    xpAmount: 100,
+    xpAmount: baseXp.standard,
     description:
       'Base XP awarded once after all mandatory completion requirements for a Standard Learning module are met.',
   },
@@ -90,7 +90,7 @@ export const SEED_XP_RULES: Array<{
     ruleCode: 'base_extended_learning',
     learningTier: 'extended',
     awardType: 'base',
-    xpAmount: 150,
+    xpAmount: baseXp.extended,
     description:
       'Base XP awarded once after all mandatory completion requirements for an Extended Learning module are met.',
   },
@@ -657,12 +657,7 @@ export async function getEmployeeHomeDashboardData(
     ]);
 
     // Map Base XP amounts from live 3.3.9 xp_rules table
-    const baseXpByTier = new Map<string, number>();
-    for (const rule of xpRuleRows) {
-      if (rule.isActive && rule.awardType === 'base' && rule.learningTier) {
-        baseXpByTier.set(rule.learningTier, rule.xpAmount);
-      }
-    }
+    const baseXpByTier = eligibleBaseRules(xpRuleRows);
 
     // Build Continue Learning (in-progress only)
     const continueLearning = inProgressRows.map((row) => {
@@ -675,7 +670,7 @@ export async function getEmployeeHomeDashboardData(
         categoryName: row.categoryName,
         learningTier: tier,
         estimatedMinutes: row.estimatedMinutes,
-        baseXp: baseXpByTier.get(tier) ?? 0,
+        baseXp: baseXpByTier.get(tier)?.xpAmount ?? 0,
         progressPercent: row.progressPercent,
         completedStagesCount: Array.isArray(row.completedStages) ? row.completedStages.length : 0,
         requiredStagesCount: Array.isArray(row.requiredStagesConfig)
@@ -824,7 +819,7 @@ export async function getEmployeeHomeDashboardData(
           categoryName: m.categoryName,
           learningTier: tier,
           estimatedMinutes: m.estimatedMinutes,
-          baseXp: baseXpByTier.get(tier) ?? 0,
+          baseXp: baseXpByTier.get(tier)?.xpAmount ?? 0,
           reason,
         };
       });

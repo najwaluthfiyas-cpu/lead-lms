@@ -2,7 +2,6 @@ import type { PoolClient } from 'pg';
 import { checkRows, previewCsv, type Registration } from '../lib/registry.ts';
 import { audit, PeopleError, writePeople } from './accounts.ts';
 import { pool } from './index.ts';
-
 import { learningTotals } from './metrics.ts';
 
 export async function registryList() {

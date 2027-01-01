@@ -34,6 +34,7 @@ import {
   type RoleCode,
   type UserLearningSummary,
   type XpRuleSummary,
+  type XpMilestone,
 } from '@/src/shared/types';
 import type { AdminRoute } from '@/src/components/layout/AppShell';
 
@@ -225,8 +226,7 @@ export function AdminDashboardView({
             <div className="pb-3.5 border-b border-[#E3E8F1]">
               <p className="font-semibold text-foreground">Level Thresholds</p>
               <p className="mt-1 text-xs text-muted-foreground tabular-nums leading-relaxed">
-                {summary?.configuredLevels ?? 0} configured. Intentionally blank until official
-                3.3.9 thresholds are approved.
+                {summary?.configuredLevels ?? 0} configured. Levels follow total XP.
               </p>
             </div>
             <div className="pb-3.5 border-b border-[#E3E8F1]">
@@ -486,7 +486,7 @@ export function UserManagementView({ currentUser }: { currentUser: AuthUserProfi
               <div className="rounded-xl border border-border bg-background p-4">
                 <dt className="text-xs text-muted-foreground">Total XP</dt>
                 <dd className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums">
-                  {inspectSummary.totalXp}
+                  {inspectSummary.totalXp} · {inspectSummary.level.current?.title}
                 </dd>
               </div>
               <div className="rounded-xl border border-border bg-background p-4">
@@ -580,7 +580,7 @@ export function UserManagementView({ currentUser }: { currentUser: AuthUserProfi
 
 export function GamificationConfigView() {
   const [rules, setRules] = useState<XpRuleSummary[]>([]);
-  const [configuredLevels, setConfiguredLevels] = useState(0);
+  const [levels, setLevels] = useState<XpMilestone[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -590,7 +590,7 @@ export function GamificationConfigView() {
       .then((data) => {
         if (active && data) {
           setRules(data.rules ?? []);
-          setConfiguredLevels(data.configuredLevelsCount ?? 0);
+          setLevels(data.levels ?? []);
         }
       })
       .finally(() => {
@@ -691,14 +691,16 @@ export function GamificationConfigView() {
             <CardDescription>
               Configured levels in database:{' '}
               <span className="font-mono font-semibold text-foreground tabular-nums">
-                {configuredLevels}
+                {levels.length}
               </span>
             </CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground leading-relaxed">
-            Threshold values are intentionally left unpopulated so no fabricated numbers are
-            introduced. Official thresholds from 3.3.9 will be entered in the next configuration
-            stage.
+            <dl className="divide-y">{levels.map(level => (
+              <div className="flex flex-wrap justify-between gap-2 py-2" key={level.levelNumber}>
+                <dt>{level.title}</dt><dd>{level.minXp.toLocaleString('en-US')} XP</dd>
+              </div>
+            ))}</dl>
           </CardContent>
         </Card>
 
@@ -713,7 +715,7 @@ export function GamificationConfigView() {
               tracks consecutive active weeks.
             </p>
             <p>
-              Bonus XP applies exclusively to optional activities explicitly marked eligible.
+              Bonus XP is off. Only optional activities approved by Learning Academy can qualify.
             </p>
           </CardContent>
         </Card>

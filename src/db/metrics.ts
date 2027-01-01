@@ -1,6 +1,7 @@
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import { activityEvents, levels } from './schema.ts';
+import type { XpRuleSummary } from '../shared/types.ts';
 import { weeklyStreak } from '../shared/streak.ts';
 
 // Both the Academy registry and the learner summary join users as u.
@@ -26,4 +27,17 @@ export async function readStreak(userId: number, now: Date, executor: Executor =
         and(eq(activityEvents.eventType, 'evaluation_attempted'),
           sql`${activityEvents.metadata}->'passed' = 'true'::jsonb`))));
   return weeklyStreak(events.map(event => event.at), now, 8);
+}
+
+type XpRule = Pick<XpRuleSummary,
+  'id' | 'learningTier' | 'awardType' | 'isActive' | 'isEligible' | 'xpAmount'>;
+
+export function eligibleBaseRules(rules: XpRule[]) {
+  const map = new Map<string, { ruleId: number; xpAmount: number }>();
+  for (const rule of rules) {
+    if (rule.awardType === 'base' && rule.learningTier && rule.isActive && rule.isEligible) {
+      map.set(rule.learningTier, { ruleId: rule.id, xpAmount: rule.xpAmount });
+    }
+  }
+  return map;
 }

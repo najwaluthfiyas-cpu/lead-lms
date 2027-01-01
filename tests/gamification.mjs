@@ -12,6 +12,9 @@ export async function checkSeed(client) {
 
 export async function checkCalendarAndLevels(pool) {
   const { getUserLearningSummaryByUserId: summary, getEmployeeHomeDashboardData: home } = await import('../src/db/repository.ts');
+  const { eligibleBaseRules } = await import('../src/db/metrics.ts');
+  const base = {learningTier:'standard',isActive:true,isEligible:true,awardType:'base',xpAmount:100,id:1};
+  expect(eligibleBaseRules([{...base,isEligible:false},{...base,awardType:'bonus'},{...base,isActive:false}]).size).toBe(0);
   const { registryList } = await import('../src/db/registry.ts');
   const { rows:[{id}] } = await pool.query(`INSERT INTO users(uid,email,full_name)
     VALUES('sample25','sample25@example.invalid','Sample Calendar') RETURNING id`);
@@ -113,6 +116,8 @@ export async function checkScores(client, origins) {
     expect(await query('SELECT xp_delta,transaction_type,idempotency_key FROM xp_transactions WHERE module_id=$1',[id]))
       .toEqual([{xp_delta:xp,transaction_type:'base',idempotency_key:'base_xp:user:'+user.id+':module:'+id}]);
   }
-  expect((await request('employee/home-dashboard')).dashboard.gamification.totalXp).toBe(300);
+  const dashboard = (await request('employee/home-dashboard')).dashboard;
+  expect(dashboard.gamification.totalXp).toBe(300);
+  expect(dashboard.gamification.streak.recentWeeks.at(-1).activities).toBe(9);
   expect(await query("SELECT id FROM xp_transactions WHERE transaction_type='bonus'")).toHaveLength(0);
 }

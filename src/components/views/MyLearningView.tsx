@@ -87,9 +87,9 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
                         <p className="text-sm text-muted-foreground">
                           {saved ? item.resourceTypeName : record ? (
                             <>
-                              {item.completedStagesCount}/{item.requiredStagesCount} stages · {item.progressPercent}% · {item.awardedXp} XP
-                              {item.latestEvaluationScore != null && (
-                                <> · Latest score {item.latestEvaluationScore}% · {item.evaluationPassed ? 'Passed' : 'Not passed'}</>
+                              {item.requiredStagesCount > 0 && <>{item.completedStagesCount}/{item.requiredStagesCount} stages · </>}{item.progressPercent}% · {item.awardedXp} XP
+                              {item.bestEvaluationScore != null && (
+                                <> · Best score {item.bestEvaluationScore}% · {item.evaluationPassed ? 'Passed' : 'Not passed'}</>
                               )}
                             </>
                           ) : <>{item.estimatedMinutes} min · {item.baseXp} XP on completion</>}

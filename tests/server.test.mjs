@@ -205,8 +205,13 @@ test('S20, S21, S22, S23 and S24 db:push and recorded migrations both upgrade wi
             VALUES (1,1,'practice','{"choices":[1]}',1);
           INSERT INTO activity_events(user_id,module_id,event_type,activity_key,is_qualifying_for_streak,metadata)
             VALUES (1,1,'evaluation_attempted','legacy',true,'{"passed":false}');`);
-        const previous = async () => Promise.all(['learning_positions','activity_responses','activity_events']
-          .map(async table => (await client.query('SELECT * FROM '+table)).rows));
+        const previous = async () => {
+          const data = [];
+          for (const table of ['learning_positions','activity_responses','activity_events']) {
+            data.push((await client.query('SELECT * FROM '+table)).rows);
+          }
+          return data;
+        };
         const saved = is24 ? await previous() : [];
         const before = await records(client);
         expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (12 - recorded.length));

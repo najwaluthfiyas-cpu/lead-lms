@@ -196,7 +196,7 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
                 {editing && <p className="text-sm font-semibold text-brand-blue">
                   {busy ? 'Submitting…' : 'Draft · Not submitted'}
                 </p>}
-                {evaluation ? quiz ? <Review quiz={quiz} questions={questions} /> : (
+                {evaluation ? quiz ? <Review quiz={quiz} questions={questions} best={detail.bestEvaluationScore} /> : (
                   <>
                     <p className="text-sm">Passing score {mod.evaluationPassingScore}%. Review answers after submission.</p>
                     <Quiz {...{ questions, values, page, change, submit }} error={error} turn={i => edit(values, i)} />

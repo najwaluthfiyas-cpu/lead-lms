@@ -22,7 +22,7 @@ import {
   xpRules,
   xpTransactions,
 } from './schema.ts';
-import { readStreak } from './metrics.ts';
+import { eligibleBaseRules, readStreak } from './metrics.ts';
 import { recordAuditLog } from './repository.ts';
 import { normalizeTopicKeywords } from '../shared/types.ts';
 import type {
@@ -410,13 +410,7 @@ async function getBaseXpMap(executor: Executor = db): Promise<Map<string, { rule
     .from(xpRules)
     .where(and(eq(xpRules.isActive, true), eq(xpRules.awardType, 'base')));
 
-  const map = new Map<string, { ruleId: number; xpAmount: number }>();
-  for (const r of rules) {
-    if (r.learningTier && r.isEligible) {
-      map.set(r.learningTier, { ruleId: r.id, xpAmount: r.xpAmount });
-    }
-  }
-  return map;
+  return eligibleBaseRules(rules);
 }
 
 export async function recomputeUserWeeklyStreak(

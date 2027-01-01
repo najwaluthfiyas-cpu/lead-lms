@@ -53,7 +53,7 @@ export function Reports({ route, cohorts }: { route: ReportRoute; cohorts: Recor
           </tr>)}</tbody>
         </table>
         <p className="mt-3 text-muted-foreground">Learning Academy sample only. Each learner counts once per module in the selected month.
-          {route === 'learning-evaluation' && ' Only the last score counts. N/A means no assessments.'}</p>
+          {route === 'learning-evaluation' && ' A later attempt does not cancel a pass. N/A means no assessments.'}</p>
       </Card>
     </> : <EmptyState icon={BarChart3} title="No results" description="Choose another month."
       action={<Button onClick={() => setPeriod(latest)}>Show latest month</Button>} />}

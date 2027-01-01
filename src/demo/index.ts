@@ -1,4 +1,5 @@
-import { levels, levelForXp } from '../shared/levels';
+import { learnerTotals, sampleLearner } from './totals';
+import { levels } from '../shared/levels';
 import { adminResponse } from './admin';
 import { demoRole } from '../lib/demoAdmin';
 import { companionExamples } from './companion';
@@ -11,21 +12,16 @@ import { LEARNING_TIER_LABELS, type AuthUserProfile, type EmployeeHomeDashboardD
 
 const now = new Date().toISOString();
 const user: AuthUserProfile = {
-  id: -1, uid: 'demo', fullName: 'Nara Langit (Sample)', email: 'contoh@example.invalid',
-  avatarUrl: null, department: 'Operations', jobTitle: 'Analyst', employeeCode: 'DEMO',
+  id: -1, uid: 'demo', ...sampleLearner,
+  avatarUrl: null, department: 'Operations', jobTitle: 'Analyst',
   isActive: true, lastLoginAt: now, createdAt: now, primaryRole: 'employee',
   roles: ['employee'],
 };
 
-export function achievements(completed: { baseXp: number }[]) {
-  const totalXp = completed.reduce((sum, m) => sum + m.baseXp, 0);
-  return { totalXp, level: levelForXp(totalXp) };
-}
+export { achievements } from './totals';
 
 export function learningRecord() {
-  const completed = modules.filter(m => m.enrollment.status === 'completed');
-  const active = modules.filter(m => m.enrollment.status === 'in_progress');
-  const { totalXp, level } = achievements(completed);
+  const { completed, active, totalXp, level } = learnerTotals();
   const streak = learnerStreak();
   const notifications = learnerNotifications();
   const unreadCount = notifications.filter(n => !n.isRead).length;

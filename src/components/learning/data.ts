@@ -10,7 +10,7 @@ export async function readEmployee<T>(path: string, signal: AbortSignal): Promis
 
 export async function dashboardFor(userId: number, signal: AbortSignal) {
   const { dashboard } = await readEmployee<{ dashboard: EmployeeHomeDashboardData }>('home-dashboard', signal);
-  if (dashboard?.userId !== userId || !dashboard.gamification?.level ||
+  if (dashboard?.userId !== userId || !Array.isArray(dashboard.gamification?.level?.milestones) ||
       !Array.isArray(dashboard.gamification.streak?.recentWeeks) || !dashboard.snapshot ||
       !Array.isArray(dashboard.continueLearning) || !Array.isArray(dashboard.recommendedLearning) ||
       !Array.isArray(dashboard.recommendedResources) || !Array.isArray(dashboard.newLearningContent)) throw new Error();

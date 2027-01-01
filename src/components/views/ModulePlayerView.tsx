@@ -339,9 +339,9 @@ export function ModulePlayerView({
 
       if (result.attempt.passed) {
         notify({
-          title: result.completion.completed ? 'Module Completed!' : 'Evaluation passed!',
+          title: result.completion.completed && !detail?.completion.completed ? 'Module Completed!' : 'Evaluation passed!',
           description: result.completion.completed
-            ? `Score: ${result.attempt.scorePercent}%. Awarded ${result.completion.awardedXp} Base XP.`
+            ? `Score: ${result.attempt.scorePercent}%. Module total: ${result.completion.awardedXp} Base XP.`
             : `Score: ${result.attempt.scorePercent}% (passing: ${result.passingScore}%).`,
           tone: 'success',
         });
@@ -788,10 +788,10 @@ export function ModulePlayerView({
                                 : `Optional: You may skip this evaluation and still complete the module. If attempted, your score is saved (reference pass score: ${mod.evaluationPassingScore}%).`}
                             </p>
                           </div>
-                          {detail.latestEvaluationAttempt && (
-                            <Badge variant={detail.latestEvaluationAttempt.passed ? 'lime' : 'orange'}>
-                              Latest: {detail.latestEvaluationAttempt.scorePercent}%{' '}
-                              {detail.latestEvaluationAttempt.passed ? 'Passed' : 'Not Passed'}
+                          {detail.bestEvaluationScore !== null && (
+                            <Badge variant={progress.evaluationPassed ? 'lime' : 'orange'}>
+                              Best score: {detail.bestEvaluationScore}%{' '}
+                              {progress.evaluationPassed ? 'Passed' : 'Not Passed'}
                             </Badge>
                           )}
                         </div>
@@ -805,12 +805,13 @@ export function ModulePlayerView({
                             }`}
                           >
                             <p className="font-semibold">
-                              Score: {lastEvalResult.attempt.scorePercent}% (
+                              This attempt: {lastEvalResult.attempt.scorePercent}% (
                               {lastEvalResult.correctCount}/{lastEvalResult.totalQuestions} correct)
                             </p>
                             <p className="text-xs text-muted-foreground mt-1">
                               {lastEvalResult.attempt.passed
                                 ? 'You passed the evaluation requirement!'
+                                : progress.evaluationPassed ? 'Your previous pass and best score still count.'
                                 : `You need at least ${lastEvalResult.passingScore}% to pass. Review the material and try again.`}
                             </p>
                           </div>

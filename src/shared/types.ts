@@ -306,7 +306,7 @@ export interface EmployeeHomeDashboardData {
     unreadCount: number;
     items: HomeNotificationItem[];
   };
-  dataSource: 'postgresql';
+  dataSource: 'postgresql' | 'demo';
   fetchedAt: string;
 }
 

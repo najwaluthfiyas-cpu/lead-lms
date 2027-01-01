@@ -20,8 +20,7 @@ export function Reference({ route, sample }: { route: AdminRoute; sample: Academ
       </Card>)}
     </div>
     <Card className="space-y-3 p-5">
-      <p>Base XP is awarded once per completed module. Bonus XP applies once to eligible optional work.
-        The bonus amount is undecided. Rewards depend on eligibility.</p>
+      <p>Base XP is awarded once per completed module. Bonus XP is off. Only optional activities approved by Learning Academy can qualify. Rewards are inactive.</p>
       <p>Complete at least one learning activity in a calendar week to extend a weekly streak.</p>
     </Card>
     <Card className="p-5">

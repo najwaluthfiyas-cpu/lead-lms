@@ -1,3 +1,4 @@
+import { learnerTotals, sampleLearner } from './totals';
 import { demoRole } from '../lib/demoAdmin';
 import { previewCsv, checkRows, type Account, type PeopleAction, type RecordSummary } from '../lib/registry';
 import { ROLE_LABELS } from '../shared/types';
@@ -11,13 +12,18 @@ const accounts: (Account & RecordSummary)[] = [
     roles: ['learning_academy'], isActive: true, completedModules: 0, inProgressModules: 0, totalXp: 0 },
   { id: 14, employeeCode: 'EX-14', fullName: 'Banyu Reka (Sample)', email: 'banyu@example.invalid',
     roles: ['system_admin'], isActive: true, completedModules: 0, inProgressModules: 0, totalXp: 0 },
+  { id: 15, ...sampleLearner, roles: ['employee'], isActive: true,
+    completedModules: 0, inProgressModules: 0, totalXp: 0 },
 ];
 
 export function peopleSnapshot() {
   if (demoRole() === 'system_admin') return { users: structuredClone(accounts.map(({ completedModules, inProgressModules, totalXp, ...account }) => account)) };
   if (demoRole() !== 'learning_academy') return null;
+  const learner = learnerTotals();
   const registry: RecordSummary[] = accounts.map(({ roles, employeeCode, fullName, email, totalXp, completedModules, inProgressModules }) =>
-    ({ linked: !!roles.length, employeeCode, fullName, email, totalXp, completedModules, inProgressModules }));
+    ({ linked: !!roles.length, employeeCode, fullName, email, ...(employeeCode === sampleLearner.employeeCode
+      ? { totalXp: learner.totalXp, completedModules: learner.completed.length, inProgressModules: learner.active.length }
+      : { totalXp, completedModules, inProgressModules }) }));
   return { registry };
 }
 
