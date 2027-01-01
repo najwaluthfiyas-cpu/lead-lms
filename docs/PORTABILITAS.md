@@ -24,3 +24,9 @@ Setelah S34 sebelum S35 hanya waktu kandidat untuk menilai kesiapan aplikasi, de
 [Enam jalur migrasi dan uji akses](UJI-S22.md) dijalankan dengan PostgreSQL 16 terisolasi. `bun run start` tidak memasang adaptor pemberian akun ataupun penggantian kata sandi. GitHub Pages hanya menyajikan simulasi lokal. Test runner menyuntikkan penyedia rekaan lewat kode. Aktifkan layanan asli hanya sesudah keputusan terpisah.
 
 S34 dan M4 masih memerlukan checkout bersih di lingkungan PO, inventaris pasangan UID dan email lama yang disetujui, prosedur pemulihan dan rekonsiliasi bila layanan identitas berhasil tetapi COMMIT lokal gagal. Buktikan perubahan kata sandi, pencabutan sesi, distribusi dan pemulihan yang disetujui. Jangan memasukkan kredensial ke repo. Tanpa itu, pengujian ini belum membuktikan kesiapan transfer atau aktivasi.
+
+## S23 · Konfigurasi lokal
+
+[Uji checkout bersih dan variabel](UJI-S23.md) memakai PostgreSQL 16 dan browser di loopback. Klien dan pemeriksa server tidak lagi mengimpor berkas contoh Firebase lama. Start menyampaikan konfigurasi web publik dari lingkungan yang sama. Tidak ada adaptor Sample pada start. Jangan mengaktifkan penyedia atau menggunakan database lama.
+
+S34/M4 tetap memerlukan checkout bersih milik PO, penyesuaian domain dan proksi, bukti login dan pengikatan akun lama, pemulihan database serta akun, distribusi yang disetujui dan rekonsiliasi kegagalan. Periksa perlindungan penyedia, ukuran penghitung dan advisori alat pengembangan sebelum aktivasi. Bukti lokal tidak memberi izin transfer, deployment, pemakaian data asli atau serah terima akhir.

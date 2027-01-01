@@ -205,3 +205,5 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 - Pertahankan skema S20 untuk pembanding lama. Konfigurasi Drizzle saat ini juga memuat `password-schema.ts`. Jangan mengisi penanda kata sandi untuk Google lama.
 
 S22 · Gunakan [urutan kunci bersama](../src/db/people-lock.ts) sebelum memeriksa ulang pelaku dan target pada transaksi perubahan hak akses, termasuk CLI. Pratinjau impor bisa kedaluwarsa. Ulangi validasi pilihan di server dalam transaksi yang menyimpan.
+
+S23 · Tambahkan setiap metode dan pola alamat ke [daftar izin](API-S23.md). Uji pembacaan yang juga menulis dan pembatasan lintas proses. Jalankan [regresi](UJI-S23.md) dengan isolasi per berkas agar peran dan progres demo tidak terbawa.

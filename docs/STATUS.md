@@ -1,7 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **S23 dikerjakan** · Codex, `s23-aman` dari `a87c791`. Uji awal menemukan akses System Admin ke modul dan laporan komunitas serta API uji.
+- **S23 menunggu tinjauan Dot** · [Draf #24](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/24) · `s23-aman` dari `a87c791`. [Bukti, konfigurasi dan batas](UJI-S23.md) · [84 operasi](API-S23.md) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/24/checks). Produksi lokal menjadi bawaan start. API uji dilepas. Tidak ada komponen halaman uji tersendiri di S22. Akses materi dan moderasi dipisahkan dari pengelolaan akun.
+- **Hasil S23** · Checkout bersih `9c63c6f`, [server-tests](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53109962727) dan [demo](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53109962660) hijau. Delapan jalur migrasi, 610 pemeriksaan rute termasuk HEAD, A/B, 429 dua proses dan SIGTERM lulus. Lint, dua build, 80 materi, 35 regresi Node, 42 tes Bun terisolasi dan 30 alur Chromium lulus.
+- **Batas S23** · Satu advisori sedang esbuild menunggu PO, nol tinggi atau kritis terdeteksi. Tanpa isolasi lima tes demo berbagi keadaan. Peringatan ukuran build biasa tetap. Hanya data rekaan dan loopback. AI eksternal mati, 103 kebutuhan tetap wajib. [S34/M4](PORTABILITAS.md#s23--konfigurasi-lokal) belum terbukti. S24 belum dimulai.
 - **S22 sudah digabung** di `a87c791` · [Draf #23](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/23) · `s22-karyawan` dari `c23a121`. [Cara mencoba, bukti layar dan batas](UJI-S22.md) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/23/checks). Learning Academy mendaftarkan dan mengimpor. System Admin menyiapkan akun, mengatur peran, status dan tim. Employee baru berhasil masuk dengan penyedia uji. Nonaktif langsung menolak permintaan berikutnya tanpa mengubah progres.
 - **Hasil S22** · Pada `b30268f` kedua pekerjaan CI hijau. Enam jalur migrasi, 38 tabel aplikasi dan pencatat, 594 pemeriksaan Bun, 35 regresi Node, lint, 80 materi, dua build dan Chromium lima lebar lulus. Peringatan ukuran bundel biasa tetap.
 - **Batas S22** · PostgreSQL dan akun rekaan saja. AI eksternal mati, 103 kebutuhan tetap wajib. Aktivasi Firebase, uji akun baru PO, pemulihan dan [portabilitas S34/M4](PORTABILITAS.md#s22--akun-uji) belum dilakukan.
@@ -68,7 +70,7 @@
 | S20 | Database dari nol | Digabung | Codex | [#21](UJI-S20.md) |
 | S21 | Akses akun terdaftar | Digabung | Codex | [#22](UJI-S21.md) |
 | S22 | Registri dan akun karyawan | Digabung | Codex | [#23](UJI-S22.md) |
-| S23 | Pengamanan server | Dikerjakan | Codex | `s23-aman` |
+| S23 | Pengamanan server | Menunggu diperiksa | Codex | [#24](UJI-S23.md) |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 

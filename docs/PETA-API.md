@@ -4,6 +4,10 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S23 · Server
+
+Gunakan [matriks rute dan peran S23](API-S23.md) untuk akses server terkini. Tabel pemanggil di bawah mencatat riwayat tampilan. [Bukti HTTP dan batasnya](UJI-S23.md).
+
 ## S22 · Karyawan
 
 [Otorisasi dan rute](../src/middleware/people.ts) · [klien](../src/lib/demoActions.ts) · [kontrak S18–22](../src/lib/registry.ts) · [bukti](UJI-S22.md). Semua rute berikut memerlukan autentikasi. Gunakan akun rekaan `@example.invalid`. Pencarian dan detail memakai daftar yang sudah disaring server sesuai peran. Demo tetap memakai memori.
