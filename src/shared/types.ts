@@ -12,7 +12,14 @@ export type DeliveryMechanism =
   | 'reinforcement'
   | 'event_email';
 
+export interface TeamMember {
+  id: number;
+  employeeCode: string | null;
+  fullName: string;
+}
+
 export interface AuthUserProfile {
+  hasAssignedTeam?: boolean;
   id: number;
   uid: string;
   email: string;

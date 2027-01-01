@@ -1,3 +1,4 @@
+import { checkPeople } from './people.mjs';
 import { expect } from 'bun:test';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -90,6 +91,12 @@ export async function checkAccess(createApp, pool) {
     expect((await request(old)).data.user.roles).toEqual(['employee']);
     expect((await request(old, '/api/employee/home-dashboard')).status).toBe(200);
     expect((await request(old, '/api/admin/overview')).status).toBe(403);
+    const edit = await fetch(base + '/api/profile', {
+      method: 'PATCH', headers: { Authorization: 'Bearer ' + old, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullName: 'Sample Override', employeeCode: 'EX-22', department: 'Sample',
+        jobTitle: 'Sample', roles: ['system_admin'], userId: 2, email: email('other') }),
+    });
+    expect(edit.status).toBe(403);
     expect(await snapshot()).toEqual(original);
 
     const change = '/api/auth/initial-password';
@@ -188,6 +195,7 @@ export async function checkAccess(createApp, pool) {
     await pool.query("UPDATE users SET is_active=false WHERE uid='old'");
     await denied('ACCOUNT_INACTIVE', old, '/api/employee/home-dashboard');
     expect((await snapshot())[2]).toEqual(original[2]);
+    await checkPeople({ pool, start, session, google, password, adminSession, base });
     const audits = JSON.stringify(await rows('SELECT * FROM audit_logs'));
     for (const value of ['example.invalid','Sample Private', ...sessions.keys(), ...initial.values(), ...current.values()]) {
       expect(audits.includes(value)).toBe(false);

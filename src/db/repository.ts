@@ -24,11 +24,9 @@ import {
   xpTransactions,
 } from './schema.ts';
 import {
-  resolvePrimaryRole,
   topicMatchesText,
   type AdminUserRow,
   type AuditLogRow,
-  type AuthUserProfile,
   type DeliveryMechanism,
   type EmployeeHomeDashboardData,
   type HealthStatus,
@@ -335,85 +333,6 @@ export async function recordAuditLog(entry: {
   }
 }
 
-export async function updateOwnProfile(
-  userId: number,
-  input: { fullName: string; department: string | null; jobTitle: string | null },
-  auditMeta?: { ipAddress?: string | null; userAgent?: string | null },
-): Promise<AuthUserProfile> {
-  try {
-    const [existing] = await db
-      .select({
-        fullName: users.fullName,
-        department: users.department,
-        jobTitle: users.jobTitle,
-      })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    if (!existing) {
-      throw new Error('USER_NOT_FOUND');
-    }
-
-    const [updated] = await db
-      .update(users)
-      .set({
-        fullName: input.fullName,
-        department: input.department,
-        jobTitle: input.jobTitle,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userId))
-      .returning();
-
-    if (!updated) {
-      throw new Error('USER_NOT_FOUND');
-    }
-
-    await recordAuditLog({
-      actorUserId: userId,
-      action: 'profile.updated',
-      resourceType: 'users',
-      resourceId: String(userId),
-      beforeState: {
-        fullName: existing.fullName,
-        department: existing.department,
-        jobTitle: existing.jobTitle,
-      },
-      afterState: {
-        fullName: updated.fullName,
-        department: updated.department,
-        jobTitle: updated.jobTitle,
-      },
-      ipAddress: auditMeta?.ipAddress ?? null,
-      userAgent: auditMeta?.userAgent ?? null,
-    });
-
-    const userRoleCodes = await getUserRolesByUserId(updated.id);
-    return {
-      id: updated.id,
-      uid: updated.uid,
-      email: updated.email,
-      fullName: updated.fullName,
-      avatarUrl: updated.avatarUrl,
-      department: updated.department,
-      jobTitle: updated.jobTitle,
-      employeeCode: updated.employeeCode,
-      isActive: updated.isActive,
-      lastLoginAt: updated.lastLoginAt ? updated.lastLoginAt.toISOString() : null,
-      createdAt: updated.createdAt.toISOString(),
-      roles: userRoleCodes,
-      primaryRole: resolvePrimaryRole(userRoleCodes),
-    };
-  } catch (error) {
-    if (error instanceof Error && error.message === 'USER_NOT_FOUND') {
-      throw error;
-    }
-    console.error('Failed to update user profile:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
 export async function listRoles(): Promise<RoleDefinition[]> {
   try {
     const rows = await db
@@ -491,83 +410,6 @@ export async function listUsersWithRoles(): Promise<AdminUserRow[]> {
     }));
   } catch (error) {
     console.error('Failed to list users with roles:', error);
-    throw new Error(DB_ERROR_MESSAGE, { cause: error });
-  }
-}
-
-export async function assignUserRoles(params: {
-  actorUserId: number;
-  targetUserId: number;
-  roleCodes: RoleCode[];
-  ipAddress?: string | null;
-  userAgent?: string | null;
-}): Promise<RoleCode[]> {
-  try {
-    // Users are strictly forbidden from modifying their own role assignments.
-    if (params.actorUserId === params.targetUserId) {
-      throw new Error('CANNOT_MODIFY_OWN_ROLES');
-    }
-
-    const [targetUser] = await db
-      .select({ id: users.id, email: users.email })
-      .from(users)
-      .where(eq(users.id, params.targetUserId))
-      .limit(1);
-
-    if (!targetUser) {
-      throw new Error('USER_NOT_FOUND');
-    }
-
-    const beforeRoles = await getUserRolesByUserId(params.targetUserId);
-
-    const roleRows = await db
-      .select()
-      .from(roles)
-      .where(inArray(roles.code, params.roleCodes));
-
-    if (roleRows.length !== params.roleCodes.length) {
-      throw new Error('INVALID_ROLES');
-    }
-
-    await db.transaction(async (tx) => {
-      await tx.delete(userRoles).where(eq(userRoles.userId, params.targetUserId));
-      await tx.insert(userRoles).values(
-        roleRows.map((r) => ({
-          userId: params.targetUserId,
-          roleId: r.id,
-          assignedBy: params.actorUserId,
-        })),
-      );
-    });
-
-    const updatedRoles = roleRows
-      .map((r) => r.code)
-      .filter((c): c is RoleCode =>
-        c === 'employee' || c === 'learning_academy' || c === 'system_admin',
-      );
-
-    await recordAuditLog({
-      actorUserId: params.actorUserId,
-      action: 'rbac.roles_updated',
-      resourceType: 'user_roles',
-      resourceId: String(params.targetUserId),
-      beforeState: { email: targetUser.email, roles: beforeRoles },
-      afterState: { email: targetUser.email, roles: updatedRoles },
-      ipAddress: params.ipAddress,
-      userAgent: params.userAgent,
-    });
-
-    return updatedRoles;
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      ['USER_NOT_FOUND', 'INVALID_ROLES', 'CANNOT_MODIFY_OWN_ROLES'].includes(
-        error.message,
-      )
-    ) {
-      throw error;
-    }
-    console.error('Failed to assign user roles:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -871,119 +713,7 @@ export async function getUserLearningSummaryByUserId(
 // Server-Side Administrative CLI Role Management (never exposed via HTTP)
 // ---------------------------------------------------------------------------
 
-export async function grantOrRevokeRoleViaCli(params: {
-  email: string;
-  roleCode: RoleCode;
-  mode: 'grant' | 'revoke';
-  reason?: string;
-}): Promise<{
-  userId: number;
-  email: string;
-  beforeRoles: RoleCode[];
-  afterRoles: RoleCode[];
-  changed: boolean;
-}> {
-  const normalizedEmail = params.email.trim().toLowerCase();
-
-  const [targetUser] = await db
-    .select({ id: users.id, email: users.email })
-    .from(users)
-    .where(eq(users.email, normalizedEmail))
-    .limit(1);
-
-  if (!targetUser) {
-    throw new Error('USER_NOT_FOUND');
-  }
-
-  await ensureBaseRolesExist();
-
-  const [roleRow] = await db
-    .select({ id: roles.id, code: roles.code })
-    .from(roles)
-    .where(eq(roles.code, params.roleCode))
-    .limit(1);
-
-  if (!roleRow) {
-    throw new Error('INVALID_ROLE');
-  }
-
-  const beforeRoles = await getUserRolesByUserId(targetUser.id);
-
-  if (params.mode === 'grant') {
-    if (beforeRoles.includes(params.roleCode)) {
-      return {
-        userId: targetUser.id,
-        email: targetUser.email,
-        beforeRoles,
-        afterRoles: beforeRoles,
-        changed: false,
-      };
-    }
-
-    await db
-      .insert(userRoles)
-      .values({
-        userId: targetUser.id,
-        roleId: roleRow.id,
-        assignedBy: null,
-      })
-      .onConflictDoNothing();
-  } else {
-    if (!beforeRoles.includes(params.roleCode)) {
-      return {
-        userId: targetUser.id,
-        email: targetUser.email,
-        beforeRoles,
-        afterRoles: beforeRoles,
-        changed: false,
-      };
-    }
-
-    if (beforeRoles.length <= 1) {
-      throw new Error('CANNOT_REMOVE_LAST_ROLE');
-    }
-
-    if (params.roleCode === 'system_admin') {
-      const [adminCountRow] = await db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(userRoles)
-        .innerJoin(roles, eq(userRoles.roleId, roles.id))
-        .where(eq(roles.code, 'system_admin'));
-      if ((adminCountRow?.count ?? 0) <= 1) {
-        throw new Error('CANNOT_REMOVE_LAST_SYSTEM_ADMIN');
-      }
-    }
-
-    await db
-      .delete(userRoles)
-      .where(and(eq(userRoles.userId, targetUser.id), eq(userRoles.roleId, roleRow.id)));
-  }
-
-  const afterRoles = await getUserRolesByUserId(targetUser.id);
-
-  await recordAuditLog({
-    actorUserId: null,
-    action: params.mode === 'grant' ? 'rbac.role_granted_via_cli' : 'rbac.role_revoked_via_cli',
-    resourceType: 'user_roles',
-    resourceId: String(targetUser.id),
-    beforeState: { email: targetUser.email, roles: beforeRoles },
-    afterState: {
-      email: targetUser.email,
-      roles: afterRoles,
-      roleChanged: params.roleCode,
-      source: 'server_admin_cli',
-      reason: params.reason ?? null,
-    },
-  });
-
-  return {
-    userId: targetUser.id,
-    email: targetUser.email,
-    beforeRoles,
-    afterRoles,
-    changed: true,
-  };
-}
+export { grantOrRevokeRoleViaCli } from './accounts.ts';
 
 // ---------------------------------------------------------------------------
 // Employee Home Dashboard Aggregation (PostgreSQL only — zero fabricated data)

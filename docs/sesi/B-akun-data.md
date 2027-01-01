@@ -52,6 +52,7 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 5. Untuk impor registri, cocokkan kolom dengan contoh S18 `employee_id,full_name,email`. Konfirmasi pemetaan kolom dan batas impor saat menyiapkan sesi. Gunakan 500 baris dan 1 MB sebagai kasus uji. Tampilkan pratinjau, tolak galat per baris, lalu simpan semua atau tidak sama sekali. Impor tidak mengubah peran atau menyiapkan akun.
 6. `PATCH /api/profile` tidak lagi menerima `department` dan `jobTitle` dari karyawan. Halaman Profile menampilkannya sebagai bacaan.
 7. Periksa batas izin Supervisor pada Employee. Uji penugasan dan pencabutan tanpa menambah peran.
+- Batas uji S22 mengikuti tiga kolom S18, 500 baris data dan 1.000.000 byte. Validasi ulang pilihan di server. Samakan urutan kunci dengan bootstrap S21 dan uji perubahan peran serentak.
 - **Tes wajib:** Employee ditolak untuk registri, Employee dan Learning Academy ditolak untuk pemberian akun dan peran, email ganda, dua admin terakhir dinonaktifkan bersamaan, CSV dengan baris salah, dan sel yang berawalan `=`, `+`, `-`, atau `@`.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Gunakan ulang contoh pratinjau S18. Cocokkan nomor baris gagal dengan berkas rekaan dan pastikan tidak ada penulisan parsial atau perubahan riwayat belajar.
 - **Lulus bila:** orang yang baru ditambah bisa masuk, dan orang yang dinonaktifkan langsung ditolak.

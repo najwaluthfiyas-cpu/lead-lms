@@ -34,7 +34,7 @@ const AdminDashboardView = lazy(() => import('@/src/components/views/AdminViews'
 const GamificationConfigView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.GamificationConfigView })));
 const NotificationManagementView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.NotificationManagementView })));
 const SystemSettingsView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.SystemSettingsView })));
-const UserManagementView = lazy(() => import('@/src/components/views/AdminViews').then(m => ({ default: m.UserManagementView })));
+const PeopleView = lazy(() => import('./components/admin/PeopleView'));
 const MyLearningView = lazy(() => import('@/src/components/views/MyLearningView').then(m => ({ default: m.MyLearningView })));
 const NotificationsView = lazy(() => import('@/src/components/views/EmployeeViews').then(m => ({ default: m.NotificationsView })));
 const ExploreLearningView = lazy(() => import('@/src/components/views/ExploreLearningView').then(m => ({ default: m.ExploreLearningView })));
@@ -127,7 +127,7 @@ function clearWorkspacePreference(userId: number): void {
 }
 
 function isAdminRoute(route: string): route is AdminRoute {
-  return (isDemo && route === 'employee-registry') || (ADMIN_WORKSPACE_ROUTES as readonly string[]).includes(route);
+  return route === 'employee-registry' || (ADMIN_WORKSPACE_ROUTES as readonly string[]).includes(route);
 }
 
 function isEmployeeRoute(route: string): route is typeof EMPLOYEE_WORKSPACE_ROUTES[number] {
@@ -151,6 +151,7 @@ function resolveAllowedWorkspaceState(
       const validRoute =
         preferred.activeRoute === 'profile' ||
         (isAdminRoute(preferred.activeRoute) &&
+          (preferred.activeRoute !== 'employee-registry' || user.primaryRole === 'learning_academy') &&
           (!isSystemAdminOnlyRoute(preferred.activeRoute) || isSysAdmin) &&
           (!isDemo || allowsDemoRoute(user.primaryRole, preferred.activeRoute)));
       return {
@@ -377,12 +378,10 @@ export default function App() {
       switch (activeRoute as AdminRoute) {
         case 'admin-dashboard':
           return <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />;
+        case 'employee-registry':
         case 'user-management':
-          return profile.roles.includes('system_admin') ? (
-            <UserManagementView currentUser={profile} />
-          ) : (
-            <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />
-          );
+          return <PeopleView key={profile.id + activeRoute} route={activeRoute === 'employee-registry' ? 'employee-registry' : 'user-management'}
+            actor={profile.id} navigate={handleRouteChange} />;
         case 'gamification-config':
           return <GamificationConfigView />;
         case 'notification-management':

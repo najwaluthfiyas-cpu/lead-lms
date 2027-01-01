@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import { assignedTeam } from './src/db/accounts.ts';
+import { peopleRoutes } from './src/middleware/people.ts';
 
 import express, { type Request, type Response } from 'express';
 import http from 'node:http';
@@ -6,7 +8,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
-  assignUserRoles,
   checkDatabaseHealth,
   countConfiguredLevels,
   createSystemTestRecord,
@@ -22,7 +23,6 @@ import {
   listXpRules,
   recordAuditLog,
   syncReferenceData,
-  updateOwnProfile,
   updateSystemTestRecord,
 } from './src/db/repository.ts';
 import {
@@ -108,7 +108,6 @@ import type {
   LearningTier,
   ModuleStatus,
   NavigationMode,
-  RoleCode,
   SignInMethods,
 } from './src/shared/types.ts';
 
@@ -122,7 +121,13 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  // Allow JSON escaping around the 1 MB CSV. Enforce the decoded byte limit in previewCsv.
+  app.use(['/api/admin/registry/import','/api/admin/registry/preview'], express.json({ limit: '3mb' }));
   app.use(express.json({ limit: '1mb' }));
+  app.use(((error, _req, res, _next) => {
+    const status = error.status === 413 ? 413 : 400;
+    res.status(status).json({ error: status === 413 ? 'Request too large.' : 'Invalid request.' });
+  }) satisfies express.ErrorRequestHandler);
 
   // Security headers suitable for iframe preview and Cloud Run
   app.use((_req, res, next) => {
@@ -149,45 +154,18 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   // ---------------------------------------------------------------------------
   app.post('/api/auth/initial-password', createRequireAuth(verifyToken, access, true));
   app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res: Response) => {
-    res.json({ user: req.currentUser });
-  });
-
-  const updateProfileSchema = z.object({
-    fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120),
-    department: z.string().trim().max(120).nullable().optional(),
-    jobTitle: z.string().trim().max(120).nullable().optional(),
-  });
-
-  app.patch('/api/profile', requireAuth, async (req: AuthRequest, res: Response) => {
-    const parsed = updateProfileSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: 'Invalid profile input.',
-        details: parsed.error.flatten().fieldErrors,
-      });
-      return;
-    }
-
+    const user = req.currentUser!;
     try {
-      // Role fields are intentionally ignored — users cannot elevate their own role.
-      const updated = await updateOwnProfile(
-        req.currentUser!.id,
-        {
-          fullName: parsed.data.fullName,
-          department: parsed.data.department ? parsed.data.department : null,
-          jobTitle: parsed.data.jobTitle ? parsed.data.jobTitle : null,
-        },
-        {
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
-        },
-      );
-      res.json({ user: updated });
-    } catch (error) {
-      console.error('Profile update failed:', error);
-      const message = error instanceof Error ? error.message : 'Failed to update profile.';
-      res.status(500).json({ error: message });
+      const hasAssignedTeam = user.primaryRole === 'employee' && user.email.toLowerCase().endsWith('@example.invalid')
+        && (await assignedTeam(user.id)).length > 0;
+      res.json({ user: { ...user, hasAssignedTeam } });
+    } catch {
+      res.status(503).json({ error: 'Could not check access. Try again.' });
     }
+  });
+
+  app.patch('/api/profile', requireAuth, (_req, res) => {
+    res.status(403).json({ error: 'Employee identity is read-only. Contact Learning Academy.' });
   });
 
   // ---------------------------------------------------------------------------
@@ -708,61 +686,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     },
   );
 
-  const roleAssignmentSchema = z.object({
-    roles: z
-      .array(z.enum(['employee', 'learning_academy', 'system_admin']))
-      .min(1, 'At least one role must be assigned.'),
-  });
-
-  app.put(
-    '/api/admin/users/:userId/roles',
-    requireAuth,
-    requireRole('system_admin'),
-    async (req: AuthRequest, res: Response) => {
-      const targetUserId = Number(req.params['userId']);
-      if (!Number.isInteger(targetUserId) || targetUserId <= 0) {
-        res.status(400).json({ error: 'Invalid user ID.' });
-        return;
-      }
-
-      const parsed = roleAssignmentSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({
-          error: 'Invalid roles payload.',
-          details: parsed.error.flatten().fieldErrors,
-        });
-        return;
-      }
-
-      try {
-        const updatedRoles = await assignUserRoles({
-          actorUserId: req.currentUser!.id,
-          targetUserId,
-          roleCodes: Array.from(new Set(parsed.data.roles)) as RoleCode[],
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
-        });
-        res.json({ userId: targetUserId, roles: updatedRoles });
-      } catch (error) {
-        if (error instanceof Error) {
-          if (error.message === 'USER_NOT_FOUND') {
-            res.status(404).json({ error: 'Target user not found.' });
-            return;
-          }
-          if (error.message === 'CANNOT_MODIFY_OWN_ROLES') {
-            res.status(403).json({ error: 'Forbidden: Users cannot modify their own roles.' });
-            return;
-          }
-          if (error.message === 'INVALID_ROLES') {
-            res.status(400).json({ error: 'One or more supplied roles are invalid.' });
-            return;
-          }
-        }
-        console.error('Role assignment failed:', error);
-        res.status(500).json({ error: 'Failed to update user roles.' });
-      }
-    },
-  );
+  peopleRoutes(app, requireAuth, access);
 
   app.get(
     '/api/admin/users/:userId/learning-summary',

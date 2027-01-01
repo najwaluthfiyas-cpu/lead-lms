@@ -105,3 +105,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 1 Jan 2027 | Tinjauan akhir S19 | Perjelas bukti S20–34, pemisahan akses, umpan balik, privasi dan portabilitas. S35–38 tetap | Menyelaraskan kartu dengan hasil demo dan keputusan PO tanpa memulai tahap server |
 | 1 Jan 2027 | S20 | Periksa hasil db:push sebelum migrasi dan penolakan skema menyimpang | IF NOT EXISTS saja tidak menjamin struktur tabel lama cocok |
 | 1 Jan 2027 | S21 | Uji pengikatan dan bootstrap serentak, sesi sebelum ganti kata sandi dan peningkatan skema S20 | Kode lama bisa menulis ulang identitas dan memberi peran otomatis. Token valid saja belum membuktikan penggantian. |
+| 1 Jan 2027 | S22 | Validasi ulang baris pilihan dan urutkan kunci bersama S21 | Pratinjau bisa kedaluwarsa dan pergantian peran bisa melewati perlindungan admin terakhir |

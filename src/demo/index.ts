@@ -113,6 +113,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
   if (url.pathname === '/api/auth/initial-password') {
     return Response.json({ error: 'Password changes are unavailable in the demo.', code: 'PASSWORD_CHANGE_FAILED' }, { status: 403 });
   }
+  if (url.pathname === '/api/profile' && method === 'PATCH') return Response.json({ error: 'Employee identity is read-only.' }, { status: 403 });
   if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
   if (demoRole() !== 'employee' && (
     url.pathname.startsWith('/api/employee/') || url.pathname.startsWith('/api/community/') ||
@@ -120,7 +121,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
   )) return Response.json({ error: 'Employee only.' }, { status: 403 });
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());
-    if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, primaryRole: demoRole(), roles: [demoRole()] } });
+    if (url.pathname === '/api/auth/me') return Response.json({ user: { ...user, hasAssignedTeam: false, primaryRole: demoRole(), roles: [demoRole()] } });
     if (url.pathname === '/api/employee/home-dashboard') {
       return Response.json({ dashboard: learningRecord().dashboard });
     }

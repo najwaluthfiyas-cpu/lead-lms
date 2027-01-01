@@ -96,7 +96,7 @@ export const EMPLOYEE_NAV_ITEMS: NavItem[] = [
 
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { id: 'admin-dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
-  ...(import.meta.env.MODE === 'demo' ? [{ id: 'employee-registry' as const, label: 'Employee Registry', icon: Users }] : []),
+  { id: 'employee-registry', label: 'Employee Registry', icon: Users },
   {
     id: 'user-management',
     label: 'User Management',
@@ -194,6 +194,7 @@ export function AppShell({
   const isSystemAdmin = user.roles.includes('system_admin');
 
   const adminItems = ADMIN_NAV_ITEMS.filter(item =>
+    (item.id !== 'employee-registry' || user.primaryRole === 'learning_academy') &&
     (!item.requiresSystemAdmin || isSystemAdmin) && (!demoControls || allowsDemoRoute(user.primaryRole, item.id)));
   const navItems =
     workspace === 'admin' && canAccessAdmin

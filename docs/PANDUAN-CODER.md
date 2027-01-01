@@ -203,3 +203,5 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 ### S21 · Akses
 - Baca [bukti S21](UJI-S21.md). Pengujian memakai identitas rekaan per aplikasi. Jangan hubungkan formulir ke penyedia asli. Token yang diperbarui tidak membuktikan sesi baru. Pakai waktu autentikasi dan bukti server.
 - Pertahankan skema S20 untuk pembanding lama. Konfigurasi Drizzle saat ini juga memuat `password-schema.ts`. Jangan mengisi penanda kata sandi untuk Google lama.
+
+S22 · Gunakan [urutan kunci bersama](../src/db/people-lock.ts) sebelum memeriksa ulang pelaku dan target pada transaksi perubahan hak akses, termasuk CLI. Pratinjau impor bisa kedaluwarsa. Ulangi validasi pilihan di server dalam transaksi yang menyimpan.
