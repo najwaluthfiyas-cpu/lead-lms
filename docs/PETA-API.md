@@ -4,6 +4,14 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S21 · Akses
+
+| Alamat | Kontrak | Demo |
+|---|---|---|
+| GET `/api/auth/methods` | Publik, tanpa identitas. `samplePassword` hanya benar pada instans dengan adaptor uji. Tidak memberikan hak akses. | false |
+| GET `/api/auth/me` | Profil terdaftar 200. [Kode penolakan](UJI-S21.md) berlaku pada semua rute terlindungi. | Profil Sample sesuai peran |
+| POST `/api/auth/initial-password` | Token dan kata sandi awal serta pengganti melalui badan JSON. Hanya adaptor rekaan. Balasan `changed: true` mewajibkan sesi baru. | 403 |
+
 ## S18 · Ruang kerja admin
 
 [Penjawab demo](../src/demo/admin.ts) hanya berjalan di memori. GET `/api/admin/overview` sudah ada. Hanya mode demo yang membaca properti lokal `sample` untuk prioritas, laporan, inventaris, gamifikasi, pesan atau daftar akun dan pengaturan sesuai peran. Mode biasa memakai kontrak lama. Baris Knowledge Management, Pengguna dan Pengaturan sesi awal di bawah mencatat pemanggil mode biasa. [Aksi lokal](../src/lib/demoActions.ts) mengubah [registri dan akun contoh](../src/demo/registry.ts) tanpa alamat API baru. Learning Academy melihat registri tanpa peran atau status akun. Hanya System Admin menyimulasikan penyediaan akun, perubahan peran dan status. Tidak ada penyimpanan tetap, kata sandi, pengiriman atau sinkronisasi.
