@@ -213,3 +213,4 @@ Jalankan build biasa terakhir dan biarkan `dist` tetap selama tes server. Pisahk
 
 ### S25
 Bandingkan tujuan minggu ini dengan sel terakhir, karena streak minggu sebelumnya masih bisa aktif. Uji peralihan WIB lintas tahun. Saat menguji startup dengan batas lima detik, jalankan sendiri tanpa membangun ulang dist atau membuka Chromium bersamaan.
+Periksa konfigurasi produksi sebelum memuat database dan SDK. [Tes urutan startup](../tests/early-config.mjs) melengkapi batas lima detik. Catat sinyal dan kode galat saat status proses null.

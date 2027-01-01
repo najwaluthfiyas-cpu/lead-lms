@@ -2,7 +2,7 @@
 
 [Draf #26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26) · [kartu](sesi/C-belajar-admin.md#s25) · [keputusan PO](KEPUTUSAN.md#s25--keputusan-produk-1-jan-2027-2342-wib) · [API](PETA-API.md#s25--nilai-dan-xp) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26/checks).
 
-Kode aplikasi [bbf36e49611e288a1f0e3882e7768ccf23b9e565](https://github.com/najwaluthfiyas-cpu/lead-lms/commit/bbf36e49611e288a1f0e3882e7768ccf23b9e565) dari `3987fb3`. [Server regression](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53175687388) dan [Demo GitHub Pages](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53175687382) lulus. Seluruh angka contoh di bawah berasal dari data Sample terisolasi.
+Kode aplikasi [92abe2605d90b0a284c2acf69eeb1d48c78c0eeb](https://github.com/najwaluthfiyas-cpu/lead-lms/commit/92abe2605d90b0a284c2acf69eeb1d48c78c0eeb) dari `3987fb3`. [Server regression](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53210686573) dan [Demo GitHub Pages](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53210686539) lulus. Seluruh angka contoh di bawah berasal dari data Sample terisolasi.
 
 ## Premis, riset dan kritik
 
@@ -26,15 +26,31 @@ TZ=Asia/Jakarta bun test --isolate
 git diff --check origin/main
 ```
 
-### Hasil dan alasan berhenti
+### Diagnosis startup dan perbaikan
 
-**Tahan draf.** Pada kode aplikasi `bbf36e4`, CI server dan demo lulus, termasuk lint, data, Node per berkas, kedua build dan `bun test tests/server.test.mjs`. Uji lokal terakhir `TZ=Asia/Jakarta bun test --isolate` menghasilkan 45 lulus dan satu gagal dari 46 tes (4.947 pemeriksaan). [Tes startup](../tests/start.mjs#L26) memperoleh status null ketika mengharapkan proses berhenti dengan kode 1 untuk konfigurasi tidak sah. Proses dibatasi 5.000 ms. Uji terakhir gagal setelah 5.059,81 ms.
+PO menyetujui diagnosis lanjutan pada 2 Januari 2027, 05.35 WIB dengan batas waktu dan pemeriksaan keamanan tetap. Sebelumnya pemeriksaan startup lokal dua kali mendapat status null. Putaran terakhir sebelum perbaikan menghasilkan 45/46 tes lulus. CI hijau saat itu tidak cukup untuk menjelaskan kegagalan lokal.
 
-Kejadian serupa muncul saat tes server lokal sebelum penerapan bonus. Di antaranya dua putaran lokal terisolasi lulus, termasuk 46/46 dengan 4.995 pemeriksaan pada `0354cc7`. Kegagalan terbaru terjadi sesudah alur Chromium selesai. Penyebab belum terbukti. Sesuai [aturan berhenti](OTOMASI.md), tidak ada percobaan ketiga untuk mengatasi kegagalan ini, perubahan waktu tunggu atau pelonggaran tes. Perlu tinjauan Dot sebelum melanjutkan. Jangan gabungkan.
+**Penyebab yang terbukti.** [Server semula](https://github.com/najwaluthfiyas-cpu/lead-lms/blob/c8f653ee21ab752082a1301929dc167c80425484/server.ts#L2097) baru memvalidasi konfigurasi dalam `startServer()`. Saat fungsi ini berjalan, Node sudah memuat seluruh dependensi rute termasuk database dan SDK autentikasi. Batas 5.000 ms pada `spawnSync` mencakup semua pekerjaan itu. Dengan konfigurasi kosong, proses induk menghentikan perintah sebelum server sempat menolak konfigurasi. Status null bukan persetujuan terhadap konfigurasi yang salah.
 
-- Pada putaran lokal `0354cc7`, lint, 80 materi, 37/37 Node dan dua build lulus. Entri JS gzip biasa tetap 168,11 kB dibanding S24, demo 154,72 → 154,74 kB. Entri biasa 534,42 kB. Lint lokal juga lulus pada `bbf36e4`. Rangkaian pengulangan lokal setelah Bun berhenti sebelum mengulang Node dan build.
-- Pada `bbf36e4`, 12 jalur migrasi lulus termasuk dari S24, dengan dan tanpa pencatatan migrasi. Katalog tetap 41 tabel ditambah pencatat migrasi, 357 kolom, 116 kunci, 42 pemeriksaan dan 109 indeks. Migrasi 0000–0011 tetap utuh. Tidak diperlukan migrasi tambahan.
-- Seluruh 615 pemeriksaan HTTP untuk 85 operasi lulus, termasuk akses menurut peran dan kepemilikan. Jalur dua proses menguji batas permintaan, privasi log, transaksi dan pengulangan. Kegagalan startup menghalangi pembuktian lengkap bagian penghentian layanan dalam putaran lokal terakhir.
+| Probe terpisah, `bun run start` lokal | Sebelum (ms) | Sesudah (ms) | Hasil sesudah |
+|---|---:|---:|---|
+| Nilai wajib kosong | 5.042 | 790 | Kode 1, tanpa sinyal |
+| Port dan ID proyek tidak sah | 2.695 | 535 | Kode 1, tanpa sinyal |
+| Emulator autentikasi terpasang | 1.772 | 380 | Kode 1, tanpa sinyal |
+
+Probe memakai tiga kasus [tes startup](../tests/start.mjs), nilai rekaan dan batas 5.000 ms yang sama. Waktu diukur di sekitar satu pemanggilan per kasus. Sebelum perbaikan, kasus pertama melaporkan `ETIMEDOUT`, sinyal `SIGTERM`, stdout kosong, stderr 50 karakter tanpa nama variabel yang diharapkan. Setelah perbaikan stdout tetap kosong. Stderr secara berurutan 266, 203 dan 195 karakter mencantumkan nama variabel yang salah. Tidak ada nilai penanda, kata sandi atau kunci uji yang terdeteksi. Angka ini hasil pengamatan lokal, bukan jaminan waktu.
+
+- Dalam pengukuran terpisah, kait `registerHooks` Node 24 menghitung permintaan resolusi modul sampai pesan validasi pertama. S24 pada `3987fb3` mencapai validasi pada 3.750 ms setelah 1.732 permintaan, S25 pada `c8f653e` 3.860 ms setelah 1.745 permintaan. Keduanya sudah meminta pg, Drizzle dan Firebase Admin. Sesudah perubahan, 562 ms dan 130 permintaan tanpa ketiganya. Pengukuran dengan kait hanya untuk memeriksa urutan.
+- Saat reproduksi tidak ada Chromium yang sedang berjalan. Proses Chromium berstatus Z telah berakhir dan menunggu proses induk mengambil statusnya. Grup proses memiliki kuota dua CPU. Dalam jendela 5.042 ms, pemakaian CPU seluruh grup bertambah 7.030 ms dan waktu pembatasan CPU bertambah 473 ms. Tidak tercatat penghentian akibat kehabisan memori atau batas jumlah proses. Beban dan cache bisa memengaruhi waktu. Bukti ini tidak menentukan pemicu perlambatan persis pada kedua kejadian terdahulu.
+- [Perbaikan](../server.ts) mempertahankan syarat masuk produksi, validasi dan kode keluar 1. Impor untuk menjalankan aplikasi dimulai setelah validasi berhasil pada jalur masuk produksi. Mengimpor `createApp` untuk pengujian tetap tidak membuka port sendiri. Tidak ada perubahan pada rute, aturan XP, paket atau skema.
+- [Probe regresi tambahan](../tests/early-config.mjs) menghentikan proses dengan kode 2 jika database atau SDK autentikasi diminta sebelum penolakan. Sebelum perbaikan, probe mendeteksi impor itu. Setelahnya hasilnya kode 1 dan nama variabel salah. Ketiga pemeriksaan semula tetap tanpa kait. Tes juga memeriksa sinyal dan galat proses, redaksi, penolakan akses, permintaan yang masih berjalan saat SIGTERM, kode keluar 0 saat berhenti normal dan penutupan port.
+
+### Hasil pengulangan setelah perbaikan
+
+- Pada `92abe26`, lint, 80 materi, 37/37 Node, dua build dan 46/46 tes Bun terisolasi lulus dengan 5.010 pemeriksaan dalam 107,93 detik. Tes startup memerlukan 10,03 detik untuk seluruh rangkaian proses. Setiap penolakan tetap dibatasi 5 detik. Tes ini juga lulus di CI yang menjalankan `bun test tests/server.test.mjs` dengan PostgreSQL 16.
+- Entri JS gzip biasa tetap 168,11 kB dibanding S24, demo 154,72 → 154,74 kB. Entri biasa 534,42 kB. Nama berkas hasil build kedua entri sama dengan sebelum perbaikan startup.
+- Dua belas jalur migrasi lulus termasuk dari S24, dengan dan tanpa pencatatan migrasi. Katalog tetap 41 tabel ditambah pencatat migrasi, 357 kolom, 116 kunci, 42 pemeriksaan dan 109 indeks. Migrasi 0000–0011 tetap utuh. Tidak diperlukan migrasi tambahan.
+- Seluruh 615 pemeriksaan HTTP untuk 85 operasi lulus, termasuk akses menurut peran dan kepemilikan. Jalur dua proses menguji batas permintaan, privasi log, transaksi dan pengulangan.
 
 ## Evaluasi angka
 
@@ -50,6 +66,8 @@ Kejadian serupa muncul saat tes server lokal sebelum penerapan bonus. Di antaran
 
 ## Alur layar
 
+Bukti awal pada `bbf36e4`. Perubahan sesudahnya hanya menyentuh startup, tes dan dokumentasi.
+
 [Periksa tampilan S9](../.agents/skills/periksa-tampilan/SKILL.md) dan [batas bukti S19](UJI-S19.md#batas-bukti-desain-dan-fungsi). Pemeriksaan terarah ST11–13, ST57 dan ST61 memakai komponen, susunan kartu dan pola status yang ada. Tidak ada perbandingan piksel dengan desain asli.
 
 1. Buka Sample dengan `bun run demo`. Pada peserta yang sedang belajar, periksa Home, My Learning, lalu Profile dari menu profil. Explorer menunjukkan 100 XP. Dari enam tonggak, New Learner sudah dicapai, Explorer aktif dan empat lainnya terkunci. Tiga contoh lencana kegiatan ada di bagian terpisah. Ubah peran ke Learning Academy. Periksa Gamification Configuration dan progres peserta Sample yang sama di Employee Registry. Jumlahnya 100 XP. Muat ulang untuk mengatur ulang data Sample.
@@ -59,6 +77,11 @@ Kejadian serupa muncul saat tes server lokal sebelum penerapan bonus. Di antaran
 5. Pada 390 px, perlambat permintaan My Learning untuk melihat status memuat. Buka In Progress yang kosong lalu Completed → Review module. Tombol Kembali mengembalikan pilihan dan fokus ke Completed. Simulasi 503 pada permintaan dashboard di My Learning pada 1.440 px menampilkan pesan gagal. Pulihkan koneksi lalu pilih Try again. Hasil 118 XP kembali tanpa mengirim jawaban ulang. Komponen tonggak memakai ikon lokal tanpa gambar jaringan atau pencarian.
 
 [Hasil peserta dan rincian XP di 1.440 px](bukti-s25/hasil-1440.png) · [Enam tonggak di 390 px](bukti-s25/level-390.png). Keduanya tangkapan bagian layar aplikasi dengan data rekaan. Angka 100 pada tonggak Explorer adalah batas masuk level itu.
+
+### Pemeriksaan layar sesudah perbaikan
+
+1. Pada `92abe26`, sesudah Bun selesai, jalankan `bun run start` di loopback dengan pengaturan Sample yang valid. Proses menyatakan siap dalam 3.941 ms. Di Chromium 156, buka halaman masuk pada 320, 390, 768, 1.280 dan 1.440 px serta 200%. Kiriman identitas rekaan memperoleh pesan penolakan, `samplePassword` tetap false dan fokus keyboard bisa mencapai tombol Google. Tidak ada luapan horizontal. Permintaan eksternal diblokir dan tombol Google tidak diaktifkan. Proses produksi menerima SIGTERM, melaporkan penutupan dan keluar dengan kode 0.
+2. Lewat proses uji terpisah dengan pemeriksa identitas yang disuntikkan ke `createApp`, masuk kembali pada 390 px. Periksa data Sample tersimpan dari pengujian sebelumnya di PostgreSQL lokal. Home menampilkan Explorer 118 XP dan tujuan 1/1, My Learning menampilkan nilai terbaik 100% serta rincian 100 + 18. My Learning dan Profile menampilkan enam tonggak. Progres di Employee Registry milik Academy juga 118 XP. Proses uji terpisah dihentikan sesudah pemeriksaan. Tidak ada Chromium atau proses aplikasi uji yang masih berjalan.
 
 ## Batas bukti
 
