@@ -13,7 +13,7 @@ import { defaults, withExplore } from '@/src/lib/exploreUrl';
 import { demoLearner, selectDemoLearner, type DemoLearner } from '@/src/lib/demoLearner';
 import { LeadLogo } from '@/src/components/brand/LeadLogo';
 import { ToastProvider } from '@/src/components/ui/toast';
-import { auth, authFetch, isDemo, logOut } from '@/src/lib/firebase';
+import { auth, authFetch, isDemo, logOut, onAccessDenied } from '@/src/lib/firebase';
 import {
   ADMIN_WORKSPACE_ROUTES,
   canAccessEmployeeWorkspace,
@@ -271,10 +271,17 @@ export default function App() {
       }
     }
     const unsubscribe = auth ? onAuthStateChanged(auth, user => loadProfile(Boolean(user))) : undefined;
+    const stopListening = auth && onAccessDenied(code => {
+      revision++;
+      setProfile(null);
+      setAuthError(code);
+      setAuthReady(true);
+    });
     if (!auth) void loadProfile(true);
     return () => {
       revision++;
       unsubscribe?.();
+      stopListening?.();
     };
   }, [applyLocation]);
 

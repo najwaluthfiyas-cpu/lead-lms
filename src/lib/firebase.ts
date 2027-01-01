@@ -6,7 +6,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
-import type { SignInMethods } from '../shared/types';
+import type { AccessCode, SignInMethods } from '../shared/types';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const isDemo = import.meta.env.MODE === 'demo';
@@ -34,6 +34,13 @@ export const logOut = async () => {
   if (auth) await signOut(auth);
 };
 
+const accessEvents = new EventTarget();
+export function onAccessDenied(handle: (code: AccessCode) => void) {
+  const listener = (event: Event) => handle((event as CustomEvent<AccessCode>).detail);
+  accessEvents.addEventListener('denied', listener);
+  return () => accessEvents.removeEventListener('denied', listener);
+}
+
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
   if (import.meta.env.MODE === 'demo') {
     const { demoFetch } = await import('../demo');
@@ -51,5 +58,14 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  return fetch(input, { ...init, headers });
+  const response = await fetch(input, { ...init, headers });
+  if (!input.startsWith('/api/auth/') && (response.status === 401 || response.status === 403)) {
+    const code = (await response.clone().json().catch(() => null))?.code;
+    // Role-specific denials leave the rest of the workspace available.
+    if (user === auth.currentUser && ['ACCOUNT_INACTIVE', 'NOT_INVITED', 'INVALID_TOKEN',
+      'PASSWORD_CHANGE_REQUIRED', 'SIGN_IN_AGAIN'].includes(code)) {
+      accessEvents.dispatchEvent(new CustomEvent('denied', { detail: code }));
+    }
+  }
+  return response;
 }
