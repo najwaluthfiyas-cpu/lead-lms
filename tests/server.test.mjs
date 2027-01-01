@@ -1,3 +1,4 @@
+import './activity.mjs';
 import { checkAccess } from './access.mjs';
 import { test, expect, beforeAll, afterAll } from 'bun:test';
 import { readFileSync, readdirSync } from 'node:fs';
