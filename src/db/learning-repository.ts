@@ -1090,7 +1090,7 @@ async function readDetail(
   }
 }
 
-async function getPublishedModuleOrThrow(moduleId: number, executor: Executor = db): Promise<{
+async function getPublishedModuleOrThrow(moduleId: number, executor: Tx): Promise<{
   mod: ModuleRow;
   stages: StageRow[];
 }> {
@@ -1154,85 +1154,27 @@ export function saveLearningPosition(userId: number, moduleId: number, key: stri
   });
 }
 
-async function ensureEnrolledProgress(
-  userId: number,
-  moduleId: number,
-  now: Date,
-): Promise<{ progress: typeof moduleProgress.$inferSelect; newlyEnrolled: boolean }> {
-  const [existing] = await db
-    .select()
-    .from(moduleProgress)
-    .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
-    .limit(1);
-
-  if (existing) {
-    const [updated] = await db
-      .update(moduleProgress)
-      .set({ lastAccessedAt: now, updatedAt: now })
-      .where(eq(moduleProgress.id, existing.id))
-      .returning();
-    return { progress: updated!, newlyEnrolled: false };
-  }
-
-  const [created] = await db
-    .insert(moduleProgress)
-    .values({
-      userId,
-      moduleId,
-      status: 'in_progress',
-      progressPercent: 0,
-      completedStages: [],
-      worksheetSubmitted: false,
-      evaluationPassed: false,
-      mandatoryRequirementsMet: false,
-      feedbackSubmitted: false,
-      startedAt: now,
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoNothing({
-      target: [moduleProgress.userId, moduleProgress.moduleId],
-    })
-    .returning();
-
-  if (created) {
-    return { progress: created, newlyEnrolled: true };
-  }
-
-  const [raced] = await db
-    .select()
-    .from(moduleProgress)
-    .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
-    .limit(1);
-  return { progress: raced!, newlyEnrolled: false };
-}
-
-export async function enrollUserInModule(
-  userId: number,
-  moduleId: number,
-): Promise<ModuleDetailPayload> {
-  const { mod } = await getPublishedModuleOrThrow(moduleId);
-  const now = new Date();
-  const { newlyEnrolled } = await ensureEnrolledProgress(userId, mod.id, now);
-
-  if (newlyEnrolled) {
-    await db.insert(activityEvents).values({
-      userId,
-      moduleId: mod.id,
-      eventType: 'module_enrolled',
-      activityKey: `enroll:module:${mod.id}`,
-      isQualifyingForStreak: false,
-      isOptionalActivity: false,
+export async function enrollUserInModule(userId: number, moduleId: number): Promise<ModuleDetailPayload> {
+  await db.transaction(async tx => {
+    const { mod } = await getPublishedModuleOrThrow(moduleId, tx);
+    const now = new Date();
+    const [created] = await tx.insert(moduleProgress).values({
+      userId, moduleId, status: 'in_progress', startedAt: now, lastAccessedAt: now, updatedAt: now,
+    }).onConflictDoNothing({ target: [moduleProgress.userId, moduleProgress.moduleId] })
+      .returning({ id: moduleProgress.id });
+    if (!created) {
+      await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
+        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)));
+      return;
+    }
+    await tx.insert(activityEvents).values({
+      userId, moduleId, eventType: 'module_enrolled', activityKey: `enroll:module:${moduleId}`,
+      isQualifyingForStreak: false, isOptionalActivity: false,
       metadata: { learningTier: mod.learningTier, competencyLevel: mod.competencyLevel },
       occurredAt: now,
     });
-  }
-
-  const detail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!detail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
-  return detail;
+  });
+  return updatedDetail(userId, moduleId);
 }
 
 async function updatedDetail(userId: number, moduleId: number) {
@@ -1487,43 +1429,21 @@ export async function submitOptionalModuleFeedback(
   moduleId: number,
   input: { rating: number; comment?: string | null },
 ): Promise<ModuleDetailPayload> {
-  const { mod } = await getPublishedModuleOrThrow(moduleId);
-  const now = new Date();
-  const { progress } = await ensureEnrolledProgress(userId, mod.id, now);
-
-  await db
-    .insert(moduleFeedback)
-    .values({
-      userId,
-      moduleId: mod.id,
-      rating: input.rating,
-      comment: input.comment?.trim() ? input.comment.trim() : null,
-      submittedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: [moduleFeedback.userId, moduleFeedback.moduleId],
-      set: {
-        rating: input.rating,
-        comment: input.comment?.trim() ? input.comment.trim() : null,
-        submittedAt: now,
-      },
-    });
-
-  await db
-    .update(moduleProgress)
-    .set({
-      feedbackSubmitted: true,
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(moduleProgress.id, progress.id));
-
-  // Optional feedback never blocks completion and does not grant Base XP.
-  const detail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!detail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
-  return detail;
+  await db.transaction(async tx => {
+    const { stages, progress, requireStage, position } = await lockedProgress(tx, userId, moduleId);
+    const stage = stages.find(s => s.stageType === 'feedback');
+    if (stage) {
+      requireStage(stage.stageKey);
+      await position(stage.stageKey);
+    }
+    const now = new Date();
+    const fields = { rating: input.rating, comment: input.comment?.trim() || null, submittedAt: now };
+    await tx.insert(moduleFeedback).values({ userId, moduleId, ...fields })
+      .onConflictDoUpdate({ target: [moduleFeedback.userId, moduleFeedback.moduleId], set: fields });
+    await tx.update(moduleProgress).set({ feedbackSubmitted: true, lastAccessedAt: now, updatedAt: now })
+      .where(eq(moduleProgress.id, progress.id));
+  });
+  return updatedDetail(userId, moduleId);
 }
 
 // ---------------------------------------------------------------------------

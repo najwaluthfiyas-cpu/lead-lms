@@ -8,7 +8,7 @@ const configSchema = z.object({
   checklistItems: z.array(label).optional(),
   questions: z.array(z.object({
     id: label, prompt: label, options: z.array(label).min(2), correctIndex: z.number().int().nonnegative(),
-  })).optional(),
+  })).max(30).optional(),
 });
 const index = z.number().int().nonnegative();
 const choicesSchema = z.strictObject({ choices: z.array(index).min(1) });

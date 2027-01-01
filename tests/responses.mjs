@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 
 export async function checkResponses(client, origins) {
   const query = async (sql, args) => (await client.query(sql, args)).rows;
-  const uid = 'sample23b';
+  let uid = 'sample23b';
   const [user] = await query('SELECT id FROM users WHERE uid=$1',[uid]);
   const question = { id:'q1', prompt:'Sample question', options:['One','Two'], correctIndex:1 };
   const fixture = async (requirement, mode='sequential') => {
@@ -16,16 +16,17 @@ export async function checkResponses(client, origins) {
       ['sheet','worksheet',{}],
       ['read','content',{}],
       ['test','evaluation',{questions:[question]}],
+      ['review','feedback',{}],
     ].entries()) {
       await query(`INSERT INTO learning_stages
         (module_id,stage_key,sort_order,title,stage_type,activity_config,is_required)
-        VALUES ($1,$2,$3,$2,$4,$5,$6)`,[id,key,index,type,config,type!=='evaluation']);
+        VALUES ($1,$2,$3,$2,$4,$5,$6)`,[id,key,index,type,config,!['evaluation','feedback'].includes(type)]);
     }
     return id;
   };
   let moduleId = await fixture('required');
   async function send(path='', body, process=0, identity=uid, status=200) {
-    const method = body === undefined ? 'GET' : ['/worksheet','/position'].includes(path) ? 'PUT' : 'POST';
+    const method = body === undefined ? 'GET' : ['/worksheet','/position','/feedback'].includes(path) ? 'PUT' : 'POST';
     const r = await fetch(origins[process]+'/api/learning/modules/'+moduleId+path,{
       method, headers:{Authorization:'Bearer '+identity,'Content-Type':'application/json'},
       body:JSON.stringify(body),
@@ -42,7 +43,8 @@ export async function checkResponses(client, origins) {
   const sheet = {...draft,status:'submitted'};
   const correct = {choices:[1]};
   const reflection = {response:'Sample Private'};
-  await send('/enroll',{});
+  await Promise.all([0,1].map(i=>send('/enroll',{},i)));
+  await send('/feedback',{rating:4},0,uid,409);
   await send('/stages/think/complete',{},0,uid,400);
   for (const bad of [{},{response:' '},{response:1},correct,{...reflection,score:100}]) {
     await submit('think',bad,1,0,400);
@@ -104,6 +106,7 @@ export async function checkResponses(client, origins) {
   expect(done.completion.awardedXp).toBe(50);
   expect(done.progress.completedStages).toEqual(['think','check','sheet','read']);
   await send('/evaluation/attempt',{answers:{}},0,uid,400);
+  expect((await send('/feedback',{rating:4})).progress.feedbackSubmitted).toBe(true);
   for (const table of ['module_progress','completion_records','xp_transactions','worksheet_submissions']) {
     expect(await query('SELECT * FROM '+table+' WHERE module_id=$1',[moduleId])).toHaveLength(1);
   }
@@ -111,7 +114,7 @@ export async function checkResponses(client, origins) {
     AND event_type IN ('stage_completed','worksheet_submitted')`,[moduleId])).toHaveLength(4);
   for (const req of ['none','optional']) {
     moduleId = await fixture(req,'guided_flexible');
-    await send('/enroll',{});
+    await Promise.all([0,1].map(i=>send('/enroll',{},i)));
     await send('/worksheet',draft,0,uid,req==='none'?400:200);
     await Promise.all([submit('think',reflection),submit('check',correct,1,1)]);
     const result = await send('/stages/read/complete',{});
@@ -121,6 +124,8 @@ export async function checkResponses(client, origins) {
     if (req==='optional') await send('/worksheet',{...sheet,previousUpdatedAt:result.worksheet.updatedAt});
     expect(await query('SELECT * FROM xp_transactions WHERE module_id=$1',[moduleId])).toHaveLength(1);
   }
+  // Independent rollback fixture. Keep S23's shared write budget intact.
+  uid = 'sample23a';
   // Force a late failure in the disposable database after the answer, event,
   // progress and completion have been written. Sequence increments survive rollback.
   const [module] = await query(`INSERT INTO learning_modules(code,title,learning_tier,status)
@@ -137,7 +142,7 @@ export async function checkResponses(client, origins) {
     CREATE TRIGGER sample_fail_once BEFORE INSERT ON xp_transactions FOR EACH ROW
       WHEN (NEW.module_id = ${moduleId}) EXECUTE FUNCTION sample_xp_failure()`);
   await submit('only',correct,1,0,403);
-  await send('/enroll',{});
+  await Promise.all([0,1].map(i=>send('/enroll',{},i)));
   const before = await send();
   await submit('only',correct,1,0,500);
   expect(await send()).toEqual(before);
