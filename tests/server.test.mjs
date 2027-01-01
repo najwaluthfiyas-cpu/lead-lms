@@ -1,7 +1,8 @@
-import { test, expect, beforeAll } from 'bun:test';
-import { readdirSync } from 'node:fs';
+import { checkAccess } from './access.mjs';
+import { test, expect, beforeAll, afterAll } from 'bun:test';
+import { readFileSync, readdirSync } from 'node:fs';
 import { once } from 'node:events';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { Client } from 'pg';
 
@@ -13,6 +14,8 @@ if (SQL_HOST !== '127.0.0.1' || SQL_DB_NAME !== 's20_test' || SQL_PORT !== '5432
 
 const suffix = randomBytes(6).toString('hex');
 const fresh = 's20_fresh_' + suffix;
+const oldPush = 's21_old_push_' + suffix;
+const oldHistory = 's21_history_' + suffix;
 const legacy = 's20_push_' + suffix;
 
 function connect(database) {
@@ -20,7 +23,10 @@ function connect(database) {
 }
 
 function run(database, command, shouldFail = false) {
-  const result = spawnSync('bun', ['run', command], {
+  const args = command === 's20:push'
+    ? ['run', 'drizzle-kit', 'push', '--config=tests/s20.config.ts']
+    : ['run', command];
+  const result = spawnSync('bun', args, {
     env: { ...process.env, SQL_DB_NAME: database, SQL_USER: SQL_ADMIN_USER, SQL_PASSWORD: SQL_ADMIN_PASSWORD },
     encoding: 'utf8',
     timeout: 30000,
@@ -53,6 +59,8 @@ beforeAll(async () => {
   try {
     await setup.query('CREATE DATABASE ' + fresh);
     await setup.query('CREATE DATABASE ' + legacy);
+    await setup.query('CREATE DATABASE ' + oldPush);
+    await setup.query('CREATE DATABASE ' + oldHistory);
   } finally {
     await setup.end();
   }
@@ -76,31 +84,31 @@ test('two isolated databases match db:push, preserve records and seed reproducib
     const before = await records(pushed);
     expect(counts(before)).toEqual([2, 1, 1, 1]);
     expect((await empty.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(0);
-    expect(run(fresh, 'db:migrate')).toContain('Migrations applied: 8');
+    expect(run(fresh, 'db:migrate')).toContain('Migrations applied: 9');
     const blank = await records(empty);
     expect(counts(blank)).toEqual([0, 0, 0, 0]);
     const { catalog } = await import('../src/db/catalog.ts');
     const reference = await catalog(pushed);
-    expect(reference.tables).toHaveLength(35);
+    expect(reference.tables).toHaveLength(36);
     await pushed.query('ALTER TABLE users ALTER COLUMN is_active SET DEFAULT false');
     run(legacy, 'db:migrate', true);
     expect((await pushed.query("SELECT to_regclass('public.schema_migrations') AS ledger")).rows[0].ledger).toBeNull();
     expect(await records(pushed)).toEqual(before);
     await pushed.query('ALTER TABLE users ALTER COLUMN is_active SET DEFAULT true');
     for (const [name, client, fixture] of [[fresh, empty, blank], [legacy, pushed, before]]) {
-      if (name === legacy) expect(run(name, 'db:migrate')).toContain('Migrations applied: 8');
+      if (name === legacy) expect(run(name, 'db:migrate')).toContain('Migrations applied: 9');
       expect(await catalog(client)).toEqual(reference);
       const first = await records(client);
       expect(first).toEqual(fixture);
       const applied = await history(client);
       expect(applied.map(row => row.filename)).toEqual(readdirSync('drizzle').filter(f => f.endsWith('.sql')).sort());
-      expect(applied).toHaveLength(8);
+      expect(applied).toHaveLength(9);
       expect(run(name, 'db:migrate')).toContain('Migrations applied: 0');
       expect(await history(client)).toEqual(applied);
       expect(await catalog(client)).toEqual(reference);
       const second = await records(client);
       expect(second).toEqual(fixture);
-      expect((await client.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(36);
+      expect((await client.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(37);
       console.log(name === fresh ? 'fresh' : 'push', Object.keys(first),
         name === fresh ? 'empty database' : counts(fixture), '→', counts(first), '→', counts(second));
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -121,12 +129,64 @@ test('two isolated databases match db:push, preserve records and seed reproducib
   }
 }, 90000);
 
+test('S20 db:push and recorded 0000–0007 both upgrade without rewriting rows or history', async () => {
+  const { catalog } = await import('../src/db/catalog.ts');
+  const reference = connect(legacy);
+  await reference.connect();
+  try {
+    run(oldPush, 's20:push');
+    for (const name of [oldPush, oldHistory]) {
+      const client = connect(name);
+      await client.connect();
+      try {
+        if (name === oldHistory) {
+          await client.query(`CREATE TABLE schema_migrations (
+            filename text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT clock_timestamp())`);
+          for (const filename of readdirSync('drizzle').filter(f => /^000[0-7]_.*sql$/.test(f)).sort()) {
+            const sql = readFileSync('drizzle/' + filename, 'utf8').replaceAll('\r\n', '\n');
+            await client.query(sql);
+            await client.query('INSERT INTO schema_migrations(filename,checksum) VALUES ($1,$2)',
+              [filename, createHash('sha256').update(sql).digest('hex')]);
+          }
+        }
+        const original = await catalog(client);
+        expect(original.tables).toHaveLength(35);
+        expect(createHash('sha256').update(JSON.stringify(original)).digest('hex'))
+          .toBe('305ff2ea9252a77298057f909145cf529b1304839a4acf5202e84d02a613ef92');
+        const recorded = name === oldHistory ? await history(client) : [];
+        expect(recorded).toHaveLength(name === oldHistory ? 8 : 0);
+        await client.query(`
+          INSERT INTO users(uid,email,full_name) VALUES ('sample','sample@example.invalid','Sample Employee');
+          INSERT INTO roles(code,name) VALUES ('employee','Employee');
+          INSERT INTO user_roles(user_id,role_id) VALUES (1,1);
+          INSERT INTO learning_modules(code,title,learning_tier) VALUES ('SAMPLE','Sample Module','light');
+          INSERT INTO module_progress(user_id,module_id,status,progress_percent) VALUES (1,1,'in_progress',40);
+        `);
+        const before = await records(client);
+        expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (9 - recorded.length));
+        const applied = await history(client);
+        expect(applied).toHaveLength(9);
+        expect(applied.slice(0, recorded.length)).toEqual(recorded);
+        expect(await records(client)).toEqual(before);
+        expect(await catalog(client)).toEqual(await catalog(reference));
+        expect(run(name, 'db:migrate')).toContain('Migrations applied: 0');
+        expect(await history(client)).toEqual(applied);
+        expect(await records(client)).toEqual(before);
+        expect((await client.query('SELECT * FROM user_password_access')).rows).toEqual([]);
+      } finally {
+        await client.end();
+      }
+    }
+  } finally {
+    await reference.end();
+  }
+}, 90000);
+
 test('HTTP health and auth use the real app, with token injection scoped to one instance', async () => {
   process.env.SQL_DB_NAME = fresh;
   process.env.SQL_USER = SQL_ADMIN_USER;
   process.env.SQL_PASSWORD = SQL_ADMIN_PASSWORD;
   const { createApp } = await import('../server.ts');
-  const { pool } = await import('../src/db/index.ts');
   const servers = [];
   async function start(app) {
     const server = app.listen(0, '127.0.0.1');
@@ -151,6 +211,19 @@ test('HTTP health and auth use the real app, with token injection scoped to one 
     expect((await fetch(real + '/api/auth/me', options)).status).toBe(401);
   } finally {
     await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));
-    await pool.end();
   }
 }, 20000);
+
+test('invitation, password and first admin gates protect direct HTTP requests', async () => {
+  process.env.SQL_DB_NAME = fresh;
+  process.env.SQL_USER = SQL_ADMIN_USER;
+  process.env.SQL_PASSWORD = SQL_ADMIN_PASSWORD;
+  const { createApp } = await import('../server.ts');
+  const { pool } = await import('../src/db/index.ts');
+  await checkAccess(createApp, pool);
+}, 30000);
+
+afterAll(async () => {
+  const { pool } = await import('../src/db/index.ts');
+  await pool.end();
+});

@@ -37,6 +37,7 @@ Mulai tahap ini `server.ts`, `src/db/`, `src/middleware/`, dan `drizzle/` boleh 
 3. Email tak terdaftar mendapat 403 dengan kode `NOT_INVITED`. Akun nonaktif mendapat `ACCOUNT_INACTIVE`. Keduanya tidak membocorkan apakah email orang lain terdaftar.
 4. Buat layar yang ramah untuk kedua keadaan itu, dengan tombol keluar dan pesan "hubungi admin".
 5. Catat penolakan di audit dengan email disamarkan, dan jangan membuat baris pengguna.
+- Uji persaingan pengikatan identitas dan admin awal dalam transaksi. Pisahkan Google lama dari kata sandi awal. Buktikan sesi lama tetap tertolak dan migrasi dari katalog serta pencatat S20 menjaga semua baris.
 - **Tes wajib:** email tak terdaftar, email belum terverifikasi, akun `pending:`, akun aktif, akun nonaktif, token palsu, token kedaluwarsa, dan admin pertama kedua kali.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Pakai matriks status akun dan hasil yang diharapkan. Bandingkan jumlah akun sebelum dan sesudah tiap penolakan. Rekam kode hasil saja dalam bukti PR.
 - **Lulus bila:** semua tes benar, dan tidak ada baris baru di `users` setelah penolakan.

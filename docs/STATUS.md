@@ -1,9 +1,11 @@
 # Status proyek
 
 ## Sekarang
-- **S20 siap ditinjau Dot** · [Draf #21](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21) · `s20-database` dari `50840380c635d7409f369cfaf74703c991575caa` sesudah #20. [M3 disetujui](KEPUTUSAN.md#ringkasan-m3) 1 Jan 2027 pukul 09.35 WIB dan ditegaskan 09.38 WIB. [Panduan dan bukti](UJI-S20.md).
-- **Hasil S20** · SQL lama berhenti di 0002. Tambahan 17 tabel, 9 CHECK dan 3 indeks membuat hasil dari kosong dan db:push cocok. 35 tabel + pencatat, nol migrasi tambahan, data rekaan utuh, health 200. Lint, 80 materi, 34 regresi, 2 tes Bun dan dua build lulus. Pada `f0924e9` [server-tests](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53077724367) dan [demo](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53077724309) hijau. Periksa [CI revisi akhir](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21/checks) sebelum penggabungan.
-- **Batas S20** · PostgreSQL 16 terisolasi. Database asli belum diketahui, akun lama dilindungi, AI eksternal mati. Peringatan ukuran bundel biasa tetap. Login asli, uji portabilitas PO dan pemulihan S34 belum dilakukan. Dot meninjau pagar. [S21](sesi/B-akun-data.md#s21) hanya setelah penggabungan.
+- **S21 siap ditinjau Dot untuk lingkup uji M3** · [Draf #22](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22) · `s21-akses` dari `8be3f07`. [Bukti S21 dan batasnya](UJI-S21.md) · [CI revisi terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/22/checks). Sebelumnya email luar mendapat 200 dan membuat satu Employee. Sekarang 403 tanpa baris pengguna baru. Ganti kata sandi awal dan masuk ulang wajib untuk akun Sample. Google lama tetap terikat tanpa perubahan.
+- **Batas S21** · Penyedia dan identitas rekaan, PostgreSQL 16 terisolasi. Server biasa menutup login kata sandi Sample. Firebase asli, konfigurasi PO, transfer dan pemulihan belum diuji. Jangan anggap bukti ini sebagai persetujuan aktivasi. AI eksternal mati, 103 kebutuhan tetap wajib. Dot memeriksa pagar sebelum penggabungan. [S22](sesi/B-akun-data.md#s22) belum dimulai.
+- **S20 sudah digabung** di `8be3f07` · [PR #21](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21) · `s20-database` dari `50840380c635d7409f369cfaf74703c991575caa` sesudah #20. [M3 disetujui](KEPUTUSAN.md#ringkasan-m3) 1 Jan 2027 pukul 09.35 WIB dan ditegaskan 09.38 WIB. [Panduan dan bukti](UJI-S20.md).
+- **Hasil S20** · SQL lama berhenti di 0002. Tambahan 17 tabel, 9 CHECK dan 3 indeks membuat hasil dari kosong dan db:push cocok. 35 tabel + pencatat, nol migrasi tambahan, data rekaan utuh, health 200. Lint, 80 materi, 34 regresi, 2 tes Bun dan dua build lulus. Pada `f0924e9` [server-tests](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53077724367) dan [demo](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53077724309) hijau. [CI revisi akhir](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/21/checks).
+- **Batas S20** · PostgreSQL 16 terisolasi. Database asli belum diketahui, akun lama dilindungi, AI eksternal mati. Peringatan ukuran bundel biasa tetap. Login asli, uji portabilitas PO dan pemulihan S34 belum dilakukan.
 - **S19 sudah digabung** di [PR #20](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20) · `s19-periksa` dari `9cf448f`. [Uji dan bukti layar](UJI-S19.md) pada `d095881` · [CI kode lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53050893040) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20/checks). Lint, 80 materi, 34 tes, dua build dan tiga alur demo lulus 24/24 di lima lebar, termasuk keyboard, gerak terbatas dan zoom 200%. Tiga peran, pemulihan, XP dan streak diperiksa di demo.
 - **Berat, teratasi.** Home gagal terbuka ketika berkas build diganti saat pengujian. Menu kini tetap tersedia dan pengguna dapat memuat ulang setelah melihat peringatan kehilangan progres demo. Uji 404 Home dan galeri lulus. Konsol bersih pada alur normal.
 - **Sedang, teratasi.** Pesan Saved tidak lagi menutupi menu bawah. Home memisahkan riwayat akses dari Saved, panel dan video bisa dicoba lagi. UI dan data rekaan memakai en-US dengan penanda Sample, judul dan bahasa sumber tetap.
@@ -59,6 +61,8 @@
 | T10 | Learning Community dan notifikasi | Digabung | Codex | [S16](UJI-S16.md) |
 | T11 | AI Learning Companion | Digabung | Codex | [S17](UJI-S17.md) |
 | T12 | Halaman admin dan pemeriksaan akhir | S18 dan S19 digabung | Codex | [#19](UJI-S18.md) · [#20 · s19-periksa](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/20) |
+| S20 | Database dari nol | Digabung | Codex | [#21](UJI-S20.md) |
+| S21 | Akses akun terdaftar | Menunggu diperiksa | Codex | [#22](UJI-S21.md) |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 

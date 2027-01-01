@@ -109,6 +109,10 @@ function myLearning(status: string | null) {
 export function demoFetch(input: string, init: RequestInit): Response {
   const url = new URL(input, window.location.origin);
   const method = init.method?.toUpperCase() ?? 'GET';
+  if (url.pathname === '/api/auth/methods' && method === 'GET') return Response.json({ samplePassword: false });
+  if (url.pathname === '/api/auth/initial-password') {
+    return Response.json({ error: 'Password changes are unavailable in the demo.', code: 'PASSWORD_CHANGE_FAILED' }, { status: 403 });
+  }
   if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
   if (demoRole() !== 'employee' && (
     url.pathname.startsWith('/api/employee/') || url.pathname.startsWith('/api/community/') ||

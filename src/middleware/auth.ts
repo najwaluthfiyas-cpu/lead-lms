@@ -1,8 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '../lib/firebase-admin.ts';
-import { syncAuthenticatedUser } from '../db/repository.ts';
-import type { AuthUserProfile, RoleCode } from '../shared/types.ts';
+import { syncAuthenticatedUser, type AccessOptions } from '../db/access.ts';
+import { db } from '../db/index.ts';
+import { auditLogs } from '../db/schema.ts';
+import type { AccessCode, AuthUserProfile, RoleCode } from '../shared/types.ts';
 
 export interface AuthRequest extends Request {
   firebaseUser?: DecodedIdToken;
@@ -13,64 +15,34 @@ export type VerifyToken = (token: string) => Promise<DecodedIdToken>;
 
 export const createRequireAuth = (
   verifyToken: VerifyToken = token => adminAuth.verifyIdToken(token),
-) => async (
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction,
-): Promise<void> => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Unauthorized: Missing bearer token.' });
-    return;
-  }
-
-  const token = authHeader.slice('Bearer '.length).trim();
-  if (!token) {
-    res.status(401).json({ error: 'Unauthorized: Empty bearer token.' });
-    return;
-  }
-
-  let decoded: DecodedIdToken;
-  try {
-    decoded = await verifyToken(token);
-  } catch {
-    res.status(401).json({ error: 'Unauthorized: Invalid or expired token.' });
-    return;
-  }
-
-  if (!decoded.email || decoded.email_verified !== true) {
-    res.status(403).json({ error: 'Forbidden: Verified email claim is required.' });
-    return;
-  }
-
-  try {
-    const profile = await syncAuthenticatedUser({
-      uid: decoded.uid,
-      email: decoded.email,
-      emailVerified: decoded.email_verified === true,
-      displayName: typeof decoded.name === 'string' ? decoded.name : null,
-      avatarUrl: typeof decoded.picture === 'string' ? decoded.picture : null,
-      ipAddress: req.ip ?? null,
-      userAgent: req.get('user-agent') ?? null,
+  options: AccessOptions = {},
+  changePassword = false,
+) => async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  res.set('Cache-Control', 'no-store');
+  async function deny(code: AccessCode) {
+    await db.insert(auditLogs).values({
+      action: 'auth.denied', resourceType: 'authentication', afterState: { code, email: '***@***' },
     });
+    res.status(code === 'INVALID_TOKEN' ? 401 : 403).json({ code, error: 'Access denied.' });
+  }
 
-    if (!profile.isActive) {
-      res.status(403).json({ error: 'Forbidden: User account is deactivated.' });
+  try {
+    const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
+    const identity = token ? await verifyToken(token).catch(() => null) : null;
+    if (!identity) return await deny('INVALID_TOKEN');
+
+    const result = await syncAuthenticatedUser(identity, options, changePassword ? { body: req.body } : undefined);
+    if ('code' in result) return await deny(result.code);
+    if ('changed' in result) {
+      res.json({ changed: true });
       return;
     }
-
-    req.firebaseUser = decoded;
-    req.currentUser = profile;
+    req.firebaseUser = identity;
+    req.currentUser = result.profile;
     next();
-  } catch (error) {
-    if (error instanceof Error && error.message === 'ACCOUNT_CONFLICT') {
-      res.status(409).json({
-        error: 'Account conflict: This email is already linked to another identity.',
-      });
-      return;
-    }
-    console.error('Failed to sync authenticated user in middleware:', error);
-    res.status(500).json({ error: 'Authentication service failed to load user profile.' });
+  } catch {
+    // Neither provider errors nor PostgreSQL diagnostics are safe to log.
+    res.status(503).json({ error: 'Could not verify access. Please try again.' });
   }
 };
 

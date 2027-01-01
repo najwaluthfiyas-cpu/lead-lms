@@ -199,3 +199,7 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 ### S20 · Database uji
 - Ikuti [uji terisolasi](UJI-S20.md) dengan PostgreSQL 16. Jalur pemasangan memakai `bun run db:migrate` lalu `bun run db:seed`. Batasi `db:push` ke database pembanding kosong. Verifikasi katalog sebelum mencatat migrasi, termasuk saat SQL memakai IF NOT EXISTS.
 - Gunakan `createApp` untuk uji HTTP dan berikan pemeriksa token melalui parameter kode saja. Uji kembali jalur normal `bun run start`. Jangan mengandalkan urutan pemanggilan dotenv setelah impor pool.
+
+### S21 · Akses
+- Baca [bukti S21](UJI-S21.md). Pengujian memakai identitas rekaan per aplikasi. Jangan hubungkan formulir ke penyedia asli. Token yang diperbarui tidak membuktikan sesi baru. Pakai waktu autentikasi dan bukti server.
+- Pertahankan skema S20 untuk pembanding lama. Konfigurasi Drizzle saat ini juga memuat `password-schema.ts`. Jangan mengisi penanda kata sandi untuk Google lama.

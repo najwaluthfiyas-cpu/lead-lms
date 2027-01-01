@@ -3,8 +3,10 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
+import type { AccessCode, SignInMethods } from '../shared/types';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const isDemo = import.meta.env.MODE === 'demo';
@@ -12,13 +14,32 @@ export const auth = isDemo ? null : getAuth(getApps().length ? getApp() : initia
 export const googleAuthProvider = isDemo ? null : new GoogleAuthProvider();
 googleAuthProvider?.setCustomParameters({ prompt: 'select_account' });
 
+export async function signInWithEmail(email: string, password: string) {
+  if (!auth) throw new Error('Sign-in is unavailable.');
+  // No login credentials leave this form unless a test app has a password adapter.
+  const response = await fetch('/api/auth/methods', { cache: 'no-store' });
+  const methods: SignInMethods = await response.json();
+  if (!response.ok || methods.samplePassword !== true || !email.trim().toLowerCase().endsWith('@example.invalid')) {
+    return false;
+  }
+  await signInWithEmailAndPassword(auth, email.trim(), password);
+  return true;
+}
+
 export const signInWithGoogle = async () => {
-  if (!auth || !googleAuthProvider) throw new Error('Login tidak tersedia di mode contoh');
+  if (!auth || !googleAuthProvider) throw new Error('Sign-in is unavailable in the demo.');
   return signInWithPopup(auth, googleAuthProvider);
 };
 export const logOut = async () => {
   if (auth) await signOut(auth);
 };
+
+const accessEvents = new EventTarget();
+export function onAccessDenied(handle: (code: AccessCode) => void) {
+  const listener = (event: Event) => handle((event as CustomEvent<AccessCode>).detail);
+  accessEvents.addEventListener('denied', listener);
+  return () => accessEvents.removeEventListener('denied', listener);
+}
 
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
   if (import.meta.env.MODE === 'demo') {
@@ -37,5 +58,14 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  return fetch(input, { ...init, headers });
+  const response = await fetch(input, { ...init, headers });
+  if (!input.startsWith('/api/auth/') && (response.status === 401 || response.status === 403)) {
+    const code = (await response.clone().json().catch(() => null))?.code;
+    // Role-specific denials leave the rest of the workspace available.
+    if (user === auth.currentUser && ['ACCOUNT_INACTIVE', 'NOT_INVITED', 'INVALID_TOKEN',
+      'PASSWORD_CHANGE_REQUIRED', 'SIGN_IN_AGAIN'].includes(code)) {
+      accessEvents.dispatchEvent(new CustomEvent('denied', { detail: code }));
+    }
+  }
+  return response;
 }
