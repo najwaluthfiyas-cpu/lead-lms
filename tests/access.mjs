@@ -25,6 +25,7 @@ export async function checkAccess(createApp, pool) {
     return 'http://127.0.0.1:' + server.address().port;
   }
   const base = await start({ initialAdminEmail: '' });
+  expect(await (await fetch(base + '/api/auth/methods')).json()).toEqual({ samplePassword: false });
   const me = '/api/auth/me';
   const rows = async sql => (await pool.query(sql)).rows;
   const count = async () => (await rows('SELECT count(*)::int AS n FROM users'))[0].n;
@@ -74,9 +75,12 @@ export async function checkAccess(createApp, pool) {
     const snapshot = async () => Promise.all(['users','user_roles','module_progress'].map(t =>
       rows('SELECT * FROM ' + t + ' ORDER BY id')));
     const original = await snapshot();
+    await denied('NOT_INVITED', session({ ...google('old'), email: undefined }));
+    await denied('NOT_INVITED', session({ ...google('old'), uid: '' }));
     const inactive = session(google('disabled'));
     await denied('ACCOUNT_INACTIVE', inactive);
     await denied('NOT_INVITED', session(google('other', 'disabled')));
+    await denied('NOT_INVITED', session(google('other', 'old')));
     await denied('NOT_INVITED', session(google('old', 'invite')));
     await denied('NOT_INVITED', session(google('pending:invite@example.invalid', 'invite')));
     await denied('NOT_INVITED', session(google('empty')));
@@ -109,6 +113,7 @@ export async function checkAccess(createApp, pool) {
     }
     const options = { changeInitialPassword, initialAdminEmail: '' };
     const local = await start(options);
+    expect(await (await fetch(local + '/api/auth/methods')).json()).toEqual({ samplePassword: true });
     const a = provision('first', 'invite');
     const b = provision('second', 'invite');
     const enabled = provision('enabled');
@@ -150,6 +155,7 @@ export async function checkAccess(createApp, pool) {
     expect((await request(enabled.token, change, enabled.body, local)).status).toBe(200);
     await denied('SIGN_IN_AGAIN', enabled.token, me, undefined, local);
     await denied('SIGN_IN_AGAIN', enabled.token, change, enabled.body, local);
+    await pool.query("INSERT INTO user_roles(user_id,role_id) SELECT u.id,r.id FROM users u JOIN roles r ON r.code='system_admin' WHERE u.uid='disabled'");
     const admin1 = provision('admin-one');
     const admin2 = provision('admin-two');
     const app1 = await start({ ...options, initialAdminEmail: email('admin-one') });
@@ -165,6 +171,8 @@ export async function checkAccess(createApp, pool) {
     const won = race[0].status === 200;
     const admin = won ? 'admin-one' : 'admin-two';
     const other = won ? admin2 : admin1;
+    const replay = won ? admin1 : admin2;
+    await denied('SIGN_IN_AGAIN', replay.token, change, replay.body, won ? app1 : app2);
     await denied('NOT_INVITED', other.token, change, other.body, won ? app2 : app1);
     expect(changes).toBe(3);
     expect(await rows("SELECT uid FROM users JOIN user_roles ON users.id=user_id JOIN roles ON roles.id=role_id WHERE code='system_admin' AND is_active"))

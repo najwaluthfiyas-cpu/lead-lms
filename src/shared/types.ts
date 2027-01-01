@@ -1,3 +1,5 @@
+export interface SignInMethods { samplePassword: boolean }
+
 export type AccessCode = 'INVALID_TOKEN' | 'NOT_INVITED' | 'ACCOUNT_INACTIVE' | 'PASSWORD_CHANGE_REQUIRED' | 'PASSWORD_CHANGE_FAILED' | 'SIGN_IN_AGAIN';
 
 export type RoleCode = 'employee' | 'learning_academy' | 'system_admin';

@@ -10,6 +10,8 @@ const overview = () => demoFetch('/api/admin/overview', {});
 test('demo roles are exclusive, including direct access', async () => {
   for (const role of ['employee', 'learning_academy', 'system_admin']) {
     selectDemoRole(role);
+    assert.deepEqual(await demoFetch('/api/auth/methods', {}).json(), { samplePassword: false });
+    assert.equal(demoFetch('/api/auth/initial-password', { method: 'POST' }).status, 403);
     assert.deepEqual((await demoFetch('/api/auth/me', {}).json()).user.roles, [role]);
     assert.equal(allowsDemoRoute(role, 'unknown'), false);
     if (role !== 'employee') {

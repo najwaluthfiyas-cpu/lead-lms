@@ -23,6 +23,7 @@ import {
   ROLE_LABELS,
   type RoleCode,
   type AuthUserProfile,
+  type AccessCode,
 } from '@/src/shared/types';
 import { EmptyState, ErrorState } from './components/ui/feedback';
 import { BarChart3 } from 'lucide-react';
@@ -180,7 +181,7 @@ function resolveAllowedWorkspaceState(
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [profile, setProfile] = useState<AuthUserProfile | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<AccessCode | 'UNAVAILABLE' | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceMode>('employee');
   const [activeRoute, setActiveRoute] = useState<AppRoute>('home');
   const [learner, setLearner] = useState(demoLearner);
@@ -244,43 +245,38 @@ export default function App() {
     };
   }, [profile, applyLocation]);
 
-  const fetchBackendProfile = useCallback(async () => {
-    setAuthError(null);
-    const res = await authFetch('/api/auth/me');
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Failed to verify your account with the backend.');
-    }
-    const loaded = data.user as AuthUserProfile;
-    setProfile(loaded);
-
-    applyLocation(loaded);
-  }, [applyLocation]);
-
   useEffect(() => {
-    if (!auth) {
-      fetchBackendProfile()
-        .catch(err => setAuthError(String(err)))
-        .finally(() => setAuthReady(true));
-      return;
-    }
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (!firebaseUser) {
-        setProfile(null);
-        setAuthReady(true);
-        return;
-      }
+    let revision = 0;
+    async function loadProfile(signedIn: boolean) {
+      // A response for a previous session must never reopen its workspace.
+      const current = ++revision;
+      setAuthError(null);
+      setProfile(null);
+      setAuthReady(!signedIn);
+      if (!signedIn) return;
       try {
-        await fetchBackendProfile();
-      } catch (err) {
-        setAuthError(err instanceof Error ? err.message : 'Unable to load user profile.');
-        setProfile(null);
+        const res = await authFetch('/api/auth/me');
+        const data = await res.json();
+        if (current !== revision) return;
+        if (!res.ok) {
+          setAuthError(data.code || 'UNAVAILABLE');
+          return;
+        }
+        applyLocation(data.user);
+        setProfile(data.user);
+      } catch {
+        if (current === revision) setAuthError('UNAVAILABLE');
       } finally {
-        setAuthReady(true);
+        if (current === revision) setAuthReady(true);
       }
-    });
-    return () => unsubscribe();
-  }, [fetchBackendProfile]);
+    }
+    const unsubscribe = auth ? onAuthStateChanged(auth, user => loadProfile(Boolean(user))) : undefined;
+    if (!auth) void loadProfile(true);
+    return () => {
+      revision++;
+      unsubscribe?.();
+    };
+  }, [applyLocation]);
 
   function navigate(hash: string, replace = false) {
     if (!profile || hash === location.hash) return;
@@ -350,7 +346,7 @@ export default function App() {
   if (!profile) {
     return (
       <ToastProvider>
-        {isDemo ? <p role="alert">{authError}</p> : <LoginPage externalError={authError} />}
+        {isDemo ? <p role="alert">Could not load the demo. Reload the page to try again.</p> : <LoginPage access={authError} />}
       </ToastProvider>
     );
   }

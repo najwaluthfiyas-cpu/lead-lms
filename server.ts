@@ -109,6 +109,7 @@ import type {
   ModuleStatus,
   NavigationMode,
   RoleCode,
+  SignInMethods,
 } from './src/shared/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -139,6 +140,11 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   });
 
   // ---------------------------------------------------------------------------
+  // Public capability only. No account lookup or switch for enabling a provider.
+  app.get('/api/auth/methods', (_req, res: Response<SignInMethods>) => {
+    res.set('Cache-Control', 'no-store').json({ samplePassword: Boolean(access.changeInitialPassword) });
+  });
+
   // Authenticated Profile Routes (Any authenticated user)
   // ---------------------------------------------------------------------------
   app.post('/api/auth/initial-password', createRequireAuth(verifyToken, access, true));
