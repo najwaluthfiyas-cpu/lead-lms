@@ -31,6 +31,8 @@ Checkpoint B disetujui PO pada 1 Jan 2027 pukul 00.39 WIB. Keputusan bisnis beri
 
 **Jawaban PO, 1 Jan 2027 pukul 09.35 WIB** · “visual setuju / teknis setuju / akun lama pertahnkan / database belum tahu / AI nonaktif / kebijakan setuju”.
 
+**Penegasan formal PO pukul 09.38 WIB** · S20–S34 mengikuti peta sesi, SMART, kriteria lulus dan pagar merge dalam satu antrean. Autentikasi dan pemberian akses hanya untuk akun uji. Kebutuhan AI tetap termasuk 103 syarat wajib sebelum demo fungsional.
+
 - [K1](UJI-S19.md) diterima. K-01 boleh berjalan per kartu, satu sesi per PR. Checkpoint B dan C diterapkan pada sesi terkait. Pertahankan akun Google lama, tanpa penghapusan atau migrasi tanpa izin. Admin awal hanya rekaan untuk tes.
 - Status database asli belum diketahui. Jangan meminta akses, menghubungkan atau mengubahnya. Gunakan PostgreSQL uji terisolasi dan data rekaan. Siapkan cadangan serta uji pemulihan di S34.
 - Employee, Learning Academy (registrasi dan impor) dan System Admin (pemberian akses dan peran) tetap terpisah. Tolak akun nonaktif, pertahankan riwayat. Streak mingguan, enam level, Base XP 50/100/150 sekali.
