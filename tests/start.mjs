@@ -28,7 +28,7 @@ export async function checkStart(database) {
     expect(result.stderr + result.stdout).not.toContain(marker);
     expect(result.stderr + result.stdout).not.toContain(SQL_ADMIN_PASSWORD);
   }
-  const child = spawn('bun', args, { env, stdio:['ignore','pipe','pipe'] });
+  const child = spawn('bun', args, { env:{ ...env, ENABLE_SYSTEM_TEST_RECORDS:'true' }, stdio:['ignore','pipe','pipe'] });
   const exit = once(child,'exit');
   let log = '';
   for (const stream of [child.stdout,child.stderr]) stream.on('data', data => { log += data; });
@@ -42,7 +42,14 @@ export async function checkStart(database) {
     expect(html).toContain('/assets/');
     expect(html).not.toContain('/@vite/client');
     expect(html).not.toContain(SQL_ADMIN_PASSWORD);
-    expect(page.headers.get('content-security-policy')).toContain('https://sample-s23.firebaseapp.com');
+    const csp = page.headers.get('content-security-policy');
+    for (const source of ['https://sample-s23.firebaseapp.com','https://identitytoolkit.googleapis.com',
+      'https://securetoken.googleapis.com','https://apis.google.com','https://www.youtube-nocookie.com',
+      "media-src 'self'", "object-src 'none'"]) expect(csp).toContain(source);
+    expect(csp).not.toContain('unsafe-eval');
+    expect(page.headers.get('x-frame-options')).toBe('DENY');
+    expect(page.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(page.headers.get('cross-origin-opener-policy')).toBe('same-origin-allow-popups');
     expect((await fetch(origin + '/api/health')).status).toBe(200);
     expect(await (await fetch(origin + '/api/auth/methods')).json()).toEqual({ samplePassword:false });
     expect((await fetch(origin + '/api/auth/me')).status).toBe(401);

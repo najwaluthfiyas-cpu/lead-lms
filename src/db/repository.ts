@@ -303,15 +303,16 @@ export async function getUserRolesByUserId(userId: number): Promise<RoleCode[]> 
   }
 }
 
+// Audit only controlled state. No free text, addresses or request headers.
+type AuditState = { status: string; allowDownload?: boolean } | { stageCount: number };
+
 export async function recordAuditLog(entry: {
   actorUserId: number | null;
   action: string;
   resourceType: string;
   resourceId?: string | null;
-  beforeState?: Record<string, unknown> | null;
-  afterState?: Record<string, unknown> | null;
-  ipAddress?: string | null;
-  userAgent?: string | null;
+  beforeState?: AuditState;
+  afterState?: AuditState;
 }): Promise<void> {
   try {
     await db.insert(auditLogs).values({
@@ -319,7 +320,8 @@ export async function recordAuditLog(entry: {
       action: entry.action,
       resourceType: entry.resourceType,
       resourceId: entry.resourceId ?? null,
-      // Never persist user-authored titles, notes, addresses or headers.
+      beforeState: entry.beforeState ?? null,
+      afterState: entry.afterState ?? null,
     });
   } catch (error) {
     console.error('Failed to write audit log.');
@@ -470,7 +472,6 @@ export async function listRecentAuditLogs(): Promise<AuditLogRow[]> {
         action: auditLogs.action,
         resourceType: auditLogs.resourceType,
         resourceId: auditLogs.resourceId,
-
         createdAt: auditLogs.createdAt,
       })
       .from(auditLogs)

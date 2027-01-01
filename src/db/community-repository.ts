@@ -53,11 +53,6 @@ export class CommunityError extends Error {
   }
 }
 
-interface AuditMeta {
-  ipAddress?: string | null;
-  userAgent?: string | null;
-}
-
 interface UserRelevanceProfile {
   resourceIds: Set<number>;
   moduleIds: Set<number>;
@@ -983,7 +978,6 @@ export async function moderateCommunityPost(
   postId: number,
   newStatus: CommunityModerationStatus,
   reason: string | null,
-  meta: AuditMeta = {},
 ): Promise<{
   id: number;
   status: CommunityModerationStatus;
@@ -1029,16 +1023,8 @@ export async function moderateCommunityPost(
     action: `community_post.${newStatus === 'active' ? 'restored' : newStatus}`,
     resourceType: 'community_posts',
     resourceId: String(postId),
-    beforeState: {
-      status: existing.status,
-      moderationReason: existing.moderationReason,
-    },
-    afterState: {
-      status: updated.status,
-      moderationReason: updated.moderationReason,
-    },
-    ipAddress: meta.ipAddress ?? null,
-    userAgent: meta.userAgent ?? null,
+    beforeState: { status: existing.status },
+    afterState: { status: updated.status },
   });
 
   return {
@@ -1054,7 +1040,6 @@ export async function moderateCommunityComment(
   commentId: number,
   newStatus: CommunityModerationStatus,
   reason: string | null,
-  meta: AuditMeta = {},
 ): Promise<{
   id: number;
   postId: number;
@@ -1103,16 +1088,8 @@ export async function moderateCommunityComment(
     action: `community_comment.${newStatus === 'active' ? 'restored' : newStatus}`,
     resourceType: 'community_comments',
     resourceId: String(commentId),
-    beforeState: {
-      status: existing.status,
-      moderationReason: existing.moderationReason,
-    },
-    afterState: {
-      status: updated.status,
-      moderationReason: updated.moderationReason,
-    },
-    ipAddress: meta.ipAddress ?? null,
-    userAgent: meta.userAgent ?? null,
+    beforeState: { status: existing.status },
+    afterState: { status: updated.status },
   });
 
   return {
@@ -1129,7 +1106,6 @@ export async function resolveCommunityReport(
   reportId: number,
   resolutionStatus: 'action_taken' | 'dismissed',
   resolutionNote: string | null,
-  meta: AuditMeta = {},
 ): Promise<{
   id: number;
   status: CommunityReportStatus;
@@ -1177,19 +1153,8 @@ export async function resolveCommunityReport(
     action: `community_report.${resolutionStatus}`,
     resourceType: 'community_reports',
     resourceId: String(reportId),
-    beforeState: {
-      status: existing.status,
-      resolutionNote: existing.resolutionNote,
-    },
-    afterState: {
-      status: updated.status,
-      resolutionNote: updated.resolutionNote,
-      targetType: existing.targetType,
-      postId: existing.postId,
-      commentId: existing.commentId,
-    },
-    ipAddress: meta.ipAddress ?? null,
-    userAgent: meta.userAgent ?? null,
+    beforeState: { status: existing.status },
+    afterState: { status: updated.status },
   });
 
   return {

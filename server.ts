@@ -115,8 +115,7 @@ const __dirname = path.dirname(__filename);
 
 export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}) {
   const app = express();
-  const access = options;
-  const requireAuth = createRequireAuth(verifyToken, access);
+  const requireAuth = createRequireAuth(verifyToken, options);
 
   app.disable('x-powered-by');
   app.use(securityHeaders(process.env.FIREBASE_PROJECT_ID || 'sample-s23'));
@@ -135,12 +134,12 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   // ---------------------------------------------------------------------------
   // Public capability only. No account lookup or switch for enabling a provider.
   app.get('/api/auth/methods', (_req, res: Response<SignInMethods>) => {
-    res.set('Cache-Control', 'no-store').json({ samplePassword: Boolean(access.changeInitialPassword) });
+    res.set('Cache-Control', 'no-store').json({ samplePassword: Boolean(options.changeInitialPassword) });
   });
 
   // Authenticated Profile Routes (Any authenticated user)
   // ---------------------------------------------------------------------------
-  app.post('/api/auth/initial-password', createRequireAuth(verifyToken, access, true));
+  app.post('/api/auth/initial-password', createRequireAuth(verifyToken, options, true));
   app.get('/api/auth/me', requireAuth, async (req: AuthRequest, res: Response) => {
     const user = req.currentUser!;
     try {
@@ -659,7 +658,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     },
   );
 
-  peopleRoutes(app, requireAuth, access);
+  peopleRoutes(app, requireAuth, options);
 
   app.get(
     '/api/admin/users/:userId/learning-summary',
@@ -710,9 +709,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           actorUserId: req.currentUser!.id,
           action: 'reference_data.synced',
           resourceType: 'system',
-          afterState: { synced: ['roles', 'xp_rules', 'notification_events', 'module_categories'] },
-          ipAddress: req.ip ?? null,
-          userAgent: req.get('user-agent') ?? null,
         });
         res.json({ ok: true });
       } catch (error) {
@@ -857,10 +853,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
               estimatedMinutes: s.estimatedMinutes ?? null,
             })),
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.status(201).json({ module: created });
       } catch (error) {
@@ -903,10 +895,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
               estimatedMinutes: s.estimatedMinutes ?? null,
             })),
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ module: updated });
       } catch (error) {
@@ -941,10 +929,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           req.currentUser!.id,
           moduleId,
           parsed.data.status as ModuleStatus,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ module: updated });
       } catch (error) {
@@ -1294,10 +1278,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
             version: parsed.data.version ?? null,
             reviewDate: parsed.data.reviewDate ?? null,
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.status(201).json({ resource: created });
       } catch (error) {
@@ -1337,10 +1317,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
             version: parsed.data.version ?? null,
             reviewDate: parsed.data.reviewDate ?? null,
           },
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1369,10 +1345,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           req.currentUser!.id,
           resourceId,
           parsed.data.status as KnowledgeResourceStatus,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1707,10 +1679,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           reportId,
           parsed.data.status,
           parsed.data.resolutionNote ?? null,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ report });
       } catch (error) {
@@ -1744,10 +1712,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           postId,
           parsed.data.status as CommunityModerationStatus,
           parsed.data.reason ?? null,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ post: result });
       } catch (error) {
@@ -1781,10 +1745,6 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           commentId,
           parsed.data.status as CommunityModerationStatus,
           parsed.data.reason ?? null,
-          {
-            ipAddress: req.ip ?? null,
-            userAgent: req.get('user-agent') ?? null,
-          },
         );
         res.json({ comment: result });
       } catch (error) {
@@ -2145,6 +2105,10 @@ async function startServer() {
     app.use(safeError);
   }
 
+  httpServer.once('error', () => {
+    console.error('Could not open server port.');
+    process.exitCode = 1;
+  });
   httpServer.listen(PORT, '127.0.0.1', () => {
     console.info(isProduction ? 'production listening' : 'development listening');
   });
@@ -2163,6 +2127,7 @@ async function startServer() {
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   process.on('unhandledRejection', () => console.error('Unexpected server error.'));
   startServer().catch(() => {
+    console.error('Could not start server. Check configuration and build.');
     process.exit(1);
   });
 }
