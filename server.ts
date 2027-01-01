@@ -6,6 +6,7 @@ import express, { type Request, type Response } from 'express';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pool } from './src/db/index.ts';
+import { loginLimit } from './src/middleware/limits.ts';
 import { safeError, securityHeaders, validateProduction } from './src/middleware/security.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -119,6 +120,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   app.disable('x-powered-by');
   app.use(securityHeaders(process.env.FIREBASE_PROJECT_ID || 'sample-s23'));
+  app.use('/api/auth', loginLimit);
   // Allow JSON escaping around the 1 MB CSV. Enforce the decoded byte limit in previewCsv.
   app.use(['/api/admin/registry/import','/api/admin/registry/preview'], express.json({ limit: '3mb' }));
   app.use(express.json({ limit: '1mb' }));

@@ -33,6 +33,8 @@ export async function signInWithEmail(email: string, password: string) {
 
 export const signInWithGoogle = async () => {
   if (!auth || !googleAuthProvider) throw new Error('Sign-in is unavailable in the demo.');
+  const response = await fetch('/api/auth/methods', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Sign-in is unavailable.');
   return signInWithPopup(auth, googleAuthProvider);
 };
 export const logOut = async () => {

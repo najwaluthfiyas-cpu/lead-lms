@@ -18,6 +18,8 @@ const oldPush = 's21_old_push_' + suffix;
 const oldHistory = 's21_history_' + suffix;
 const push21 = 's22_push_' + suffix;
 const history21 = 's22_history_' + suffix;
+const push22 = 's23_push_' + suffix;
+const history22 = 's23_history_' + suffix;
 const legacy = 's20_push_' + suffix;
 
 function connect(database) {
@@ -25,7 +27,7 @@ function connect(database) {
 }
 
 function run(database, command, shouldFail = false) {
-  const args = command === 's20:push' || command === 's21:push'
+  const args = command === 's20:push' || command === 's21:push' || command === 's22:push'
     ? ['run', 'drizzle-kit', 'push', `--config=tests/${command.slice(0,3)}.config.ts`]
     : ['run', command];
   const result = spawnSync('bun', args, {
@@ -60,6 +62,8 @@ beforeAll(async () => {
   await setup.connect();
   try {
     await setup.query('CREATE DATABASE ' + fresh);
+    await setup.query('CREATE DATABASE ' + push22);
+    await setup.query('CREATE DATABASE ' + history22);
     await setup.query('CREATE DATABASE ' + legacy);
     await setup.query('CREATE DATABASE ' + push21);
     await setup.query('CREATE DATABASE ' + history21);
@@ -88,31 +92,31 @@ test('two isolated databases match db:push, preserve records and seed reproducib
     const before = await records(pushed);
     expect(counts(before)).toEqual([2, 1, 1, 1]);
     expect((await empty.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(0);
-    expect(run(fresh, 'db:migrate')).toContain('Migrations applied: 10');
+    expect(run(fresh, 'db:migrate')).toContain('Migrations applied: 11');
     const blank = await records(empty);
     expect(counts(blank)).toEqual([0, 0, 0, 0]);
     const { catalog } = await import('../src/db/catalog.ts');
     const reference = await catalog(pushed);
-    expect(reference.tables).toHaveLength(38);
+    expect(reference.tables).toHaveLength(39);
     await pushed.query('ALTER TABLE users ALTER COLUMN is_active SET DEFAULT false');
     run(legacy, 'db:migrate', true);
     expect((await pushed.query("SELECT to_regclass('public.schema_migrations') AS ledger")).rows[0].ledger).toBeNull();
     expect(await records(pushed)).toEqual(before);
     await pushed.query('ALTER TABLE users ALTER COLUMN is_active SET DEFAULT true');
     for (const [name, client, fixture] of [[fresh, empty, blank], [legacy, pushed, before]]) {
-      if (name === legacy) expect(run(name, 'db:migrate')).toContain('Migrations applied: 10');
+      if (name === legacy) expect(run(name, 'db:migrate')).toContain('Migrations applied: 11');
       expect(await catalog(client)).toEqual(reference);
       const first = await records(client);
       expect(first).toEqual(fixture);
       const applied = await history(client);
       expect(applied.map(row => row.filename)).toEqual(readdirSync('drizzle').filter(f => f.endsWith('.sql')).sort());
-      expect(applied).toHaveLength(10);
+      expect(applied).toHaveLength(11);
       expect(run(name, 'db:migrate')).toContain('Migrations applied: 0');
       expect(await history(client)).toEqual(applied);
       expect(await catalog(client)).toEqual(reference);
       const second = await records(client);
       expect(second).toEqual(fixture);
-      expect((await client.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(39);
+      expect((await client.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(40);
       console.log(name === fresh ? 'fresh' : 'push', Object.keys(first),
         name === fresh ? 'empty database' : counts(fixture), '→', counts(first), '→', counts(second));
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -133,23 +137,25 @@ test('two isolated databases match db:push, preserve records and seed reproducib
   }
 }, 90000);
 
-test('S20 and S21 db:push and recorded migrations both upgrade without rewriting rows or history', async () => {
+test('S20, S21 and S22 db:push and recorded migrations both upgrade without rewriting rows or history', async () => {
   const { catalog } = await import('../src/db/catalog.ts');
   const reference = connect(legacy);
   await reference.connect();
   try {
     run(oldPush, 's20:push');
     run(push21, 's21:push');
-    for (const name of [oldPush, oldHistory, push21, history21]) {
+    run(push22, 's22:push');
+    for (const name of [oldPush, oldHistory, push21, history21, push22, history22]) {
+      const is22 = name === push22 || name === history22;
       const is21 = name === push21 || name === history21;
-      const tracked = name === oldHistory || name === history21;
+      const tracked = name === oldHistory || name === history21 || name === history22;
       const client = connect(name);
       await client.connect();
       try {
         if (tracked) {
           await client.query(`CREATE TABLE schema_migrations (
             filename text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT clock_timestamp())`);
-          for (const filename of readdirSync('drizzle').filter(f => /^000[0-8]_.*sql$/.test(f) && (is21 || !f.startsWith('0008'))).sort()) {
+          for (const filename of readdirSync('drizzle').filter(f => /^000[0-9]_.*sql$/.test(f)).sort().slice(0, is22 ? 10 : is21 ? 9 : 8)) {
             const sql = readFileSync('drizzle/' + filename, 'utf8').replaceAll('\r\n', '\n');
             await client.query(sql);
             await client.query('INSERT INTO schema_migrations(filename,checksum) VALUES ($1,$2)',
@@ -157,12 +163,13 @@ test('S20 and S21 db:push and recorded migrations both upgrade without rewriting
           }
         }
         const original = await catalog(client);
-        expect(original.tables).toHaveLength(is21 ? 36 : 35);
+        expect(original.tables).toHaveLength(is22 ? 38 : is21 ? 36 : 35);
         expect(createHash('sha256').update(JSON.stringify(original)).digest('hex'))
-          .toBe(is21 ? 'a92b1bba5f7755c4d16da73bdf2dc55747f6ffb530a34116918229ea98be1060'
+          .toBe(is22 ? '3079642f096bb435c2d3e150915db9f077cfa9f205a65514f5aedbfec007fd6e'
+            : is21 ? 'a92b1bba5f7755c4d16da73bdf2dc55747f6ffb530a34116918229ea98be1060'
             : '305ff2ea9252a77298057f909145cf529b1304839a4acf5202e84d02a613ef92');
         const recorded = tracked ? await history(client) : [];
-        expect(recorded).toHaveLength(tracked ? (is21 ? 9 : 8) : 0);
+        expect(recorded).toHaveLength(tracked ? (is22 ? 10 : is21 ? 9 : 8) : 0);
         await client.query(`
           INSERT INTO users(uid,email,full_name) VALUES ('sample','sample@example.invalid','Sample Employee');
           INSERT INTO roles(code,name) VALUES ('employee','Employee');
@@ -170,18 +177,23 @@ test('S20 and S21 db:push and recorded migrations both upgrade without rewriting
           INSERT INTO learning_modules(code,title,learning_tier) VALUES ('SAMPLE','Sample Module','light');
           INSERT INTO module_progress(user_id,module_id,status,progress_percent) VALUES (1,1,'in_progress',40);
         `);
-        if (is21) await client.query('INSERT INTO user_password_access(user_id) VALUES(1)');
+        if (is21 || is22) await client.query('INSERT INTO user_password_access(user_id) VALUES(1)');
+        if (is22) await client.query(`INSERT INTO employee_registry(employee_code,full_name,email,user_id)
+          VALUES('EX23','Sample Employee','sample@example.invalid',1)`);
+        const registry = async () => (await client.query('SELECT * FROM employee_registry')).rows;
+        const registered = is22 ? await registry() : [];
         const before = await records(client);
-        expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (10 - recorded.length));
+        expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (11 - recorded.length));
         const applied = await history(client);
-        expect(applied).toHaveLength(10);
+        expect(applied).toHaveLength(11);
         expect(applied.slice(0, recorded.length)).toEqual(recorded);
         expect(await records(client)).toEqual(before);
         expect(await catalog(client)).toEqual(await catalog(reference));
         expect(run(name, 'db:migrate')).toContain('Migrations applied: 0');
         expect(await history(client)).toEqual(applied);
         expect(await records(client)).toEqual(before);
-        expect((await client.query('SELECT * FROM user_password_access')).rows).toEqual(is21 ? [{user_id:1, changed_at:null}] : []);
+        expect(await registry()).toEqual(registered);
+        expect((await client.query('SELECT * FROM user_password_access')).rows).toEqual(is21 || is22 ? [{user_id:1, changed_at:null}] : []);
       } finally {
         await client.end();
       }
@@ -235,6 +247,13 @@ test('invitation, password and first admin gates protect direct HTTP requests', 
 test('production startup, redaction and SIGTERM while busy', async () => {
   const { checkStart } = await import('./start.mjs');
   await checkStart(fresh);
+}, 30000);
+
+test("shared limits apply across two Node processes", async () => {
+  const { checkLimits } = await import("./limits.mjs");
+  const client = connect(legacy);
+  await client.connect();
+  try { await checkLimits(client, legacy); } finally { await client.end(); }
 }, 30000);
 
 afterAll(async () => {
