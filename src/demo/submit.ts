@@ -40,7 +40,7 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
   }
   if (!history.startedAt) return reject('Start the module first.', 403);
 
-  let data: { stageKey?: string; attemptNumber?: number; answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
+  let data: { previousAttemptId?: number | null; stageKey?: string; attemptNumber?: number; answers?: Record<string, unknown>; activityResponse?: { choices?: unknown } };
   try {
     data = JSON.parse(typeof body === 'string' ? body : '{}');
   } catch {
@@ -87,6 +87,10 @@ export function submit(item: CatalogModuleItem, action: string, body: RequestIni
     return Response.json({ detail: moduleDetail(item), granted: granted() });
   }
 
+  if (data?.previousAttemptId !== undefined &&
+      data.previousAttemptId !== (detail.latestEvaluationAttempt?.id ?? null)) {
+    return Response.json({ error:'Refresh progress.', code:'STALE_RESPONSE' }, {status:409});
+  }
   const questions = lessons[item.id]?.evaluation;
   const answers = data?.answers;
   if (!questions?.length || !answers || typeof answers !== 'object' || Array.isArray(answers) ||

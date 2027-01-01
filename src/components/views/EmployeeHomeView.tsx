@@ -157,7 +157,7 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
               </Card>
             </section>
           )}
-          {isDemo && <RecentResources userId={user.id} open={onOpenKnowledgeResource} />}
+          <RecentResources userId={user.id} open={onOpenKnowledgeResource} />
           <section>
             <h3 className={heading}>Recommended for you</h3>
             <Card className="mt-2 divide-y">

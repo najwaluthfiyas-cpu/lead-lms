@@ -112,7 +112,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
   if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
   if (demoRole() !== 'employee' && (
     url.pathname.startsWith('/api/employee/') || url.pathname.startsWith('/api/community/') ||
-    url.pathname.startsWith('/api/learning/modules/') || url.pathname.endsWith('/bookmark')
+    url.pathname.startsWith('/api/learning/modules') || url.pathname.endsWith('/bookmark')
   )) return Response.json({ error: 'Employee only.' }, { status: 403 });
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());

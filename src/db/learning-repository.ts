@@ -645,12 +645,15 @@ export async function listPublishedCatalogModules(
       conditions.push(eq(learningModules.navigationMode, filters.navigationMode));
     }
     if (filters.search && filters.search.trim().length > 0) {
-      const pattern = `%${filters.search.trim()}%`;
+      const literal = filters.search.trim().replace(/[\\%_]/g, '\\$&');
+      const pattern = `%${literal}%`;
       conditions.push(
         or(
           ilike(learningModules.title, pattern),
           ilike(learningModules.code, pattern),
           ilike(learningModules.summary, pattern),
+          sql`exists (select 1 from jsonb_array_elements_text(${learningModules.topics}) topic
+              where topic ilike ${pattern})`,
         )!,
       );
     }
@@ -1217,7 +1220,8 @@ export async function submitEvaluationAttempt(
   userId: number,
   moduleId: number,
   answers: Record<string, number>,
-): Promise<{ result: EvaluationAttemptResult; granted: XpGranted }> {
+  previousAttemptId?: number | null,
+): Promise<{ result: EvaluationAttemptResult; granted: XpGranted; detail: ModuleDetailPayload }> {
   // Keep the S24 progress lock through grading, ledger writes and receipt.
   return db.transaction(async tx => {
     const { mod, stages, progress, completed: completedKeys, requireStage, position } = await lockedProgress(tx, userId, moduleId);
@@ -1232,6 +1236,17 @@ export async function submitEvaluationAttempt(
 
     const now = new Date();
     requireStage(evalStage.stageKey);
+    // New clients name the last receipt they saw. Two tabs and lost replies
+    // must not turn a single submission into multiple attempts. Legacy callers
+    // without a precondition still record each intentional attempt.
+    if (previousAttemptId !== undefined) {
+      const [previous] = await tx.select({id:evaluationAttempts.id}).from(evaluationAttempts)
+        .where(and(eq(evaluationAttempts.userId,userId),eq(evaluationAttempts.moduleId,moduleId)))
+        .orderBy(desc(evaluationAttempts.attemptedAt),desc(evaluationAttempts.id)).limit(1);
+      if ((previous?.id ?? null) !== previousAttemptId) {
+        throw new LearningError('STALE_RESPONSE','Refresh progress.');
+      }
+    }
     await position(evalStage.stageKey);
 
     if (Object.keys(answers).length !== questions.length || questions.some(q =>
@@ -1311,7 +1326,7 @@ export async function submitEvaluationAttempt(
       passingScore, totalQuestions, correctCount, moduleProgress: detail.progress,
       completion: { ...detail.completion, streakUpdated: passed },
     };
-    return { result, granted: { baseXp, bonusXp: 0 } };
+    return { detail, result, granted: { baseXp, bonusXp: 0 } };
   });
 }
 
@@ -1319,8 +1334,8 @@ export async function submitModuleFeedback(
   userId: number,
   moduleId: number,
   input: { rating: number; comment?: string | null },
-): Promise<ModuleDetailPayload> {
-  await db.transaction(async tx => {
+): Promise<{detail: ModuleDetailPayload; granted: XpGranted}> {
+  const baseXp = await db.transaction(async tx => {
     const { mod, stages, progress, completed, requireStage, position } = await lockedProgress(tx, userId, moduleId);
     const stage = stages.find(s => s.stageType === 'feedback');
     if (!stage) throw new LearningError('VALIDATION_ERROR','Feedback is not configured.');
@@ -1335,10 +1350,11 @@ export async function submitModuleFeedback(
       completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now })
       .where(eq(moduleProgress.id, progress.id)).returning();
     if (mod.feedbackIsMandatory && !progress.feedbackSubmitted) {
-      await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, null, now);
+      return finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, null, now);
     }
+    return 0;
   });
-  return updatedDetail(userId, moduleId);
+  return {detail:await updatedDetail(userId,moduleId),granted:{baseXp,bonusXp:0}};
 }
 
 // ---------------------------------------------------------------------------
