@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S27 berjalan** · `s27-sambung-belajar` · [Kartu](sesi/C-belajar-admin.md#s27). Audit dan dua modul Sample untuk API Academy siap diuji. Berikutnya lingkungan lokal, kontrak, pemulihan dan bukti. Belum untuk digabung.
+- **S27 berjalan** · `s27-sambung-belajar` · [Kartu](sesi/C-belajar-admin.md#s27). dev:local dan API Academy diuji di Chromium. S27-A menghasilkan 118 XP sesudah nilai 60% → 80% dan feedback. Berikutnya kontrak, pencarian, pemulihan dan bukti. Belum untuk digabung.
 - **S26 digabung di 26f40237a57445b78a3e978ef45dc56f2c463a08** · [#27](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27) · [Bukti](UJI-S26.md).
 - **Hasil S26** · Lima tahap, lima soal, tinjauan dan hak per versi. Lint, 80 materi, 37 tes Node, dua build, 46 tes Bun, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses, dua tab, rollback dan Chromium lima lebar serta simulasi 200% lulus. Perubahan draf tidak menyentuh bonus aktif atau riwayat.
 - **Batas S26** · Hanya Sample lokal. Kartu media tanpa pemutaran. Penyatuan revisi konflik manual. S27 untuk alur peserta lengkap, S28 untuk akses dan unduhan, M4 untuk unggahan. [Portabilitas PO](PORTABILITAS.md) belum diuji.

@@ -16,11 +16,11 @@ export function sampleModule(categoryId, mandatory) {
   const stages = [
     { title:'Read the handover', stageType:'content', isRequired:true, contentBody:text,
       blocks:[{ type:'text', text, style:'plain' }], activityConfig:{} },
-    { title:'Reflect', stageType:'activity', isRequired:false, contentBody:prompt,
+    { title:'Reflect', stageType:'activity', isRequired:false, contentBody:'',
       activityConfig:{ activityType:'reflection', prompt, ...(mandatory && {
         bonus:{ enabled:true, criterion:'stage_completed', amount:7 },
       }) } },
-    { title:'Plan a handover', stageType:'worksheet', isRequired:false, contentBody:worksheetPrompt,
+    { title:'Plan a handover', stageType:'worksheet', isRequired:false, contentBody:'',
       activityConfig:mandatory ? { bonus:{ enabled:true, criterion:'worksheet_submitted', amount:11 } } : {} },
     { title:'Check your understanding', stageType:'evaluation', isRequired:true,
       contentBody:'Answer all five questions.', activityConfig:{ questions } },
