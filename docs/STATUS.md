@@ -1,7 +1,9 @@
 # Status proyek
 
 ## Sekarang
-- **S26 dikerjakan** di `s26-penyunting` dari `34206e7`. [Premis dan riset](UJI-S26.md). Hak materi diputuskan, hanya Sample. Chromium lima lebar dan simulasi 200% lulus. Tinjauan menutup kiriman tanpa tahap feedback dan memperluas tes terbit ulang. Lint dan dua build lulus. Uji ulang sesudah perapian pemulihan dan pemeriksaan posisi sedang berjalan.
+- **S26 menunggu tinjauan Dot** · [Draf #27](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27) · `s26-penyunting` dari `34206e7`. Learning Academy → Module Management → Create Module. [Cara mencoba dan bukti](UJI-S26.md) · [API](PETA-API.md#s26--penyunting-modul) · [CI revisi terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27/checks).
+- **Hasil S26** · Lima tahap, lima soal, tinjauan dan hak per versi. Lint, 80 materi, 37 tes Node, dua build, 46 tes Bun, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses, dua tab, rollback dan Chromium lima lebar serta simulasi 200% lulus. Perubahan draf tidak menyentuh bonus aktif atau riwayat.
+- **Batas S26** · Hanya Sample lokal. Kartu media tanpa pemutaran. Penyatuan revisi konflik manual. S27 untuk alur peserta lengkap, S28 untuk akses dan unduhan, M4 untuk unggahan. [Portabilitas PO](PORTABILITAS.md) belum diuji. Jangan menggabungkan atau memulai S27 sebelum tinjauan independen Dot.
 - **S25 digabung di 34206e7** · [#26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26) · [Bukti](UJI-S25.md).
 - **Diagnosis disetujui PO 2 Jan 2027 pukul 05.35 WIB** · [Validasi produksi](UJI-S25.md#diagnosis-startup-dan-perbaikan) kini mendahului pemuatan database dan SDK. Tiga konfigurasi tidak sah keluar dengan kode 1 dalam 380–790 ms di uji lokal. Batas lima detik tetap. Lint, 80 materi, 37 tes Node, dua build dan 46 tes Bun terisolasi (5.010 pemeriksaan) lulus termasuk SIGTERM, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses dan rollback.
 - **Batas S25** · Hanya Sample dan PostgreSQL 16 lokal. Bonus mati tanpa konfigurasi sah. Pengaturan Academy, publikasi dan bukti Base XP menunggu feedback wajib tetap S26–27. Lencana peristiwa S30, hadiah dan AI eksternal nonaktif. Advisori esbuild S23 tetap. [Portabilitas](PORTABILITAS.md#s25--nilai-dan-xp) belum dibuktikan.
@@ -77,7 +79,10 @@
 | S20 | Database dari nol | Digabung | Codex | [#21](UJI-S20.md) |
 | S21 | Akses akun terdaftar | Digabung | Codex | [#22](UJI-S21.md) |
 | S22 | Registri dan akun karyawan | Digabung | Codex | [#23](UJI-S22.md) |
-| S23 | Pengamanan server | Menunggu diperiksa | Codex | [#24](UJI-S23.md) |
+| S23 | Pengamanan server | Digabung | Codex | [#24](UJI-S23.md) |
+| S24 | Jawaban dan posisi | Digabung | Codex | [#25](UJI-S24.md) |
+| S25 | Nilai dan XP | Digabung | Codex | [#26](UJI-S25.md) |
+| S26 | Penyunting modul | Menunggu diperiksa | Codex | [#27](UJI-S26.md) |
 
 Status yang dipakai: Belum, Dikerjakan, Menunggu diperiksa, Selesai.
 

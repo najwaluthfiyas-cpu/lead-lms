@@ -153,11 +153,11 @@ Bagian S18 mencatat keadaan demo saat itu. Kontrak S22 di atas berlaku untuk bui
 | Moderasi komunitas | `/api/admin/community/posts/{id}/moderate` | POST | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
 | Moderasi komunitas | `/api/admin/community/reports/{id}/resolve` | POST | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
 | Moderasi komunitas | `/api/admin/community/reports` | GET | Simulasi S18 | [CommunityModerationView](../src/components/views/CommunityModerationView.tsx) |
-| Module Management | `/api/admin/modules/{id}/status` | POST | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
-| Module Management | `/api/admin/modules/{id}` | GET | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
-| Module Management | `/api/admin/modules/{id}` | PATCH | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
-| Module Management | `/api/admin/modules` | GET | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
-| Module Management | `/api/admin/modules` | POST | Simulasi S18 | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules/{id}/status` | POST | Server S26 dan demo | [ModuleReview](../src/components/admin/ModuleReview.tsx) |
+| Module Management | `/api/admin/modules/{id}` | GET | Server S26 dan demo | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules/{id}` | PATCH | Server S26 dan demo | [useModuleDraft](../src/components/admin/useModuleDraft.ts) |
+| Module Management | `/api/admin/modules` | GET | Server S26 dan demo | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
+| Module Management | `/api/admin/modules` | POST | Server S26 dan demo | [useModuleDraft](../src/components/admin/useModuleDraft.ts) |
 | Module Management | `/api/learning/categories` | GET | Sudah | [ModuleManagementView](../src/components/views/ModuleManagementView.tsx) |
 | My Learning | `/api/employee/my-learning` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
 | My Learning | `/api/learning/modules` | GET | Sudah | [MyLearningView](../src/components/views/MyLearningView.tsx) |
