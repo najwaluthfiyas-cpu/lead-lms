@@ -209,7 +209,6 @@ export async function listKnowledgeResourceTypes(): Promise<KnowledgeResourceTyp
       .where(eq(knowledgeResourceTypes.isActive, true))
       .orderBy(asc(knowledgeResourceTypes.sortOrder), asc(knowledgeResourceTypes.id));
   } catch (error) {
-    console.error('Failed to list knowledge resource types:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -233,7 +232,6 @@ export async function listAvailableTopics(): Promise<string[]> {
     }
     return Array.from(topicMap.values()).sort((a, b) => a.localeCompare(b));
   } catch (error) {
-    console.error('Failed to list knowledge topics:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -250,7 +248,6 @@ export async function listKnowledgeOwners(): Promise<Array<{ id: number; fullNam
       .where(eq(users.isActive, true))
       .orderBy(asc(users.fullName), asc(users.id));
   } catch (error) {
-    console.error('Failed to list content owners:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -382,7 +379,6 @@ export async function listPublishedKnowledgeResources(
         };
       });
   } catch (error) {
-    console.error('Failed to list published knowledge resources:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -543,7 +539,6 @@ export async function getPublishedKnowledgeResourceDetail(
       relatedModules,
     };
   } catch (error) {
-    console.error('Failed to get published knowledge resource detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -773,7 +768,6 @@ export async function getEmployeeKnowledgePersonalData(
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error('Failed to load employee personal knowledge data:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -923,7 +917,6 @@ export async function listAdminKnowledgeResources(): Promise<{
       },
     };
   } catch (error) {
-    console.error('Failed to list admin knowledge resources:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1027,7 +1020,6 @@ export async function getAdminKnowledgeResourceDetail(
       updatedAt: row.updatedAt.toISOString(),
     };
   } catch (error) {
-    console.error('Failed to get admin knowledge resource detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }

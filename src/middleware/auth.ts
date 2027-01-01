@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { verifyFirebaseToken } from '../lib/firebase-admin.ts';
 import { syncAuthenticatedUser, type AccessOptions } from '../db/access.ts';
 import { db } from '../db/index.ts';
 import { auditLogs } from '../db/schema.ts';
@@ -14,7 +14,7 @@ export interface AuthRequest extends Request {
 export type VerifyToken = (token: string) => Promise<DecodedIdToken>;
 
 export const createRequireAuth = (
-  verifyToken: VerifyToken = token => adminAuth.verifyIdToken(token),
+  verifyToken: VerifyToken = verifyFirebaseToken,
   options: AccessOptions = {},
   changePassword = false,
 ) => async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {

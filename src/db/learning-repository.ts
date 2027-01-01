@@ -146,7 +146,7 @@ async function notifyEmployeesOfPublishedModule(mod: {
       });
     }
   } catch (err) {
-    console.error('Failed to generate publish notifications:', err);
+    console.error('Failed to generate publish notifications.');
   }
 }
 
@@ -568,7 +568,7 @@ async function finalizeModuleCompletionIfEligible(
         relatedModuleId: null,
       });
     } catch (err) {
-      console.error('Failed to generate streak milestone notification:', err);
+      console.error('Failed to generate streak milestone notification.');
     }
   }
 
@@ -706,7 +706,7 @@ async function finalizeModuleCompletionIfEligible(
         relatedModuleId: mod.id,
       });
     } catch (err) {
-      console.error('Failed to generate completion notification:', err);
+      console.error('Failed to generate completion notification.');
     }
   }
 
@@ -738,7 +738,6 @@ export async function listModuleCategories(): Promise<ModuleCategorySummary[]> {
       .where(eq(moduleCategories.isActive, true))
       .orderBy(asc(moduleCategories.sortOrder), asc(moduleCategories.name));
   } catch (error) {
-    console.error('Failed to list module categories:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -861,7 +860,6 @@ export async function listPublishedCatalogModules(
       };
     });
   } catch (error) {
-    console.error('Failed to list published catalog modules:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1075,7 +1073,6 @@ export async function getPublishedModuleDetailForUser(
       },
     };
   } catch (error) {
-    console.error('Failed to get published module detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1645,7 +1642,6 @@ export async function listAdminModules(): Promise<AdminModuleRow[]> {
       updatedAt: r.updatedAt.toISOString(),
     }));
   } catch (error) {
-    console.error('Failed to list admin modules:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -1710,7 +1706,6 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
       })),
     };
   } catch (error) {
-    console.error('Failed to get admin module detail:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -2243,7 +2238,6 @@ export async function getEmployeeMyLearningData(
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error('Failed to load employee My Learning data:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }
@@ -2291,7 +2285,6 @@ export async function listEmployeeNotifications(
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error('Failed to list employee notifications:', error);
     throw new Error(DB_ERROR_MESSAGE, { cause: error });
   }
 }

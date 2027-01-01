@@ -232,6 +232,11 @@ test('invitation, password and first admin gates protect direct HTTP requests', 
   await checkAccess(createApp, pool);
 }, 30000);
 
+test('production startup, redaction and SIGTERM while busy', async () => {
+  const { checkStart } = await import('./start.mjs');
+  await checkStart(fresh);
+}, 30000);
+
 afterAll(async () => {
   const { pool } = await import('../src/db/index.ts');
   await pool.end();

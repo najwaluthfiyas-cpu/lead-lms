@@ -16,7 +16,8 @@ export class AiGatewayError extends Error {
 let cachedClient: GoogleGenAI | null = null;
 
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env['GEMINI_API_KEY']?.trim();
+  // M3 keeps external processing off even when an old environment contains a key.
+  const apiKey = '';
   if (!apiKey) {
     throw new AiGatewayError(
       'KEY_MISSING',
@@ -91,7 +92,6 @@ export async function callGeminiStructuredJson<T>(
         'AI request quota has been temporarily reached. Please try again shortly.',
       );
     }
-    console.error('Server-side Gemini call failed:', message);
     throw new AiGatewayError(
       'UPSTREAM_ERROR',
       502,
