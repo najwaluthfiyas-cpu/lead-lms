@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, pool } from './index.ts';
-import { configuredLevels, eligibleBaseRules, learningTotals, readStreak } from './metrics.ts';
+import { configuredLevels, eligibleBaseRules, learningTotals, readStreak, requiredStageCounts } from './metrics.ts';
 import { baseXp, levels as milestones, levelForXp } from '../shared/levels.ts';
 import {
   auditLogs,
@@ -673,10 +673,7 @@ export async function getEmployeeHomeDashboardData(
         estimatedMinutes: row.estimatedMinutes,
         baseXp: baseXpByTier.get(tier)?.xpAmount ?? 0,
         progressPercent: row.progressPercent,
-        completedStagesCount: Array.isArray(row.completedStages) ? row.completedStages.length : 0,
-        requiredStagesCount: Array.isArray(row.requiredStagesConfig)
-          ? row.requiredStagesConfig.length
-          : 0,
+        ...requiredStageCounts(row),
         requiresWorksheet: row.requiresWorksheet,
         worksheetSubmitted: row.worksheetSubmitted,
         requiresMandatoryEvaluation: row.requiresMandatoryEvaluation,

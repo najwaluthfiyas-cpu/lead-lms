@@ -23,7 +23,7 @@ import {
   xpRules,
   xpTransactions,
 } from './schema.ts';
-import { eligibleBaseRules, readStreak } from './metrics.ts';
+import { eligibleBaseRules, readStreak, requiredStageCounts } from './metrics.ts';
 import { recordAuditLog } from './repository.ts';
 import { normalizeTopicKeywords } from '../shared/types.ts';
 import type {
@@ -1934,10 +1934,7 @@ export async function getEmployeeMyLearningData(
         navigationMode: row.navigationMode as NavigationMode,
         status: row.status as ProgressStatus,
         progressPercent: row.progressPercent,
-        completedStagesCount: Array.isArray(row.completedStages) ? row.completedStages.length : 0,
-        requiredStagesCount: Array.isArray(row.requiredStagesConfig)
-          ? row.requiredStagesConfig.length
-          : 0,
+        ...requiredStageCounts(row),
         worksheetRequirement: wsReq,
         worksheetStatus,
         worksheetUpdatedAt: ws

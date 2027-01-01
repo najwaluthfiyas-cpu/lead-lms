@@ -210,3 +210,6 @@ S23 · Tambahkan setiap metode dan pola alamat ke [daftar izin](API-S23.md). Uji
 
 S24 · Kunci baris progres sebelum membaca tahap yang sudah selesai. Gunakan transaksi yang sama sampai penyelesaian dan XP. Uji [kegagalan penulisan terakhir](../tests/responses.mjs) serta balasan hilang setelah commit.
 Jalankan build biasa terakhir dan biarkan `dist` tetap selama tes server. Pisahkan proses Chromium dari tes startup dengan batas waktu singkat.
+
+### S25
+Bandingkan tujuan minggu ini dengan sel terakhir, karena streak minggu sebelumnya masih bisa aktif. Uji peralihan WIB lintas tahun. Saat menguji startup dengan batas lima detik, jalankan sendiri tanpa membangun ulang dist atau membuka Chromium bersamaan.

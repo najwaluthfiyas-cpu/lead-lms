@@ -41,3 +41,13 @@ export function eligibleBaseRules(rules: XpRule[]) {
   }
   return map;
 }
+
+// Only compare required keys to required keys. Optional work has its own receipt.
+export function requiredStageCounts(row: { completedStages: string[]; requiredStagesConfig: string[] }) {
+  const required = new Set(Array.isArray(row.requiredStagesConfig) ? row.requiredStagesConfig : []);
+  const completed = new Set(Array.isArray(row.completedStages) ? row.completedStages : []);
+  return {
+    completedStagesCount: [...required].filter(key => completed.has(key)).length,
+    requiredStagesCount: required.size,
+  };
+}

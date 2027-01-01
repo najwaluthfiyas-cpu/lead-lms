@@ -88,6 +88,8 @@ export async function checkBonus(client, origins) {
   };
   await race(i=>submit('extra',i,first,200,1,2),7);
   const after = (await request(path)).detail;
+  const current = (await request('employee/home-dashboard')).dashboard.continueLearning.find(r=>r.moduleId===id);
+  expect([current.completedStagesCount,current.requiredStagesCount]).toEqual([0,1]);
   expect([after.completion.completed,after.completion.awardedXp,after.completion.bonusXp]).toEqual([false,0,7]);
   const sheet = {status:'submitted',responseText:'Sample worksheet',previousUpdatedAt:draft.worksheet.updatedAt};
   await request(path+'/worksheet',sheet,0,first,500);
@@ -107,6 +109,7 @@ export async function checkBonus(client, origins) {
   expect((await request('admin/users/'+first.id+'/learning-summary',undefined,0,academy)).summary).toEqual(summary);
   const record = (await request('employee/my-learning')).myLearning.records.find(r=>r.moduleId===id);
   expect([record.awardedXp,record.bonusXp]).toEqual([50,18]);
+  expect([record.completedStagesCount,record.requiredStagesCount]).toEqual([1,1]);
   expect(await rows("SELECT id FROM notifications WHERE user_id=$1 AND title LIKE 'Streak Milestone%'",[first.id])).toEqual([]);
   await enroll(second);
   expect((await submit('extra',0,second)).granted.bonusXp).toBe(7);

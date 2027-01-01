@@ -36,7 +36,15 @@ Checkpoint B disetujui PO pada 1 Jan 2027 pukul 00.39 WIB. Keputusan bisnis beri
 - [K1](UJI-S19.md) diterima. K-01 boleh berjalan per kartu, satu sesi per PR. Checkpoint B dan C diterapkan pada sesi terkait. Pertahankan akun Google lama, tanpa penghapusan atau migrasi tanpa izin. Admin awal hanya rekaan untuk tes.
 - Status database asli belum diketahui. Jangan meminta akses, menghubungkan atau mengubahnya. Gunakan PostgreSQL uji terisolasi dan data rekaan. Siapkan cadangan serta uji pemulihan di S34.
 - Employee, Learning Academy (registrasi dan impor) dan System Admin (pemberian akses dan peran) tetap terpisah. Tolak akun nonaktif, pertahankan riwayat. Streak mingguan, enam level, Base XP 50/100/150 sekali.
-- P-05 tetap mati, tanpa pengiriman ke AI eksternal. Hak materi, pelaporan, distribusi, nominal bonus dan retensi diputuskan PO saat kartu terkait. Rp0, tanpa perubahan penyedia, akun produksi atau hosting. M4–M6 tetap berlaku.
+- P-05 tetap mati, tanpa pengiriman ke AI eksternal. Hak materi, pelaporan, distribusi dan retensi diputuskan PO saat kartu terkait. Rp0, tanpa perubahan penyedia, akun produksi atau hosting. M4–M6 tetap berlaku.
+
+## S25 · Keputusan produk 1 Jan 2027, 23.42 WIB
+
+Persetujuan PO ini untuk rancangan dan pengembangan. Pengesahan perusahaan dan aktivasi operasional belum ada.
+
+- Learning Academy menentukan kelayakan, syarat selesai dan jumlah Bonus XP per aktivitas belajar opsional atau worksheet opsional. Awalnya mati. Saat aktif, jumlah harus bilangan bulat positif. Tidak ada angka bawaan, rumus persentase atau batas total yang ditentukan. Aturan kosong, tidak sah, mati, kegiatan wajib dan draf menghasilkan nol bonus. Maksimal sekali per karyawan, modul dan aktivitas. Streak diperiksa terpisah.
+- S25 menguji perhitungan dengan aturan rekaan terisolasi. S26 menyiapkan konfigurasi Academy dan publikasi. P-02 tetap berlaku. Kontrak lama masih membatasi feedback wajib dengan nilai false. S26–27 harus membuktikan bahwa Base XP menunggu feedback wajib dan tidak menunggu feedback opsional.
+- Tahan notifikasi otomatis untuk ambang streak 1, 2, 4, 8, 12, 24 dan 52 minggu. Simpan riwayat. Enam level XP terpisah dari pencapaian berbasis peristiwa, lencana dan riwayatnya di S30. Penghargaan bersyarat tetap nonaktif.
 
 ## Usulan
 Tulis di sini: `tanggal | usulan | manfaat | biaya dan risiko | menunggu siapa`
