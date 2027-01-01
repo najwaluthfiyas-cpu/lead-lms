@@ -1,3 +1,4 @@
+import { LessonBlocks } from '../room/LessonBlocks';
 import { Activity } from '../room/Activity';
 import { Drawer, Sidebar } from '../room/StageList';
 import { ModuleOverview } from './ModuleOverview';
@@ -63,7 +64,7 @@ function stageTypeLabel(type: StageType): string {
     case 'evaluation':
       return 'Evaluation';
     case 'feedback':
-      return 'Optional Feedback';
+      return 'Feedback';
   }
 }
 
@@ -114,7 +115,7 @@ export function ModulePlayerView({
   const [evalAnswers, setEvalAnswers] = useState<Record<string, number>>({});
   const [lastEvalResult, setLastEvalResult] = useState<EvaluationAttemptResult | null>(null);
 
-  // Optional feedback state
+  // Feedback state
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackComment, setFeedbackComment] = useState('');
 
@@ -373,13 +374,14 @@ export function ModulePlayerView({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit optional feedback.');
+        throw new Error(data.error || 'Failed to submit feedback.');
       }
       const payload = data.detail as ModuleDetailPayload;
       setDetail(payload);
+      if (payload.completion.completed && !detail?.completion.completed) onProgressChanged?.();
       notify({
         title: 'Thank you for your feedback',
-        description: 'Your optional rating and comment have been saved.',
+        description: 'Your rating and comment have been saved.',
         tone: 'success',
       });
     } catch (err) {
@@ -508,7 +510,7 @@ export function ModulePlayerView({
                     ? 'Optional Evaluation'
                     : 'No Evaluation'}
               </span>
-              <span>Feedback optional</span>
+              <span>Feedback {mod.feedbackIsMandatory ? 'required' : 'optional'}</span>
             </div>
           </div>
 
@@ -584,7 +586,7 @@ export function ModulePlayerView({
                 Module Completed & Verified in PostgreSQL
               </h3>
               <p className="text-xs text-success mt-0.5">
-                All mandatory requirements are fulfilled. End-of-module feedback remains optional.
+                Your completion is recorded.
               </p>
             </div>
           </div>
@@ -652,12 +654,7 @@ export function ModulePlayerView({
                   </div>
                 ) : (
                   <>
-                    {/* Prose / Learning Material */}
-                    {activeStage.contentBody && (
-                      <div className="rounded-xl border border-border bg-background p-5 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                        {activeStage.contentBody}
-                      </div>
-                    )}
+                    <LessonBlocks stage={activeStage} />
 
                     {/* Overview / Content Stages */}
                     {(activeStage.stageType === 'overview' || activeStage.stageType === 'content') && (
@@ -889,16 +886,16 @@ export function ModulePlayerView({
                       </div>
                     )}
 
-                    {/* Optional End-of-Module Feedback Stage */}
+                    {/* End-of-Module Feedback Stage */}
                     {activeStage.stageType === 'feedback' && (
                       <div className="space-y-4">
                         <div className="rounded-xl border border-border bg-background/70 p-4">
                           <p className="text-xs font-semibold text-accent">
-                            Optional Feedback — Never Blocks Completion
+                            {mod.feedbackIsMandatory ? 'Required feedback' : 'Optional feedback'}
                           </p>
                           <p className="text-xs text-muted-foreground mt-1">
                             Share how useful this module was to help Learning Academy improve future
-                            content. Submitting feedback is completely optional.
+                            content. {mod.feedbackIsMandatory && 'Submit a rating to complete this module.'}
                           </p>
                         </div>
 
@@ -953,7 +950,7 @@ export function ModulePlayerView({
                                 ? 'Saving...'
                                 : detail.feedback
                                   ? 'Update Feedback'
-                                  : 'Send Optional Feedback'}
+                                  : 'Send feedback'}
                             </span>
                           </Button>
                         </div>

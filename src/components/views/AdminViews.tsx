@@ -237,10 +237,9 @@ export function AdminDashboardView({
               </p>
             </div>
             <div>
-              <p className="font-semibold text-foreground">Optional End-of-Module Feedback</p>
+              <p className="font-semibold text-foreground">End-of-Module Feedback</p>
               <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Database check constraint ensures <span className="font-mono">feedback_is_mandatory</span>{' '}
-                remains false.
+                Learning Academy chooses required or optional feedback for each module.
               </p>
             </div>
           </CardContent>
