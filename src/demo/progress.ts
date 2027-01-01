@@ -1,4 +1,4 @@
-import { weeklyStreak } from './streak';
+import { weeklyStreak } from '../shared/streak';
 import { demoLearner } from '../lib/demoLearner';
 import type { PracticeResult, QuizResult } from '../lib/roomTypes';
 import type { ActivityReceipt, CatalogModuleItem } from '../shared/types';

@@ -28,6 +28,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 6. Penyimpanan percobaan, progres, XP, dan penyelesaian berjalan dalam satu transaksi.
 - **Tes wajib:** gagal, lulus, mengulang setelah lulus, dua kiriman bersamaan, tepat di batas nilai, batas tiap level kurang satu dan pas, serta Minggu 23.59 dan Senin 00.01 WIB.
 - [Catatan S8](../riset/KERANGKA.md#pilihan-per-kelas) · Pakai satu kumpulan kasus batas untuk layar peserta dan laporan. Cocokkan transaksi unik dengan jumlah XP setelah pengulangan dan dua kiriman bersamaan.
+- Periksa tujuan Senin 00.01 WIB sesudah Minggu 23.59, tahun ISO dan jeda tanpa menulis ulang riwayat. Cocokkan enam tonggak XP terpisah dari lencana peristiwa.
 - **Lulus bila:** semua angka di Home, My Learning, Profile, dan admin berasal dari fungsi yang sama.
 
 ## S26
