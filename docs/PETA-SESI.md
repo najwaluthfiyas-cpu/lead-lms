@@ -103,3 +103,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 1 Jan 2027 | S18 | Pisahkan uji peran, periode laporan dan terbit ulang | Profil awal merangkap admin dan laporan belum ada. |
 | 1 Jan 2027 | S19 | Uji en-US, pemulihan dan XP. Pisahkan keputusan teknis M3 dari P-01–04 | Arahan PO setelah Checkpoint B |
 | 1 Jan 2027 | Tinjauan akhir S19 | Perjelas bukti S20–34, pemisahan akses, umpan balik, privasi dan portabilitas. S35–38 tetap | Menyelaraskan kartu dengan hasil demo dan keputusan PO tanpa memulai tahap server |
+| 1 Jan 2027 | S20 | Periksa hasil db:push sebelum migrasi dan penolakan skema menyimpang | IF NOT EXISTS saja tidak menjamin struktur tabel lama cocok |

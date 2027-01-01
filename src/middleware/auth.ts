@@ -9,7 +9,11 @@ export interface AuthRequest extends Request {
   currentUser?: AuthUserProfile;
 }
 
-export const requireAuth = async (
+export type VerifyToken = (token: string) => Promise<DecodedIdToken>;
+
+export const createRequireAuth = (
+  verifyToken: VerifyToken = token => adminAuth.verifyIdToken(token),
+) => async (
   req: AuthRequest,
   res: Response,
   next: NextFunction,
@@ -28,9 +32,8 @@ export const requireAuth = async (
 
   let decoded: DecodedIdToken;
   try {
-    decoded = await adminAuth.verifyIdToken(token);
-  } catch (error) {
-    console.error('Firebase ID token verification failed:', error);
+    decoded = await verifyToken(token);
+  } catch {
     res.status(401).json({ error: 'Unauthorized: Invalid or expired token.' });
     return;
   }

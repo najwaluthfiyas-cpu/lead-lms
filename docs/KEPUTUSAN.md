@@ -29,15 +29,14 @@ Checkpoint B disetujui PO pada 1 Jan 2027 pukul 00.39 WIB. Keputusan bisnis beri
 | P-03 | Learning Enthusiast mulai 1.750 XP | Batas diuji dengan data rekaan |
 | P-04 | Email dan kata sandi awal unik yang wajib diganti pada login pertama | Gerbang lama masih Google. Peran demo dipilih tanpa login |
 
-**Satu pesan untuk PO setelah tinjauan Dot dan penggabungan S19.** Lihat [hasil K1 dan bukti layar](UJI-S19.md). Jawab per butir agar batas izin jelas. M3 belum disetujui.
+**Jawaban PO, 1 Jan 2027 pukul 09.35 WIB** · “visual setuju / teknis setuju / akun lama pertahnkan / database belum tahu / AI nonaktif / kebijakan setuju”.
 
-1. **Tampilan.** Apakah tampilan K1 dapat diterima? Saran saya setujui bila tiga alur sudah sesuai. Bila ada koreksi, sebut layar dan tindakan yang perlu diubah.
-2. **Implementasi teknis.** Apakah tahap server boleh dimulai sesuai kartu, satu sesi per PR? Saran saya pertahankan stack K-01, gunakan database uji terisolasi, uji login pertama, penolakan akun nonaktif, pemisahan registri dan pemberian akses serta pemeriksaan tim di server. Tinjau dulu penanganan akun Google lama dan admin pertama. Perubahan penyedia, akses produksi atau biaya perlu keputusan terpisah.
-3. **Database.** Apakah sudah ada database berisi data yang perlu dipertahankan? Jawab ada, kosong atau belum tahu. Jangan kirim kredensial. Bila ada atau belum tahu, lindungi database tersebut dan gunakan salinan rekaan untuk pengujian.
-4. **P-05 dan privasi.** Saran saya AI langsung tetap mati. Tidak ada pengiriman keluar sampai penyedia, jenis data, izin penggunaan, retensi dan biaya disetujui. Apakah batas ini dipertahankan? Bila perlu kajian, tentukan penanggung jawabnya saja.
-5. **Kebijakan tersisa.** Siapa yang menetapkan hak materi, dasar penghitungan laporan, jadwal dan kanal distribusi, aturan bonus serta retensi? Saran saya bahas saat kartu terkait tiba. Biarkan operasi yang memerlukan kebijakan tetap terkunci.
+**Penegasan formal PO pukul 09.38 WIB** · S20–S34 mengikuti peta sesi, SMART, kriteria lulus dan pagar merge dalam satu antrean. Autentikasi dan pemberian akses hanya untuk akun uji. Kebutuhan AI tetap termasuk 103 syarat wajib sebelum demo fungsional.
 
-Contoh jawaban singkat untuk diisi PO — “Visual … / izin teknis … / akun lama dan admin awal … / database … / P-05 … / penanggung jawab kebijakan …”. Tidak ada persetujuan otomatis. Izin rilis dan penggunaan data asli tetap mengikuti M4–M6.
+- [K1](UJI-S19.md) diterima. K-01 boleh berjalan per kartu, satu sesi per PR. Checkpoint B dan C diterapkan pada sesi terkait. Pertahankan akun Google lama, tanpa penghapusan atau migrasi tanpa izin. Admin awal hanya rekaan untuk tes.
+- Status database asli belum diketahui. Jangan meminta akses, menghubungkan atau mengubahnya. Gunakan PostgreSQL uji terisolasi dan data rekaan. Siapkan cadangan serta uji pemulihan di S34.
+- Employee, Learning Academy (registrasi dan impor) dan System Admin (pemberian akses dan peran) tetap terpisah. Tolak akun nonaktif, pertahankan riwayat. Streak mingguan, enam level, Base XP 50/100/150 sekali.
+- P-05 tetap mati, tanpa pengiriman ke AI eksternal. Hak materi, pelaporan, distribusi, nominal bonus dan retensi diputuskan PO saat kartu terkait. Rp0, tanpa perubahan penyedia, akun produksi atau hosting. M4–M6 tetap berlaku.
 
 ## Usulan
 Tulis di sini: `tanggal | usulan | manfaat | biaya dan risiko | menunggu siapa`

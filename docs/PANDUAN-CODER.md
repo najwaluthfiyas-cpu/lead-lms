@@ -195,3 +195,7 @@ Contoh nyata — `KnowledgeHubView` di `src/components/views/KnowledgeHubView.ts
 ### S19 · Navigasi dan beban awal
 - Sentuh Home dan My Learning saat pesan Resource saved masih terlihat. Posisi bawah pesan harus di atas menu, termasuk pada 320 px.
 - Uji satu hasil build yang tetap. Jumlahkan gzip semua skrip yang diminta saat login atau Home terbuka, termasuk impor dinamis.
+
+### S20 · Database uji
+- Ikuti [uji terisolasi](UJI-S20.md) dengan PostgreSQL 16. Jalur pemasangan memakai `bun run db:migrate` lalu `bun run db:seed`. Batasi `db:push` ke database pembanding kosong. Verifikasi katalog sebelum mencatat migrasi, termasuk saat SQL memakai IF NOT EXISTS.
+- Gunakan `createApp` untuk uji HTTP dan berikan pemeriksa token melalui parameter kode saja. Uji kembali jalur normal `bun run start`. Jangan mengandalkan urutan pemanggilan dotenv setelah impor pool.

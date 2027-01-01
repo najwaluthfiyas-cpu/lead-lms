@@ -56,7 +56,7 @@ AI mencatat jawaban pemilik di sini supaya akun lain tidak bertanya ulang. Janga
 |---|---|---|
 | M1 | 31 Des 2026, 06.03 WIB | “ya semua” — [1–7](riset/USULAN-M1.md), hanya dua panduan dan lima uji galeri contoh. Rp0, tanpa paket baru, layanan luar, perubahan halaman asli, data asli, AI atau pengiriman materi. |
 | M2 | 31 Des 2026, 10.08 WIB | “setuju, gabung dan lanjut” — arah Home datar S11 pada PR #12 disetujui. Gabungkan setelah pagar lulus dan lanjut S12, mengikuti arah Home. |
-| M3 | | Belum dijawab |
+| M3 | 1 Jan 2027, 09.35 WIB | “visual setuju / teknis setuju / akun lama pertahnkan / database belum tahu / AI nonaktif / kebijakan setuju” · Ditegaskan 09.38 WIB untuk S20–S34, satu antrean, seluruh pagar tetap. [Batas persetujuan](KEPUTUSAN.md#ringkasan-m3). K1 diterima. K-01 per sesi, hanya database uji terisolasi dan akun rekaan. |
 | M4 | | Belum dijawab |
 | M5 | | Belum dijawab |
 | M6 | | Belum dijawab |
