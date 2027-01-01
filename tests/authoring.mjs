@@ -92,6 +92,9 @@ export async function checkAuthoring(client, origins) {
   expect(detail.stages[3].activityConfig.questions).toHaveLength(5);
   const live = (await request(a,path)).module;
   expect(live.rights).toEqual(form.rights);
+  expect(live.stages[3].activityConfig.questions[0].explanation).toBe('private-key');
+  expect(live.stages[3].activityConfig.questions[0].correctIndex).toBe(1);
+  expect((await rows('SELECT * FROM module_progress WHERE module_id=$1',[draft.id]))).toEqual([]);
   const input = {...form,revision:live.revision,stages:live.stages};
   for (const change of [
     t=>{t.stages[1].stageKey='renamed'}, t=>{t.stages.splice(1,1)},
@@ -137,9 +140,16 @@ export async function checkAuthoring(client, origins) {
   expect((await finish(e)).granted.baseXp).toBe(0);
   const completed = (await learn(e,'/feedback',{rating:4},'PUT')).detail;
   expect(completed.completion.awardedXp).toBe(50);
-  const history = async ()=>Promise.all(['evaluation_attempts','activity_responses','worksheet_submissions',
-    'module_progress','completion_records','xp_transactions'].map(table=>rows(
-      'SELECT * FROM '+table+' WHERE module_id=$1 AND user_id=$2 ORDER BY id',[draft.id,e.id])));
+  const history = async ()=>{
+    const snapshot = [];
+    for (const table of ['evaluation_attempts','activity_responses','worksheet_submissions',
+      'module_progress','completion_records','xp_transactions','module_feedback']) {
+      snapshot.push(await rows('SELECT * FROM '+table+' WHERE module_id=$1 AND user_id=$2 ORDER BY id',[draft.id,e.id]));
+    }
+    snapshot.push(await rows(`SELECT l.* FROM learning_positions l JOIN module_progress p ON p.id=l.progress_id
+      WHERE p.module_id=$1 AND p.user_id=$2`,[draft.id,e.id]));
+    return snapshot;
+  };
   const before = await history();
   const catalog = await request(e,'learning/modules');
   expect(catalog.modules.find(m=>m.id===draft.id).feedbackIsMandatory).toBe(true);

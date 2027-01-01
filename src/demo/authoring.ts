@@ -39,8 +39,11 @@ export function authoringResponse(url: URL, method: string, body: RequestInit['b
       return Response.json({ module });
     }
     if (match[2] || method !== (module ? 'PATCH' : 'POST')) return invalid('Check the action.');
-    const issue = moduleIssue(data);
-    if (issue) return invalid(issue);
+    // The Sample editor may keep incomplete drafts. Review still checks every field.
+    if (!/^[a-z0-9_-]{2,40}$/i.test(data.code.trim()) || !Array.isArray(data.stages) ||
+      JSON.stringify(data).includes('<')) return invalid('Check the module code and remove HTML.');
+    if (data.rights?.download && (!data.rights.confirmed || !data.rights.source?.trim() ||
+      !data.rights.usage?.trim())) return invalid('Check usage rights.');
     const code = data.code.trim().toUpperCase();
     if (modules.some(m => m.code === code) || drafts.some(m => m.code === code && m !== module)) {
       return invalid('That module code is in use. Choose another code.');

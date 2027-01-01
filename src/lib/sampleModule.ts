@@ -13,8 +13,9 @@ export function moduleIssue(form: AdminModuleUpsertInput) {
   if (form.title.trim().length < 3) return 'Enter a title with at least 3 characters.';
   if (!form.categoryId) return 'Choose a category.';
   if (!form.learningObjectives.some(o=>o.trim())) return 'Add a learning objective.';
-  if (!form.stages.some(s => s.isRequired && ['overview','activity','content'].includes(s.stageType))) {
-    return 'Make at least one learning stage required.';
+  if (!form.stages.some(s => ['overview','activity','content'].includes(s.stageType))) return 'Add a learning stage.';
+  if (!form.stages.some(s => s.isRequired)) {
+    return 'Make at least one stage required.';
   }
   if (form.worksheetRequirement!=='none' && (!form.worksheetPrompt?.trim() ||
     !form.stages.some(s=>s.stageType==='worksheet'))) return 'Add a worksheet and instructions.';

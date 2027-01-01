@@ -40,6 +40,7 @@ export default function ModuleEditor({initial,id,revision,published,categories,s
   const draft = useModuleDraft(initial,id,revision);
   const {form,setForm,save,saving,dirty,status,error,canSave} = draft;
   const [index,select] = useState(0);
+  const [leaving,setLeaving] = useState(false);
   const [preview,show] = useState(false);
   const editor = useRef<HTMLInputElement>(null);
   const stages = form.stages;
@@ -85,11 +86,12 @@ export default function ModuleEditor({initial,id,revision,published,categories,s
     select(next);
   }
   async function closeSaved() {
+    setLeaving(true);
     if ((!dirty && initial!==form && !isDemo) || await save()) done();
-    else { show(false); window.scrollTo(0,0); }
+    else { setLeaving(false); show(false); window.scrollTo(0,0); }
   }
   const issue = moduleIssue(form);
-  return <div lang="en-US" className="space-y-5 text-sm [overflow-wrap:anywhere] [&_input]:min-h-11 [&_input]:scroll-mt-24 [&_label]:font-medium">
+  return <fieldset disabled={leaving} lang="en-US" className="min-w-0 space-y-5 text-sm [overflow-wrap:anywhere] [&_input]:min-h-11 [&_input]:scroll-mt-24 [&_label]:font-medium">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><p className="text-muted-foreground">Learning Academy · Sample</p>
         <h2 className="font-display text-[28px] font-bold text-primary">Module editor</h2>
@@ -211,5 +213,5 @@ export default function ModuleEditor({initial,id,revision,published,categories,s
       </Dialog>
       <Button disabled={!canSave} onClick={()=>void closeSaved()}>Save and return</Button>
     </div>
-  </div>;
+  </fieldset>;
 }

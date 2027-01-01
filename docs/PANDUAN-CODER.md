@@ -214,3 +214,7 @@ Jalankan build biasa terakhir dan biarkan `dist` tetap selama tes server. Pisahk
 ### S25
 Bandingkan tujuan minggu ini dengan sel terakhir, karena streak minggu sebelumnya masih bisa aktif. Uji peralihan WIB lintas tahun. Saat menguji startup dengan batas lima detik, jalankan sendiri tanpa membangun ulang dist atau membuka Chromium bersamaan.
 Periksa konfigurasi produksi sebelum memuat database dan SDK. [Tes urutan startup](../tests/early-config.mjs) melengkapi batas lima detik. Catat sinyal dan kode galat saat status proses null.
+
+### S26 · Penyunting modul
+- Gunakan [API S26](PETA-API.md#s26--penyunting-modul) dan [uji](UJI-S26.md). Pertahankan ID dan stageKey saat menyusun ulang. Baca draf untuk editor dan tabel terbit untuk peserta. Jangan kirim konfigurasi mentah ke peserta.
+- Periksa revisi, syarat terbit dan hak di transaksi server. Pisahkan aturan aktif dari draf dan simpan bukti peran saat publikasi. Jangan pakai nomor urut sebagai kunci bonus.

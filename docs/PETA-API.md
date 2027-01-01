@@ -4,6 +4,25 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S26 · Penyunting modul
+
+[85 operasi](API-S23.md) tetap. Jalur admin modul hanya untuk Learning Academy. Perubahan memerlukan identitas Sample aktif dan peran diperiksa kembali dalam transaksi. System Admin, termasuk dengan peran Academy sekunder, tidak mendapat akses. Supervisor tetap izin Employee. [Validasi](../src/db/authoring-validation.ts) · [transaksi](../src/db/authoring.ts) · [tes HTTP](../tests/authoring.mjs).
+
+| Permintaan | Aturan server |
+|---|---|
+| GET `/api/admin/modules` dan `/api/admin/modules/{id}` | Daftar dan detail memuat `revision`, `hasDraft` dan status katalog. Detail memilih draf terbaru jika ada. Status published bisa berdampingan dengan draf. Legacy mulai revisi 0. Hanya detail Academy memuat kunci, pembahasan dan catatan hak. |
+| POST `/api/admin/modules` | Kirim [AdminModuleUpsertInput](../src/shared/types.ts) dengan kode unik 2–40 karakter. Menyimpan draf, balasan 201 dengan `module.id` dan revisi. Tujuan, soal atau sumber yang belum lengkap menghalangi terbit. |
+| PATCH `/api/admin/modules/{id}` | Kirim seluruh formulir dan `revision` terakhir. Nomor naik dan tinjauan sebelumnya gugur. Pertahankan ID, kunci dan jenis tahap yang sudah ada di tabel tahap. Urutan array menentukan sortOrder. Revisi lama, benturan kode atau penggantian identitas mendapat 409. Buka ulang draf terbaru sebelum menyunting lagi. |
+| POST `/api/admin/modules/{id}/status` | Tinjau dengan `status: reviewed`, revisi tersimpan dan empat konfirmasi true untuk `accuracy`, `relevance`, `rights`, `sampleOnly`. Academy yang meninjau mengirim `status: published` dan revisi yang sama. Kedua langkah memvalidasi isi dan hak. Publikasi, aturan bonus, rekaman versi dan audit berada dalam satu transaksi. Arsipkan dengan `status: archived` dan revisi. |
+| GET `/api/learning/modules` dan `/api/learning/modules/{id}` | Hanya versi terbit, `feedbackIsMandatory` boolean. Detail menyajikan blok dan pertanyaan publik tanpa kunci, pembahasan, hak internal atau kriteria bonus. Pratinjau editor hanya merender komponen lokal, tanpa pendaftaran, penilaian, posisi atau XP. |
+| PUT `/api/learning/modules/{id}/feedback` | Rating 1–5 dan komentar opsional. Tolak tanpa tahap, pendaftaran, atau saat terkunci. Untuk feedback wajib, periksa syarat Base XP di transaksi pertama. Lihat `detail.completion` dan `detail.progress`. Referensi gamifikasi umum kini menyatakan `notes.feedbackPolicy` bernilai `per_module`. |
+
+- `stages[].blocks` berisi `type` dan `text`. Tipe text mengenal style plain, bold, italic. Callout dan activity berisi pesan. Activity berada di tahap aktivitas. Image, video dan document memerlukan url Sample HTTPS berkas png/jpg/webp, mp4 atau pdf pada example.invalid. Pemutar menampilkan kartu tanpa membuka URL. `contentBody` lama ditampilkan sebagai teks literal. Format masukan baru tidak menerima HTML.
+- `activityConfig.questions` berisi ID unik, prompt, 2–6 pilihan berbeda, `correctIndex` berbasis nol dan pembahasan `explanation` opsional. Minimal satu soal untuk evaluasi wajib. Tahap worksheet, evaluasi dan feedback masing-masing maksimal satu, cocokkan isRequired dengan opsi modul.
+- `rights` menyimpan `source`, `usage`, `confirmed` dan `download`. Dua catatan pertama dan konfirmasi wajib untuk terbit. Izin unduh mati secara bawaan. Hak yang belum jelas tetap draf. [S28](sesi/C-belajar-admin.md#s28) menegakkan akses unduh sumber daya.
+- Untuk bonus aktif, kirim `activityConfig.bonus` dengan enabled true, amount bilangan bulat positif yang dapat disimpan oleh kolom integer dan criterion `stage_completed` atau `worksheet_submitted` sesuai jenis opsional. Hilangkan bonus untuk mematikannya. Draf tidak mengubah xp_rules. Saat terbit, aturan aktif dan data pengesahan harus cocok. Perubahan peran penerbit setelah itu tidak membatalkan versi tersebut. Aturan pra-S26 tanpa bukti terbit mengikuti pemeriksaan peran lama. Tidak ada penghitungan ulang riwayat.
+- Demo tetap lokal, simpan manual dan publikasi simulasi. Gunakan server Sample untuk bukti persistensi, pemisahan draf, hak dan bonus. [Bukti S26](UJI-S26.md).
+
 ## S25 · Nilai dan XP
 
 [85 operasi dan akses S23](API-S23.md) tetap. Tidak ada alamat, peran atau akses tambahan. [Kontrak bersama](../src/shared/types.ts) dan [pengujian](../tests/gamification.mjs).

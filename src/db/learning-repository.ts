@@ -1507,6 +1507,7 @@ export async function getAdminModuleDetail(moduleId: number): Promise<AdminModul
         activityConfig: adminConfig(s,edit?.publishedBonus),
       })),
       ...edit?.draft,
+      ...(edit?.draft && {requiresWorksheet:edit.draft.worksheetRequirement==='required'}),
     };
   }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
