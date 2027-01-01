@@ -1,12 +1,19 @@
 import type { AdminUserRow, RoleCode, UserLearningSummary } from '../shared/types';
 
 export type Registration = Pick<AdminUserRow, 'fullName' | 'email'> & { employeeCode: string };
-export type RecordSummary = Registration & Pick<UserLearningSummary, 'completedModules' | 'inProgressModules' | 'totalXp'>;
-export type Account = RecordSummary & Pick<AdminUserRow, 'id' | 'roles' | 'isActive'>;
+export type RecordSummary = Registration & { linked?: boolean } & Pick<UserLearningSummary, 'completedModules' | 'inProgressModules' | 'totalXp'>;
+export type Account = RecordSummary & Pick<AdminUserRow, 'id' | 'roles' | 'isActive'> & {
+  unprovisioned?: boolean;
+  awaitingBinding?: boolean;
+  memberIds?: number[];
+};
 export type AccountAction =
+  | { kind: 'team'; id: number; memberIds: number[] }
   | { kind: 'provision' | 'assign'; id: number; role: RoleCode }
   | { kind: 'deactivate' | 'reactivate'; id: number };
-export type PeopleAction = AccountAction | { kind: 'register'; records: Registration[] };
+export type PeopleAction = AccountAction | { kind: 'register'; records: Registration[] }
+  | { kind: 'edit'; record: Registration }
+  | { kind: 'import'; csv: string; selected: number[] };
 type RowStatus = 'Valid' | 'Duplicate' | 'Invalid';
 export interface PreviewRow {
   line: number;

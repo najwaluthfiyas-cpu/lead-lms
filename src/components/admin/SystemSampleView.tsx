@@ -12,11 +12,12 @@ import { EmptyState } from '../ui/feedback';
 import { Input } from '../ui/input';
 
 interface Props extends SystemSample {
+  actor?: number;
   route: AdminRoute;
   navigate: (route: AdminRoute) => void;
 }
 
-export function SystemSampleView({ users: initial, route, navigate }: Props) {
+export function SystemSampleView({ users: initial, route, navigate, actor = 14 }: Props) {
   const [users, setUsers] = useState(initial);
   const [notice, announce] = useState('');
   const status = useRef<HTMLParagraphElement>(null);
@@ -71,18 +72,20 @@ export function SystemSampleView({ users: initial, route, navigate }: Props) {
     </label>
     <p role="status" tabIndex={-1} ref={status} className="scroll-mt-24">{notice} {results.length} of {users.length} accounts</p>
     {results.length ? <Card className="divide-y">
-      {results.map(user => <article key={user.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
-        <div className="space-y-1">
+      {results.map(user => <article key={user.id || user.employeeCode} className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-base font-bold text-primary">{user.fullName}</h3>
-            <Badge variant={user.isActive ? 'lime' : 'neutral'}>{!user.roles.length ? 'Pending' : user.isActive ? 'Active' : 'Inactive'}</Badge>
+            <Badge variant={user.isActive ? 'lime' : 'neutral'}>{(user.unprovisioned ?? !user.roles.length) ? 'Pending' : !user.isActive ? 'Inactive' : user.awaitingBinding ? 'First sign-in required' : 'Active'}</Badge>
           </div>
           <p className="text-muted-foreground">{user.employeeCode} · {user.roles.map(r => ROLE_LABELS[r]).join(', ') || 'No account yet'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ProgressDialog item={user} />
-          {!user.roles.length ? <AccountDialog item={user} kind="provision" onChange={update} /> : <>
+          {user.id === actor ? <span className="self-center">Your account</span> : (user.unprovisioned ?? !user.roles.length) ? <AccountDialog item={user} kind="provision" onChange={update} /> : <>
             {user.isActive && <AccountDialog item={user} kind="assign" onChange={update} />}
+            {user.isActive && user.roles.join() === 'employee' && <AccountDialog item={user} kind="team"
+              employees={users.filter(u => u.id !== user.id && u.isActive && u.roles.join() === 'employee')} onChange={update} />}
             <AccountDialog item={user} kind={user.isActive ? 'deactivate' : 'reactivate'} onChange={update} />
           </>}
         </div>
