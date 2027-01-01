@@ -1,3 +1,4 @@
+import type { ActivityAnswer } from '../shared/types.ts';
 import { sql } from 'drizzle-orm';
 import { check, integer, json, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { users, learningModules, moduleProgress } from './schema.ts';
@@ -7,7 +8,7 @@ export const activityResponses = pgTable('activity_responses', {
   userId: integer('user_id').notNull().references(() => users.id),
   moduleId: integer('module_id').notNull().references(() => learningModules.id),
   stageKey: text('stage_key').notNull(),
-  answer: json('answer').$type<Record<string, unknown>>().notNull(),
+  answer: json('answer').$type<ActivityAnswer>().notNull(),
   scorePercent: integer('score_percent'),
   attemptNumber: integer('attempt_number').notNull(),
   answeredAt: timestamp('answered_at', { withTimezone: true }).notNull().defaultNow(),

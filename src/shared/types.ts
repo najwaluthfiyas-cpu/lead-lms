@@ -407,6 +407,7 @@ export interface LearningStagePublic {
   contentBody: string;
   estimatedMinutes: number | null;
   activityConfig: ActivityConfigPublic;
+  latestResponse?: ActivityReceipt | null;
   isCompleted: boolean;
   isLocked: boolean;
   lockReason: string | null;
@@ -484,6 +485,7 @@ export interface ModuleDetailPayload {
   stages: LearningStagePublic[];
   progress: {
     enrolled: boolean;
+    lastStageKey: string | null;
     status: ProgressStatus;
     progressPercent: number;
     completedStages: string[];

@@ -136,6 +136,7 @@ export function moduleDetail(item: CatalogModuleItem): RoomDetail | undefined {
       worksheetPrompt: null, evaluationPassingScore: 80 },
     stages, progress: {
       ...enrollment, enrolled: enrollment.status !== 'not_started', startedAt,
+      lastStageKey: stages.find(s => !s.isLocked && !s.isCompleted)?.stageKey ?? null,
       completedStages: stages.filter(s => s.isCompleted).map(s => s.stageKey),
       worksheetSubmitted: false, evaluationPassed: completed && item.requiresMandatoryEvaluation, mandatoryRequirementsMet: completed, feedbackSubmitted: false,
     },

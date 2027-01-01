@@ -258,7 +258,7 @@ test('production startup, redaction and SIGTERM while busy', async () => {
   await checkStart(history22);
 }, 30000);
 
-test("shared limits apply across two Node processes", async () => {
+test("shared limits and learning writes across two Node processes", async () => {
   const { checkLimits } = await import("./limits.mjs");
   const client = connect(legacy);
   await client.connect();
