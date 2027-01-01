@@ -341,15 +341,29 @@ export interface EvaluationQuestionAdmin extends EvaluationQuestionPublic {
   correctIndex: number;
 }
 
+export const activityTypes = [
+  'reflection', 'checklist', 'quiz', 'knowledge_check', 'matching', 'sequencing',
+  'interactive_video', 'guided_practice', 'scenario', 'case_analysis', 'simulation',
+] as const;
+
+export type ActivityAnswer = { response: string } | { checkedIndices: number[] } | { choices: number[] };
+
+export interface ActivityReceipt {
+  answer: ActivityAnswer;
+  scorePercent: number | null;
+  attemptNumber: number;
+  answeredAt: string;
+}
+
 export interface ActivityConfigPublic {
-  activityType?: 'reflection' | 'checklist' | 'scenario' | 'quiz';
+  activityType?: typeof activityTypes[number];
   prompt?: string;
   checklistItems?: string[];
   questions?: EvaluationQuestionPublic[];
 }
 
 export interface ActivityConfigAdmin {
-  activityType?: 'reflection' | 'checklist' | 'scenario' | 'quiz';
+  activityType?: typeof activityTypes[number];
   prompt?: string;
   checklistItems?: string[];
   questions?: EvaluationQuestionAdmin[];
@@ -393,6 +407,7 @@ export interface LearningStagePublic {
   contentBody: string;
   estimatedMinutes: number | null;
   activityConfig: ActivityConfigPublic;
+  latestResponse?: ActivityReceipt | null;
   isCompleted: boolean;
   isLocked: boolean;
   lockReason: string | null;
@@ -470,6 +485,7 @@ export interface ModuleDetailPayload {
   stages: LearningStagePublic[];
   progress: {
     enrolled: boolean;
+    lastStageKey: string | null;
     status: ProgressStatus;
     progressPercent: number;
     completedStages: string[];

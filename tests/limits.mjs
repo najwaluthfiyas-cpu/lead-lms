@@ -1,3 +1,4 @@
+import { checkResponses } from './responses.mjs';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { expect } from 'bun:test';
@@ -71,6 +72,7 @@ export async function checkLimits(client, database) {
       }
       expect(await denials()).toEqual(after);
     }
+    await checkResponses(client, origins);
     expect(output).toContain('requestId');
     expect(output).not.toMatch(/sample23|Bearer|example.invalid|192\.0\.2|Sample Private/);
   } finally {

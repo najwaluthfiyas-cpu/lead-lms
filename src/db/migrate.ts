@@ -5,7 +5,7 @@ import { Client } from 'pg';
 import { catalog } from './catalog.ts';
 
 // PostgreSQL 16 catalog after each file on an empty database. For db:push
-// only the full S20–S23 snapshots are recognized. Never accept a partial match.
+// only the full S20–S24 snapshots are recognized. Never accept a partial match.
 const expected: Record<string, string> = {
   '0000_baseline.sql': '3e5f2776f3d09e02e5dfe3b0c344ed583e0385b8964084eb2be26661ae84c17b',
   '0001_create_system_test_records.sql': 'c3fd514b71a7e7c8f05fa3fc1bfc98d911960227d07afb949637b76aa1bdf304',
@@ -18,9 +18,10 @@ const expected: Record<string, string> = {
   '0008_password_access.sql': 'a92b1bba5f7755c4d16da73bdf2dc55747f6ffb530a34116918229ea98be1060',
   '0009_employee_registry.sql': '3079642f096bb435c2d3e150915db9f077cfa9f205a65514f5aedbfec007fd6e',
   '0010_request_windows.sql': 'cd9c8c073a00d03411dc6622894353c3bf43f39753427499a7c6063b1067b648',
+  '0011_activity_responses.sql': '29a673eed0917de78c8c2b47f16377f038d6b0f65c51cdae133c4eb4588edb1c',
 };
 const pushVersions = ['0007_learning_constraints.sql', '0008_password_access.sql', '0009_employee_registry.sql',
-  '0010_request_windows.sql'];
+  '0010_request_windows.sql', '0011_activity_responses.sql'];
 class MigrationError extends Error {}
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 

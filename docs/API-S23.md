@@ -28,6 +28,7 @@
 | GET | `/api/learning/modules` | E | 200 |
 | GET | `/api/learning/modules/:moduleId` | E | 400 |
 | POST | `/api/learning/modules/:moduleId/enroll` | E | 400 |
+| PUT | `/api/learning/modules/:moduleId/position` | E | 400 |
 | POST | `/api/learning/modules/:moduleId/stages/:stageKey/complete` | E | 400 |
 | PUT | `/api/learning/modules/:moduleId/worksheet` | E | 400 |
 | POST | `/api/learning/modules/:moduleId/evaluation/attempt` | E | 400 |

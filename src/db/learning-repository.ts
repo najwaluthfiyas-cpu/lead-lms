@@ -1,3 +1,6 @@
+import { activityTypes } from '../shared/types.ts';
+import { activityResponses, learningPositions } from './response-schema.ts';
+import { gradeActivity } from './activity.ts';
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -48,12 +51,14 @@ import type {
   WorksheetRequirement,
 } from '../shared/types.ts';
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Executor = Tx | typeof db;
 const DB_ERROR_MESSAGE = 'Database query failed. Please try again later.';
 
 const STREAK_MILESTONES = [1, 2, 4, 8, 12, 24, 52] as const;
 
-async function getNotificationEventIdByCode(eventCode: string): Promise<number | null> {
-  const [evt] = await db
+async function getNotificationEventIdByCode(eventCode: string, executor: Executor): Promise<number | null> {
+  const [evt] = await executor
     .select({ id: notificationEvents.id })
     .from(notificationEvents)
     .where(and(eq(notificationEvents.eventCode, eventCode), eq(notificationEvents.isActive, true)))
@@ -68,15 +73,15 @@ async function createInAppNotificationIfMissing(params: {
   title: string;
   body: string;
   relatedModuleId?: number | null;
-}): Promise<boolean> {
-  const eventId = await getNotificationEventIdByCode(params.eventCode);
+}, executor: Executor = db): Promise<boolean> {
+  const eventId = await getNotificationEventIdByCode(params.eventCode, executor);
   const relatedModuleId = params.relatedModuleId ?? null;
   const dedupeKey =
     relatedModuleId !== null
       ? `notif:u:${params.userId}:e:${params.eventCode}:m:${relatedModuleId}`
       : `notif:u:${params.userId}:e:${params.eventCode}:t:${params.title}`;
 
-  return db.transaction(async (tx) => {
+  return executor.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${dedupeKey}))`);
 
     const existingConditions = [eq(notifications.userId, params.userId)];
@@ -156,6 +161,8 @@ export class LearningError extends Error {
       | 'MODULE_NOT_FOUND'
       | 'STAGE_NOT_FOUND'
       | 'STAGE_LOCKED'
+      | 'STALE_RESPONSE'
+      | 'NOT_ENROLLED'
       | 'WORKSHEET_NOT_ENABLED'
       | 'EVALUATION_NOT_CONFIGURED'
       | 'INVALID_CATEGORY'
@@ -199,14 +206,7 @@ function stripEvaluationAnswers(rawConfig: Record<string, unknown> | null): Acti
   if (!rawConfig || typeof rawConfig !== 'object') return {};
   const result: ActivityConfigPublic = {};
 
-  if (
-    rawConfig['activityType'] === 'reflection' ||
-    rawConfig['activityType'] === 'checklist' ||
-    rawConfig['activityType'] === 'scenario' ||
-    rawConfig['activityType'] === 'quiz'
-  ) {
-    result.activityType = rawConfig['activityType'];
-  }
+  result.activityType = activityTypes.find(type => type === rawConfig.activityType);
   if (typeof rawConfig['prompt'] === 'string') {
     result.prompt = rawConfig['prompt'];
   }
@@ -409,8 +409,8 @@ function getRemainingMandatoryRequirements(
   return remaining;
 }
 
-async function getBaseXpMap(): Promise<Map<string, { ruleId: number; xpAmount: number }>> {
-  const rules = await db
+async function getBaseXpMap(executor: Executor = db): Promise<Map<string, { ruleId: number; xpAmount: number }>> {
+  const rules = await executor
     .select({
       id: xpRules.id,
       learningTier: xpRules.learningTier,
@@ -434,7 +434,7 @@ async function getBaseXpMap(): Promise<Map<string, { ruleId: number; xpAmount: n
 export async function recomputeUserWeeklyStreak(
   userId: number,
   now: Date = new Date(),
-  executor: typeof db = db,
+  executor: Executor = db,
 ): Promise<{
   currentStreakWeeks: number;
   longestStreakWeeks: number;
@@ -529,6 +529,7 @@ export async function recomputeUserWeeklyStreak(
 }
 
 async function finalizeModuleCompletionIfEligible(
+  tx: Tx,
   userId: number,
   mod: ModuleRow,
   stages: StageRow[],
@@ -548,7 +549,7 @@ async function finalizeModuleCompletionIfEligible(
     progressRow.evaluationPassed,
   );
 
-  const streakStats = await recomputeUserWeeklyStreak(userId, now);
+  const streakStats = await recomputeUserWeeklyStreak(userId, now, tx);
 
   if (
     activityEventId !== null &&
@@ -566,7 +567,7 @@ async function finalizeModuleCompletionIfEligible(
             ? 'Great start! You completed a qualifying learning activity this ISO week.'
             : `Awesome consistency! You have maintained your learning streak for ${weeks} consecutive weeks.`,
         relatedModuleId: null,
-      });
+      }, tx);
     } catch (err) {
       console.error('Failed to generate streak milestone notification.');
     }
@@ -580,7 +581,7 @@ async function finalizeModuleCompletionIfEligible(
       progressRow.worksheetSubmitted,
       progressRow.evaluationPassed,
     );
-    await db
+    await tx
       .update(moduleProgress)
       .set({
         progressPercent: percent,
@@ -602,7 +603,7 @@ async function finalizeModuleCompletionIfEligible(
   }
 
   // All mandatory requirements are met — finalize completion & award Base XP idempotently
-  const xpMap = await getBaseXpMap();
+  const xpMap = await getBaseXpMap(tx);
   const xpRule = xpMap.get(mod.learningTier) ?? null;
   const idempotencyKey = `base_xp:user:${userId}:module:${mod.id}`;
 
@@ -610,81 +611,75 @@ async function finalizeModuleCompletionIfEligible(
   let awardedXp = 0;
   let newlyCompleted = false;
 
-  await db.transaction(async (tx) => {
-    const [existingCompletion] = await tx
-      .select({ completedAt: completionRecords.completedAt })
-      .from(completionRecords)
-      .where(and(eq(completionRecords.userId, userId), eq(completionRecords.moduleId, mod.id)))
-      .limit(1);
-
-    if (existingCompletion) {
-      completedAt = existingCompletion.completedAt;
-    } else {
-      const insertedCompletion = await tx
-        .insert(completionRecords)
-        .values({
-          userId,
-          moduleId: mod.id,
-          progressId: progressRow.id,
-          completedAt: now,
-          completionCriteriaSnapshot: {
-            learningTier: mod.learningTier,
-            competencyLevel: mod.competencyLevel,
-            navigationMode: mod.navigationMode,
-            worksheetRequirement: mod.worksheetRequirement,
-            worksheetSubmitted: progressRow.worksheetSubmitted,
-            requiresMandatoryEvaluation: mod.requiresMandatoryEvaluation,
-            evaluationPassed: progressRow.evaluationPassed,
-            feedbackIsMandatory: false,
-            completedStages: Array.from(completedKeys),
-          },
-        })
-        .onConflictDoNothing({
-          target: [completionRecords.userId, completionRecords.moduleId],
-        })
-        .returning({ id: completionRecords.id });
-      newlyCompleted = insertedCompletion.length > 0;
-      completedAt = now;
-    }
-
-    await tx
-      .update(moduleProgress)
-      .set({
-        status: 'completed',
-        progressPercent: 100,
-        mandatoryRequirementsMet: true,
-        completedAt,
-        lastAccessedAt: now,
-        updatedAt: now,
+  const [existingCompletion] = await tx
+    .select({ completedAt: completionRecords.completedAt })
+    .from(completionRecords)
+    .where(and(eq(completionRecords.userId, userId), eq(completionRecords.moduleId, mod.id)))
+    .limit(1);
+  if (existingCompletion) {
+    completedAt = existingCompletion.completedAt;
+  } else {
+    const insertedCompletion = await tx
+      .insert(completionRecords)
+      .values({
+        userId,
+        moduleId: mod.id,
+        progressId: progressRow.id,
+        completedAt: now,
+        completionCriteriaSnapshot: {
+          learningTier: mod.learningTier,
+          competencyLevel: mod.competencyLevel,
+          navigationMode: mod.navigationMode,
+          worksheetRequirement: mod.worksheetRequirement,
+          worksheetSubmitted: progressRow.worksheetSubmitted,
+          requiresMandatoryEvaluation: mod.requiresMandatoryEvaluation,
+          evaluationPassed: progressRow.evaluationPassed,
+          feedbackIsMandatory: false,
+          completedStages: Array.from(completedKeys),
+        },
       })
-      .where(eq(moduleProgress.id, progressRow.id));
-
-    if (xpRule) {
-      const insertedXp = await tx
-        .insert(xpTransactions)
-        .values({
-          userId,
-          moduleId: mod.id,
-          activityEventId,
-          xpRuleId: xpRule.ruleId,
-          transactionType: 'base',
-          xpDelta: xpRule.xpAmount,
-          idempotencyKey,
-          reason: `Completed ${mod.learningTier} module: ${mod.title}`,
-          awardedAt: completedAt,
-        })
-        .onConflictDoNothing({ target: xpTransactions.idempotencyKey })
-        .returning({ xpDelta: xpTransactions.xpDelta });
-
-      if (insertedXp.length > 0) {
-        awardedXp = insertedXp[0]!.xpDelta;
-      }
+      .onConflictDoNothing({
+        target: [completionRecords.userId, completionRecords.moduleId],
+      })
+      .returning({ id: completionRecords.id });
+    newlyCompleted = insertedCompletion.length > 0;
+    completedAt = now;
+  }
+  await tx
+    .update(moduleProgress)
+    .set({
+      status: 'completed',
+      progressPercent: 100,
+      mandatoryRequirementsMet: true,
+      completedAt,
+      lastAccessedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(moduleProgress.id, progressRow.id));
+  if (xpRule) {
+    const insertedXp = await tx
+      .insert(xpTransactions)
+      .values({
+        userId,
+        moduleId: mod.id,
+        activityEventId,
+        xpRuleId: xpRule.ruleId,
+        transactionType: 'base',
+        xpDelta: xpRule.xpAmount,
+        idempotencyKey,
+        reason: `Completed ${mod.learningTier} module: ${mod.title}`,
+        awardedAt: completedAt,
+      })
+      .onConflictDoNothing({ target: xpTransactions.idempotencyKey })
+      .returning({ xpDelta: xpTransactions.xpDelta });
+    if (insertedXp.length > 0) {
+      awardedXp = insertedXp[0]!.xpDelta;
     }
-  });
+  }
 
   // Always check total awarded Base XP for this module if caller inspects completed state
   if (awardedXp === 0) {
-    const [existingXp] = await db
+    const [existingXp] = await tx
       .select({ xpDelta: xpTransactions.xpDelta })
       .from(xpTransactions)
       .where(eq(xpTransactions.idempotencyKey, idempotencyKey))
@@ -704,7 +699,7 @@ async function finalizeModuleCompletionIfEligible(
             ? `Congratulations! You fulfilled all mandatory requirements and earned ${awardedXp} Base XP.`
             : 'Congratulations! You fulfilled all mandatory requirements for this module.',
         relatedModuleId: mod.id,
-      });
+      }, tx);
     } catch (err) {
       console.error('Failed to generate completion notification.');
     }
@@ -864,12 +859,27 @@ export async function listPublishedCatalogModules(
   }
 }
 
-export async function getPublishedModuleDetailForUser(
+// Read the receipt and the matching progress/position from one snapshot.
+export function getPublishedModuleDetailForUser(userId: number, moduleId: number) {
+  return db.transaction(tx => readDetail(tx, userId, moduleId),
+    { isolationLevel: 'repeatable read', accessMode: 'read only' });
+}
+
+function configuredStages(mod: ModuleRow, stages: StageRow[]) {
+  return stages.flatMap(stage => {
+    if (stage.stageType !== 'worksheet') return [stage];
+    if (mod.worksheetRequirement === 'none' && !mod.requiresWorksheet) return [];
+    return [{ ...stage, isRequired: mod.worksheetRequirement === 'required' || mod.requiresWorksheet }];
+  });
+}
+
+async function readDetail(
+  tx: Tx,
   userId: number,
   moduleId: number,
 ): Promise<ModuleDetailPayload | null> {
   try {
-    const [modRow] = await db
+    const [modRow] = await tx
       .select({
         mod: learningModules,
         categorySlug: moduleCategories.slug,
@@ -884,65 +894,62 @@ export async function getPublishedModuleDetailForUser(
 
     const mod = modRow.mod;
 
-    const [
-      stageRows,
-      progressRows,
-      worksheetRows,
-      evalAttemptRows,
-      feedbackRows,
-      streakRows,
-      xpTxRows,
-      xpMap,
-    ] = await Promise.all([
-      db
-        .select()
-        .from(learningStages)
-        .where(eq(learningStages.moduleId, moduleId))
-        .orderBy(asc(learningStages.sortOrder), asc(learningStages.id)),
-      db
-        .select()
-        .from(moduleProgress)
-        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
-        .limit(1),
-      db
-        .select()
-        .from(worksheetSubmissions)
-        .where(
-          and(
-            eq(worksheetSubmissions.userId, userId),
-            eq(worksheetSubmissions.moduleId, moduleId),
-          ),
-        )
-        .limit(1),
-      db
-        .select()
-        .from(evaluationAttempts)
-        .where(
-          and(
-            eq(evaluationAttempts.userId, userId),
-            eq(evaluationAttempts.moduleId, moduleId),
-          ),
-        )
-        .orderBy(desc(evaluationAttempts.attemptedAt), desc(evaluationAttempts.id))
-        .limit(1),
-      db
-        .select()
-        .from(moduleFeedback)
-        .where(and(eq(moduleFeedback.userId, userId), eq(moduleFeedback.moduleId, moduleId)))
-        .limit(1),
-      db
-        .select({ currentStreakWeeks: learningStreaks.currentStreakWeeks })
-        .from(learningStreaks)
-        .where(eq(learningStreaks.userId, userId))
-        .limit(1),
-      db
-        .select({ xpDelta: xpTransactions.xpDelta })
-        .from(xpTransactions)
-        .where(eq(xpTransactions.idempotencyKey, `base_xp:user:${userId}:module:${moduleId}`))
-        .limit(1),
-      getBaseXpMap(),
-    ]);
+    const rawStages = await tx
+      .select()
+      .from(learningStages)
+      .where(eq(learningStages.moduleId, moduleId))
+      .orderBy(asc(learningStages.sortOrder), asc(learningStages.id));
+    const receipts = await tx.selectDistinctOn([activityResponses.stageKey]).from(activityResponses)
+      .where(and(eq(activityResponses.userId, userId), eq(activityResponses.moduleId, moduleId)))
+      .orderBy(activityResponses.stageKey, desc(activityResponses.attemptNumber));
+    const positions = await tx.select({ key: learningPositions.stageKey }).from(learningPositions)
+      .innerJoin(moduleProgress, eq(learningPositions.progressId, moduleProgress.id))
+      .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)));
+    const progressRows = await tx
+      .select()
+      .from(moduleProgress)
+      .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
+      .limit(1);
+    const worksheetRows = await tx
+      .select()
+      .from(worksheetSubmissions)
+      .where(
+        and(
+          eq(worksheetSubmissions.userId, userId),
+          eq(worksheetSubmissions.moduleId, moduleId),
+        ),
+      )
+      .limit(1);
+    const evalAttemptRows = await tx
+      .select()
+      .from(evaluationAttempts)
+      .where(
+        and(
+          eq(evaluationAttempts.userId, userId),
+          eq(evaluationAttempts.moduleId, moduleId),
+        ),
+      )
+      .orderBy(desc(evaluationAttempts.attemptedAt), desc(evaluationAttempts.id))
+      .limit(1);
+    const feedbackRows = await tx
+      .select()
+      .from(moduleFeedback)
+      .where(and(eq(moduleFeedback.userId, userId), eq(moduleFeedback.moduleId, moduleId)))
+      .limit(1);
+    const streakRows = await tx
+      .select({ currentStreakWeeks: learningStreaks.currentStreakWeeks })
+      .from(learningStreaks)
+      .where(eq(learningStreaks.userId, userId))
+      .limit(1);
+    const xpTxRows = await tx
+      .select({ xpDelta: xpTransactions.xpDelta })
+      .from(xpTransactions)
+      .where(eq(xpTransactions.idempotencyKey, `base_xp:user:${userId}:module:${moduleId}`))
+      .limit(1);
+    const xpMap = await getBaseXpMap(tx);
 
+    const stageRows = configuredStages(mod, rawStages);
+    const byKey = new Map(receipts.map(r => [r.stageKey, r]));
     const prog = progressRows[0] ?? null;
     const completedKeys = new Set<string>(
       Array.isArray(prog?.completedStages) ? prog.completedStages : [],
@@ -960,6 +967,7 @@ export async function getPublishedModuleDetailForUser(
         completedKeys,
         mod.requiresMandatoryEvaluation,
       );
+      const receipt = stage.stageType === 'activity' && !lock.isLocked ? byKey.get(stage.stageKey) : null;
       const isStageCompleted =
         stage.stageType === 'worksheet'
           ? Boolean(prog?.worksheetSubmitted) || worksheet?.status === 'submitted'
@@ -979,6 +987,10 @@ export async function getPublishedModuleDetailForUser(
         contentBody: stage.contentBody,
         estimatedMinutes: stage.estimatedMinutes,
         activityConfig: stripEvaluationAnswers(stage.activityConfig),
+        latestResponse: receipt ? {
+          answer: receipt.answer, attemptNumber: receipt.attemptNumber,
+          scorePercent: receipt.scorePercent, answeredAt: receipt.answeredAt.toISOString(),
+        } : null,
         isCompleted: isStageCompleted,
         isLocked: lock.isLocked,
         lockReason: lock.lockReason,
@@ -1026,6 +1038,7 @@ export async function getPublishedModuleDetailForUser(
       stages: stagesPublic,
       progress: {
         enrolled: Boolean(prog),
+        lastStageKey: stagesPublic.find(s => !s.isLocked && s.stageKey === positions[0]?.key)?.stageKey ?? null,
         status: (prog?.status as ProgressStatus) ?? 'not_started',
         progressPercent: prog?.progressPercent ?? 0,
         completedStages: Array.from(completedKeys),
@@ -1077,107 +1090,96 @@ export async function getPublishedModuleDetailForUser(
   }
 }
 
-async function getPublishedModuleOrThrow(moduleId: number): Promise<{
+async function getPublishedModuleOrThrow(moduleId: number, executor: Tx): Promise<{
   mod: ModuleRow;
   stages: StageRow[];
 }> {
-  const [mod] = await db
+  const [mod] = await executor
     .select()
     .from(learningModules)
     .where(and(eq(learningModules.id, moduleId), eq(learningModules.status, 'published')))
-    .limit(1);
+    .limit(1).for('share');
 
   if (!mod) {
     throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
   }
 
-  const stages = await db
+  const stages = await executor
     .select()
     .from(learningStages)
     .where(eq(learningStages.moduleId, moduleId))
     .orderBy(asc(learningStages.sortOrder), asc(learningStages.id));
 
-  return { mod, stages };
+  return { mod, stages: configuredStages(mod, stages) };
 }
 
-async function ensureEnrolledProgress(
-  userId: number,
-  moduleId: number,
-  now: Date,
-): Promise<{ progress: typeof moduleProgress.$inferSelect; newlyEnrolled: boolean }> {
-  const [existing] = await db
-    .select()
-    .from(moduleProgress)
+async function lockedProgress(tx: Tx, userId: number, moduleId: number) {
+  const { mod, stages } = await getPublishedModuleOrThrow(moduleId, tx);
+  const [progress] = await tx.select().from(moduleProgress)
     .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
-    .limit(1);
-
-  if (existing) {
-    const [updated] = await db
-      .update(moduleProgress)
-      .set({ lastAccessedAt: now, updatedAt: now })
-      .where(eq(moduleProgress.id, existing.id))
-      .returning();
-    return { progress: updated!, newlyEnrolled: false };
+    .for('update');
+  if (!progress) throw new LearningError('NOT_ENROLLED', 'Start the module first.');
+  const completed = new Set<string>(Array.isArray(progress.completedStages) ? progress.completedStages : []);
+  function unlocked(stage: StageRow) {
+    return !computeStageLockState(mod.navigationMode as NavigationMode, stage, stages,
+      completed, mod.requiresMandatoryEvaluation).isLocked;
   }
-
-  const [created] = await db
-    .insert(moduleProgress)
-    .values({
-      userId,
-      moduleId,
-      status: 'in_progress',
-      progressPercent: 0,
-      completedStages: [],
-      worksheetSubmitted: false,
-      evaluationPassed: false,
-      mandatoryRequirementsMet: false,
-      feedbackSubmitted: false,
-      startedAt: now,
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoNothing({
-      target: [moduleProgress.userId, moduleProgress.moduleId],
-    })
-    .returning();
-
-  if (created) {
-    return { progress: created, newlyEnrolled: true };
+  function requireStage(key: string) {
+    const stage = stages.find(s => s.stageKey === key);
+    if (!stage) throw new LearningError('STAGE_NOT_FOUND', 'Stage not found.');
+    if (!unlocked(stage)) throw new LearningError('STAGE_LOCKED', 'Stage locked.');
+    return stage;
   }
-
-  const [raced] = await db
-    .select()
-    .from(moduleProgress)
-    .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)))
-    .limit(1);
-  return { progress: raced!, newlyEnrolled: false };
+  async function position(stageKey: string) {
+    await tx.insert(learningPositions).values({ progressId: progress.id, stageKey })
+      .onConflictDoUpdate({ target: learningPositions.progressId, set: { stageKey } });
+  }
+  function advance(stage: StageRow) {
+    const next = stages.slice(stages.indexOf(stage) + 1)
+      .find(s => !completed.has(s.stageKey) && unlocked(s));
+    return position(next?.stageKey ?? stage.stageKey);
+  }
+  return { mod, stages, progress, completed, requireStage, position, advance };
 }
 
-export async function enrollUserInModule(
-  userId: number,
-  moduleId: number,
-): Promise<ModuleDetailPayload> {
-  const { mod } = await getPublishedModuleOrThrow(moduleId);
-  const now = new Date();
-  const { newlyEnrolled } = await ensureEnrolledProgress(userId, mod.id, now);
+export function saveLearningPosition(userId: number, moduleId: number, key: string) {
+  return db.transaction(async tx => {
+    const state = await lockedProgress(tx, userId, moduleId);
+    const stage = state.requireStage(key);
+    await state.position(stage.stageKey);
+    const now = new Date();
+    await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
+      .where(eq(moduleProgress.id, state.progress.id));
+    return { stageKey: stage.stageKey };
+  });
+}
 
-  if (newlyEnrolled) {
-    await db.insert(activityEvents).values({
-      userId,
-      moduleId: mod.id,
-      eventType: 'module_enrolled',
-      activityKey: `enroll:module:${mod.id}`,
-      isQualifyingForStreak: false,
-      isOptionalActivity: false,
+export async function enrollUserInModule(userId: number, moduleId: number): Promise<ModuleDetailPayload> {
+  await db.transaction(async tx => {
+    const { mod } = await getPublishedModuleOrThrow(moduleId, tx);
+    const now = new Date();
+    const [created] = await tx.insert(moduleProgress).values({
+      userId, moduleId, status: 'in_progress', startedAt: now, lastAccessedAt: now, updatedAt: now,
+    }).onConflictDoNothing({ target: [moduleProgress.userId, moduleProgress.moduleId] })
+      .returning({ id: moduleProgress.id });
+    if (!created) {
+      await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
+        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.moduleId, moduleId)));
+      return;
+    }
+    await tx.insert(activityEvents).values({
+      userId, moduleId, eventType: 'module_enrolled', activityKey: `enroll:module:${moduleId}`,
+      isQualifyingForStreak: false, isOptionalActivity: false,
       metadata: { learningTier: mod.learningTier, competencyLevel: mod.competencyLevel },
       occurredAt: now,
     });
-  }
+  });
+  return updatedDetail(userId, moduleId);
+}
 
+async function updatedDetail(userId: number, moduleId: number) {
   const detail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!detail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
+  if (!detail) throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
   return detail;
 }
 
@@ -1186,200 +1188,114 @@ export async function completeLearningStage(
   moduleId: number,
   stageKey: string,
   activityResponse?: Record<string, unknown>,
+  attemptNumber?: number,
 ): Promise<ModuleDetailPayload> {
-  const { mod, stages } = await getPublishedModuleOrThrow(moduleId);
-  const targetStage = stages.find((s) => s.stageKey === stageKey);
-  if (!targetStage) {
-    throw new LearningError('STAGE_NOT_FOUND', 'Learning stage not found in this module.');
-  }
-  if (targetStage.stageType === 'worksheet') {
-    throw new LearningError(
-      'VALIDATION_ERROR',
-      'Worksheet stages must be submitted through the worksheet form.',
-    );
-  }
-  if (targetStage.stageType === 'evaluation') {
-    throw new LearningError(
-      'VALIDATION_ERROR',
-      'Evaluation stages must be completed through the evaluation assessment.',
-    );
-  }
-  if (targetStage.stageType === 'feedback') {
-    throw new LearningError(
-      'VALIDATION_ERROR',
-      'Optional feedback should be submitted through the feedback form.',
-    );
-  }
+  await db.transaction(async tx => {
+    const state = await lockedProgress(tx, userId, moduleId);
+    const { mod, stages, progress, completed } = state;
+    const target = stages.find(s => s.stageKey === stageKey);
+    if (target && !['overview','content','activity'].includes(target.stageType)) {
+      throw new LearningError('VALIDATION_ERROR', 'Use the dedicated form.');
+    }
+    const stage = state.requireStage(stageKey);
+    const now = new Date();
+    if (stage.stageType === 'activity') {
+      const graded = gradeActivity(stage.activityConfig, activityResponse);
+      if (!graded || !attemptNumber) throw new LearningError('VALIDATION_ERROR', 'Invalid answer.');
+      const scope = and(eq(activityResponses.userId, userId), eq(activityResponses.moduleId, moduleId),
+        eq(activityResponses.stageKey, stageKey));
+      const [latest] = await tx.select({ number: activityResponses.attemptNumber })
+        .from(activityResponses).where(scope).orderBy(desc(activityResponses.attemptNumber)).limit(1);
+      if (attemptNumber !== (latest?.number ?? 0) + 1) {
+        const [prior] = await tx.select({ answer: activityResponses.answer }).from(activityResponses)
+          .where(and(scope, eq(activityResponses.attemptNumber, attemptNumber)));
+        // Replay an acknowledged or lost receipt without rewinding a later position.
+        if (prior && JSON.stringify(prior.answer) === JSON.stringify(graded.answer)) return;
+        throw new LearningError('STALE_RESPONSE', 'Refresh progress.');
+      }
+      await tx.insert(activityResponses).values({
+        userId, moduleId, stageKey, attemptNumber, ...graded, answeredAt: now,
+      });
+      if (graded.scorePercent !== null && graded.scorePercent < 100) {
+        await state.position(stageKey);
+        await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
+          .where(eq(moduleProgress.id, progress.id));
+        return;
+      }
+    } else if (activityResponse !== undefined || attemptNumber !== undefined) {
+      throw new LearningError('VALIDATION_ERROR', 'Unexpected answer.');
+    }
 
-  const now = new Date();
-  const { progress } = await ensureEnrolledProgress(userId, mod.id, now);
-  const existingKeys = new Set<string>(
-    Array.isArray(progress.completedStages) ? progress.completedStages : [],
-  );
-
-  const lock = computeStageLockState(
-    mod.navigationMode as NavigationMode,
-    targetStage,
-    stages,
-    existingKeys,
-    mod.requiresMandatoryEvaluation,
-  );
-  if (lock.isLocked) {
-    throw new LearningError('STAGE_LOCKED', lock.lockReason ?? 'This stage is currently locked.');
-  }
-
-  const wasAlreadyCompleted = existingKeys.has(stageKey);
-  existingKeys.add(stageKey);
-
-  let eventId: number | null = null;
-  if (!wasAlreadyCompleted) {
-    const [evt] = await db
-      .insert(activityEvents)
-      .values({
-        userId,
-        moduleId: mod.id,
-        eventType: 'stage_completed',
-        activityKey: `stage:module:${mod.id}:${stageKey}`,
-        isQualifyingForStreak: true,
-        isOptionalActivity: !targetStage.isRequired,
-        metadata: {
-          stageType: targetStage.stageType,
-          hasActivityResponse: Boolean(activityResponse && Object.keys(activityResponse).length > 0),
-        },
-        occurredAt: now,
-      })
-      .returning({ id: activityEvents.id });
-    eventId = evt?.id ?? null;
-  }
-
-  const [updatedProgress] = await db
-    .update(moduleProgress)
-    .set({
-      completedStages: Array.from(existingKeys),
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(moduleProgress.id, progress.id))
-    .returning();
-
-  await finalizeModuleCompletionIfEligible(userId, mod, stages, updatedProgress!, eventId, now);
-
-  const detail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!detail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
-  return detail;
+    if (completed.has(stageKey)) return;
+    completed.add(stageKey);
+    await state.advance(stage);
+    const [event] = await tx.insert(activityEvents).values({
+      userId, moduleId, eventType: 'stage_completed',
+      activityKey: `stage:module:${moduleId}:${stageKey}`,
+      isQualifyingForStreak: true, isOptionalActivity: !stage.isRequired,
+      metadata: { stageType: stage.stageType, hasActivityResponse: stage.stageType === 'activity' },
+      occurredAt: now,
+    }).returning({ id: activityEvents.id });
+    const [updated] = await tx.update(moduleProgress).set({
+      completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now,
+    }).where(eq(moduleProgress.id, progress.id)).returning();
+    await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, event.id, now);
+  });
+  return updatedDetail(userId, moduleId);
 }
 
 export async function saveWorksheetSubmission(
   userId: number,
   moduleId: number,
-  input: { responseText: string; actionPlan?: string | null; status: 'draft' | 'submitted' },
+  input: {
+    responseText: string; actionPlan: string | null; status: 'draft' | 'submitted';
+    previousUpdatedAt?: string | null;
+  },
 ): Promise<ModuleDetailPayload> {
-  const { mod, stages } = await getPublishedModuleOrThrow(moduleId);
-  if (mod.worksheetRequirement === 'none' && !mod.requiresWorksheet) {
-    throw new LearningError('WORKSHEET_NOT_ENABLED', 'This module does not include a worksheet.');
-  }
-
-  const now = new Date();
-  const { progress } = await ensureEnrolledProgress(userId, mod.id, now);
-  const completedKeys = new Set<string>(
-    Array.isArray(progress.completedStages) ? progress.completedStages : [],
-  );
-
-  const worksheetStage = stages.find((s) => s.stageType === 'worksheet');
-  if (worksheetStage) {
-    const lock = computeStageLockState(
-      mod.navigationMode as NavigationMode,
-      worksheetStage,
-      stages,
-      completedKeys,
-      mod.requiresMandatoryEvaluation,
-    );
-    if (lock.isLocked) {
-      throw new LearningError('STAGE_LOCKED', lock.lockReason ?? 'Worksheet stage is locked.');
+  await db.transaction(async tx => {
+    const state = await lockedProgress(tx, userId, moduleId);
+    const { mod, stages, progress, completed } = state;
+    if (mod.worksheetRequirement === 'none' && !mod.requiresWorksheet) {
+      throw new LearningError('WORKSHEET_NOT_ENABLED', 'No worksheet.');
     }
-  }
+    const stage = stages.find(s => s.stageType === 'worksheet');
+    if (stage) state.requireStage(stage.stageKey);
 
-  const [existingWorksheet] = await db
-    .select()
-    .from(worksheetSubmissions)
-    .where(
-      and(eq(worksheetSubmissions.userId, userId), eq(worksheetSubmissions.moduleId, mod.id)),
-    )
-    .limit(1);
-
-  const wasSubmitted = existingWorksheet?.status === 'submitted';
-  const nextStatus = input.status;
-  const submittedAt =
-    nextStatus === 'submitted'
-      ? (existingWorksheet?.submittedAt ?? now)
-      : (existingWorksheet?.submittedAt ?? null);
-
-  await db
-    .insert(worksheetSubmissions)
-    .values({
-      userId,
-      moduleId: mod.id,
-      responseText: input.responseText,
-      actionPlan: input.actionPlan ?? null,
-      status: nextStatus,
-      submittedAt,
-      updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: [worksheetSubmissions.userId, worksheetSubmissions.moduleId],
-      set: {
-        responseText: input.responseText,
-        actionPlan: input.actionPlan ?? null,
-        status: nextStatus,
-        submittedAt,
-        updatedAt: now,
-      },
-    });
-
-  let eventId: number | null = null;
-  if (nextStatus === 'submitted' && !wasSubmitted) {
-    const [evt] = await db
-      .insert(activityEvents)
-      .values({
-        userId,
-        moduleId: mod.id,
-        eventType: 'worksheet_submitted',
-        activityKey: `worksheet:module:${mod.id}`,
-        isQualifyingForStreak: true,
-        isOptionalActivity: mod.worksheetRequirement === 'optional',
-        metadata: { requirement: mod.worksheetRequirement },
-        occurredAt: now,
-      })
-      .returning({ id: activityEvents.id });
-    eventId = evt?.id ?? null;
-  }
-
-  const worksheetSubmitted = nextStatus === 'submitted' || wasSubmitted;
-  if (worksheetSubmitted && worksheetStage) {
-    completedKeys.add(worksheetStage.stageKey);
-  }
-  const [updatedProgress] = await db
-    .update(moduleProgress)
-    .set({
-      worksheetSubmitted,
-      completedStages: Array.from(completedKeys),
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(moduleProgress.id, progress.id))
-    .returning();
-
-  if (nextStatus === 'submitted') {
-    await finalizeModuleCompletionIfEligible(userId, mod, stages, updatedProgress!, eventId, now);
-  }
-
-  const detail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!detail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
-  return detail;
+    const [existing] = await tx.select().from(worksheetSubmissions)
+      .where(and(eq(worksheetSubmissions.userId, userId), eq(worksheetSubmissions.moduleId, moduleId)));
+    const { status, responseText, actionPlan } = input;
+    if (existing && existing.status === status && existing.responseText === responseText &&
+      existing.actionPlan === actionPlan) return;
+    const submitted = existing?.status === 'submitted' || progress.worksheetSubmitted;
+    if ((submitted && status === 'draft') ||
+      (existing?.updatedAt.toISOString() ?? null) !== (input.previousUpdatedAt ?? null)) {
+      throw new LearningError('STALE_RESPONSE', 'Refresh worksheet.');
+    }
+    const now = new Date(Math.max(Date.now(), (existing?.updatedAt.getTime() ?? 0) + 1));
+    const fields = {
+      responseText, actionPlan, status, updatedAt: now,
+      submittedAt: status === 'submitted' ? existing?.submittedAt ?? now : null,
+    };
+    await tx.insert(worksheetSubmissions).values({ userId, moduleId, ...fields })
+      .onConflictDoUpdate({ target: [worksheetSubmissions.userId, worksheetSubmissions.moduleId], set: fields });
+    if (stage) await state.position(stage.stageKey);
+    if (status === 'draft' || submitted) {
+      await tx.update(moduleProgress).set({ lastAccessedAt: now, updatedAt: now })
+        .where(eq(moduleProgress.id, progress.id));
+      return;
+    }
+    const [event] = await tx.insert(activityEvents).values({
+      userId, moduleId, eventType: 'worksheet_submitted', activityKey: `worksheet:module:${moduleId}`,
+      isQualifyingForStreak: true, isOptionalActivity: mod.worksheetRequirement === 'optional',
+      metadata: { requirement: mod.worksheetRequirement }, occurredAt: now,
+    }).returning({ id: activityEvents.id });
+    if (stage) completed.add(stage.stageKey);
+    const [updated] = await tx.update(moduleProgress).set({
+      worksheetSubmitted: true, completedStages: Array.from(completed), lastAccessedAt: now, updatedAt: now,
+    }).where(eq(moduleProgress.id, progress.id)).returning();
+    await finalizeModuleCompletionIfEligible(tx, userId, mod, stages, updated, event.id, now);
+  });
+  return updatedDetail(userId, moduleId);
 }
 
 export async function submitEvaluationAttempt(
@@ -1387,107 +1303,106 @@ export async function submitEvaluationAttempt(
   moduleId: number,
   answers: Record<string, number>,
 ): Promise<EvaluationAttemptResult> {
-  const { mod, stages } = await getPublishedModuleOrThrow(moduleId);
-  const evalStage = stages.find((s) => s.stageType === 'evaluation');
-  const questions = evalStage ? parseAdminQuestions(evalStage.activityConfig) : [];
-  if (!evalStage || questions.length === 0) {
-    throw new LearningError(
-      'EVALUATION_NOT_CONFIGURED',
-      'No evaluation questions are configured for this module.',
-    );
-  }
+  // Evaluation writes the same completedStages array. Serialize it with
+  // activities and worksheets without changing its scoring or streak policy.
+  const { attempt, passingScore, totalQuestions, correctCount, completion } = await db.transaction(async tx => {
+    const { mod, stages, progress, completed: completedKeys, requireStage, position } = await lockedProgress(tx, userId, moduleId);
+    const evalStage = stages.find((s) => s.stageType === 'evaluation');
+    const questions = evalStage ? parseAdminQuestions(evalStage.activityConfig) : [];
+    if (!evalStage || questions.length === 0) {
+      throw new LearningError(
+        'EVALUATION_NOT_CONFIGURED',
+        'No evaluation questions are configured for this module.',
+      );
+    }
 
-  const now = new Date();
-  const { progress } = await ensureEnrolledProgress(userId, mod.id, now);
-  const completedKeys = new Set<string>(
-    Array.isArray(progress.completedStages) ? progress.completedStages : [],
-  );
+    const now = new Date();
+    requireStage(evalStage.stageKey);
+    await position(evalStage.stageKey);
 
-  const lock = computeStageLockState(
-    mod.navigationMode as NavigationMode,
-    evalStage,
-    stages,
-    completedKeys,
-    mod.requiresMandatoryEvaluation,
-  );
-  if (lock.isLocked) {
-    throw new LearningError('STAGE_LOCKED', lock.lockReason ?? 'Evaluation stage is locked.');
-  }
+    if (Object.keys(answers).length !== questions.length || questions.some(q =>
+      !Object.hasOwn(answers, q.id) || !Number.isInteger(answers[q.id]) ||
+      answers[q.id] < 0 || answers[q.id] >= q.options.length)) {
+      throw new LearningError('VALIDATION_ERROR', 'Invalid selection.');
+    }
 
-  // Authoritative server-side grading — client score/pass flags are never accepted.
-  let correctCount = 0;
-  const sanitizedAnswers: Record<string, number> = {};
-  for (const question of questions) {
-    const selected = answers[question.id];
-    if (
-      typeof selected === 'number' &&
-      Number.isInteger(selected) &&
-      selected >= 0 &&
-      selected < question.options.length
-    ) {
-      sanitizedAnswers[question.id] = selected;
-      if (selected === question.correctIndex) {
-        correctCount += 1;
+    // Authoritative server-side grading — client score/pass flags are never accepted.
+    let correctCount = 0;
+    const sanitizedAnswers: Record<string, number> = {};
+    for (const question of questions) {
+      const selected = answers[question.id];
+      if (
+        typeof selected === 'number' &&
+        Number.isInteger(selected) &&
+        selected >= 0 &&
+        selected < question.options.length
+      ) {
+        sanitizedAnswers[question.id] = selected;
+        if (selected === question.correctIndex) {
+          correctCount += 1;
+        }
       }
     }
-  }
 
-  const totalQuestions = questions.length;
-  const scorePercent = Math.round((correctCount / totalQuestions) * 100);
-  const passingScore = mod.evaluationPassingScore ?? 70;
-  const passed = scorePercent >= passingScore;
+    const totalQuestions = questions.length;
+    const scorePercent = Math.round((correctCount / totalQuestions) * 100);
+    const passingScore = mod.evaluationPassingScore ?? 70;
+    const passed = scorePercent >= passingScore;
 
-  const [attempt] = await db
-    .insert(evaluationAttempts)
-    .values({
-      userId,
-      moduleId: mod.id,
-      answers: sanitizedAnswers,
-      scorePercent,
-      passed,
-      attemptedAt: now,
-    })
-    .returning();
+    const [attempt] = await tx
+      .insert(evaluationAttempts)
+      .values({
+        userId,
+        moduleId: mod.id,
+        answers: sanitizedAnswers,
+        scorePercent,
+        passed,
+        attemptedAt: now,
+      })
+      .returning();
 
-  const [evt] = await db
-    .insert(activityEvents)
-    .values({
-      userId,
-      moduleId: mod.id,
-      eventType: 'evaluation_attempted',
-      activityKey: `evaluation:module:${mod.id}:attempt:${attempt!.id}`,
-      isQualifyingForStreak: true,
-      isOptionalActivity: !mod.requiresMandatoryEvaluation,
-      metadata: { scorePercent, passed, passingScore },
-      occurredAt: now,
-    })
-    .returning({ id: activityEvents.id });
+    const [evt] = await tx
+      .insert(activityEvents)
+      .values({
+        userId,
+        moduleId: mod.id,
+        eventType: 'evaluation_attempted',
+        activityKey: `evaluation:module:${mod.id}:attempt:${attempt!.id}`,
+        isQualifyingForStreak: true,
+        isOptionalActivity: !mod.requiresMandatoryEvaluation,
+        metadata: { scorePercent, passed, passingScore },
+        occurredAt: now,
+      })
+      .returning({ id: activityEvents.id });
 
-  const alreadyPassed = Boolean(progress.evaluationPassed);
-  const nextEvaluationPassed = alreadyPassed || passed;
-  if (nextEvaluationPassed) {
-    completedKeys.add(evalStage.stageKey);
-  }
+    const alreadyPassed = Boolean(progress.evaluationPassed);
+    const nextEvaluationPassed = alreadyPassed || passed;
+    if (nextEvaluationPassed) {
+      completedKeys.add(evalStage.stageKey);
+    }
 
-  const [updatedProgress] = await db
-    .update(moduleProgress)
-    .set({
-      evaluationPassed: nextEvaluationPassed,
-      completedStages: Array.from(completedKeys),
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(moduleProgress.id, progress.id))
-    .returning();
+    const [updatedProgress] = await tx
+      .update(moduleProgress)
+      .set({
+        evaluationPassed: nextEvaluationPassed,
+        completedStages: Array.from(completedKeys),
+        lastAccessedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(moduleProgress.id, progress.id))
+      .returning();
 
-  const completion = await finalizeModuleCompletionIfEligible(
-    userId,
-    mod,
-    stages,
-    updatedProgress!,
-    evt?.id ?? null,
-    now,
-  );
+    const completion = await finalizeModuleCompletionIfEligible(
+      tx, userId,
+      mod,
+      stages,
+      updatedProgress!,
+      evt?.id ?? null,
+      now,
+    );
+
+    return { attempt, passingScore, totalQuestions, correctCount, completion };
+  });
 
   const refreshedDetail = await getPublishedModuleDetailForUser(userId, moduleId);
   if (!refreshedDetail) {
@@ -1514,43 +1429,21 @@ export async function submitOptionalModuleFeedback(
   moduleId: number,
   input: { rating: number; comment?: string | null },
 ): Promise<ModuleDetailPayload> {
-  const { mod } = await getPublishedModuleOrThrow(moduleId);
-  const now = new Date();
-  const { progress } = await ensureEnrolledProgress(userId, mod.id, now);
-
-  await db
-    .insert(moduleFeedback)
-    .values({
-      userId,
-      moduleId: mod.id,
-      rating: input.rating,
-      comment: input.comment?.trim() ? input.comment.trim() : null,
-      submittedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: [moduleFeedback.userId, moduleFeedback.moduleId],
-      set: {
-        rating: input.rating,
-        comment: input.comment?.trim() ? input.comment.trim() : null,
-        submittedAt: now,
-      },
-    });
-
-  await db
-    .update(moduleProgress)
-    .set({
-      feedbackSubmitted: true,
-      lastAccessedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(moduleProgress.id, progress.id));
-
-  // Optional feedback never blocks completion and does not grant Base XP.
-  const detail = await getPublishedModuleDetailForUser(userId, moduleId);
-  if (!detail) {
-    throw new LearningError('MODULE_NOT_FOUND', 'Published learning module not found.');
-  }
-  return detail;
+  await db.transaction(async tx => {
+    const { stages, progress, requireStage, position } = await lockedProgress(tx, userId, moduleId);
+    const stage = stages.find(s => s.stageType === 'feedback');
+    if (stage) {
+      requireStage(stage.stageKey);
+      await position(stage.stageKey);
+    }
+    const now = new Date();
+    const fields = { rating: input.rating, comment: input.comment?.trim() || null, submittedAt: now };
+    await tx.insert(moduleFeedback).values({ userId, moduleId, ...fields })
+      .onConflictDoUpdate({ target: [moduleFeedback.userId, moduleFeedback.moduleId], set: fields });
+    await tx.update(moduleProgress).set({ feedbackSubmitted: true, lastAccessedAt: now, updatedAt: now })
+      .where(eq(moduleProgress.id, progress.id));
+  });
+  return updatedDetail(userId, moduleId);
 }
 
 // ---------------------------------------------------------------------------

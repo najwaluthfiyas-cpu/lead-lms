@@ -38,6 +38,7 @@ import {
   listPublishedCatalogModules,
   markAllNotificationsRead,
   markNotificationRead,
+  saveLearningPosition,
   saveWorksheetSubmission,
   setAdminModuleStatus,
   submitEvaluationAttempt,
@@ -96,6 +97,7 @@ import {
 import { AiGatewayError } from './src/lib/gemini.ts';
 import type { AccessOptions } from './src/db/access.ts';
 import { createRequireAuth, requireRole, type AuthRequest, type VerifyToken } from './src/middleware/auth.ts';
+import { activityTypes } from './src/shared/types.ts';
 import type {
   AiCompanionMode,
   CommunityFeedMode,
@@ -308,6 +310,8 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         MODULE_NOT_FOUND: 404,
         STAGE_NOT_FOUND: 404,
         STAGE_LOCKED: 409,
+        NOT_ENROLLED: 403,
+        STALE_RESPONSE: 409,
         WORKSHEET_NOT_ENABLED: 400,
         EVALUATION_NOT_CONFIGURED: 400,
         INVALID_CATEGORY: 400,
@@ -442,7 +446,24 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     },
   );
 
-  const completeStageSchema = z.object({
+  const positionSchema = z.strictObject({ stageKey: z.string().trim().min(1).max(80) });
+  app.put('/api/learning/modules/:moduleId/position', requireAuth, requireRole('employee'),
+    async (req: AuthRequest, res: Response) => {
+      const moduleId = Number(req.params['moduleId']);
+      const parsed = positionSchema.safeParse(req.body);
+      if (!Number.isInteger(moduleId) || moduleId <= 0 || !parsed.success) {
+        res.status(400).json({ error: 'Invalid position.' });
+        return;
+      }
+      try {
+        res.json(await saveLearningPosition(req.currentUser!.id, moduleId, parsed.data.stageKey));
+      } catch (error) {
+        handleLearningError(res, error, 'Failed to save position.');
+      }
+    });
+
+  const completeStageSchema = z.strictObject({
+    attemptNumber: z.number().int().positive().max(2147483647).optional(),
     activityResponse: z.record(z.string(), z.unknown()).optional(),
   });
 
@@ -470,6 +491,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           moduleId,
           stageKey,
           parsed.data.activityResponse,
+          parsed.data.attemptNumber,
         );
         res.json({ detail });
       } catch (error) {
@@ -478,7 +500,8 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     },
   );
 
-  const worksheetSubmissionSchema = z.object({
+  const worksheetSubmissionSchema = z.strictObject({
+    previousUpdatedAt: z.iso.datetime().nullable().optional(),
     responseText: z.string().trim().min(1, 'Worksheet response is required.').max(10000),
     actionPlan: z.string().trim().max(5000).nullable().optional(),
     status: z.enum(['draft', 'submitted']),
@@ -506,6 +529,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       try {
         const detail = await saveWorksheetSubmission(req.currentUser!.id, moduleId, {
           responseText: parsed.data.responseText,
+          previousUpdatedAt: parsed.data.previousUpdatedAt,
           actionPlan: parsed.data.actionPlan ?? null,
           status: parsed.data.status,
         });
@@ -742,7 +766,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     estimatedMinutes: z.number().int().min(1).max(600).nullable().optional(),
     activityConfig: z
       .object({
-        activityType: z.enum(['reflection', 'checklist', 'scenario', 'quiz']).optional(),
+        activityType: z.enum(activityTypes).optional(),
         prompt: z.string().trim().max(2000).optional(),
         checklistItems: z.array(z.string().trim().min(1).max(300)).max(20).optional(),
         questions: z.array(evaluationQuestionAdminSchema).max(30).optional(),

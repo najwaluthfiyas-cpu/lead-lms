@@ -58,6 +58,16 @@ for (const [id, topic, check, scenario, key] of [
     const wrong = (await get(id)).stages[1];
     assert.equal(wrong.submission.correct, false);
     assert.ok(wrong.submission.explanation);
+    assert.deepEqual(wrong.latestResponse.answer, {choices:[0]});
+    assert.equal(wrong.latestResponse.scorePercent, 0);
+    assert.equal(wrong.latestResponse.attemptNumber, 1);
+    const replay = await request(id, 'stages/' + wrong.stageKey + '/complete',
+      { activityResponse: { choices: [0] }, attemptNumber: 1 }).json();
+    assert.deepEqual(replay.detail.stages[1].latestResponse, wrong.latestResponse);
+    const position = demoFetch('/api/learning/modules/' + id + '/position',
+      {method:'PUT',body:JSON.stringify({stageKey:initial.stages[0].stageKey})});
+    assert.equal(position.status, 200);
+    assert.equal((await get(id)).progress.lastStageKey, initial.stages[0].stageKey);
     assert.equal(wrong.isCompleted, false);
     assert.ok(complete(id, 2, [check]).ok);
     assert.equal(complete(id, 3, [0, 0, 1]).status, 400);

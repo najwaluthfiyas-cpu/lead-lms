@@ -49,6 +49,8 @@ function ready(stage: RoomStage, values: number[]) {
 export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; onBack: () => void }) {
   const [detail, setDetail] = useState(initial);
   const [current, setCurrent] = useState(() => {
+    const saved = initial.stages.findIndex(s => s.stageKey === initial.progress.lastStageKey && !s.isLocked);
+    if (saved >= 0) return saved;
     const next = initial.stages.findIndex(s => !s.isLocked && !s.isCompleted);
     return next >= 0 ? next : initial.stages.findIndex(s => !s.isLocked);
   });
@@ -93,6 +95,11 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
     if (!stages[index] || stages[index].isLocked || busy) return;
     setError(false);
     if (index === current) focusStage();
+    if (detail.progress.enrolled) {
+      void authFetch('/api/learning/modules/' + mod.id + '/position', {
+        method: 'PUT', body: JSON.stringify({ stageKey: stages[index].stageKey }),
+      }).catch(() => setError(true));
+    }
     setCurrent(index);
   }
 
@@ -117,7 +124,9 @@ export default function StudyRoom({ initial, onBack }: { initial: RoomDetail; on
       const body = evaluation ? {
         attemptNumber: (detail.latestEvaluationAttempt?.id ?? 0) + 1,
         answers: Object.fromEntries(questions.map((q, i) => [q.id, values[i]])),
-      } : stage.practice ? { activityResponse: { choices } } : {};
+      } : stage.practice ? {
+        activityResponse: { choices }, attemptNumber: (stage.latestResponse?.attemptNumber ?? 0) + 1,
+      } : {};
       const response = await authFetch(path + action, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
