@@ -171,11 +171,6 @@ export function ModulePlayerView({
       setOverview(false);
       focusWorkspace();
       onProgressChanged?.();
-      notify({
-        title: 'Learning started',
-        description: `You are now enrolled in "${payload.module.title}".`,
-        tone: 'success',
-      });
     } catch (err) {
       notify({
         title: 'Enrollment failed',
@@ -227,8 +222,9 @@ export function ModulePlayerView({
       const data = await res.json();
       if (!res.ok) {
         if (data.code === 'STALE_RESPONSE') throw new Error('Another attempt was saved. Refresh progress before trying again.');
-        throw new Error('Check your answer and try again. Responses are limited to 20 kB.');
-
+        throw new Error(res.status === 400 && activityResponse
+          ? 'Check your answer and try again. Responses are limited to 20 kB.'
+          : 'Could not confirm the save. Try again.');
       }
       const payload = data.detail as ModuleDetailPayload;
       const wasCompleted = detail?.completion.completed ?? false;
@@ -251,14 +247,7 @@ export function ModulePlayerView({
           description: `Congratulations! Earned ${payload.completion.awardedXp} Base XP.`,
           tone: 'success',
         });
-      } else {
-        notify({
-          title: 'Stage saved',
-          description: `"${stage.title}" marked complete.`,
-          tone: 'success',
-        });
       }
-
     } catch (err) {
       notify({
         title: 'Unable to save progress',
@@ -307,15 +296,6 @@ export function ModulePlayerView({
         notify({
           title: 'Module Completed!',
           description: `Worksheet submitted and ${payload.completion.awardedXp} Base XP awarded.`,
-          tone: 'success',
-        });
-      } else {
-        notify({
-          title: status === 'submitted' ? 'Worksheet submitted' : 'Draft saved',
-          description:
-            status === 'submitted'
-              ? 'Your worksheet has been submitted.'
-              : 'Your worksheet draft is safely saved.',
           tone: 'success',
         });
       }
@@ -468,6 +448,8 @@ export function ModulePlayerView({
   }
 
   const { module: mod, stages, progress, completion } = detail;
+  const worksheetDirty = worksheetText !== (detail.worksheet?.responseText ?? '') ||
+    worksheetActionPlan !== (detail.worksheet?.actionPlan ?? '');
   const nav = { detail, current: stages.findIndex(s => s.stageKey === activeStageKey), choose, busy: !!busyAction };
 
   return (
@@ -624,7 +606,7 @@ export function ModulePlayerView({
             <EmptyState
               icon={BookOpen}
               title="No stage selected"
-              description="Select a stage from the left panel to begin learning."
+              description="Choose an available stage from the stage list."
             />
           ) : (
             <Card>
@@ -720,11 +702,14 @@ export function ModulePlayerView({
                           </p>
                         </div>
 
-                        {detail.worksheet?.status === 'draft' && (
+                        {worksheetDirty && (
+                          <p role="status" className="text-sm font-semibold text-brand-blue">Changes not saved</p>
+                        )}
+                        {!worksheetDirty && detail.worksheet?.status === 'draft' && (
                           <p role="status" className="text-sm font-semibold text-brand-blue">Draft saved · Not submitted</p>
                         )}
-                        {detail.worksheet?.status === 'submitted' && (
-                          <div className="rounded-lg border border-border bg-success-soft/50 px-4 py-2.5 text-xs text-success flex items-center gap-2">
+                        {!worksheetDirty && detail.worksheet?.status === 'submitted' && (
+                          <div role="status" className="rounded-lg border border-border bg-success-soft/50 px-4 py-2.5 text-xs text-success flex items-center gap-2">
                             <CheckCircle2 className="h-4 w-4 shrink-0" />
                             <span>
                               Worksheet submitted. You can still update your
