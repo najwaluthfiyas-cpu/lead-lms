@@ -33,6 +33,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 - **Lulus bila:** semua angka di Home, My Learning, Profile, dan admin berasal dari fungsi yang sama.
 
 ## S26
+- Uji revisi saat simpan, tinjau dan terbit, terbit ulang setelah peran penerbit berubah serta dua jalur migrasi P-02 dengan riwayat lama.
 **Penyunting modul.** Cabang `s26-penyunting`. Memakai rancangan S18. Boleh dipecah S26a (isi tahap) dan S26b (soal, pratinjau, terbitkan).
 
 **Masalahnya:** isi tahap baru berupa teks di `contentBody`.

@@ -1,7 +1,8 @@
 # Status proyek
 
 ## Sekarang
-- **S25 menunggu tinjauan Dot** · [Draf #26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26) · `s25-xp` dari `3987fb3`. [Server](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53210686573) dan [demo](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53210686539) hijau di `92abe26`. [Bukti dan gambar](UJI-S25.md) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26/checks). Belum digabung. S26 belum dimulai.
+- **S26 dikerjakan** di `s26-penyunting` dari `34206e7`. [Premis dan riset](UJI-S26.md). Hak materi menunggu PO. Hanya Sample.
+- **S25 digabung di 34206e7** · [#26](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/26) · [Bukti](UJI-S25.md).
 - **Diagnosis disetujui PO 2 Jan 2027 pukul 05.35 WIB** · [Validasi produksi](UJI-S25.md#diagnosis-startup-dan-perbaikan) kini mendahului pemuatan database dan SDK. Tiga konfigurasi tidak sah keluar dengan kode 1 dalam 380–790 ms di uji lokal. Batas lima detik tetap. Lint, 80 materi, 37 tes Node, dua build dan 46 tes Bun terisolasi (5.010 pemeriksaan) lulus termasuk SIGTERM, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses dan rollback.
 - **Batas S25** · Hanya Sample dan PostgreSQL 16 lokal. Bonus mati tanpa konfigurasi sah. Pengaturan Academy, publikasi dan bukti Base XP menunggu feedback wajib tetap S26–27. Lencana peristiwa S30, hadiah dan AI eksternal nonaktif. Advisori esbuild S23 tetap. [Portabilitas](PORTABILITAS.md#s25--nilai-dan-xp) belum dibuktikan.
 - **S24 sudah digabung di 3987fb3** · [Draf #25](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/25) · `s24-jawaban` dari `c1c3b87`. Jawaban, posisi dan worksheet pulih setelah keluar dan masuk lagi di sesi uji lain. [Cara mencoba dan bukti](UJI-S24.md) · [API](PETA-API.md#s24--jawaban-dan-posisi) · [CI terbaru](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/25/checks).
