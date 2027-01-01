@@ -1,3 +1,5 @@
+import { Activity } from '../room/Activity';
+import { Drawer, Sidebar } from '../room/StageList';
 import { ModuleOverview } from './ModuleOverview';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -9,14 +11,12 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
-  FileText,
   Flame,
   Lock,
   MessageSquareHeart,
   PlayCircle,
   RefreshCw,
   Send,
-  Sparkles,
   Star,
   Target,
 } from 'lucide-react';
@@ -33,6 +33,7 @@ import {
   LEARNING_TIER_LABELS,
   NAVIGATION_MODE_LABELS,
   WORKSHEET_REQUIREMENT_LABELS,
+  type ActivityAnswer,
   type EvaluationAttemptResult,
   type LearningStagePublic,
   type LearningTier,
@@ -46,23 +47,6 @@ function tierVariant(tier: LearningTier): 'lime' | 'blue' | 'orange' {
   if (tier === 'light') return 'lime';
   if (tier === 'standard') return 'blue';
   return 'orange';
-}
-
-function stageIcon(type: StageType) {
-  switch (type) {
-    case 'overview':
-      return Target;
-    case 'content':
-      return BookOpen;
-    case 'activity':
-      return Sparkles;
-    case 'worksheet':
-      return FileText;
-    case 'evaluation':
-      return ClipboardList;
-    case 'feedback':
-      return MessageSquareHeart;
-  }
 }
 
 function stageTypeLabel(type: StageType): string {
@@ -108,9 +92,8 @@ export function ModulePlayerView({
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [activeStageKey, setActiveStageKey] = useState<string | null>(null);
 
-  // Interactive activity local state keyed by stageKey
-  const [reflectionResponses, setReflectionResponses] = useState<Record<string, string>>({});
-  const [checklistState, setChecklistState] = useState<Record<string, Record<number, boolean>>>({});
+  const [drafts, setDrafts] = useState(new Map<string, ActivityAnswer>());
+  const [worksheetVersion, setWorksheetVersion] = useState<string | null>(null);
 
   // Worksheet form state
   const [worksheetText, setWorksheetText] = useState('');
@@ -125,19 +108,15 @@ export function ModulePlayerView({
   const [feedbackComment, setFeedbackComment] = useState('');
 
   const syncFormStateFromDetail = useCallback((payload: ModuleDetailPayload) => {
+    setWorksheetVersion(payload.worksheet?.updatedAt ?? null);
     setWorksheetText(payload.worksheet?.responseText ?? '');
     setWorksheetActionPlan(payload.worksheet?.actionPlan ?? '');
     if (payload.feedback) {
       setFeedbackRating(payload.feedback.rating);
       setFeedbackComment(payload.feedback.comment ?? '');
     }
-    setActiveStageKey((prev) => {
-      if (prev && payload.stages.some((s) => s.stageKey === prev)) {
-        return prev;
-      }
-      const firstIncompleteUnlocked = payload.stages.find((s) => !s.isLocked && !s.isCompleted);
-      return firstIncompleteUnlocked?.stageKey ?? payload.stages[0]?.stageKey ?? null;
-    });
+    setActiveStageKey(payload.progress.lastStageKey ??
+      payload.stages.find(s => !s.isLocked && !s.isCompleted)?.stageKey ?? payload.stages[0]?.stageKey ?? null);
   }, []);
 
   const loadModule = useCallback(async () => {
@@ -152,6 +131,7 @@ export function ModulePlayerView({
       const payload = data.detail as ModuleDetailPayload;
       setDetail(payload);
       syncFormStateFromDetail(payload);
+      setDrafts(new Map());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load this learning module.');
     } finally {
@@ -168,7 +148,16 @@ export function ModulePlayerView({
     return detail.stages.find((s) => s.stageKey === activeStageKey) ?? detail.stages[0] ?? null;
   }, [detail, activeStageKey]);
 
+  function focusWorkspace() {
+    requestAnimationFrame(() => {
+      const workspace = document.getElementById('module-workspace');
+      workspace?.focus({ preventScroll: true });
+      workspace?.scrollIntoView({ block: 'start' });
+    });
+  }
+
   const handleEnroll = async () => {
+    if (busyAction) return;
     setBusyAction('enroll');
     try {
       const res = await authFetch(`/api/learning/modules/${moduleId}/enroll`, { method: 'POST' });
@@ -179,6 +168,8 @@ export function ModulePlayerView({
       const payload = data.detail as ModuleDetailPayload;
       setDetail(payload);
       syncFormStateFromDetail(payload);
+      setOverview(false);
+      focusWorkspace();
       onProgressChanged?.();
       notify({
         title: 'Learning started',
@@ -196,46 +187,64 @@ export function ModulePlayerView({
     }
   };
 
-  const handleCompleteStage = async (stage: LearningStagePublic) => {
+  const choose = async (index: number) => {
+    const stage = detail?.stages[index];
+    if (!stage || stage.isLocked || busyAction || !detail?.progress.enrolled) return;
+    setBusyAction('position');
+    try {
+      const res = await authFetch(`/api/learning/modules/${moduleId}/position`, {
+        method: 'PUT', body: JSON.stringify({ stageKey: stage.stageKey }),
+      });
+      if (!res.ok || (await res.json()).stageKey !== stage.stageKey) throw new Error();
+      setActiveStageKey(stage.stageKey);
+    } catch {
+      notify({ title: 'Could not save your position', description: 'Select the stage again.', tone: 'error' });
+    } finally {
+      setBusyAction(null);
+      focusWorkspace();
+    }
+  };
+
+  const handleCompleteStage = async (stage: LearningStagePublic, activityResponse?: ActivityAnswer) => {
+    if (busyAction) return;
+    if (stage.isCompleted && !activityResponse) {
+      const index = detail!.stages.indexOf(stage);
+      const next = detail!.stages.findIndex((s,i) => i > index && !s.isLocked);
+      if (next >= 0) await choose(next);
+      return;
+    }
     setBusyAction(`stage:${stage.stageKey}`);
     try {
-      let activityResponse: Record<string, unknown> | undefined;
-      if (stage.stageType === 'activity') {
-        if (stage.activityConfig.activityType === 'checklist') {
-          const checks = checklistState[stage.stageKey] ?? {};
-          activityResponse = { checkedIndices: Object.keys(checks).filter((k) => checks[Number(k)]) };
-        } else {
-          const text = (reflectionResponses[stage.stageKey] ?? '').trim();
-          if (stage.activityConfig.prompt && text.length < 3) {
-            notify({
-              title: 'Response required',
-              description: 'Please enter a brief response for this learning activity before continuing.',
-              tone: 'error',
-            });
-            setBusyAction(null);
-            return;
-          }
-          activityResponse = { response: text };
-        }
-      }
-
+      const attemptNumber = activityResponse ? (stage.latestResponse?.attemptNumber ?? 0) + 1 : undefined;
       const res = await authFetch(
         `/api/learning/modules/${moduleId}/stages/${encodeURIComponent(stage.stageKey)}/complete`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ activityResponse }),
+          body: JSON.stringify({ activityResponse, attemptNumber }),
         },
       );
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to save stage progress.');
+        if (data.code === 'STALE_RESPONSE') throw new Error('Another attempt was saved. Refresh progress before trying again.');
+        throw new Error('Check your answer and try again. Responses are limited to 20 kB.');
+
       }
       const payload = data.detail as ModuleDetailPayload;
       const wasCompleted = detail?.completion.completed ?? false;
+      const saved = payload.stages.find(s => s.stageKey === stage.stageKey);
+      if (!saved || (activityResponse && !saved.latestResponse)) throw new Error('Try again.');
       setDetail(payload);
+      setDrafts(previous => {
+        const next = new Map(previous);
+        next.delete(stage.stageKey);
+        return next;
+      });
+      setActiveStageKey(payload.progress.lastStageKey ?? stage.stageKey);
+      focusWorkspace();
       onProgressChanged?.();
-
+      if (saved.latestResponse && saved.latestResponse.scorePercent !== null &&
+        saved.latestResponse.scorePercent < 100) return;
       if (payload.completion.completed && !wasCompleted) {
         notify({
           title: 'Module Completed!',
@@ -250,13 +259,6 @@ export function ModulePlayerView({
         });
       }
 
-      const currentIdx = payload.stages.findIndex((s) => s.stageKey === stage.stageKey);
-      const nextStage = payload.stages
-        .slice(currentIdx + 1)
-        .find((s) => !s.isLocked && !s.isCompleted);
-      if (nextStage) {
-        setActiveStageKey(nextStage.stageKey);
-      }
     } catch (err) {
       notify({
         title: 'Unable to save progress',
@@ -284,6 +286,7 @@ export function ModulePlayerView({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          previousUpdatedAt: worksheetVersion,
           responseText: worksheetText.trim(),
           actionPlan: worksheetActionPlan.trim() || null,
           status,
@@ -291,7 +294,8 @@ export function ModulePlayerView({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to save worksheet.');
+        if (data.code === 'STALE_RESPONSE') throw new Error('Your worksheet changed. Copy your edits before refreshing progress.');
+        throw new Error('Could not confirm the save. Try again.');
       }
       const payload = data.detail as ModuleDetailPayload;
       const wasCompleted = detail?.completion.completed ?? false;
@@ -310,7 +314,7 @@ export function ModulePlayerView({
           title: status === 'submitted' ? 'Worksheet submitted' : 'Draft saved',
           description:
             status === 'submitted'
-              ? 'Your worksheet has been recorded in PostgreSQL.'
+              ? 'Your worksheet has been submitted.'
               : 'Your worksheet draft is safely saved.',
           tone: 'success',
         });
@@ -449,7 +453,10 @@ export function ModulePlayerView({
   }
 
   if (overview) {
-    return <ModuleOverview detail={detail} onBack={onBack} onEnter={() => setOverview(false)} />;
+    return <ModuleOverview detail={detail} onBack={onBack} onEnter={() => {
+      if (StudyRoom || detail.progress.enrolled) setOverview(false);
+      else void handleEnroll();
+    }} />;
   }
 
   if (StudyRoom) {
@@ -461,9 +468,10 @@ export function ModulePlayerView({
   }
 
   const { module: mod, stages, progress, completion } = detail;
+  const nav = { detail, current: stages.findIndex(s => s.stageKey === activeStageKey), choose, busy: !!busyAction };
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6 [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-11">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={onBack}>
@@ -476,7 +484,7 @@ export function ModulePlayerView({
             variant="outline"
             size="sm"
             onClick={() => void loadModule()}
-            disabled={loading}
+            disabled={loading || !!busyAction}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Progress</span>
@@ -565,7 +573,7 @@ export function ModulePlayerView({
 
         {/* Learning Objectives */}
         {mod.learningObjectives.length > 0 && (
-          <div className="pt-4 border-t border-[#f0dfc6]">
+          <div className="pt-4 border-t border-border">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2">
               Learning Objectives
             </p>
@@ -609,81 +617,9 @@ export function ModulePlayerView({
         </Card>
       )}
 
-      {/* Main Split Layout: Stage Sidebar + Active Stage Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Stage List */}
-        <Card className="lg:col-span-4 p-3 space-y-1.5">
-          <div className="px-3 py-2 border-b border-border mb-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Learning Stages ({stages.length})
-            </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Mode: {NAVIGATION_MODE_LABELS[mod.navigationMode]}
-              {mod.navigationMode === 'guided_flexible' ? ' (recommended order)' : ''}
-            </p>
-          </div>
-
-          {stages.length === 0 ? (
-            <p className="p-4 text-xs text-muted-foreground">
-              No stages have been configured for this module yet.
-            </p>
-          ) : (
-            stages.map((stage, idx) => {
-              const Icon = stageIcon(stage.stageType);
-              const isSelected = activeStage?.stageKey === stage.stageKey;
-              return (
-                <button
-                  key={stage.stageKey}
-                  type="button"
-                  onClick={() => setActiveStageKey(stage.stageKey)}
-                  className={`w-full text-left rounded-xl p-3 flex items-start gap-3 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-brand-blue-soft border border-[#bfdbfe]'
-                      : 'hover:bg-muted/60 border border-transparent'
-                  }`}
-                >
-                  <div
-                    className={`mt-0.5 h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                      stage.isCompleted
-                        ? 'bg-success-soft text-success'
-                        : stage.isLocked
-                          ? 'bg-muted text-muted-foreground'
-                          : isSelected
-                            ? 'bg-brand-blue text-white'
-                            : 'bg-background border border-border text-foreground'
-                    }`}
-                  >
-                    {stage.isCompleted ? (
-                      <CheckCircle2 className="h-4 w-4" />
-                    ) : stage.isLocked ? (
-                      <Lock className="h-3.5 w-3.5" />
-                    ) : (
-                      <Icon className="h-3.5 w-3.5" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-muted-foreground">
-                        {String(idx + 1).padStart(2, '0')} · {stageTypeLabel(stage.stageType)}
-                      </span>
-                      {!stage.isRequired && (
-                        <Badge variant="neutral" className="text-[10px] py-0 px-1.5">
-                          Optional
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-sm font-semibold text-foreground leading-snug mt-0.5">
-                      {stage.title}
-                    </p>
-                  </div>
-                </button>
-              );
-            })
-          )}
-        </Card>
-
-        {/* Active Stage Workspace */}
-        <div id="module-workspace" tabIndex={-1} className="lg:col-span-8 space-y-4 scroll-mt-28">
+      {progress.enrolled && <div className="grid grid-cols-1 items-start gap-5 @[46rem]:grid-cols-[minmax(0,1fr)_17rem]">
+        <div id="module-workspace" tabIndex={-1} className="min-w-0 space-y-4 scroll-mt-28">
+          <Drawer {...nav} />
           {!activeStage ? (
             <EmptyState
               icon={BookOpen}
@@ -721,7 +657,7 @@ export function ModulePlayerView({
 
               <CardContent className="pt-6 space-y-6">
                 {activeStage.isLocked ? (
-                  <div className="rounded-xl border border-[#E3E8F1] bg-background p-5 flex items-start gap-3">
+                  <div className="rounded-xl border border-border bg-background p-5 flex items-start gap-3">
                     <Lock className="h-5 w-5 text-accent shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-semibold text-foreground">Stage currently locked</p>
@@ -744,113 +680,35 @@ export function ModulePlayerView({
                     {(activeStage.stageType === 'overview' || activeStage.stageType === 'content') && (
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
                         <p className="text-xs text-muted-foreground">
-                          {progress.enrolled
-                            ? 'Mark this stage complete once you have finished reading.'
-                            : 'Completing this stage will automatically enroll you in the module.'}
+                          Mark this stage complete once you have finished reading.
                         </p>
                         <Button
                           variant={activeStage.isCompleted ? 'outline' : 'default'}
                           onClick={() => void handleCompleteStage(activeStage)}
-                          disabled={busyAction === `stage:${activeStage.stageKey}`}
+                          disabled={!!busyAction || (activeStage.isCompleted && !stages.slice(nav.current + 1).some(s => !s.isLocked))}
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           <span>
                             {busyAction === `stage:${activeStage.stageKey}`
                               ? 'Saving...'
                               : activeStage.isCompleted
-                                ? 'Saved · Review Next'
+                                ? stages.slice(nav.current + 1).some(s => !s.isLocked) ? 'Saved · Review Next' : 'Saved'
                                 : 'Mark Complete & Continue'}
                           </span>
                         </Button>
                       </div>
                     )}
 
-                    {/* Interactive Activity Stage */}
                     {activeStage.stageType === 'activity' && (
-                      <div className="space-y-4">
-                        {activeStage.activityConfig.prompt && (
-                          <div className="rounded-xl border border-[#bfdbfe] bg-brand-blue-soft/60 p-4">
-                            <p className="text-xs font-semibold text-brand-blue-ink mb-1">
-                              Activity Prompt
-                            </p>
-                            <p className="text-sm text-foreground leading-relaxed">
-                              {activeStage.activityConfig.prompt}
-                            </p>
-                          </div>
-                        )}
-
-                        {activeStage.activityConfig.activityType === 'checklist' &&
-                        activeStage.activityConfig.checklistItems?.length ? (
-                          <div className="space-y-2">
-                            {activeStage.activityConfig.checklistItems.map((item, idx) => {
-                              const checked = Boolean(checklistState[activeStage.stageKey]?.[idx]);
-                              return (
-                                <label
-                                  key={idx}
-                                  className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 cursor-pointer hover:bg-muted/30"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={(e) =>
-                                      setChecklistState((prev) => ({
-                                        ...prev,
-                                        [activeStage.stageKey]: {
-                                          ...(prev[activeStage.stageKey] ?? {}),
-                                          [idx]: e.target.checked,
-                                        },
-                                      }))
-                                    }
-                                    className="mt-0.5 h-4 w-4 accent-[#041562]"
-                                  />
-                                  <span className="text-sm text-foreground">{item}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <div className="space-y-2">
-                            <label className="text-xs font-semibold text-foreground block">
-                              Your Reflection / Scenario Response
-                            </label>
-                            <textarea
-                              value={reflectionResponses[activeStage.stageKey] ?? ''}
-                              onChange={(e) =>
-                                setReflectionResponses((prev) => ({
-                                  ...prev,
-                                  [activeStage.stageKey]: e.target.value,
-                                }))
-                              }
-                              rows={4}
-                              placeholder="Write your key takeaway or how you will apply this in your work..."
-                              className="w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                            />
-                          </div>
-                        )}
-
-                        <div className="flex justify-end pt-2 border-t border-border">
-                          <Button
-                            variant="default"
-                            onClick={() => void handleCompleteStage(activeStage)}
-                            disabled={busyAction === `stage:${activeStage.stageKey}`}
-                          >
-                            <Send className="h-4 w-4" />
-                            <span>
-                              {busyAction === `stage:${activeStage.stageKey}`
-                                ? 'Saving...'
-                                : activeStage.isCompleted
-                                  ? 'Activity Completed'
-                                  : 'Complete Activity'}
-                            </span>
-                          </Button>
-                        </div>
-                      </div>
+                      <Activity stage={activeStage} busy={!!busyAction} draft={drafts.get(activeStage.stageKey)}
+                        change={answer => setDrafts(previous => new Map(previous).set(activeStage.stageKey, answer))}
+                        submit={answer => void handleCompleteStage(activeStage, answer)} />
                     )}
 
                     {/* Worksheet Stage */}
                     {activeStage.stageType === 'worksheet' && (
                       <div className="space-y-4">
-                        <div className="rounded-xl border border-[#E3E8F1] bg-background p-4">
+                        <div className="rounded-xl border border-border bg-background p-4">
                           <p className="text-xs font-semibold text-accent mb-1">
                             {mod.worksheetRequirement === 'required'
                               ? 'Required Worksheet Assignment'
@@ -862,21 +720,25 @@ export function ModulePlayerView({
                           </p>
                         </div>
 
+                        {detail.worksheet?.status === 'draft' && (
+                          <p role="status" className="text-sm font-semibold text-brand-blue">Draft saved · Not submitted</p>
+                        )}
                         {detail.worksheet?.status === 'submitted' && (
-                          <div className="rounded-lg border border-[#c6e6a7] bg-success-soft/50 px-4 py-2.5 text-xs text-success flex items-center gap-2">
+                          <div className="rounded-lg border border-border bg-success-soft/50 px-4 py-2.5 text-xs text-success flex items-center gap-2">
                             <CheckCircle2 className="h-4 w-4 shrink-0" />
                             <span>
-                              Worksheet submitted and saved in PostgreSQL. You can still update your
+                              Worksheet submitted. You can still update your
                               notes if needed.
                             </span>
                           </div>
                         )}
 
                         <div className="space-y-2">
-                          <label className="text-xs font-semibold text-foreground block">
+                          <label htmlFor="response" className="text-xs font-semibold text-foreground block">
                             Worksheet Response *
                           </label>
                           <textarea
+                            id="response" disabled={!!busyAction}
                             value={worksheetText}
                             onChange={(e) => setWorksheetText(e.target.value)}
                             rows={5}
@@ -886,10 +748,11 @@ export function ModulePlayerView({
                         </div>
 
                         <div className="space-y-2">
-                          <label className="text-xs font-semibold text-foreground block">
+                          <label htmlFor="plan" className="text-xs font-semibold text-foreground block">
                             Action Plan (Optional)
                           </label>
                           <textarea
+                            id="plan" disabled={!!busyAction}
                             value={worksheetActionPlan}
                             onChange={(e) => setWorksheetActionPlan(e.target.value)}
                             rows={3}
@@ -902,7 +765,7 @@ export function ModulePlayerView({
                           <Button
                             variant="outline"
                             onClick={() => void handleSaveWorksheet('draft')}
-                            disabled={busyAction !== null}
+                            disabled={!!busyAction || progress.worksheetSubmitted}
                           >
                             {busyAction === 'worksheet:draft' ? 'Saving...' : 'Save Draft'}
                           </Button>
@@ -927,7 +790,7 @@ export function ModulePlayerView({
                     {/* Evaluation Stage (Server-Graded) */}
                     {activeStage.stageType === 'evaluation' && (
                       <div className="space-y-5">
-                        <div className="rounded-xl border border-[#bfdbfe] bg-brand-blue-soft/60 p-4 flex flex-wrap items-center justify-between gap-2">
+                        <div className="rounded-xl border border-border bg-brand-blue-soft/60 p-4 flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <p className="text-xs font-semibold text-brand-blue-ink">
                               {mod.requiresMandatoryEvaluation
@@ -952,8 +815,8 @@ export function ModulePlayerView({
                           <div
                             className={`rounded-xl border p-4 text-sm ${
                               lastEvalResult.attempt.passed
-                                ? 'border-[#c6e6a7] bg-success-soft/50 text-foreground'
-                                : 'border-[#E3E8F1] bg-background text-foreground'
+                                ? 'border-border bg-success-soft/50 text-foreground'
+                                : 'border-border bg-background text-foreground'
                             }`}
                           >
                             <p className="font-semibold">
@@ -1022,7 +885,7 @@ export function ModulePlayerView({
                                     (activeStage.activityConfig.questions ?? []).length,
                                   )
                                 }
-                                disabled={busyAction === 'evaluation'}
+                                disabled={!!busyAction}
                               >
                                 <ClipboardList className="h-4 w-4" />
                                 <span>
@@ -1065,7 +928,7 @@ export function ModulePlayerView({
                                 aria-label={`Rate ${star} out of 5`}
                                 className={`h-10 w-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                                   star <= feedbackRating
-                                    ? 'border-[#E3E8F1] bg-secondary text-primary'
+                                    ? 'border-border bg-secondary text-primary'
                                     : 'border-border bg-card text-muted-foreground'
                                 }`}
                               >
@@ -1095,7 +958,7 @@ export function ModulePlayerView({
                           <Button
                             variant="secondary"
                             onClick={() => void handleSubmitFeedback()}
-                            disabled={busyAction === 'feedback'}
+                            disabled={!!busyAction}
                           >
                             <MessageSquareHeart className="h-4 w-4" />
                             <span>
@@ -1132,7 +995,7 @@ export function ModulePlayerView({
                   size="sm"
                   onClick={() => {
                     const next = stages.find((s) => !s.isLocked && !s.isCompleted && s.isRequired);
-                    if (next) setActiveStageKey(next.stageKey);
+                    if (next) void choose(stages.indexOf(next));
                   }}
                 >
                   <span>Jump to next</span>
@@ -1142,7 +1005,8 @@ export function ModulePlayerView({
             </Card>
           )}
         </div>
-      </div>
+        <Sidebar {...nav} />
+      </div>}
 
     </div>
   );
