@@ -4,6 +4,23 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S24 · Jawaban dan posisi
+
+[85 operasi termasuk posisi](API-S23.md) · [tipe bersama](../src/shared/types.ts) · [tes HTTP](../tests/responses.mjs). Awalan `/api/learning/modules/{id}`. Employee aktif, termasuk Employee dengan izin tim, hanya untuk progres sendiri. Identitas berasal dari token. Mulai dengan POST `/enroll` untuk modul terbit. Mutasi berikut memerlukan pendaftaran. Alamat ini tidak menerima pemilihan pemilik. Parameter kueri tidak mengubah pemilik.
+
+| Metode dan akhiran | Permintaan dan hasil |
+|---|---|
+| GET tanpa akhiran | `detail.progress.lastStageKey` berisi tahap yang masih bisa dibuka atau null. Jika null, pemutar memakai tahap terbuka yang belum selesai, lalu tahap pertama. `stages[].latestResponse` berisi `answer`, `scorePercent` atau null, `attemptNumber`, `answeredAt` ISO. Tanpa jawaban yang boleh dilihat, nilainya null. Riwayat tetap di server. Tidak ada kunci jawaban dalam respons peserta. |
+| PUT `/position` | `{"stageKey":"check"}` → 200 dengan kunci tahap yang disimpan. Perpindahan eksplisit tidak menyelesaikan tahap. |
+| POST `/stages/{stageKey}/complete` | Bacaan atau pengantar memakai `{}`. Aktivitas memakai misalnya `{"attemptNumber":1,"activityResponse":{"choices":[1]}}`. Balasan 200 berisi `detail` terbaru, termasuk saat jawaban salah. Selesai pertama menyimpan posisi tahap berikutnya yang terbuka dan belum selesai bila ada. Worksheet, evaluasi dan feedback memakai formulir sendiri. |
+| PUT `/worksheet` | `responseText` wajib, `actionPlan` opsional, `status` berupa `draft` atau `submitted`. Sertakan `previousUpdatedAt` dari `detail.worksheet.updatedAt` untuk perubahan, null atau kosongkan kolom itu untuk simpan pertama. Balasan berisi `detail`. Pengiriman ulang yang identik tidak mengubah waktu. Versi lama yang berbeda atau draf setelah kirim ditolak. |
+
+- Batas 20 kB adalah 20.000 byte UTF-8 untuk objek `activityResponse` JSON ringkas, termasuk tanda kutip dan nama properti. Periksa sebelum normalisasi, kemudian periksa juga di PostgreSQL. Teks memakai `response`. Daftar centang memakai `checkedIndices` unik mulai 0, termasuk indeks string kanonik pemutar lama. Pertanyaan memakai `choices` berupa satu indeks angka per soal menurut urutan konfigurasi. Matching dan sequencing memakai semua pilihan tepat sekali seperti S13.
+- [Validator](../src/db/activity.ts) membaca `activityType` dan isian yang dikonfigurasi server. Kunci `questions[].correctIndex` tetap privat. Untuk soal, simpan persentase benar dan ikuti perilaku latihan S13, yaitu coba lagi bila belum benar semua. Teks dan centang tidak mendapat nilai angka. Tidak ada skor atau status kelulusan dari klien.
+- Nomor percobaan adalah nomor terbaru + 1, mulai 1 per peserta, modul dan kunci tahap. Simpan nomor dan isi yang sama saat balasan hilang. Pengulangan mengembalikan keadaan terkini tanpa menulis lagi atau memundurkan posisi. Percobaan baru yang sah memiliki nomor berikutnya, walaupun isinya sama. Progres yang sudah selesai tidak dicabut.
+- Kesalahan umum dengan HTTP 400 untuk input tidak sah, 401 tanpa sesi, 403 tanpa izin atau belum mendaftar, 404 modul atau tahap tidak tersedia, 409 tahap terkunci atau versi bentrok, 429 dengan Retry-After saat kuota permintaan habis. Saat `STALE_RESPONSE`, pertahankan salinan suntingan sebelum memuat ulang. Batas badan HTTP S23 tetap berlaku.
+- Demo S13 memakai tanda terima dan posisi di memori tab, terpisah dari database. Demo masih menggunakan None untuk worksheet. [Bukti dan batas](UJI-S24.md).
+
 ## S23 · Server
 
 Gunakan [matriks rute dan peran S23](API-S23.md) untuk akses server terkini. Tabel pemanggil di bawah mencatat riwayat tampilan. [Bukti HTTP dan batasnya](UJI-S23.md).
