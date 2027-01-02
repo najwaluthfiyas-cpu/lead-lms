@@ -35,7 +35,8 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 ## S26
 - Catat sumber, hak dan pilihan izin unduh per versi terbit. Tolak bila hak belum jelas. Izin unduh bawaan mati.
 - Uji revisi saat simpan, tinjau dan terbit, terbit ulang setelah peran penerbit berubah serta dua jalur migrasi P-02 dengan riwayat lama.
-**Penyunting modul.** Cabang `s26-penyunting`. Memakai rancangan S18. Boleh dipecah S26a (isi tahap) dan S26b (soal, pratinjau, terbitkan).
+**Penyunting modul.** Cabang `s26-penyunting`. Memakai rancangan S18.
+- S29 · Bandingkan hasil dalam periode WIB, ikat kesalahan soal ke edisi saat usaha, dan uji pencabutan tim langsung pada API. Boleh dipecah S26a (isi tahap) dan S26b (soal, pratinjau, terbitkan).
 
 **Masalahnya:** isi tahap baru berupa teks di `contentBody`.
 - Sediakan pengaturan Academy per aktivitas dan worksheet opsional untuk kelayakan bonus, kriteria selesai dan nominal positif tanpa nilai bawaan. Jaga kunci aktivitas saat menyunting. Uji validasi, hak terbit dan pemisahan draf. Terapkan pilihan feedback wajib atau opsional termasuk penggantian batas false pada skema lama.
@@ -75,6 +76,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 
 ## S29
 **Pemantauan dan laporan.** Cabang `s29-laporan`. Memakai rancangan S18.
+- S29 · Bandingkan hasil dalam periode WIB, ikat kesalahan soal ke edisi saat usaha, dan uji pencabutan tim langsung pada API.
 - Cocokkan nilai terbaik, seluruh usaha, Base XP, Bonus XP dan total transaksi dengan sumber S25 termasuk sesudah pengulangan.
 1. Halaman Evaluasi: nilai per modul, tingkat lulus, dan soal yang paling sering salah.
 2. Pemantauan: siapa belum mulai, sedang belajar, atau selesai, dengan filter departemen, modul, dan tanggal.

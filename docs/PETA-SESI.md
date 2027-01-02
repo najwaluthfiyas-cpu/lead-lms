@@ -113,3 +113,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 2 Jan 2027 | S26 | Uji benturan revisi, peran penerbit dan migrasi feedback | Penyunting lama menimpa tahap. Aturan bonus membaca peran saat ini dan dua CHECK memaksa false |
 | 2 Jan 2027 | S27 | Uji pergantian akun, respons pencarian terlambat dan daftar modul build | Gerbang masuk melepas formulir dan pencarian cepat hanya melihat menu. Memeriksa nama berkas keluaran saja tidak cukup |
 | 2 Jan 2027 | S28 | Pisahkan hak per revisi, urutkan hasil seri dengan ID, kunci target moderasi | Penyunting menimpa versi aktif, filter di memori dan pemeriksaan sebelum transaksi membuka risiko balapan |
+| 2 Jan 2027 | S29 | Periode WIB, edisi saat usaha dan pencabutan tim | Hindari pencampuran soal antarversi dan kebocoran setelah perubahan tim |
