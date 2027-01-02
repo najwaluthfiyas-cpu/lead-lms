@@ -2,6 +2,10 @@
 
 [Draf #29](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29) · [Kartu](sesi/C-belajar-admin.md#s28) · [Alur 2](PRODUK.md) · [Kontrak](PETA-API.md#s28) · [CI](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29/checks)
 
+## Tindak lanjut tinjauan Dot putaran 1
+
+For You sebelumnya mengurutkan hanya 20 tulisan yang sudah dipilih berdasarkan waktu. PostgreSQL kini mengurutkan seluruh hasil aktif yang cocok dengan pencarian sebelum mengambil halaman. Profil memakai materi yang dapat dilihat dan modul terbit. [Regresi HTTP](../tests/content.mjs) memeriksa skor 5 pada tulisan sehari lebih lama daripada 21 tulisan baru dengan waktu sama, dua halaman tanpa irisan, tulisan tersembunyi, materi arsip tanpa pratinjau atau skor dan urutan Latest. [CI revisi](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29/checks).
+
 ## Verifikasi akhir
 
 [Kode yang diuji](https://github.com/najwaluthfiyas-cpu/lead-lms/commit/ddef0466ce3a04723cc8d40da82817ef43891684) · [CI server lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53277056949/job/164990875021) · [CI demo lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53277056948/job/164990875753). Draf menunggu tinjauan independen Dot. Hasil di bawah menggantikan daftar pemeriksaan tertunda saat penghentian pertama.

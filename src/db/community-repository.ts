@@ -74,7 +74,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(knowledgeUsageEvents)
       .innerJoin(knowledgeResources, eq(knowledgeUsageEvents.resourceId, knowledgeResources.id))
-      .where(eq(knowledgeUsageEvents.userId, userId))
+      .where(and(eq(knowledgeUsageEvents.userId, userId), visibleKnowledge))
       .limit(200),
     db
       .select({
@@ -83,7 +83,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(knowledgeBookmarks)
       .innerJoin(knowledgeResources, eq(knowledgeBookmarks.resourceId, knowledgeResources.id))
-      .where(eq(knowledgeBookmarks.userId, userId)),
+      .where(and(eq(knowledgeBookmarks.userId, userId), visibleKnowledge)),
     db
       .select({
         moduleId: moduleProgress.moduleId,
@@ -91,7 +91,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(moduleProgress)
       .innerJoin(learningModules, eq(moduleProgress.moduleId, learningModules.id))
-      .where(eq(moduleProgress.userId, userId)),
+      .where(and(eq(moduleProgress.userId, userId), eq(learningModules.status, 'published'))),
     db
       .select({
         moduleId: completionRecords.moduleId,
@@ -99,7 +99,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(completionRecords)
       .innerJoin(learningModules, eq(completionRecords.moduleId, learningModules.id))
-      .where(eq(completionRecords.userId, userId)),
+      .where(and(eq(completionRecords.userId, userId), eq(learningModules.status, 'published'))),
   ]);
 
   const resourceIds = new Set<number>();
@@ -126,25 +126,12 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
   return { resourceIds, moduleIds, categoryIds };
 }
 
-function computeRelevanceScore(
-  post: {
-    sharedResourceId: number | null;
-    sharedModuleId: number | null;
-    categoryId: number | null;
-  },
-  profile: UserRelevanceProfile,
-): number {
-  let score = 0;
-  if (post.sharedResourceId !== null && profile.resourceIds.has(post.sharedResourceId)) {
-    score += 3;
-  }
-  if (post.sharedModuleId !== null && profile.moduleIds.has(post.sharedModuleId)) {
-    score += 3;
-  }
-  if (post.categoryId !== null && profile.categoryIds.has(post.categoryId)) {
-    score += 2;
-  }
-  return score;
+function relevanceScore(profile: UserRelevanceProfile) {
+  return sql<number>`
+    CASE WHEN ${inArray(communityPosts.sharedResourceId, [...profile.resourceIds])} THEN 3 ELSE 0 END +
+    CASE WHEN ${inArray(communityPosts.sharedModuleId, [...profile.moduleIds])} THEN 3 ELSE 0 END +
+    CASE WHEN ${inArray(communityPosts.categoryId, [...profile.categoryIds])} THEN 2 ELSE 0 END
+  `.as('relevance_score');
 }
 
 async function hydratePostItems(
@@ -166,8 +153,8 @@ async function hydratePostItems(
     shareCount: number;
     createdAt: Date;
     updatedAt: Date;
+    relevanceScore?: number;
   }>,
-  relevanceProfile?: UserRelevanceProfile,
 ): Promise<CommunityPostItem[]> {
   if (rows.length === 0) return [];
 
@@ -313,16 +300,7 @@ async function hydratePostItems(
     shareCount: row.shareCount,
     likedByMe: likedSet.has(row.id),
     savedByMe: savedSet.has(row.id),
-    relevanceScore: relevanceProfile
-      ? computeRelevanceScore(
-          {
-            sharedResourceId: row.sharedResourceId,
-            sharedModuleId: row.sharedModuleId,
-            categoryId: row.categoryId,
-          },
-          relevanceProfile,
-        )
-      : 0,
+    relevanceScore: row.relevanceScore ?? 0,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }));
@@ -335,7 +313,11 @@ export async function listCommunityPosts(
   const feed: CommunityFeedMode = options.feed === 'for_you' ? 'for_you' : 'latest';
   const savedOnly = options.savedOnly === true;
 
+  const score = !savedOnly && feed === 'for_you'
+    ? relevanceScore(await getUserRelevanceProfile(userId))
+    : undefined;
   const baseSelect = {
+    ...(score ? { relevanceScore: score } : {}),
     id: communityPosts.id,
     postType: communityPosts.postType,
     title: communityPosts.title,
@@ -373,25 +355,14 @@ export async function listCommunityPosts(
         .innerJoin(users, eq(communityPosts.authorUserId, users.id))
         .leftJoin(moduleCategories, eq(communityPosts.categoryId, moduleCategories.id))
         .where(active)
-        .orderBy(desc(communityPosts.createdAt), desc(communityPosts.id))
+        .orderBy(
+          ...(score ? [desc(score)] : []),
+          desc(communityPosts.createdAt),
+          desc(communityPosts.id),
+        )
         .offset(offset).limit(21);
 
-  const relevanceProfile =
-    !savedOnly && feed === 'for_you' ? await getUserRelevanceProfile(userId) : undefined;
-
-  const items = await hydratePostItems(userId, rows.slice(0,20), relevanceProfile);
-
-  if (!savedOnly && feed === 'for_you') {
-    items.sort((a, b) => {
-      if (b.relevanceScore !== a.relevanceScore) {
-        return b.relevanceScore - a.relevanceScore;
-      }
-      const timeDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      if (timeDiff !== 0) return timeDiff;
-      return b.id - a.id;
-    });
-  }
-
+  const items = await hydratePostItems(userId, rows.slice(0,20));
   return {posts:items,hasNext:rows.length>20};
 }
 

@@ -126,4 +126,26 @@ export async function checkContent({call, query, ids}) {
   expect(await query("SELECT count(*)::int AS n FROM community_saved_posts WHERE post_id=$1 AND user_id=$2",[post.id,ids.T])).toEqual([{n:1}]);
   const [audit]=await query("SELECT * FROM audit_logs WHERE action='community_report.action_taken' AND resource_id=$1",[String(second)]);
   expect([audit.actor_user_id,audit.after_state.creator,audit.after_state.targetId]).toEqual([ids.A,ids.E,post.id]);
+
+  // A match older than an entire page must outrank every newer non-match.
+  await send('E',base+'/'+pages[0]+'/bookmark','POST');
+  const [older] = await query(`INSERT INTO community_posts
+    (author_user_id,post_type,body,category_id,shared_resource_id,created_at)
+    VALUES ($1,'shared_resource','Sample ranking older',$2,$3,now()-interval '1 day') RETURNING id`,
+    [ids.T,categoryId,pages[0]]);
+  const newer = await query(`INSERT INTO community_posts(author_user_id,post_type,body,created_at)
+    SELECT $1,'discussion','Sample ranking '||n,now() FROM generate_series(1,21) n RETURNING id`,[ids.T]);
+  const newest = newer.map(x=>x.id).sort((a,b)=>b-a);
+  await query(`INSERT INTO community_posts(author_user_id,post_type,body,category_id,shared_resource_id,status)
+    VALUES ($1,'shared_resource','Sample ranking hidden',$2,$3,'hidden'),
+           ($1,'shared_resource','Sample ranking archived',NULL,$4,'active')`,[ids.T,categoryId,pages[0],resource.id]);
+  const ranked = (feed,page)=>send('E',posts+'?search=ranking&feed='+feed+'&page='+page);
+  const one = await ranked('for_you',1);
+  const two = await ranked('for_you',2);
+  expect([one.hasNext,two.hasNext,one.posts.length,two.posts.length]).toEqual([true,false,20,3]);
+  expect([one.posts[0].id,one.posts[0].relevanceScore]).toEqual([older.id,5]);
+  const archived = one.posts[1];
+  expect([archived.body,archived.sharedResource,archived.relevanceScore]).toEqual(['Sample ranking archived',null,0]);
+  expect([...one.posts,...two.posts].map(x=>x.id)).toEqual([older.id,archived.id,...newest]);
+  expect((await ranked('latest',1)).posts.map(x=>x.id)).toEqual([archived.id,...newest.slice(0,19)]);
 }
