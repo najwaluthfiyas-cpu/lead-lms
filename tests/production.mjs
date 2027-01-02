@@ -21,7 +21,7 @@ for (const name of await readdir('dist',{recursive:true})) {
   if (!/\.(?:html|js|map|json)$/.test(name)) continue;
   files++;
   const output = await readFile('dist/'+name,'utf8');
-  assert.equal(/sample-session|sample27_only|sample23flow|tests\/local|src\/demo\/|demoFetch|Google disabled in Sample/.test(output),
+  assert.equal(/sample-session|sample27_only|sample23flow|tests\/local|src\/demo\/|demoFetch|Google is disabled for Sample accounts/.test(output),
     false,'Unexpected test entry in '+name);
 }
 assert.ok(files>0);
