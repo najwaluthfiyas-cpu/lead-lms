@@ -1,6 +1,9 @@
+import { safeMedia } from '../shared/lesson.ts';
+import { visibleKnowledge } from './visible-knowledge.ts';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
+  auditLogs,
   knowledgeBookmarks,
   knowledgeResourceRelations,
   knowledgeResources,
@@ -38,7 +41,7 @@ import {
 const DB_ERROR_MESSAGE = 'Database query failed. Please try again later.';
 
 /**
- * Exact 7 official Knowledge Hub Resource Types from Draft LMS Section 5.1.
+ * Original seven plus E-book. Knowledge Hub Resource Types from Draft LMS Section 5.1.
  * Names and descriptions must match the approved Draft LMS verbatim.
  */
 export const OFFICIAL_KNOWLEDGE_RESOURCE_TYPES: ReadonlyArray<{
@@ -96,6 +99,7 @@ export const OFFICIAL_KNOWLEDGE_RESOURCE_TYPES: ReadonlyArray<{
       'Kumpulan pertanyaan umum beserta jawabannya agar informasi dapat ditemukan dengan cepat.',
     sortOrder: 7,
   },
+  {slug:'e-book', name:'E-book', description:'Digital books for independent reading.', sortOrder:8},
 ];
 
 export class KnowledgeError extends Error {
@@ -129,35 +133,17 @@ export async function syncKnowledgeResourceTypes(): Promise<void> {
         sortOrder: rt.sortOrder,
         isActive: true,
       })
-      .onConflictDoUpdate({
-        target: knowledgeResourceTypes.slug,
-        set: {
-          name: rt.name,
-          description: rt.description,
-          sortOrder: rt.sortOrder,
-          isActive: true,
-          updatedAt: new Date(),
-        },
-      });
+      .onConflictDoNothing({target:knowledgeResourceTypes.slug});
   }
 }
 
 function validateSafeHttpUrl(raw: string | null | undefined, label: string): string | null {
   const trimmed = raw?.trim() ?? '';
   if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      throw new KnowledgeError(
-        'INVALID_URL',
-        `${label} must use an http:// or https:// URL.`,
-      );
-    }
-    return parsed.toString();
-  } catch (err) {
-    if (err instanceof KnowledgeError) throw err;
-    throw new KnowledgeError('INVALID_URL', `${label} is not a valid URL.`);
+  if (!['document','image','video'].some(type=>safeMedia(type,trimmed))) {
+    throw new KnowledgeError('INVALID_URL', label+' must be an approved HTTPS Sample address.');
   }
+  return trimmed;
 }
 
 function normalizeTopics(rawTopics: string[]): string[] {
@@ -218,7 +204,7 @@ export async function listAvailableTopics(): Promise<string[]> {
     const rows = await db
       .select({ topics: knowledgeResources.topics })
       .from(knowledgeResources)
-      .where(eq(knowledgeResources.status, 'published'));
+      .where(visibleKnowledge);
 
     const topicMap = new Map<string, string>();
     for (const row of rows) {
@@ -257,6 +243,8 @@ export async function listKnowledgeOwners(): Promise<Array<{ id: number; fullNam
 // ---------------------------------------------------------------------------
 
 export interface KnowledgeCatalogFilters {
+  page?: number;
+  sort?: 'title'|'recent';
   search?: string;
   categorySlug?: string;
   resourceTypeSlug?: string;
@@ -270,7 +258,7 @@ export async function listPublishedKnowledgeResources(
   filters: KnowledgeCatalogFilters = {},
 ): Promise<KnowledgeCatalogItem[]> {
   try {
-    const conditions = [eq(knowledgeResources.status, 'published')];
+    const conditions = [visibleKnowledge];
 
     if (filters.categorySlug) {
       conditions.push(eq(moduleCategories.slug, filters.categorySlug));
@@ -282,6 +270,15 @@ export async function listPublishedKnowledgeResources(
       conditions.push(eq(knowledgeResources.contentFormat, filters.contentFormat));
     }
 
+    const k = knowledgeResources;
+    if (filters.search) conditions.push(sql`strpos(lower(concat_ws(' ',${k.title},${k.description},
+      ${k.authorSource},${moduleCategories.name},${knowledgeResourceTypes.name},${k.contentFormat},
+      (select string_agg(value,' ') from jsonb_array_elements_text(${k.topics})))),lower(${filters.search}))>0`);
+    if (filters.topic) conditions.push(sql`exists(select from jsonb_array_elements_text(${k.topics})
+      where lower(value)=lower(${filters.topic}))`);
+    if (filters.bookmarkedOnly) conditions.push(sql`exists(select from knowledge_bookmarks b
+      where b.user_id=${userId} and b.resource_id=${k.id})`);
+    const order = filters.sort==='title' ? [asc(k.title),asc(k.id)] : [desc(k.updatedAt),desc(k.id)];
     const rows = await db
       .select({
         id: knowledgeResources.id,
@@ -297,6 +294,7 @@ export async function listPublishedKnowledgeResources(
         topics: knowledgeResources.topics,
         authorSource: knowledgeResources.authorSource,
         allowDownload: knowledgeResources.allowDownload,
+        edition: knowledgeResources.edition,
         contentBody: knowledgeResources.contentBody,
         resourceUrl: knowledgeResources.resourceUrl,
         downloadUrl: knowledgeResources.downloadUrl,
@@ -309,7 +307,7 @@ export async function listPublishedKnowledgeResources(
         eq(knowledgeResources.resourceTypeId, knowledgeResourceTypes.id),
       )
       .where(and(...conditions))
-      .orderBy(desc(knowledgeResources.updatedAt), desc(knowledgeResources.id));
+      .orderBy(...order).offset(((filters.page ?? 1)-1)*20).limit(21);
 
     if (rows.length === 0) return [];
 
@@ -330,30 +328,7 @@ export async function listPublishedKnowledgeResources(
       );
     const bookmarkMap = new Map(bookmarkRows.map((b) => [b.resourceId, b.createdAt]));
 
-    const searchTerm = filters.search?.trim().toLowerCase() ?? '';
-    const topicTerm = filters.topic?.trim().toLowerCase() ?? '';
-
     return rows
-      .filter((row) => {
-        const topics = Array.isArray(row.topics) ? row.topics : [];
-        if (filters.bookmarkedOnly && !bookmarkMap.has(row.id)) return false;
-        if (topicTerm && !topics.some((t) => t.toLowerCase() === topicTerm)) return false;
-        if (searchTerm) {
-          const haystack = [
-            row.title,
-            row.description,
-            row.authorSource,
-            row.categoryName ?? '',
-            row.resourceTypeName ?? '',
-            row.contentFormat,
-            ...topics,
-          ]
-            .join(' ')
-            .toLowerCase();
-          if (!haystack.includes(searchTerm)) return false;
-        }
-        return true;
-      })
       .map((row) => {
         const bookmarkedAt = bookmarkMap.get(row.id) ?? null;
         return {
@@ -403,6 +378,7 @@ export async function getPublishedKnowledgeResourceDetail(
         contentFormat: knowledgeResources.contentFormat,
         topics: knowledgeResources.topics,
         authorSource: knowledgeResources.authorSource,
+        edition: knowledgeResources.edition,
         contentBody: knowledgeResources.contentBody,
         resourceUrl: knowledgeResources.resourceUrl,
         downloadUrl: knowledgeResources.downloadUrl,
@@ -414,7 +390,7 @@ export async function getPublishedKnowledgeResourceDetail(
         knowledgeResourceTypes,
         eq(knowledgeResources.resourceTypeId, knowledgeResourceTypes.id),
       )
-      .where(and(eq(knowledgeResources.id, resourceId), eq(knowledgeResources.status, 'published')))
+      .where(and(eq(knowledgeResources.id, resourceId), visibleKnowledge))
       .limit(1);
 
     if (!row) return null;
@@ -474,7 +450,7 @@ export async function getPublishedKnowledgeResourceDetail(
         .where(
           and(
             inArray(knowledgeResources.id, relatedResourceIds),
-            eq(knowledgeResources.status, 'published'),
+            visibleKnowledge,
           ),
         );
       relatedResources = relResRows.map((r) => ({
@@ -529,7 +505,8 @@ export async function getPublishedKnowledgeResourceDetail(
       topics: Array.isArray(row.topics) ? row.topics : [],
       authorSource: row.authorSource,
       contentBody: row.contentBody,
-      resourceUrl: row.resourceUrl,
+      resourceUrl: null,
+      edition: row.edition!,
       allowDownload: row.allowDownload,
       hasDownloadSource: Boolean(
         row.allowDownload && (row.downloadUrl?.trim() || row.contentBody?.trim()),
@@ -550,7 +527,7 @@ export async function addKnowledgeBookmark(
   const [exists] = await db
     .select({ id: knowledgeResources.id })
     .from(knowledgeResources)
-    .where(and(eq(knowledgeResources.id, resourceId), eq(knowledgeResources.status, 'published')))
+    .where(and(eq(knowledgeResources.id, resourceId), visibleKnowledge))
     .limit(1);
 
   if (!exists) {
@@ -591,6 +568,7 @@ export async function removeKnowledgeBookmark(
 export async function recordKnowledgeDownload(
   userId: number,
   resourceId: number,
+  edition: number,
 ): Promise<{
   downloadUrl: string | null;
   filename: string | null;
@@ -605,7 +583,7 @@ export async function recordKnowledgeDownload(
       contentBody: knowledgeResources.contentBody,
     })
     .from(knowledgeResources)
-    .where(and(eq(knowledgeResources.id, resourceId), eq(knowledgeResources.status, 'published')))
+    .where(and(eq(knowledgeResources.id, resourceId), eq(knowledgeResources.edition,edition), visibleKnowledge))
     .limit(1);
 
   if (!row) {
@@ -617,9 +595,7 @@ export async function recordKnowledgeDownload(
       'Downloading is not permitted for this resource based on its usage rights.',
     );
   }
-  const hasUrl = Boolean(row.downloadUrl?.trim());
-  const hasBody = Boolean(row.contentBody?.trim());
-  if (!hasUrl && !hasBody) {
+  if (!row.contentBody?.trim()) {
     throw new KnowledgeError(
       'DOWNLOAD_NOT_AVAILABLE',
       'No downloadable source is configured for this resource.',
@@ -631,14 +607,6 @@ export async function recordKnowledgeDownload(
     resourceId: row.id,
     eventType: 'download',
   });
-
-  if (hasUrl) {
-    return {
-      downloadUrl: row.downloadUrl!.trim(),
-      filename: null,
-      contentBody: null,
-    };
-  }
 
   const safeSlug =
     row.title
@@ -661,7 +629,7 @@ export async function recordKnowledgeShare(
   const [exists] = await db
     .select({ id: knowledgeResources.id })
     .from(knowledgeResources)
-    .where(and(eq(knowledgeResources.id, resourceId), eq(knowledgeResources.status, 'published')))
+    .where(and(eq(knowledgeResources.id, resourceId), visibleKnowledge))
     .limit(1);
 
   if (!exists) {
@@ -704,7 +672,7 @@ export async function getEmployeeKnowledgePersonalData(
         .where(
           and(
             eq(knowledgeBookmarks.userId, userId),
-            eq(knowledgeResources.status, 'published'),
+            visibleKnowledge,
           ),
         )
         .orderBy(desc(knowledgeBookmarks.createdAt), desc(knowledgeBookmarks.id)),
@@ -729,7 +697,7 @@ export async function getEmployeeKnowledgePersonalData(
         .where(
           and(
             eq(knowledgeUsageEvents.userId, userId),
-            eq(knowledgeResources.status, 'published'),
+            visibleKnowledge,
           ),
         )
         .orderBy(desc(knowledgeUsageEvents.createdAt), desc(knowledgeUsageEvents.id))
@@ -833,6 +801,8 @@ export async function listAdminKnowledgeResources(): Promise<{
         accessRights: knowledgeResources.accessRights,
         version: knowledgeResources.version,
         allowDownload: knowledgeResources.allowDownload,
+        revision: knowledgeResources.revision,
+        pendingEdit: knowledgeResources.pendingEdit,
         status: knowledgeResources.status,
         publishDate: knowledgeResources.publishDate,
         reviewDate: knowledgeResources.reviewDate,
@@ -877,6 +847,7 @@ export async function listAdminKnowledgeResources(): Promise<{
       if (r.status === 'archived') archivedCount += 1;
 
       return {
+        revision: r.revision,
         id: r.id,
         title: r.title,
         description: r.description,
@@ -945,6 +916,8 @@ export async function getAdminKnowledgeResourceDetail(
         contentOwnerName: users.fullName,
         accessRights: knowledgeResources.accessRights,
         version: knowledgeResources.version,
+        revision: knowledgeResources.revision,
+        pendingEdit: knowledgeResources.pendingEdit,
         status: knowledgeResources.status,
         publishDate: knowledgeResources.publishDate,
         reviewDate: knowledgeResources.reviewDate,
@@ -1017,6 +990,8 @@ export async function getAdminKnowledgeResourceDetail(
         .map((r) => r.relatedModuleId)
         .filter((id): id is number => id !== null),
       createdAt: row.createdAt.toISOString(),
+      ...row.pendingEdit,
+      revision: row.revision,
       updatedAt: row.updatedAt.toISOString(),
     };
   } catch (error) {
@@ -1077,6 +1052,7 @@ export async function createAdminKnowledgeResource(
     );
   }
 
+  checkPermission(input);
   const topics = normalizeTopics(input.topics);
   const checklist = normalizeChecklist(input.publicationChecklist ?? EMPTY_KNOWLEDGE_CHECKLIST);
   const reviewDate = input.reviewDate ? new Date(input.reviewDate) : null;
@@ -1151,71 +1127,75 @@ export async function createAdminKnowledgeResource(
   return (await getAdminKnowledgeResourceDetail(createdId))!;
 }
 
-export async function updateAdminKnowledgeResource(
-  actorUserId: number,
-  resourceId: number,
-  input: AdminKnowledgeUpsertInput,
-): Promise<AdminKnowledgeResourceDetail> {
-  const existing = await getAdminKnowledgeResourceDetail(resourceId);
-  if (!existing) {
-    throw new KnowledgeError('RESOURCE_NOT_FOUND', 'Knowledge resource not found.');
-  }
 
+function checkPermission(input: AdminKnowledgeUpsertInput) {
+  if (input.allowDownload && !(input.authorSource.trim() && input.accessRights?.trim() &&
+      input.publicationChecklist.clearUsageRights)) {
+    throw new KnowledgeError('VALIDATION_ERROR','Confirm source and usage rights before enabling downloads.');
+  }
+}
+
+function conflict(): never {
+  throw new KnowledgeError('VALIDATION_ERROR','Revision changed. Reopen the resource and review it again.');
+}
+
+export async function updateAdminKnowledgeResource(actorUserId:number, resourceId:number,
+  input:AdminKnowledgeUpsertInput, revision?:number) {
   await validateForeignReferences(input);
-
-  const resourceUrl = validateSafeHttpUrl(input.resourceUrl, 'Resource URL');
-  const downloadUrl = validateSafeHttpUrl(input.downloadUrl, 'Download URL');
-  const contentBody = input.contentBody?.trim() || null;
-
-  if (!contentBody && !resourceUrl) {
-    throw new KnowledgeError(
-      'VALIDATION_ERROR',
-      'Provide either structured content text or an external resource URL.',
-    );
+  checkPermission(input);
+  validateSafeHttpUrl(input.resourceUrl,'Resource URL');
+  validateSafeHttpUrl(input.downloadUrl,'Download URL');
+  if (input.reviewDate && !Number.isFinite(Date.parse(input.reviewDate))) {
+    throw new KnowledgeError('VALIDATION_ERROR','Invalid review date.');
   }
+  if (revision===undefined) conflict();
+  await db.transaction(async tx=>{
+    const [saved] = await tx.update(knowledgeResources)
+      .set({pendingEdit:input,revision:revision+1,updatedBy:actorUserId})
+      .where(and(eq(knowledgeResources.id,resourceId),eq(knowledgeResources.revision,revision)))
+      .returning({id:knowledgeResources.id});
+    if (!saved) conflict();
+    await tx.insert(auditLogs).values({actorUserId,resourceType:'knowledge_resources',
+      resourceId:String(resourceId),action:'knowledge_resource.updated',afterState:{revision:revision+1}});
+  });
+  return (await getAdminKnowledgeResourceDetail(resourceId))!;
+}
 
-  const topics = normalizeTopics(input.topics);
-  const checklist = normalizeChecklist(input.publicationChecklist);
-  const reviewDate = input.reviewDate ? new Date(input.reviewDate) : null;
-  if (reviewDate && Number.isNaN(reviewDate.getTime())) {
-    throw new KnowledgeError('VALIDATION_ERROR', 'Review date is invalid.');
+export async function setAdminKnowledgeResourceStatus(actorUserId:number,resourceId:number,
+  status:KnowledgeResourceStatus, revision:number) {
+  const input = await getAdminKnowledgeResourceDetail(resourceId);
+  if (!input || input.revision!==revision) conflict();
+  const publish = status==='published';
+  if (publish) {
+    validateSafeHttpUrl(input.resourceUrl,'Resource URL');
+    validateSafeHttpUrl(input.downloadUrl,'Download URL');
+    if (!input.contentOwnerId || !input.authorSource.trim() || !input.accessRights?.trim() ||
+        !input.contentBody?.trim() || !isChecklistComplete(input.publicationChecklist)) {
+      throw new KnowledgeError('METADATA_INCOMPLETE','Review all items and supply an owner, source, rights and Sample text.');
+    }
+    await validateForeignReferences(input);
   }
-
-  // If already published, checklist must stay complete.
-  if (existing.status === 'published' && !isChecklistComplete(checklist)) {
-    throw new KnowledgeError(
-      'CHECKLIST_INCOMPLETE',
-      'All 8 Publication Readiness Checklist (5.8) items must remain checked for a published resource.',
-    );
-  }
-
-  await db.transaction(async (tx) => {
-    await tx
-      .update(knowledgeResources)
-      .set({
-        title: input.title.trim(),
-        description: input.description.trim(),
-        categoryId: input.categoryId,
-        resourceTypeId: input.resourceTypeId,
-        contentFormat: input.contentFormat,
-        topics,
-        authorSource: input.authorSource.trim(),
-        contentBody,
-        resourceUrl,
-        downloadUrl: input.allowDownload ? downloadUrl : null,
-        allowDownload: Boolean(input.allowDownload),
-        contentOwnerId: input.contentOwnerId,
-        accessRights: input.accessRights?.trim() || null,
-        version: input.version?.trim() || null,
-        reviewDate,
-        publicationChecklist: checklist,
-        reviewedBy: isChecklistComplete(checklist) ? actorUserId : null,
-        reviewedAt: isChecklistComplete(checklist) ? new Date() : null,
-        updatedBy: actorUserId,
-        updatedAt: new Date(),
-      })
-      .where(eq(knowledgeResources.id, resourceId));
-
+  await db.transaction(async tx=>{
+    const now = new Date();
+    const [saved] = await tx.update(knowledgeResources).set({
+      status, revision:revision+1, updatedAt:now, updatedBy:actorUserId,
+      ...(publish && {
+        edition:revision+1,pendingEdit:null,reviewedAt:now,reviewedBy:actorUserId,publishDate:now,
+        title:input.title,description:input.description,categoryId:input.categoryId,
+        resourceTypeId:input.resourceTypeId,contentFormat:input.contentFormat,topics:normalizeTopics(input.topics),
+        authorSource:input.authorSource,contentBody:input.contentBody,resourceUrl:input.resourceUrl,
+        downloadUrl:input.allowDownload ? input.downloadUrl : null,allowDownload:input.allowDownload,
+        contentOwnerId:input.contentOwnerId,accessRights:input.accessRights,version:input.version,
+        reviewDate:input.reviewDate ? new Date(input.reviewDate) : null,publicationChecklist:input.publicationChecklist,
+      }),
+    }).where(and(eq(knowledgeResources.id,resourceId),eq(knowledgeResources.revision,revision)))
+      .returning({id:knowledgeResources.id});
+    if (!saved) conflict();
+    await tx.insert(auditLogs).values({actorUserId,resourceType:'knowledge_resources',
+      resourceId:String(resourceId),action:'knowledge_resource.status_'+status,beforeState:{status:input.status},
+      afterState:{revision:revision+1,status,...(publish && {source:input.authorSource,usage:input.accessRights,
+        allowDownload:input.allowDownload})}});
+    if (!publish) return;
     await tx
       .delete(knowledgeResourceRelations)
       .where(eq(knowledgeResourceRelations.sourceResourceId, resourceId));
@@ -1246,79 +1226,5 @@ export async function updateAdminKnowledgeResource(
       );
     }
   });
-
-  await recordAuditLog({
-    actorUserId,
-    action: 'knowledge_resource.updated',
-    resourceType: 'knowledge_resources',
-    resourceId: String(resourceId),
-    beforeState: { status: existing.status },
-    afterState: { status: existing.status, allowDownload: Boolean(input.allowDownload) },
-  });
-
-  return (await getAdminKnowledgeResourceDetail(resourceId))!;
-}
-
-export async function setAdminKnowledgeResourceStatus(
-  actorUserId: number,
-  resourceId: number,
-  status: KnowledgeResourceStatus,
-): Promise<AdminKnowledgeResourceDetail> {
-  const existing = await getAdminKnowledgeResourceDetail(resourceId);
-  if (!existing) {
-    throw new KnowledgeError('RESOURCE_NOT_FOUND', 'Knowledge resource not found.');
-  }
-
-  if (status === 'published') {
-    if (!existing.contentOwnerId) {
-      throw new KnowledgeError(
-        'METADATA_INCOMPLETE',
-        'Assign a Content Owner (5.5 internal metadata) before publishing.',
-      );
-    }
-    if (!existing.contentBody?.trim() && !existing.resourceUrl?.trim()) {
-      throw new KnowledgeError(
-        'METADATA_INCOMPLETE',
-        'Add structured content text or an external resource URL before publishing.',
-      );
-    }
-    if (!isChecklistComplete(existing.publicationChecklist)) {
-      const done = countCompletedChecklistItems(existing.publicationChecklist);
-      throw new KnowledgeError(
-        'CHECKLIST_INCOMPLETE',
-        `Complete all 8 Publication Readiness Checklist (5.8) items before publishing (${done}/8 checked).`,
-      );
-    }
-  }
-
-  const now = new Date();
-  await db
-    .update(knowledgeResources)
-    .set({
-      status,
-      publishDate:
-        status === 'published'
-          ? existing.publishDate
-            ? new Date(existing.publishDate)
-            : now
-          : existing.publishDate
-            ? new Date(existing.publishDate)
-            : null,
-      reviewedBy: status === 'published' ? actorUserId : undefined,
-      reviewedAt: status === 'published' ? now : undefined,
-      updatedBy: actorUserId,
-      updatedAt: now,
-    })
-    .where(eq(knowledgeResources.id, resourceId));
-
-  await recordAuditLog({
-    actorUserId,
-    action: `knowledge_resource.status_${status}`,
-    resourceType: 'knowledge_resources',
-    resourceId: String(resourceId),
-    beforeState: { status: existing.status },
-    afterState: { status },
-  });
-
   return (await getAdminKnowledgeResourceDetail(resourceId))!;
 }

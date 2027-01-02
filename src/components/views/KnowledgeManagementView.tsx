@@ -159,6 +159,7 @@ export function KnowledgeManagementView() {
 
   const [editingId, setEditingId] = useState<number | 'new' | null>(null);
   const [editingStatus, setEditingStatus] = useState<KnowledgeResourceStatus>('draft');
+  const [revision,setRevision] = useState<number>();
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
   const [statusBusyId, setStatusBusyId] = useState<number | null>(null);
@@ -235,6 +236,7 @@ export function KnowledgeManagementView() {
       }
       const detail = json.resource as AdminKnowledgeResourceDetail;
       setEditingId(detail.id);
+      setRevision(detail.revision);
       setEditingStatus(detail.status);
       setForm(detailToForm(detail));
     } catch (err) {
@@ -283,7 +285,7 @@ export function KnowledgeManagementView() {
         {
           method: isNew ? 'POST' : 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({...payload, revision:isNew ? undefined : revision}),
         },
       );
       const json = await res.json();
@@ -293,6 +295,7 @@ export function KnowledgeManagementView() {
 
       const saved = json.resource as AdminKnowledgeResourceDetail;
       setEditingId(saved.id);
+      setRevision(saved.revision);
       setEditingStatus(saved.status);
       setForm(detailToForm(saved));
 
@@ -300,14 +303,15 @@ export function KnowledgeManagementView() {
         const pubRes = await authFetch(`/api/admin/knowledge/resources/${saved.id}/status`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'published' }),
+          body: JSON.stringify({ status: 'published',revision:saved.revision }),
         });
         const pubJson = await pubRes.json();
         if (!pubRes.ok) {
           throw new Error(pubJson.error || 'Saved as draft, but could not publish yet.');
         }
         const published = pubJson.resource as AdminKnowledgeResourceDetail;
-        setEditingStatus(published.status);
+        setRevision(published.revision);
+      setEditingStatus(published.status);
         notify({
           title: 'Resource published',
           description: 'This resource is now available in Knowledge Hub.',
@@ -339,7 +343,7 @@ export function KnowledgeManagementView() {
       const res = await authFetch(`/api/admin/knowledge/resources/${resourceId}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status,revision:resources.find(r=>r.id===resourceId)?.revision }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -503,7 +507,7 @@ export function KnowledgeManagementView() {
                     <Input
                       id="kh-author"
                       value={form.authorSource}
-                      onChange={(e) => setForm({ ...form, authorSource: e.target.value })}
+                      onChange={(e) => setForm({ ...form, allowDownload:false, authorSource: e.target.value })}
                       placeholder="Author, team, organization, or external source"
                     />
                   </div>
@@ -669,7 +673,7 @@ export function KnowledgeManagementView() {
                   {form.allowDownload && (
                     <div className="space-y-1.5">
                       <Label htmlFor="kh-dl-url">
-                        Authorized Download URL (optional — defaults to structured text download)
+                        Sample reference only. Downloads contain the reviewed text.
                       </Label>
                       <Input
                         id="kh-dl-url"
@@ -792,12 +796,12 @@ export function KnowledgeManagementView() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="kh-rights">Access Rights</Label>
+                  <Label htmlFor="kh-rights">Usage rights (required to publish)</Label>
                   <Input
                     id="kh-rights"
                     value={form.accessRights}
-                    onChange={(e) => setForm({ ...form, accessRights: e.target.value })}
-                    placeholder="e.g., Internal employees only"
+                    onChange={(e) => setForm({ ...form, allowDownload:false, accessRights: e.target.value })}
+                    placeholder="e.g., Original Sample work, internal use permitted"
                   />
                 </div>
 

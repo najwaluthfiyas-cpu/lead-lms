@@ -1,3 +1,4 @@
+import { visibleKnowledge } from './visible-knowledge.ts';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -229,7 +230,7 @@ async function hydratePostItems(
           .where(
             and(
               inArray(knowledgeResources.id, resourceIds),
-              eq(knowledgeResources.status, 'published'),
+              visibleKnowledge,
             ),
           )
       : Promise.resolve([]),
@@ -503,7 +504,7 @@ export async function createCommunityPost(
         categoryId: knowledgeResources.categoryId,
       })
       .from(knowledgeResources)
-      .where(eq(knowledgeResources.id, input.sharedResourceId))
+      .where(and(eq(knowledgeResources.id, input.sharedResourceId), visibleKnowledge))
       .limit(1);
 
     if (!resRow || resRow.status !== 'published') {

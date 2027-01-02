@@ -831,6 +831,7 @@ export interface KnowledgeRelatedModuleSummary {
 }
 
 export interface KnowledgeResourceDetail {
+  edition?: number;
   practiceVideo?: { url: string; question: string; answer: string };
   id: number;
   title: string;
@@ -861,6 +862,7 @@ export interface KnowledgeUsageCounts {
 }
 
 export interface AdminKnowledgeResourceRow {
+  revision?: number;
   id: number;
   title: string;
   description: string;

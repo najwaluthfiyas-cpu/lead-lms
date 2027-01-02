@@ -913,6 +913,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   });
 
   const knowledgeStatusSchema = z.object({
+    revision:z.int().nonnegative(),
     status: z.enum(['draft', 'published', 'archived']),
   });
 
@@ -953,40 +954,25 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     requireAuth,
     requireRole('employee'),
     async (req: AuthRequest, res: Response) => {
-      const search = typeof req.query['search'] === 'string' ? req.query['search'] : undefined;
-      const categorySlug =
-        typeof req.query['category'] === 'string' && req.query['category'] !== 'all'
-          ? req.query['category']
-          : undefined;
-      const resourceTypeSlug =
-        typeof req.query['resourceType'] === 'string' && req.query['resourceType'] !== 'all'
-          ? req.query['resourceType']
-          : undefined;
-      const rawFormat = typeof req.query['format'] === 'string' ? req.query['format'] : '';
-      const contentFormat = (
-        rawFormat === 'article' ||
-        rawFormat === 'video' ||
-        rawFormat === 'pdf' ||
-        rawFormat === 'presentation'
-          ? rawFormat
-          : undefined
-      ) as KnowledgeContentFormat | undefined;
-      const topic =
-        typeof req.query['topic'] === 'string' && req.query['topic'] !== 'all'
-          ? req.query['topic']
-          : undefined;
-      const bookmarkedOnly = req.query['bookmarked'] === 'true';
-
+      const token = z.string().trim().min(1).max(100).optional();
+      const parsed = z.strictObject({
+        search:z.string().trim().max(200).optional(), category:token, resourceType:token, topic:token,
+        format:z.enum(['article','video','pdf','presentation']).optional(),
+        bookmarked:z.enum(['true','false']).optional(),
+        page:z.string().regex(/^[1-9][0-9]{0,4}$/).default('1'),
+        sort:z.enum(['recent','title']).default('recent'),
+      }).safeParse(req.query);
+      if (!parsed.success) {
+        res.status(400).json({error:'Check search filters and page.'});
+        return;
+      }
+      const q = parsed.data;
       try {
-        const resources = await listPublishedKnowledgeResources(req.currentUser!.id, {
-          search,
-          categorySlug,
-          resourceTypeSlug,
-          contentFormat,
-          topic,
-          bookmarkedOnly,
+        const rows = await listPublishedKnowledgeResources(req.currentUser!.id, {
+          search:q.search,categorySlug:q.category,resourceTypeSlug:q.resourceType,contentFormat:q.format,
+          topic:q.topic,bookmarkedOnly:q.bookmarked==='true',page:Number(q.page),sort:q.sort,
         });
-        res.json({ resources });
+        res.json({resources:rows.slice(0,20),hasNext:rows.length>20});
       } catch (error) {
         handleKnowledgeError(res, error, 'Failed to load Knowledge Hub resources.');
       }
@@ -1071,7 +1057,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         return;
       }
       try {
-        const payload = await recordKnowledgeDownload(req.currentUser!.id, resourceId);
+        const payload = await recordKnowledgeDownload(req.currentUser!.id, resourceId, Number(req.body?.edition));
         res.json(payload);
       } catch (error) {
         handleKnowledgeError(res, error, 'Failed to prepare resource download.');
@@ -1227,6 +1213,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
             version: parsed.data.version ?? null,
             reviewDate: parsed.data.reviewDate ?? null,
           },
+          z.int().nonnegative().safeParse(req.body.revision).data,
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1254,7 +1241,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const updated = await setAdminKnowledgeResourceStatus(
           req.currentUser!.id,
           resourceId,
-          parsed.data.status as KnowledgeResourceStatus,
+          parsed.data.status as KnowledgeResourceStatus, parsed.data.revision,
         );
         res.json({ resource: updated });
       } catch (error) {
