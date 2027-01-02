@@ -24,6 +24,8 @@ if (!existsSync(file)) {
   writeFileSync(file,JSON.stringify({id,password:env.POSTGRES_PASSWORD}),{flag:'wx',mode:0o600});
   delete env.POSTGRES_PASSWORD;
 }
+const marker = lstatSync(file);
+if (!marker.isFile() || marker.uid!==process.getuid() || marker.mode & 0o077) throw Error('Invalid Sample marker.');
 const {id,password} = JSON.parse(readFileSync(file,'utf8'));
 if (![id,password].every(x=>typeof x==='string' && /^[a-f0-9]{64}$/.test(x))) throw Error('Invalid Sample instance.');
 const proof = docker('inspect','--format','{{.Config.Image}} {{index .Config.Labels "lead.sample"}}',id);

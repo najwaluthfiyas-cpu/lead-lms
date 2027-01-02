@@ -14,11 +14,6 @@ export async function buildSample() {
       transformIndexHtml(html) {
         return html.replace(/<link\b[^>]*fonts\.google[^>]*>/g,'');
       },
-      transform(code,id) {
-        if (id.endsWith('/AccessForm.tsx')) return code
-          .replace('Existing Google users can continue with Google.', 'Sample only. Use a fictional password. Google is disabled.')
-          .replace('Continue with Google','Google disabled in Sample').replace('disabled={busy}\n          onClick={() => attempt(signInWithGoogle','disabled\n          onClick={() => attempt(signInWithGoogle');
-      },
     }],
     resolve:{alias:{'@':process.cwd(),'firebase/auth':client,'firebase/app':client}},
     build:{outDir,emptyOutDir:false},

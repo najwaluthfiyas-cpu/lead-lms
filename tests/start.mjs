@@ -52,6 +52,13 @@ export async function checkStart(database) {
     expect(page.status).toBe(200);
     const html = await page.text();
     expect(html).toContain('/assets/');
+    const scripts = Array.from(html.matchAll(/<script[^>]*src="(\/assets\/[^"]+\.js)"/g), m=>m[1]);
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const script of scripts) {
+      const response = await fetch(origin + script);
+      expect(response.status).toBe(200);
+      expect(await response.text()).not.toMatch(/sample-session|tests\/local|src\/demo\/|demoFetch/);
+    }
     expect(html).not.toContain('/@vite/client');
     expect(html).not.toContain(SQL_ADMIN_PASSWORD);
     const csp = page.headers.get('content-security-policy');
@@ -66,7 +73,7 @@ export async function checkStart(database) {
     expect(await (await fetch(origin + '/api/auth/methods')).json()).toEqual({ samplePassword:false });
     expect((await fetch(origin + '/api/auth/me')).status).toBe(401);
     for (const path of ['/admin/system-test-records','/system-test-records','/api/admin/system-test-records',
-      '/api/admin/system-test-records/1','/@vite/client','/src/main.tsx']) {
+      '/api/admin/system-test-records/1','/@vite/client','/src/main.tsx','/sample-session','/tests/local/client.mjs','/src/demo/index.ts']) {
       expect((await fetch(origin + path)).status).toBe(404);
     }
     // Hold one in-flight body open until the server confirms draining.

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
-import { authFetch, logOut, signInWithEmail, signInWithGoogle } from '../../lib/firebase';
+import { authFetch, googleAuthProvider, logOut, signInWithEmail, signInWithGoogle } from '../../lib/firebase';
 import type { AccessCode } from '../../shared/types';
 
 type Access = AccessCode | 'UNAVAILABLE';
@@ -25,7 +25,8 @@ export function AccessForm({ access, retry }: { retry: () => void; access: Acces
   const [title, description] = changed
     ? ['Password changed', 'Sign out and sign in again with your new password.']
     : access ? messages[access] ?? messages.UNAVAILABLE
-    : ['Sign in to LEAD LMS', 'Email sign-in is limited to Sample accounts in the test environment. Existing Google users can continue with Google.'];
+    : ['Sign in to LEAD LMS', googleAuthProvider ? 'Email sign-in is limited to Sample accounts in the test environment. Existing Google users can continue with Google.'
+      : 'Sample accounts only. Use a fictional password. Google sign-in is unavailable.'];
 
   async function attempt(action: () => Promise<unknown>, failure: string) {
     if (busy) return;
@@ -103,7 +104,7 @@ export function AccessForm({ access, retry }: { retry: () => void; access: Acces
           </Button>
         </form>
       )}
-      {!access && (
+      {!access && googleAuthProvider && (
         <Button className="w-full" variant="outline" disabled={busy}
           onClick={() => attempt(signInWithGoogle, 'Google sign-in failed. Try again or contact your administrator.')}>
           Continue with Google

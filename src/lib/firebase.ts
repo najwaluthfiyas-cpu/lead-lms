@@ -16,7 +16,7 @@ const firebaseConfig = {
 
 export const isDemo = import.meta.env.MODE === 'demo';
 export const auth = isDemo ? null : getAuth(getApps().length ? getApp() : initializeApp(firebaseConfig));
-export const googleAuthProvider = isDemo ? null : new GoogleAuthProvider();
+export const googleAuthProvider = auth?.app ? new GoogleAuthProvider() : null;
 googleAuthProvider?.setCustomParameters({ prompt: 'select_account' });
 
 export async function signInWithEmail(email: string, password: string) {

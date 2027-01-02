@@ -25,4 +25,4 @@ export function onAuthStateChanged(_, listener) {
   return ()=>listeners.delete(listener);
 }
 export const signInWithEmailAndPassword = (_,email,password) => request('POST',{email,password});
-export const signOut = () => request('DELETE');
+export const signOut = async () => request('DELETE',{nonce:await auth.currentUser?.getIdToken()});

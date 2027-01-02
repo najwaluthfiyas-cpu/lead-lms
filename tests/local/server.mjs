@@ -117,12 +117,16 @@ app.use((req,res,next)=>{
       ['cross-site','same-site'].includes(req.get('Sec-Fetch-Site'))) return res.sendStatus(403);
   next();
 });
-app.use('/sample-session',loginLimit,express.json({limit:'4kb'}),async(req,res,next)=>{
+app.all('/sample-session',loginLimit,express.json({limit:'4kb'}),async(req,res,next)=>{
   try {
     for (const [proof,s] of sessions) if (s.expires<=Date.now()) sessions.delete(proof);
     let current = sessionFor(req);
     if (req.method==='POST' || req.method==='DELETE') {
       if (req.headers.origin!=='http://'+host+':'+port) return res.sendStatus(403);
+      // A stale tab must not revoke a newer user's session.
+      if (req.method==='DELETE' && current && current.nonce!==req.body?.nonce) {
+        return res.json({nonce:null});
+      }
       if (current) sessions.delete(current.proof);
       current=null;
       res.clearCookie(cookie);
