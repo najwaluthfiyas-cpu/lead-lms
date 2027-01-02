@@ -101,3 +101,7 @@
 | GET | `/api/ai/conversations/:conversationId` | E | 400 |
 | DELETE | `/api/ai/conversations/:conversationId` | E | 400 |
 | POST | `/api/ai/conversations/:conversationId/messages` | E | 400 |
+| POST | `/api/admin/reports` | A | 400 |
+| POST | `/api/admin/reports/export` | A | 400 |
+| POST | `/api/admin/reports/worksheet` | A | 400 |
+| GET | `/api/employee/team/:userId/report` | T | 400 |
