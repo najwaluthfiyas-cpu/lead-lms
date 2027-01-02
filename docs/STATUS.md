@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S29 dalam pengerjaan** · `s29-laporan` · [Kartu](sesi/C-belajar-admin.md#s29). Rencana uji Sample. Distribusi berkala menunggu keputusan PO, belum ada pengiriman.
+- **S29 dalam pengerjaan** · `s29-laporan` · [Kartu](sesi/C-belajar-admin.md#s29). [Draf #30](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/30). Lint dan dua [tes hitung tangan](../src/lib/reports.test.mjs) lulus. API dan browser belum diuji. Distribusi berkala menunggu keputusan PO, belum ada pengiriman.
 - **S28 digabung** · `7dacb7b767b8e1a4431dc46e2fa9d554ca09219c` · [#29](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29) · [Bukti](UJI-S28.md#verifikasi-akhir).
 - **S27 digabung** · `cb5fe2c3aa6fd6d5f123a5c474b7fb6cb3421182` · [#28](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/28) · [Bukti](UJI-S27.md).
 - **Hasil S27** · Dua modul terbit lewat Academy, 60% → 80%, 18 XP sebelum feedback wajib, lalu 118 dan 168 XP setelah modul kedua dengan feedback opsional yang dilewati. Dua tab, restart, pemulihan 401, jaringan putus dan pergantian akun teruji. Lint, dua build, 39 tes Node, 48 tes Bun, 12 jalur migrasi, 615 pemeriksaan HTTP serta pemisahan produksi lulus.
