@@ -786,6 +786,11 @@ async function readDetail(
     if (!modRow) return null;
 
     const mod = modRow.mod;
+    const [edition] = await tx.select().from(moduleEditions).where(eq(moduleEditions.moduleId,moduleId))
+      .orderBy(desc(moduleEditions.revision)).limit(1);
+    const rights = edition?.snapshot?.rights;
+    const approved = rights?.confirmed===true && typeof rights.source==='string' && rights.source.trim()
+      && typeof rights.usage==='string' && rights.usage.trim();
 
     const rawStages = await tx
       .select()
@@ -882,7 +887,9 @@ async function readDetail(
         stageType: stage.stageType as StageType,
         isRequired: isEvaluationStageRequired(stage, mod.requiresMandatoryEvaluation),
         contentBody: stage.contentBody,
-        blocks: readBlocks(stage),
+        blocks: readBlocks(stage).filter(block=>!('url' in block) || Boolean(approved && !lock.isLocked)),
+        ...(approved && prog && !lock.isLocked && ['content','overview'].includes(stage.stageType) &&
+          stage.contentBody.trim() && {material:{edition:edition.revision,download:rights?.download===true}}),
         estimatedMinutes: stage.estimatedMinutes,
         activityConfig: stripEvaluationAnswers(stage.activityConfig),
         latestResponse: receipt ? {
@@ -931,7 +938,7 @@ async function readDetail(
         feedbackIsMandatory: mod.feedbackIsMandatory,
         estimatedMinutes: mod.estimatedMinutes,
         baseXp: xpMap.get(tier)?.xpAmount ?? 0,
-        imageUrl: mod.imageUrl,
+        imageUrl: approved ? mod.imageUrl : null,
         publishedAt: mod.publishedAt ? mod.publishedAt.toISOString() : mod.createdAt.toISOString(),
       },
       stages: stagesPublic,

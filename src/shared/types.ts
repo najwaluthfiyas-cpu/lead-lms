@@ -415,6 +415,7 @@ export interface CatalogModuleItem {
 }
 
 export interface LearningStagePublic {
+  material?: {edition:number;download:boolean};
   id: number;
   stageKey: string;
   sortOrder: number;

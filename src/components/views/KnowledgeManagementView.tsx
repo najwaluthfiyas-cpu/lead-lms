@@ -311,7 +311,7 @@ export function KnowledgeManagementView() {
         }
         const published = pubJson.resource as AdminKnowledgeResourceDetail;
         setRevision(published.revision);
-      setEditingStatus(published.status);
+        setEditingStatus(published.status);
         notify({
           title: 'Resource published',
           description: 'This resource is now available in Knowledge Hub.',
@@ -320,7 +320,7 @@ export function KnowledgeManagementView() {
       } else {
         notify({
           title: isNew ? 'Draft created' : 'Resource updated',
-          description: 'All changes have been saved to PostgreSQL.',
+          description: 'Draft saved. Publish to make these changes visible.',
           tone: 'success',
         });
       }
@@ -875,11 +875,11 @@ export function KnowledgeManagementView() {
                   >
                     {saving ? 'Saving...' : editingId === 'new' ? 'Save Draft' : 'Save Changes'}
                   </Button>
-                  {editingStatus !== 'published' && (
+                  {(
                     <Button
                       variant="default"
                       className="w-full"
-                      disabled={saving || !allChecked || !form.contentOwnerId}
+                      disabled={saving || !allChecked || !form.contentOwnerId || !form.accessRights.trim() || !form.contentBody.trim()}
                       onClick={() => void handleSave(true)}
                     >
                       <Send className="h-3.5 w-3.5" />

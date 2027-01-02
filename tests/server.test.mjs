@@ -180,6 +180,9 @@ test('S20, S21, S22, S23 and S24 db:push and recorded migrations both upgrade wi
         }
         // Restore both historical CHECKs on pre-P-02 push fixtures.
         if (!tracked) await client.query(`
+          -- Strip S28 additions from the empty push fixture before checking historical fingerprints.
+          DROP INDEX idx_community_page, idx_knowledge_page, idx_knowledge_title;
+          ALTER TABLE knowledge_resources DROP COLUMN revision, DROP COLUMN edition, DROP COLUMN pending_edit;
           ALTER TABLE learning_modules ADD CONSTRAINT chk_feedback_never_mandatory CHECK (feedback_is_mandatory = false);
           ALTER TABLE learning_stages ADD CONSTRAINT chk_learning_stages_feedback_optional
             CHECK (stage_type <> 'feedback' OR is_required = false);`);

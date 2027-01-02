@@ -339,7 +339,7 @@ export function CommunityModerationView() {
                       </div>
                       <CardTitle className="text-base">{report.reason}</CardTitle>
                       <CardDescription>
-                        Reported by {report.reporter.fullName} ({report.reporter.email}) ·{' '}
+                        Reported by {report.reporter.fullName} ·{' '}
                         {formatDateTime(report.createdAt)}
                       </CardDescription>
                     </div>
@@ -361,7 +361,7 @@ export function CommunityModerationView() {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                         <span>
                           Author: <strong className="text-foreground">{report.targetPost.authorName}</strong>{' '}
-                          ({report.targetPost.authorEmail})
+
                         </span>
                         <Badge variant="neutral">
                           {COMMUNITY_POST_TYPE_LABELS[report.targetPost.postType]}
@@ -392,7 +392,7 @@ export function CommunityModerationView() {
                           <strong className="text-foreground">
                             {report.targetComment.authorName}
                           </strong>{' '}
-                          ({report.targetComment.authorEmail})
+
                         </span>
                         <span className="font-mono">Post #{report.targetComment.postId}</span>
                       </div>
@@ -426,7 +426,7 @@ export function CommunityModerationView() {
                     }
                   }} className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
                     <div className="flex flex-wrap items-center gap-2">
-                      {targetId && targetStatus !== 'hidden' && (
+                      {targetId && targetStatus === 'active' && (
                         <Button
                           type="button"
                           variant="outline"
@@ -444,7 +444,7 @@ export function CommunityModerationView() {
                           Hide Content
                         </Button>
                       )}
-                      {targetId && targetStatus !== 'removed' && (
+                      {targetId && targetStatus === 'active' && (
                         <Button
                           type="button"
                           variant="outline"
@@ -533,7 +533,7 @@ export function CommunityModerationView() {
           </DialogHeader>
           <form onSubmit={handleModerateSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="mod-reason">Moderation reason (optional)</Label>
+              <Label htmlFor="mod-reason">Moderation reason (required)</Label>
               <textarea
                 id="mod-reason"
                 value={modReason}
@@ -548,7 +548,7 @@ export function CommunityModerationView() {
               <Button type="button" variant="outline" onClick={() => setModDialog(null)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={modSubmitting}>
+              <Button type="submit" disabled={modSubmitting || modReason.trim().length<2}>
                 {modSubmitting
                   ? 'Saving...'
                   : modDialog?.nextStatus === 'active'
@@ -580,7 +580,7 @@ export function CommunityModerationView() {
           </DialogHeader>
           <form onSubmit={handleResolveSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="resolve-note">Resolution note (optional)</Label>
+              <Label htmlFor="resolve-note">Resolution note (required)</Label>
               <textarea
                 id="resolve-note"
                 value={resolutionNote}
@@ -595,7 +595,7 @@ export function CommunityModerationView() {
               <Button type="button" variant="outline" onClick={() => setResolveDialog(null)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={resolveSubmitting}>
+              <Button type="submit" disabled={resolveSubmitting || resolutionNote.trim().length<2}>
                 {resolveSubmitting ? 'Saving...' : 'Confirm'}
               </Button>
             </DialogFooter>
