@@ -218,3 +218,8 @@ Periksa konfigurasi produksi sebelum memuat database dan SDK. [Tes urutan startu
 ### S26 · Penyunting modul
 - Gunakan [API S26](PETA-API.md#s26--penyunting-modul) dan [uji](UJI-S26.md). Pertahankan ID dan stageKey saat menyusun ulang. Baca draf untuk editor dan tabel terbit untuk peserta. Jangan kirim konfigurasi mentah ke peserta.
 - Periksa revisi, syarat terbit dan hak di transaksi server. Pisahkan aturan aktif dari draf dan simpan bukti peran saat publikasi. Jangan pakai nomor urut sebagai kunci bonus.
+
+### S27 · Alur peserta
+- Jalankan [percobaan lokal](PORTABILITAS.md#s27--percobaan-di-satu-komputer) terpisah dari regresi. Tunggu PostgreSQL lewat TCP dan uji koneksi sebelum menjalankan tes. Pertahankan batas startup lima detik.
+- [RoomDraft](../src/lib/roomDraft.ts) hanya di memori. Uji 401 dengan pemilik yang sama dan berbeda. Bandingkan penerimaan ulang dengan transaksi di server memakai [kontrak bersama](../tests/learning-contract.mjs).
+- Periksa graf dan keluaran produksi dengan `node tests/production.mjs`. Nama potongan hasil build dapat berubah.

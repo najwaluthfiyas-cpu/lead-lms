@@ -68,6 +68,7 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
 }) {
   const [filters, setFilters] = useState(() => readExplore(new URL(location.href)));
   const [categories, setCategories] = useState<ModuleCategorySummary[]>([]);
+  const [categoryError, setCategoryError] = useState(false);
   const [items, setItems] = useState<CatalogModuleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -84,14 +85,16 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
 
   useEffect(() => {
     let active = true;
+    setCategoryError(false);
     async function load() {
       try {
         const response = await authFetch('/api/learning/categories');
-        if (!response.ok) return;
+        if (!response.ok) throw new Error();
         const data = await response.json();
-        if (active) setCategories(data.categories ?? []);
+        if (!Array.isArray(data.categories)) throw new Error();
+        if (active) setCategories(data.categories);
       } catch {
-        // Keep the two original category choices available offline.
+        if (active) setCategoryError(true);
       }
     }
     void load();
@@ -107,7 +110,8 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
         const response = await authFetch(endpoint);
         if (!response.ok) throw new Error();
         const data = await response.json();
-        if (active) setItems(data.modules ?? []);
+        if (!Array.isArray(data.modules)) throw new Error();
+        if (active) setItems(data.modules);
       } catch {
         if (active) setError(true);
       } finally {
@@ -144,10 +148,6 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
   }
 
   const modules = selectModules(items, filters);
-  const choices = categories.length ? categories : [
-    { slug: 'supporting-technical-skills', name: 'Supporting Technical Skills' },
-    { slug: 'soft-skills', name: 'Soft Skills' },
-  ];
   const active = (Object.keys(defaults) as (keyof ExploreFilters)[]).filter(key => defaults[key] !== filters[key]);
   const reset = () => { update(defaults); search.current?.focus(); };
 
@@ -165,15 +165,16 @@ export function ExploreLearningView({ onOpenModule, onCreateModule }: {
         </div>
       </div>
       <div className="@container space-y-3 rounded-2xl border border-border bg-card p-4">
-        <Input ref={search} type="search" aria-label="Search modules" placeholder="Search titles, codes or topics"
+        <Input ref={search} maxLength={120} type="search" aria-label="Search modules" placeholder="Search titles, codes or topics"
           className="h-11 text-base focus-visible:ring-brand-blue" value={filters.search} onChange={e => update({ search: e.target.value })} />
+        {categoryError && <div role="alert">Categories unavailable. <Button onClick={() => retry(n=>n+1)}>Try again</Button></div>}
         <select className="h-11 w-full rounded-lg border border-input bg-card px-2 text-sm focus-visible:ring-2 focus-visible:ring-brand-blue @[32rem]:hidden"
           aria-label="Category" value={filters.category} onChange={e => update({ category: e.target.value })}>
           <option value="all">All categories</option>
-          {choices.map(cat => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
+          {categories.map(cat => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
         </select>
         <div role="group" aria-label="Category" className="hidden flex-wrap gap-2 @[32rem]:flex">
-          {[{ slug: 'all', name: 'All categories' }, ...choices].map(({ slug, name }) => (
+          {[{ slug: 'all', name: 'All categories' }, ...categories].map(({ slug, name }) => (
             <Button key={slug} variant={filters.category === slug ? 'blue' : 'outline'}
               className="h-auto max-w-full whitespace-normal [overflow-wrap:anywhere]" aria-pressed={filters.category === slug}
               onClick={() => update({ category: slug })}>{name}</Button>

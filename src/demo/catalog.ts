@@ -137,7 +137,7 @@ export function catalogResponse({ pathname, searchParams: params }: URL, method:
       return Response.json({ modules: modules.filter(m =>
         matches('category', m.categorySlug) && matches('competencyLevel', m.competencyLevel) &&
         matches('learningTier', m.learningTier) && matches('navigationMode', m.navigationMode) &&
-        contains(m.title, m.code, m.summary)) });
+        contains(m.title, m.code, m.summary, lessons[m.id]?.topic ?? null)) });
     case '/api/knowledge/resource-types':
       return Response.json({ resourceTypes });
     case '/api/knowledge/topics':

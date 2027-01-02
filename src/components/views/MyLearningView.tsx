@@ -55,7 +55,7 @@ export function MyLearningView({ userId, onOpenModule, onOpenKnowledgeResource, 
   return (
     <div className="@container space-y-6 [overflow-wrap:anywhere]">
       <h1 className="font-display text-[28px] font-bold text-primary">My Learning</h1>
-      <Tabs defaultValue={previous ?? (data.active.length ? 'active' : data.pending.length ? 'pending' : 'completed')}>
+      <Tabs defaultValue={previous ?? (data.dashboard.snapshot.allPublishedCompleted ? 'completed' : data.active.length ? 'active' : data.pending.length ? 'pending' : 'completed')}>
         <TabsList aria-label="Learning list" className="grid grid-cols-1 gap-1 @[16rem]:grid-cols-2 @[38rem]:grid-cols-4">
           {tabs.map(tab => (
             <TabsTrigger autoFocus={previous === tab} className="min-w-0 whitespace-normal px-1" key={tab} value={tab}>

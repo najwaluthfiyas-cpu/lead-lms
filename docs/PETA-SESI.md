@@ -111,3 +111,4 @@ Hasil S5 sampai S8 dan uji coba bisa mengubah sesi berikutnya. ChatGPT sendiri y
 | 1 Jan 2027 | S25 | Uji pergantian tahun WIB dan enam tonggak XP | Sample memakai UTC dan hanya menampilkan tiga contoh lencana |
 | 1 Jan 2027 | S25 | Uji Bonus XP terpisah, tahan ambang notifikasi streak, perjelas pembuktian S26–27 dan S29–30 | Keputusan PO untuk pengembangan. Konfigurasi feedback wajib dan publikasi Academy masih perlu dibuktikan |
 | 2 Jan 2027 | S26 | Uji benturan revisi, peran penerbit dan migrasi feedback | Penyunting lama menimpa tahap. Aturan bonus membaca peran saat ini dan dua CHECK memaksa false |
+| 2 Jan 2027 | S27 | Uji pergantian akun, respons pencarian terlambat dan daftar modul build | Gerbang masuk melepas formulir dan pencarian cepat hanya melihat menu. Memeriksa nama berkas keluaran saja tidak cukup |

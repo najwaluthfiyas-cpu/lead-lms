@@ -29,6 +29,7 @@ export function learningRecord() {
   const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: 'demo' } = {
     userId: user.id, dataSource: 'demo', fetchedAt: now,
     snapshot: {
+      allPublishedCompleted: completed.length === modules.length && modules.length > 0,
       activeModules: active.length, completedThisQuarter: completed.length,
       completedTotal: completed.length, unreadNotifications: unreadCount,
       averageProgressPercent: active.length
@@ -112,7 +113,7 @@ export function demoFetch(input: string, init: RequestInit): Response {
   if (url.pathname.startsWith('/api/admin/')) return adminResponse(url, method, init.body);
   if (demoRole() !== 'employee' && (
     url.pathname.startsWith('/api/employee/') || url.pathname.startsWith('/api/community/') ||
-    url.pathname.startsWith('/api/learning/modules/') || url.pathname.endsWith('/bookmark')
+    url.pathname.startsWith('/api/learning/modules') || url.pathname.endsWith('/bookmark')
   )) return Response.json({ error: 'Employee only.' }, { status: 403 });
   if (method === 'GET') {
     if (url.pathname === '/api/demo/companion') return Response.json(companionExamples());

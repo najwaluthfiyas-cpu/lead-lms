@@ -50,6 +50,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 - **Lulus bila:** orang yang bukan programmer bisa membuat modul 5 tahap dengan video dan 5 soal tanpa menulis kode.
 
 ## S27
+- Verifikasi pergantian akun saat pemulihan, pencarian yang terlambat dan pemisahan berkas pengembangan di hasil build.
 **Alur belajar sungguhan.** Cabang `s27-sambung-belajar`.
 - Buktikan Base XP baru masuk setelah feedback wajib terkirim dan tetap bisa masuk tanpa feedback opsional. Uji bonus dari modul yang benar-benar diterbitkan Academy, kiriman ulang dan riwayat lintas sesi.
 1. Sambungkan Home, Explore, ruang belajar, My Learning, Profile, dan pencarian ke server asli. Bersihkan sisa data tiruan yang tertulis langsung di halaman.

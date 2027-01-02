@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { authFetch, isDemo } from '@/src/lib/firebase';
-import { canAccessEmployeeWorkspace, ROLE_LABELS, type AuthUserProfile, type TeamMember, type UserLearningInterestsPayload } from '@/src/shared/types';
+import { canAccessEmployeeWorkspace, ROLE_LABELS, type AuthUserProfile, type TeamMember, type UserLearningSummary, type UserLearningInterestsPayload } from '@/src/shared/types';
 import { Achievements } from '../learning/Achievements';
 import { dashboardFor, readEmployee, useEmployeeData } from '../learning/data';
 import { Button } from '../ui/button';
@@ -100,6 +100,36 @@ function Interests({ initial }: { initial: UserLearningInterestsPayload }) {
   );
 }
 
+async function loadTransactions(userId: number, signal: AbortSignal) {
+  const { summary } = await readEmployee<{ summary: UserLearningSummary }>('learning-summary', signal);
+  if (summary?.userId !== userId || !Array.isArray(summary.recentXpTransactions)) throw new Error();
+  return summary.recentXpTransactions;
+}
+
+function RecentXp({ userId }: { userId: number }) {
+  const { data, failed, retry } = useEmployeeData(userId, loadTransactions);
+  if (failed) return <ErrorState onRetry={retry} message="Could not load recent XP transactions." />;
+  if (!data) return <LoadingState label="Loading XP transactions…" rows={1} />;
+  return (
+    <Card className="p-5">
+      <h2 className="font-display text-lg font-bold text-primary">Recent XP transactions</h2>
+      {data.length ? <ol className="mt-3 divide-y">
+        {data.map(entry => (
+          <li key={entry.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
+            <div className="min-w-0 flex-[1_1_12rem]">
+              <p>{entry.reason}</p>
+              <time className="text-muted-foreground" dateTime={entry.awardedAt}>
+                {new Date(entry.awardedAt).toLocaleDateString('en-US', {timeZone:'Asia/Jakarta',dateStyle:'medium'})}
+              </time>
+            </div>
+            <strong className="text-primary">{entry.xpDelta > 0 && '+'}{entry.xpDelta} XP</strong>
+          </li>
+        ))}
+      </ol> : <p className="mt-2 text-sm">Complete a module to earn your first Base XP.</p>}
+    </Card>
+  );
+}
+
 function LearningProfile({ userId }: { userId: number }) {
   const { data, failed, retry } = useEmployeeData(userId, loadProfile);
   if (failed) return <ErrorState onRetry={retry} />;
@@ -108,6 +138,7 @@ function LearningProfile({ userId }: { userId: number }) {
     <>
       <Interests initial={data.interests} />
       <Achievements data={data.dashboard} />
+      <RecentXp userId={userId} />
     </>
   );
 }

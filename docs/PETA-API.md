@@ -4,6 +4,20 @@ Sesi 1 mencakup 76 pemanggilan dan satu definisi `authFetch` di [firebase.ts](..
 
 Lihat [tipe bersama](../src/shared/types.ts), [profil dan Home](../src/demo/index.ts), serta [katalog dan bookmark](../src/demo/catalog.ts). Status **Belum** menandai jalur lama yang belum disimulasikan dalam tabel awal. S18 menolak permintaan admin di luar cakupan dengan 403. Bookmark hanya berlaku sampai halaman dimuat ulang.
 
+## S27 · Alur peserta
+
+Tetap [85 operasi](API-S23.md). [Kontrak bersama](../tests/learning-contract.mjs) menguji bagian JSON yang digunakan peserta pada [demo](../src/demo/contracts.test.mjs) dan [dua proses API](../tests/learning-flow.mjs). Server menentukan akun dan peran dari sesi. Akses modul peserta tetap khusus Employee. Kunci soal, pembahasan dan konfigurasi bonus privat tidak masuk ke detail peserta. Demo mempunyai pembahasan latihan sendiri setelah penilaian.
+
+| Jalur di bawah `/api` | Perubahan atau cara membaca |
+|---|---|
+| GET `learning/modules?search=…` | Hanya publikasi. Cari teks pada kode, judul, ringkasan dan topik, termasuk karakter literal `%` dan `_`. Ctrl+K menggabungkan menu dengan maksimal delapan hasil modul untuk peserta. Jawaban lama diabaikan. Explore memakai `learning/categories`. |
+| GET `employee/home-dashboard` | `snapshot.allPublishedCompleted` benar jika ada publikasi dan semuanya telah diselesaikan. Riwayat lama tetap dihitung terpisah. `employee/knowledge-personal` membedakan riwayat akses dari Saved. |
+| GET `employee/my-learning` dan `employee/learning-summary` | Rekaman modul memisahkan `awardedXp` dan `bonusXp`. Di server, `recentXpTransactions` berisi maksimal sepuluh transaksi terakhir pemilik. `totalXp`, level dan streak dihitung dari keseluruhan riwayat sesuai S25. |
+| POST `learning/modules/{id}/evaluation/attempt` | Kirim `answers` dan `previousAttemptId` berupa ID percobaan terakhir yang terlihat atau `null` untuk pertama. Pemeriksaan berlangsung di bawah kunci progres. Bila sudah berubah, 409 `STALE_RESPONSE`, muat ulang progres sebelum memulai percobaan berikutnya. Klien lama tanpa properti itu tetap mencatat setiap percobaan. Sukses memberi `{detail, result, granted}`. |
+| PUT `learning/modules/{id}/feedback` | `{detail, granted}` seperti kiriman tahap dan worksheet. `granted` hanya berisi tambahan `baseXp` dan `bonusXp` akibat permintaan itu. Feedback wajib dapat menyelesaikan syarat terakhir. Pengiriman ulang tidak menambah XP. |
+
+Detail, pendaftaran, posisi, aktivitas dan worksheet mempertahankan aturan S24–26. Kesalahan dibaca dari `error` dan `code` bila tersedia. Saat identitas tidak sah, hentikan akses dan verifikasi ulang. Penolakan peran pada satu fitur tidak membuka atau mencabut izin lain. `/sample-session` hanya milik [peluncur lokal](../tests/local/server.mjs), di luar API aplikasi dan 404 pada produksi. [Cara uji](UJI-S27.md).
+
 ## S26 · Penyunting modul
 
 [85 operasi](API-S23.md) tetap. Jalur admin modul hanya untuk Learning Academy. Perubahan memerlukan identitas Sample aktif dan peran diperiksa kembali dalam transaksi. System Admin, termasuk dengan peran Academy sekunder, tidak mendapat akses. Supervisor tetap izin Employee. [Validasi](../src/db/authoring-validation.ts) · [transaksi](../src/db/authoring.ts) · [tes HTTP](../tests/authoring.mjs).

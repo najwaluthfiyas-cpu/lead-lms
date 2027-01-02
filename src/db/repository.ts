@@ -568,6 +568,7 @@ export async function getEmployeeHomeDashboardData(
       inProgressRows,
       userModuleHistoryRows,
       publishedModuleRows,
+      unfinished,
     ] = await Promise.all([
       listXpRules(),
       db
@@ -625,7 +626,8 @@ export async function getEmployeeHomeDashboardData(
         .from(moduleProgress)
         .innerJoin(learningModules, eq(moduleProgress.moduleId, learningModules.id))
         .leftJoin(moduleCategories, eq(learningModules.categoryId, moduleCategories.id))
-        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.status, 'in_progress')))
+        .where(and(eq(moduleProgress.userId, userId), eq(moduleProgress.status, 'in_progress'),
+          eq(learningModules.status,'published')))
         .orderBy(sql`${moduleProgress.lastAccessedAt} DESC NULLS LAST`, desc(moduleProgress.updatedAt))
         .limit(5),
       db
@@ -655,6 +657,13 @@ export async function getEmployeeHomeDashboardData(
         .where(eq(learningModules.status, 'published'))
         .orderBy(sql`${learningModules.publishedAt} DESC NULLS LAST`, desc(learningModules.createdAt))
         .limit(20),
+      // Recommendations are truncated. Check the entire published catalog
+      // without counting completed or archived editions twice.
+      db.select({ id:learningModules.id }).from(learningModules)
+        .where(and(eq(learningModules.status,'published'),
+          sql`not exists (select 1 from ${completionRecords}
+            where ${completionRecords.userId} = ${userId}
+            and ${completionRecords.moduleId} = ${learningModules.id})`)).limit(1),
     ]);
 
     // Map Base XP amounts from live 3.3.9 xp_rules table
@@ -882,6 +891,7 @@ export async function getEmployeeHomeDashboardData(
     return {
       userId: summary.userId,
       snapshot: {
+        allPublishedCompleted: publishedModuleRows.length > 0 && !unfinished.length,
         activeModules: summary.inProgressModules,
         completedThisQuarter: quarterCompletedRow[0]?.count ?? 0,
         completedTotal: summary.completedModules,

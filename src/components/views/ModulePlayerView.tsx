@@ -1,8 +1,9 @@
+import type { RoomDraft } from '../../lib/roomDraft';
 import { LessonBlocks } from '../room/LessonBlocks';
 import { Activity } from '../room/Activity';
 import { Drawer, Sidebar } from '../room/StageList';
 import { ModuleOverview } from './ModuleOverview';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -69,11 +70,15 @@ function stageTypeLabel(type: StageType): string {
 }
 
 export function ModulePlayerView({
+  uid,
+  roomDraft,
   moduleId,
   onBack,
   showOverview = false,
   onProgressChanged,
 }: {
+  uid: string;
+  roomDraft: RoomDraft;
   moduleId: number;
   onBack: () => void;
   showOverview?: boolean;
@@ -119,17 +124,46 @@ export function ModulePlayerView({
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackComment, setFeedbackComment] = useState('');
 
+  const [notice, setNotice] = useState('');
+  const [editedQuiz, setEditedQuiz] = useState<number | null | undefined>(undefined);
+  const [editedFeedback, setEditedFeedback] = useState(false);
+  const worksheetDirty = !!detail && (worksheetText !== (detail.worksheet?.responseText ?? '') ||
+    worksheetActionPlan !== (detail.worksheet?.actionPlan ?? ''));
+
+  useLayoutEffect(() => {
+    if (!detail?.progress.enrolled || StudyRoom) return;
+    roomDraft.remember({
+      uid, moduleId, stage:activeStageKey, drafts,
+      worksheet:worksheetDirty ? {version:worksheetVersion, text:worksheetText, plan:worksheetActionPlan} : undefined,
+      evaluation:editedQuiz !== undefined ? {answers:evalAnswers, previous:editedQuiz} : undefined,
+      feedback:editedFeedback ? {rating:feedbackRating, comment:feedbackComment} : undefined,
+    });
+  }, [uid,moduleId,roomDraft,detail,activeStageKey,drafts,worksheetDirty,worksheetVersion,worksheetText,
+    worksheetActionPlan,editedQuiz,evalAnswers,editedFeedback,feedbackRating,feedbackComment]);
+
   const syncFormStateFromDetail = useCallback((payload: ModuleDetailPayload) => {
-    setWorksheetVersion(payload.worksheet?.updatedAt ?? null);
-    setWorksheetText(payload.worksheet?.responseText ?? '');
-    setWorksheetActionPlan(payload.worksheet?.actionPlan ?? '');
-    if (payload.feedback) {
-      setFeedbackRating(payload.feedback.rating);
-      setFeedbackComment(payload.feedback.comment ?? '');
-    }
-    setActiveStageKey(payload.progress.lastStageKey ??
+    const pending = roomDraft.read(uid,payload);
+    const sheet = pending?.worksheet;
+    const saved = payload.worksheet;
+    const same = sheet && sheet.text === saved?.responseText && sheet.plan === (saved.actionPlan ?? '');
+    setWorksheetVersion(sheet && !same ? sheet.version : saved?.updatedAt ?? null);
+    setWorksheetText(sheet?.text ?? saved?.responseText ?? '');
+    setWorksheetActionPlan(sheet?.plan ?? saved?.actionPlan ?? '');
+    setFeedbackRating(pending?.feedback?.rating ?? payload.feedback?.rating ?? 5);
+    setFeedbackComment(pending?.feedback?.comment ?? payload.feedback?.comment ?? '');
+    setEditedFeedback(!!pending?.feedback);
+    setDrafts(pending?.drafts ?? new Map());
+    setEvalAnswers(pending?.evaluation?.answers ?? {});
+    setEditedQuiz(pending?.evaluation?.previous);
+    setLastEvalResult(null);
+    const stage = payload.stages.find(s => !s.isLocked && s.stageKey === pending?.stage);
+    setActiveStageKey(stage?.stageKey ?? payload.progress.lastStageKey ??
       payload.stages.find(s => !s.isLocked && !s.isCompleted)?.stageKey ?? payload.stages[0]?.stageKey ?? null);
-  }, []);
+    if (pending) {
+      setOverview(false);
+      setNotice('Your local edits are here. Check the saved progress before submitting again.');
+    }
+  }, [uid,roomDraft]);
 
   const loadModule = useCallback(async () => {
     setLoading(true);
@@ -143,9 +177,9 @@ export function ModulePlayerView({
       const payload = data.detail as ModuleDetailPayload;
       setDetail(payload);
       syncFormStateFromDetail(payload);
-      setDrafts(new Map());
+
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load this learning module.');
+      setError('Could not update progress. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -186,7 +220,8 @@ export function ModulePlayerView({
     } catch (err) {
       notify({
         title: 'Enrollment failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: err instanceof TypeError ? 'Check your connection and try again. Keep this tab open.'
+          : err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -248,6 +283,7 @@ export function ModulePlayerView({
         return next;
       });
       setActiveStageKey(payload.progress.lastStageKey ?? stage.stageKey);
+      if (activityResponse) setNotice('Answer submitted. Open the activity to review your response.');
       focusWorkspace();
       onProgressChanged?.();
       if (saved.latestResponse && saved.latestResponse.scorePercent !== null &&
@@ -256,7 +292,8 @@ export function ModulePlayerView({
     } catch (err) {
       notify({
         title: 'Unable to save progress',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: err instanceof TypeError ? 'Check your connection and try again. Keep this tab open.'
+          : err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -293,14 +330,18 @@ export function ModulePlayerView({
       }
       const payload = data.detail as ModuleDetailPayload;
       setDetail(payload);
-      syncFormStateFromDetail(payload);
+      setWorksheetVersion(payload.worksheet?.updatedAt ?? null);
+      setWorksheetText(payload.worksheet?.responseText ?? '');
+      setWorksheetActionPlan(payload.worksheet?.actionPlan ?? '');
+      setNotice('');
       onProgressChanged?.();
 
       showGrant(data.granted);
     } catch (err) {
       notify({
         title: 'Worksheet save failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: err instanceof TypeError ? 'Check your connection and try again. Keep this tab open.'
+          : err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -323,16 +364,22 @@ export function ModulePlayerView({
       const res = await authFetch(`/api/learning/modules/${moduleId}/evaluation/attempt`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers: evalAnswers }),
+        body: JSON.stringify({ answers: evalAnswers, previousAttemptId:editedQuiz === undefined ? detail?.latestEvaluationAttempt?.id ?? null : editedQuiz }),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to grade evaluation.');
+        if (data.code === 'STALE_RESPONSE') {
+          setNotice('An attempt was already recorded. Refresh progress and review the score before starting another attempt.');
+          return;
+        }
+        throw new Error('Check your selections and try again.');
       }
       const result = data.result as EvaluationAttemptResult;
       setLastEvalResult(result);
 
-      await loadModule();
+      setDetail(data.detail);
+      setEditedQuiz(undefined);
+      setNotice('');
       onProgressChanged?.();
 
       if (result.attempt.passed) {
@@ -353,7 +400,8 @@ export function ModulePlayerView({
     } catch (err) {
       notify({
         title: 'Evaluation submission failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: err instanceof TypeError ? 'Check your connection and try again. Keep this tab open.'
+          : err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -378,6 +426,9 @@ export function ModulePlayerView({
       }
       const payload = data.detail as ModuleDetailPayload;
       setDetail(payload);
+      setEditedFeedback(false);
+      setNotice('');
+      if (data.granted.baseXp) showGrant(data.granted);
       if (payload.completion.completed && !detail?.completion.completed) onProgressChanged?.();
       notify({
         title: 'Thank you for your feedback',
@@ -387,7 +438,8 @@ export function ModulePlayerView({
     } catch (err) {
       notify({
         title: 'Feedback failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: err instanceof TypeError ? 'Check your connection and try again. Keep this tab open.'
+          : err instanceof Error ? err.message : 'Please try again.',
         tone: 'error',
       });
     } finally {
@@ -409,7 +461,7 @@ export function ModulePlayerView({
     );
   }
 
-  if (error || !detail) {
+  if (!detail) {
     return (
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={onBack}>
@@ -447,8 +499,7 @@ export function ModulePlayerView({
   }
 
   const { module: mod, stages, progress, completion } = detail;
-  const worksheetDirty = worksheetText !== (detail.worksheet?.responseText ?? '') ||
-    worksheetActionPlan !== (detail.worksheet?.actionPlan ?? '');
+
   const nav = { detail, current: stages.findIndex(s => s.stageKey === activeStageKey), choose, busy: !!busyAction };
 
   return (
@@ -473,6 +524,8 @@ export function ModulePlayerView({
         </div>
       </div>
 
+      {error && <div role="alert">{error} <Button onClick={() => void loadModule()}>Try again</Button></div>}
+      {notice && <p role="status" className="text-sm font-semibold text-primary">{notice}</p>}
       {/* Module Overview Header */}
       <Card variant="cream" className="p-6 sm:p-8 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
@@ -583,7 +636,7 @@ export function ModulePlayerView({
             </div>
             <div>
               <h3 className="font-display text-base font-bold text-foreground">
-                Module Completed & Verified in PostgreSQL
+                Module completed
               </h3>
               <p className="text-xs text-success mt-0.5">
                 Your completion is recorded.
@@ -700,6 +753,14 @@ export function ModulePlayerView({
                           </p>
                         </div>
 
+                        {worksheetDirty && worksheetVersion !== (detail.worksheet?.updatedAt ?? null) &&
+                          <div role="alert">A different worksheet was saved. Copy your edits before replacing them.
+                            <Button variant="outline" onClick={() => {
+                              setWorksheetVersion(detail.worksheet?.updatedAt ?? null);
+                              setWorksheetText(detail.worksheet?.responseText ?? '');
+                              setWorksheetActionPlan(detail.worksheet?.actionPlan ?? '');
+                            }}>Use saved worksheet</Button>
+                          </div>}
                         {worksheetDirty && (
                           <p role="status" className="text-sm font-semibold text-brand-blue">Changes not saved</p>
                         )}
@@ -794,6 +855,12 @@ export function ModulePlayerView({
                           )}
                         </div>
 
+                        {editedQuiz !== undefined && editedQuiz !== (detail.latestEvaluationAttempt?.id ?? null) &&
+                          <div role="alert">A newer attempt is on record. Latest score {detail.latestEvaluationAttempt?.scorePercent}%.
+                            <Button onClick={() => { setEditedQuiz(detail.latestEvaluationAttempt?.id ?? null); setNotice(''); }}>
+                              Start another attempt with these selections
+                            </Button>
+                          </div>}
                         {lastEvalResult && (
                           <div
                             className={`rounded-xl border p-4 text-sm ${
@@ -845,13 +912,15 @@ export function ModulePlayerView({
                                           type="radio"
                                           name={`eval-${q.id}`}
                                           checked={selected}
-                                          onChange={() =>
+                                          disabled={!!busyAction}
+                                          onChange={() => {
+                                            if (editedQuiz === undefined) setEditedQuiz(detail.latestEvaluationAttempt?.id ?? null);
                                             setEvalAnswers((prev) => ({
                                               ...prev,
                                               [q.id]: optIdx,
-                                            }))
-                                          }
-                                          className="h-4 w-4 accent-[#11468F]"
+                                            }));
+                                          }}
+                                          className="h-4 w-4 accent-brand-blue"
                                         />
                                         <span>{opt}</span>
                                       </label>
@@ -908,7 +977,9 @@ export function ModulePlayerView({
                               <button
                                 key={star}
                                 type="button"
-                                onClick={() => setFeedbackRating(star)}
+                                aria-pressed={feedbackRating === star}
+                                disabled={!!busyAction}
+                                onClick={() => { setFeedbackRating(star); setEditedFeedback(true); }}
                                 aria-label={`Rate ${star} out of 5`}
                                 className={`h-10 w-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                                   star <= feedbackRating
@@ -931,7 +1002,8 @@ export function ModulePlayerView({
                           </label>
                           <textarea
                             value={feedbackComment}
-                            onChange={(e) => setFeedbackComment(e.target.value)}
+                            aria-label="Comment (Optional)" disabled={!!busyAction} maxLength={2000}
+                            onChange={(e) => { setFeedbackComment(e.target.value); setEditedFeedback(true); }}
                             rows={3}
                             placeholder="What worked well? What could be improved?"
                             className="w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"

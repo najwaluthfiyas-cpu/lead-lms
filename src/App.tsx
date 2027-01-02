@@ -1,3 +1,4 @@
+import { RoomDraft } from './lib/roomDraft';
 import { allowsDemoRoute, selectDemoRole } from './lib/demoAdmin';
 import { ExampleProvider } from './components/ai/Examples';
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -180,6 +181,8 @@ function resolveAllowedWorkspaceState(
 }
 
 export default function App() {
+  const [roomDraft] = useState(() => new RoomDraft());
+  const [accessAttempt, retryAccess] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [profile, setProfile] = useState<AuthUserProfile | null>(null);
   const [authError, setAuthError] = useState<AccessCode | 'UNAVAILABLE' | null>(null);
@@ -188,6 +191,10 @@ export default function App() {
   const [learner, setLearner] = useState(demoLearner);
   const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (profile && selectedModuleId === null) roomDraft.clear();
+  }, [profile, selectedModuleId, roomDraft]);
 
   const applyLocation = useCallback((user: AuthUserProfile) => {
     const url = new URL(window.location.href);
@@ -263,6 +270,7 @@ export default function App() {
           setAuthError(data.code || 'UNAVAILABLE');
           return;
         }
+        roomDraft.verifyOwner(data.user.uid);
         applyLocation(data.user);
         setProfile(data.user);
       } catch {
@@ -275,6 +283,7 @@ export default function App() {
     const stopListening = auth && onAccessDenied(code => {
       revision++;
       setProfile(null);
+      if (code !== 'INVALID_TOKEN' && code !== 'SIGN_IN_AGAIN') roomDraft.clear();
       setAuthError(code);
       setAuthReady(true);
     });
@@ -284,7 +293,7 @@ export default function App() {
       unsubscribe?.();
       stopListening?.();
     };
-  }, [applyLocation]);
+  }, [applyLocation, accessAttempt, roomDraft]);
 
   function navigate(hash: string, replace = false) {
     if (!profile || hash === location.hash) return;
@@ -333,6 +342,7 @@ export default function App() {
       clearWorkspacePreference(profile.id);
     }
     if (isDemo) return changeDemoRole('employee');
+    roomDraft.clear();
     await logOut();
     setProfile(null);
     setSelectedModuleId(null);
@@ -354,7 +364,7 @@ export default function App() {
   if (!profile) {
     return (
       <ToastProvider>
-        {isDemo ? <p role="alert">Could not load the demo. Reload the page to try again.</p> : <LoginPage access={authError} />}
+        {isDemo ? <p role="alert">Could not load the demo. Reload the page to try again.</p> : <LoginPage access={authError} retry={() => retryAccess(n => n+1)} />}
       </ToastProvider>
     );
   }
@@ -413,7 +423,9 @@ export default function App() {
       if (selectedModuleId !== null) {
         return (
           <ModulePlayerView
-            key={selectedModuleId}
+            key={profile.uid + '/' + selectedModuleId}
+            uid={profile.uid}
+            roomDraft={roomDraft}
             showOverview={activeRoute === 'explore'}
             moduleId={selectedModuleId}
             onBack={closeDetail}
@@ -423,7 +435,7 @@ export default function App() {
       switch (activeRoute) {
         case 'home':
           return (
-            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
+            <EmployeeHomeView key={learner}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}
@@ -475,7 +487,7 @@ export default function App() {
           return <AiCompanionView open={openResource} />;
         default:
           return (
-            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
+            <EmployeeHomeView key={learner}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}

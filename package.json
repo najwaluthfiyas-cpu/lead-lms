@@ -6,6 +6,7 @@
   "scripts": {
     "demo": "vite --mode demo",
     "dev": "NODE_ENV=development tsx server.ts --dev",
+    "dev:local": "node tests/local/start.mjs",
     "build": "vite build",
     "start": "NODE_ENV=production node --import tsx server.ts",
     "preview": "vite preview",

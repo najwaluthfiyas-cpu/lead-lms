@@ -559,6 +559,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   );
 
   const evaluationAttemptSchema = z.object({
+    previousAttemptId: z.int().positive().nullable().optional(),
     answers: z.record(z.string(), z.number().int().min(0).max(20)),
   });
 
@@ -586,6 +587,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
           req.currentUser!.id,
           moduleId,
           parsed.data.answers,
+          parsed.data.previousAttemptId,
         );
         res.json(receipt);
       } catch (error) {
@@ -619,11 +621,11 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       }
 
       try {
-        const detail = await submitModuleFeedback(req.currentUser!.id, moduleId, {
+        const receipt = await submitModuleFeedback(req.currentUser!.id, moduleId, {
           rating: parsed.data.rating,
           comment: parsed.data.comment ?? null,
         });
-        res.json({ detail });
+        res.json(receipt);
       } catch (error) {
         handleLearningError(res, error, 'Failed to save module feedback.');
       }

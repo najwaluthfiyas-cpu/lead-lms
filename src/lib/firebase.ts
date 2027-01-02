@@ -16,7 +16,7 @@ const firebaseConfig = {
 
 export const isDemo = import.meta.env.MODE === 'demo';
 export const auth = isDemo ? null : getAuth(getApps().length ? getApp() : initializeApp(firebaseConfig));
-export const googleAuthProvider = isDemo ? null : new GoogleAuthProvider();
+export const googleAuthProvider = auth?.app ? new GoogleAuthProvider() : null;
 googleAuthProvider?.setCustomParameters({ prompt: 'select_account' });
 
 export async function signInWithEmail(email: string, password: string) {
@@ -59,7 +59,14 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (!user) {
     throw new Error('Authentication required. Please sign in.');
   }
-  const token = await user.getIdToken();
+  const token = await user.getIdToken().catch((error: unknown) => {
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : null;
+    if (user === auth?.currentUser && (code === 'auth/user-token-expired' || code === 'auth/invalid-user-token')) {
+      accessEvents.dispatchEvent(new CustomEvent('denied', {detail:'INVALID_TOKEN'}));
+    }
+    throw new Error('Could not verify your session. Check your connection and try again.');
+  });
+  if (user !== auth.currentUser) throw new Error('Session changed. Sign in again.');
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {

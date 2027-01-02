@@ -472,7 +472,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1 sm:gap-3 shrink-0">
-            <MenuSearch items={navItems} onSelect={handleNavClick} />
+            <MenuSearch onOpenModule={employeeView ? onOpenModule : undefined} items={navItems} onSelect={handleNavClick} />
             {employeeView && <NotificationPanel onOpenModule={onOpenModule}
               onOpenAll={() => handleNavClick('notifications')} />}
             <DropdownMenu>
