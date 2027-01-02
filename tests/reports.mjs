@@ -8,7 +8,8 @@ export function reportChecks({rows,origin,author,user,create}) {
     expect([path,response.status]).toEqual([path,status]);
     const text = await response.text();
     expect(text).not.toMatch(/correctIndex|answers|@example.invalid|verifier|explanation/);
-    if (!path.endsWith('worksheet')) expect(text).not.toContain('Sample worksheet');
+    if (path.startsWith('learning/') && actor===user) expect(text).toContain('Sample worksheet');
+    else if (!path.endsWith('worksheet')) expect(text).not.toContain('Sample worksheet');
     return response.headers.get('content-type').startsWith('text/csv') ? text : JSON.parse(text);
   };
   const route = 'learning-evaluation';
