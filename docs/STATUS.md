@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S27 berjalan** · `s27-sambung-belajar` · [Kartu](sesi/C-belajar-admin.md#s27). dev:local dan API Academy diuji di Chromium. S27-A menghasilkan 118 XP sesudah nilai 60% → 80% dan feedback. Kontrak, pencarian dan 47 tes Bun terisolasi lulus. Berikutnya pemulihan dan bukti. [Draf #28](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/28). Belum untuk digabung.
+- **S27 berjalan** · `s27-sambung-belajar` · [Kartu](sesi/C-belajar-admin.md#s27). dev:local dan API Academy diuji di Chromium. S27-A menghasilkan 118 XP sesudah nilai 60% → 80% dan feedback. Kontrak, pencarian dan 47 tes Bun terisolasi lulus. Sesudah restart, 401 dan putus jaringan, jawaban pulih dalam tab yang sama. Dua tab menghasilkan satu percobaan baru. S27-B tanpa feedback menambah 50 XP menjadi 168. Berikutnya pemeriksaan akhir dan bukti. [Draf #28](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/28). Belum untuk digabung.
 - **S26 digabung di 26f40237a57445b78a3e978ef45dc56f2c463a08** · [#27](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/27) · [Bukti](UJI-S26.md).
 - **Hasil S26** · Lima tahap, lima soal, tinjauan dan hak per versi. Lint, 80 materi, 37 tes Node, dua build, 46 tes Bun, 12 jalur migrasi, 615 pemeriksaan HTTP, dua proses, dua tab, rollback dan Chromium lima lebar serta simulasi 200% lulus. Perubahan draf tidak menyentuh bonus aktif atau riwayat.
 - **Batas S26** · Hanya Sample lokal. Kartu media tanpa pemutaran. Penyatuan revisi konflik manual. S27 untuk alur peserta lengkap, S28 untuk akses dan unduhan, M4 untuk unggahan. [Portabilitas PO](PORTABILITAS.md) belum diuji.

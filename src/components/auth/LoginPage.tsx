@@ -7,7 +7,7 @@ import { LeadLogo } from '@/src/components/brand/LeadLogo';
 import { AccessForm } from './AccessForm';
 import type { AccessCode } from '@/src/shared/types';
 
-export function LoginPage({ access }: { access: AccessCode | 'UNAVAILABLE' | null }) {
+export function LoginPage({ access, retry }: { retry: () => void; access: AccessCode | 'UNAVAILABLE' | null }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
@@ -23,7 +23,7 @@ export function LoginPage({ access }: { access: AccessCode | 'UNAVAILABLE' | nul
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-ink mb-3">
             Learning & Development Platform
           </p>
-          <AccessForm key={access ?? "signed-out"} access={access} />
+          <AccessForm key={access ?? "signed-out"} access={access} retry={retry} />
 
           <div className="mt-6 pt-6 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div className="space-y-1.5">

@@ -12,12 +12,12 @@ const messages: Record<Access, [string, string]> = {
   ACCOUNT_INACTIVE: ['Account inactive', 'Contact your administrator to restore access. Your learning history is still saved.'],
   PASSWORD_CHANGE_REQUIRED: ['Change your initial password', 'Choose a different password before opening your workspace. Then sign in again.'],
   PASSWORD_CHANGE_FAILED: ['Password unchanged', 'Sign out and try again or contact your administrator.'],
-  INVALID_TOKEN: ['Sign in again', 'We could not verify your session. Sign out and try again.'],
+  INVALID_TOKEN: ['Sign in again', 'Your session expired. Sign out and sign in with the same account in this tab to recover unsent learning work.'],
   SIGN_IN_AGAIN: ['Sign in again', 'Sign out and use your new password to continue.'],
   UNAVAILABLE: ['Could not check access', 'Check your connection and try again or contact your administrator.'],
 };
 
-export function AccessForm({ access }: { access: Access | null }) {
+export function AccessForm({ access, retry }: { retry: () => void; access: Access | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [changed, setChanged] = useState(false);
@@ -109,7 +109,7 @@ export function AccessForm({ access }: { access: Access | null }) {
           Continue with Google
         </Button>
       )}
-      {access === 'UNAVAILABLE' && <Button className="w-full" onClick={() => location.reload()}>Try again</Button>}
+      {access === 'UNAVAILABLE' && <Button className="w-full" onClick={retry}>Try again</Button>}
       {access && (
         <Button className="w-full" variant={changing || access === 'UNAVAILABLE' ? 'outline' : 'default'}
           disabled={busy} onClick={() => attempt(logOut, 'Could not sign out. Please try again.')}>
