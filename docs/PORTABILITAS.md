@@ -60,3 +60,7 @@ Saat S34, sertakan versi, draf, ID pengguna dan penerbit, audit, ID dan kunci ta
 [Peluncur](../tests/local/start.mjs) membuat direktori pribadi `/tmp/lead-s27-<uid>-<hash direktori>` dengan penanda ID dan sandi acak. Ia memeriksa pemilik, izin, identitas kontainer, label, citra dan port loopback sebelum migrasi. Lingkungan anak dibuat khusus. Port database dialokasikan Docker dan terpisah dari regresi S20. Build lokal sementara tidak membaca berkas env Vite. Tidak ada perintah reset.
 
 Penyimpanan ini hanya untuk mencoba. Jika penanda hilang saat direktori sementara dibersihkan, sesi berikutnya dapat membuat kontainer baru. Jangan menunjuk ke kontainer atau database lama secara manual. Pertahankan data jika penyiapan terputus atau sandi hilang. Checkout di direktori baru membuat percobaan terpisah. Jangan pindahkan penanda, skema `sample`, sandi atau klien uji ke lingkungan PO. Pemulihan operasional tetap perlu pembuktian S34.
+
+## S28 · Materi dan diskusi
+
+Gunakan lingkungan S27 yang sama dan [langkah S28](UJI-S28.md). db:seed menambah E-book tanpa menulis ulang jenis lama. Migrasi 0014 mempertahankan baris sebelumnya. Bila aplikasi dihentikan, simpan kontainer dan penanda lokal. Pada pemindahan terkontrol kelak, cocokkan edisi, draf dan sumber hak, pemilik, relasi, bookmark, peristiwa, diskusi termasuk status tersembunyi atau ditarik, laporan, tindakan dan audit dalam satu keadaan konsisten. Jangan menyalin sesi atau kredensial. Penyedia file menunggu M4, kebijakan retensi menunggu S32. Belum ada pemindahan ke lingkungan PO.

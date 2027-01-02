@@ -681,7 +681,7 @@ export function KnowledgeHubView({
       </div>
       <Card className="space-y-3 p-4 [&_button]:px-2">
         <Input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search Knowledge Hub" placeholder="Search titles, topics or sources" className="h-11 min-w-0" />
+          maxLength={200} aria-label="Search Knowledge Hub" placeholder="Search titles, topics or sources" className="h-11 min-w-0" />
         <Button className="sm:hidden" variant="outline" aria-expanded={filtersOpen}
           aria-controls="knowledge-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? 'Close filters' : 'Show filters'}

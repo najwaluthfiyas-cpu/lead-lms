@@ -1,7 +1,7 @@
 # Status proyek
 
 ## Sekarang
-- **S28 berjalan** · [Draf #29](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29) · Modul, Community dan moderasi lulus lint. Pemeriksaan pertama menemukan ketidakcocokan fixture push kosong, build produksi belum tersedia dan batas waktu dua proses. Uji ulang belum selesai.
+- **S28 berhenti sesuai pagar PO** · [Draf #29](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29) · `s28-sambung-isi` · [Bukti dan sisa pekerjaan](UJI-S28.md#berhenti-sesuai-pagar-po). Uji dua proses melewati 30 detik dua kali. Lint dan build biasa lulus. Regresi terakhir 47/48 termasuk 12 jalur migrasi, 640 pemeriksaan HTTP dan 1.000 materi. Tunggu tinjauan Dot dan arahan PO. Jangan gabungkan atau mulai S29.
 - **S27 digabung** · `cb5fe2c3aa6fd6d5f123a5c474b7fb6cb3421182` · [#28](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/28) · [Bukti](UJI-S27.md).
 - **Hasil S27** · Dua modul terbit lewat Academy, 60% → 80%, 18 XP sebelum feedback wajib, lalu 118 dan 168 XP setelah modul kedua dengan feedback opsional yang dilewati. Dua tab, restart, pemulihan 401, jaringan putus dan pergantian akun teruji. Lint, dua build, 39 tes Node, 48 tes Bun, 12 jalur migrasi, 615 pemeriksaan HTTP serta pemisahan produksi lulus.
 - **Batas S27** · Isian yang belum disimpan hanya bertahan dalam tab aktif. Linux, Docker dan Sample di loopback. Belum diuji pada perangkat fisik, pembaca layar atau lingkungan PO. Uji akun baru untuk serah terima belum dilakukan. Peringatan ukuran build dan esbuild S23 tetap. AI eksternal mati, 103 kebutuhan tetap wajib.

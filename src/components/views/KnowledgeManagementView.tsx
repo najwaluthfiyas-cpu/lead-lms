@@ -359,7 +359,7 @@ export function KnowledgeManagementView() {
         description:
           status === 'published'
             ? 'Employees can now access it in Knowledge Hub.'
-            : 'Updated in PostgreSQL and recorded in audit logs.',
+            : 'Change recorded in the audit log.',
         tone: 'success',
       });
       await loadAll();
@@ -405,7 +405,7 @@ export function KnowledgeManagementView() {
             {editingId === 'new' ? 'Create Knowledge Resource' : 'Edit Knowledge Resource'}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Follow Draft LMS 5.1–5.8 metadata and Publication Readiness Checklist before publishing
+            Check the source, usage rights and Sample text before publishing
             to Knowledge Hub.
           </p>
         </div>
@@ -415,7 +415,7 @@ export function KnowledgeManagementView() {
             <Card>
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-base">Public Metadata (Displayed to Employees)</CardTitle>
-                <CardDescription>Shown on Knowledge Hub catalogue & detail pages (5.5).</CardDescription>
+                <CardDescription>Shown on Knowledge Hub catalog & detail pages.</CardDescription>
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-1.5">
@@ -442,7 +442,7 @@ export function KnowledgeManagementView() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="kh-category">Category (5.5) *</Label>
+                    <Label htmlFor="kh-category">Category *</Label>
                     <select
                       id="kh-category"
                       value={form.categoryId}
@@ -458,7 +458,7 @@ export function KnowledgeManagementView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="kh-type">Resource Type (5.1) *</Label>
+                    <Label htmlFor="kh-type">Resource Type *</Label>
                     <select
                       id="kh-type"
                       value={form.resourceTypeId}
@@ -474,7 +474,7 @@ export function KnowledgeManagementView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="kh-format">Content Format (5.5) *</Label>
+                    <Label htmlFor="kh-format">Content Format *</Label>
                     <select
                       id="kh-format"
                       value={form.contentFormat}
@@ -639,17 +639,17 @@ export function KnowledgeManagementView() {
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="kh-url">External Resource URL</Label>
+                  <Label htmlFor="kh-url">Sample reference URL (optional)</Label>
                   <Input
                     id="kh-url"
                     value={form.resourceUrl}
                     onChange={(e) => setForm({ ...form, resourceUrl: e.target.value })}
-                    placeholder="https://..."
+                    placeholder="https://example.invalid/sample.pdf"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="kh-body">Structured Text Content (optional if URL set)</Label>
+                  <Label htmlFor="kh-body">Sample text (required to publish)</Label>
                   <textarea
                     id="kh-body"
                     rows={7}
@@ -679,7 +679,7 @@ export function KnowledgeManagementView() {
                         id="kh-dl-url"
                         value={form.downloadUrl}
                         onChange={(e) => setForm({ ...form, downloadUrl: e.target.value })}
-                        placeholder="https://..."
+                        placeholder="https://example.invalid/sample.pdf"
                       />
                     </div>
                   )}
@@ -689,7 +689,7 @@ export function KnowledgeManagementView() {
 
             <Card>
               <CardHeader className="border-b border-border pb-4">
-                <CardTitle className="text-base">Related Resources & Modules (5.5)</CardTitle>
+                <CardTitle className="text-base">Related Resources & Modules</CardTitle>
                 <CardDescription>
                   Optional cross-links shown on the Knowledge Hub resource detail page.
                 </CardDescription>
@@ -775,7 +775,7 @@ export function KnowledgeManagementView() {
             <Card>
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-base">Internal Metadata (Not Shown to Employees)</CardTitle>
-                <CardDescription>Stored for Learning Academy governance (5.5).</CardDescription>
+                <CardDescription>Stored for Learning Academy governance.</CardDescription>
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-1.5">
@@ -831,7 +831,7 @@ export function KnowledgeManagementView() {
             <Card>
               <CardHeader className="border-b border-border pb-4">
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Checklist Kesiapan Publikasi (5.8)</CardTitle>
+                  <CardTitle className="text-base">Publication checklist</CardTitle>
                   <Badge variant={allChecked ? 'lime' : 'orange'} className="tabular-nums">
                     {checkedCount}/8
                   </Badge>
@@ -906,7 +906,7 @@ export function KnowledgeManagementView() {
             Learning Content Management
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Curate, review with Checklist 5.8, publish, update, archive, and monitor usage summary
+            Curate, review with the checklist, publish, update, archive, and monitor usage summary
             for Knowledge Hub resources.
           </p>
         </div>
@@ -1012,7 +1012,7 @@ export function KnowledgeManagementView() {
               <EmptyState
                 icon={Library}
                 title="No knowledge resources yet"
-                description="Create your first Knowledge Hub resource, complete the 8-point Publication Readiness Checklist (5.8), and publish it for employees."
+                description="Create your first Knowledge Hub resource, complete the 8-point Publication Readiness Checklist, and publish it for employees."
                 action={
                   <Button variant="default" size="sm" onClick={openCreateForm}>
                     <Plus className="h-3.5 w-3.5" />

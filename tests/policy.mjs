@@ -102,6 +102,8 @@ export async function checkPolicy(app, client, database) {
     expect((await call('S','/api/admin/accounts')).text).not.toMatch(/totalXp|completedModules|inProgressModules/);
     expect(await query('SELECT id FROM xp_transactions')).toEqual([]);
     await checkOwnership({call, query, ids});
+    // Begin the independent content scenario in a fresh Sample rate window.
+    await query("UPDATE request_windows SET expires_at=now()-interval '1 second'");
     await checkContent({call,query,ids});
     expect(await query('SELECT id FROM xp_transactions')).toEqual([]);
     expect((await call('S','/api/admin/audit-logs')).text).not.toMatch(/example.invalid|Sample Private|sample23/);

@@ -463,7 +463,7 @@ export function CommunityModerationView() {
                           Remove Content
                         </Button>
                       )}
-                      {targetId && targetStatus !== 'active' && (
+                      {targetId && targetStatus && targetStatus !== 'active' && (
                         <Button
                           type="button"
                           variant="outline"
@@ -500,6 +500,7 @@ export function CommunityModerationView() {
                           type="button"
                           size="sm"
                           onClick={() =>
+
                             setResolveDialog({ reportId: report.id, nextStatus: 'action_taken' })
                           }
                         >
