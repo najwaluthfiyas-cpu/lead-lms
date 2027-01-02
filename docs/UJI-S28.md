@@ -2,6 +2,31 @@
 
 [Draf #29](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29) · [Kartu](sesi/C-belajar-admin.md#s28) · [Alur 2](PRODUK.md) · [Kontrak](PETA-API.md#s28) · [CI](https://github.com/najwaluthfiyas-cpu/lead-lms/pull/29/checks)
 
+## Verifikasi akhir
+
+[Kode yang diuji](https://github.com/najwaluthfiyas-cpu/lead-lms/commit/ddef0466ce3a04723cc8d40da82817ef43891684) · [CI server lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53277056949/job/164990875021) · [CI demo lulus](https://github.com/najwaluthfiyas-cpu/lead-lms/actions/runs/53277056948/job/164990875753). Draf menunggu tinjauan independen Dot. Hasil di bawah menggantikan daftar pemeriksaan tertunda saat penghentian pertama.
+
+| Pemeriksaan lokal | Hasil |
+|---|---|
+| `TZ=Asia/Jakarta bun test --isolate` | 48/48, 6.248 pemeriksaan dalam 113,00 s. Dua proses 19.270,01 ms dari batas 30.000 ms. Startup produksi tetap dibatasi 5 s. |
+| Waktu dua proses (ms) | Siap 6.361, batas 2.269, audit 993, jawaban 3.839 bersama skor 2.174, bonus 2.930 bersama penyuntingan 4.419, alur 1.238, penutupan 80. Tick CPU terukur per worker sebelum penutupan 963 dan 1.026. |
+| Migrasi dan HTTP | 12 jalur, sidik jari dan riwayat, seed ulang, 90 operasi dan 640 pemeriksaan termasuk HEAD, peran karyawan, supervisor, Academy dan admin sistem, rollback, SIGTERM dan redaksi lulus. |
+| [Konten](../tests/content.mjs) dan [modul](../tests/authoring.mjs) | 1.000 baris, 50 halaman, halaman kosong, urutan seri, filter dan pencarian literal, draf, hak, URL, izin mati dan aktif, edisi kedaluwarsa, materi lama, akses langsung dan pendaftaran. Dua permintaan sembunyikan serta dua penyelesaian bersamaan masing-masing menghasilkan 200 dan 400. Laporan ganda 201 dan 409. Target, penulis dan pelaku diaudit. Baris tulisan ditarik tetap ada. Tidak ada transaksi XP dari alur konten mandiri. |
+| `TZ=Asia/Jakarta node --import tsx --test src/demo/*.test.mjs src/lib/*.test.mjs` | 39 lulus, 0 gagal, 0 dilewati. |
+| `bun run lint`, `bun src/demo/check.ts`, `bun run build`, `bun run build --mode demo --base=/lead-lms/ --outDir=/tmp/s28/demo` | Lulus, 80 materi. JS masuk gzip biasa 169,01 kB dan demo 155,48 kB. Peringatan ukuran chunk tetap ada. |
+| `node tests/production.mjs` dan `NODE_ENV=production bun --no-env-file run dev:local` | 235 modul dan 30 aset diperiksa. Perintah lokal menolak mode produksi dengan kode 1 sebelum login. |
+
+**Chromium dengan database Sample.** Restart dev:local menerapkan 0 migrasi. Setelah masuk lagi, Saved membuka Sample team workbook, Academy melihat catatan Action Taken. Pencarian offline pulih lewat Try again. Respons pencarian lama ditahan lalu dilepas sesudah pencarian baru selesai. Pada katalog 23 materi, pencarian desk menghasilkan dua halaman. Next mati di halaman terakhir. Kembali ke halaman pertama, tahan respons Next lalu cari workbook. Hasil workbook dan Page 1 tetap terlihat setelah respons lama dilepas. Karyawan kedua membuka Sample desk trial 16 tanpa Save. Judul muncul di Recently viewed in Knowledge Hub dan tidak ada di Saved.
+
+**Matriks browser.** Pada setiap lebar di bawah, Academy membuat E-book dan mengisi delapan pemeriksaan. Karyawan mencari, menekan Enter untuk membuka, membaca, menyimpan, menekan Esc, kembali ke tombol yang sama, memeriksa Saved, membuat tulisan dan mengirim laporan. Academy memeriksa tulisan dan mencatat keputusan. Tidak ada luapan horizontal halaman di titik ukur.
+
+| Lebar CSS | Unduhan dan moderasi |
+|---|---|
+| 320, 768, 1440 | Izin awal mati, diaktifkan Academy, unduhan .txt berhasil. Hide Content dan Mark Action Taken. Tautan lama 404 saat dimuat ulang. |
+| 390, 1280, 640 × 425 pada skala perangkat 2 | Izin tetap mati, tombol Download tidak tampil. Dismiss lalu pemilik menarik tulisan. |
+
+Simulasi 200% memakai ruang CSS setengah dari 1280 × 850, belum menguji zoom browser asli. Pengujian balas, suka, simpan tulisan, edit, putus jaringan dan restart dilakukan terpisah di desktop. Build demo di /lead-lms/ dengan jaringan luar diblokir menampilkan hasil kosong dan “Demo report recorded” serta “No report was sent.” Hanya aplikasi lokal terhubung database yang menampilkan “Report received by Academy”.
+
 ## Cara mencoba
 
 1. Ikuti [lingkungan lokal](PORTABILITAS.md#s27--percobaan-di-satu-komputer). Jalankan `bun --no-env-file run dev:local` di checkout khusus. Buka http://127.0.0.1:3270. Gunakan akun Sample dari terminal dan isi rekaan saja. Di percobaan pertama karyawan mengganti sandi awal, keluar dan masuk lagi.
@@ -27,7 +52,7 @@ Percobaan awal tanpa build biasa gagal saat startup. Skema kosong dari db:push t
 
 Belum diuji pada perangkat fisik, pembaca layar, akun baru serah terima atau lingkungan PO. Pengambilan berkas sebenarnya menunggu keputusan M4.
 
-## Berhenti sesuai pagar PO
+## Riwayat penghentian sebelum izin diagnosis
 
 - `bun run lint`, `git diff --check` dan `bun run build` lulus. JS masuk 169,01 kB gzip, sama dengan S27. Peringatan chunk di atas 500 kB tetap ada.
 - `TZ=Asia/Jakarta bun test --isolate` kedua selesai dengan **47 lulus, 1 gagal**, 6.069 pemeriksaan dalam 153,37 detik. Dua belas jalur migrasi, startup produksi dan SIGTERM, 90 operasi dan 640 pemeriksaan HTTP termasuk HEAD lulus. [Skenario konten](../tests/content.mjs) lulus termasuk 1.000 materi, 50 halaman dan halaman kosong, filter gabungan, kueri literal, unduhan Knowledge per revisi, aksi ganda, laporan, audit dan nol transaksi XP.
