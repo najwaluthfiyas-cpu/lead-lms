@@ -1,3 +1,4 @@
+import { OwnerActions } from './OwnerActions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -60,6 +61,7 @@ const typeLabels: Record<CommunityPostType, string> = {
 type FeedTab = 'latest' | 'for_you' | 'saved';
 
 interface LearningCommunityViewProps {
+  userId:number;
   initialPostId?: number | null;
   onSelectPost: (id: number) => void;
   onClearInitialPost?: () => void;
@@ -140,7 +142,7 @@ function useCommunitySubmit() {
 }
 
 export function LearningCommunityView({
-  initialPostId = null,
+  userId,initialPostId = null,
   onSelectPost,
   onClearInitialPost,
   onOpenKnowledgeResource,
@@ -211,6 +213,9 @@ export function LearningCommunityView({
   // Per-post busy tracking
   const [busyPostIds, setBusyPostIds] = useState<Set<number>>(new Set());
 
+  const [search,setSearch] = useState('');
+  const [page,setPage] = useState(1);
+  const [hasNext,setHasNext] = useState(false);
   const feedRequest = useRef(0);
   const loadFeed = useCallback(async (tab: FeedTab) => {
     const current = ++feedRequest.current;
@@ -218,6 +223,10 @@ export function LearningCommunityView({
     setError(null);
     try {
       const params = new URLSearchParams();
+      if (!isDemo) {
+        params.set('page',String(page));
+        if (search.trim()) params.set('search',search.trim());
+      }
       if (tab === 'saved') {
         params.set('saved', 'true');
       } else {
@@ -230,6 +239,7 @@ export function LearningCommunityView({
         throw new Error(data.error || 'Could not load discussions. Try again.');
       }
       if (current !== feedRequest.current) return;
+      setHasNext(data.hasNext===true);
       setPosts((data.posts ?? []) as CommunityPostItem[]);
     } catch (err) {
       if (current !== feedRequest.current) return;
@@ -237,7 +247,7 @@ export function LearningCommunityView({
     } finally {
       if (current === feedRequest.current) setLoading(false);
     }
-  }, []);
+  }, [search,page]);
 
   const loadPostDetail = useCallback(async (postId: number, signal: AbortSignal) => {
     setDetailLoading(true);
@@ -294,8 +304,10 @@ export function LearningCommunityView({
   }, [notify, pickersLoaded, pickersLoading]);
 
   useEffect(() => {
-    void loadFeed(activeTab);
-  }, [activeTab, loadFeed]);
+    setLoading(true);
+    const timer = setTimeout(()=>void loadFeed(activeTab),search ? 160 : 0);
+    return ()=>{clearTimeout(timer);feedRequest.current++;};
+  }, [activeTab, loadFeed,search,selectedPostId]);
 
   useEffect(() => {
     if (selectedPostId !== null) {
@@ -375,7 +387,9 @@ export function LearningCommunityView({
       });
       setComposerOpen(false);
       resetComposer();
-      if (activeTab === 'saved' || (isDemo && activeTab === 'for_you')) {
+      if (activeTab !== 'latest' || search || page!==1) {
+        setPage(1);
+        setSearch('');
         setActiveTab('latest');
       } else {
         await loadFeed(activeTab);
@@ -566,8 +580,8 @@ export function LearningCommunityView({
         details: reportDetails.trim() || null,
       });
       notify({
-        title: isDemo ? 'Demo report recorded' : 'Report sent',
-        description: isDemo ? 'This receipt lasts only for this session. No report was sent.' : 'The learning team will review your report.',
+        title: isDemo ? 'Demo report recorded' : 'Report received by Academy',
+        description: isDemo ? 'This receipt lasts only for this session. No report was sent.' : 'The report goes to the local Academy moderation queue.',
         tone: 'success',
       });
       closeReport();
@@ -783,7 +797,7 @@ export function LearningCommunityView({
           <DialogHeader className="pr-10">
             <DialogTitle>Report content</DialogTitle>
             <DialogDescription>
-              {reportTarget?.label}. {isDemo ? 'Demo only. No report will go to a moderator.' : 'The learning team will review your report.'}
+              {reportTarget?.label}. {isDemo ? 'Demo only. No report will go to a moderator.' : 'The report goes to the local Academy moderation queue.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmitReport} className="space-y-4">
@@ -908,6 +922,8 @@ export function LearningCommunityView({
                 <p className="text-base text-foreground whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">
                   {postDetail.body}
                 </p>
+                {!isDemo && postDetail.author.id===userId && <OwnerActions path={'posts/'+postDetail.id}
+                  text={postDetail.body} changed={handleBackToFeed}/>}
                 {renderSharedPreview(postDetail)}
                 {renderPostActions(postDetail, true)}
               </CardContent>
@@ -1001,6 +1017,8 @@ export function LearningCommunityView({
                         <p className="pl-10 text-base text-foreground whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">
                           {comment.body}
                         </p>
+                        {!isDemo && comment.author.id===userId && <OwnerActions path={'comments/'+comment.id}
+                          text={comment.body} changed={()=>void loadPostDetail(postDetail.id,new AbortController().signal)}/>}
                       </div>
                     ))}
                   </div>
@@ -1075,7 +1093,7 @@ export function LearningCommunityView({
 
       <div role="group" aria-label="Discussion order" className="flex flex-wrap gap-1 border-b border-border">
         {(['latest', 'for_you', 'saved'] as const).map(tab => (
-          <Button key={tab} variant="ghost" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}
+          <Button key={tab} variant="ghost" aria-pressed={activeTab === tab} onClick={() => {setPage(1);setActiveTab(tab);}}
             className="rounded-none border-b-2 border-transparent px-3 text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary">
             {{ latest: 'Latest', for_you: 'For You', saved: 'Saved' }[tab]}
           </Button>
@@ -1085,6 +1103,13 @@ export function LearningCommunityView({
         <p className="text-sm text-muted-foreground">Discussions matching your profile interests appear first. Without interests, you see the latest discussions.</p>
       )}
 
+      {!isDemo && <div className="flex flex-wrap items-center gap-2">
+        <Input type="search" maxLength={200} aria-label="Search discussions" placeholder="Search discussions"
+          value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}}/>
+        <Button variant="outline" disabled={loading || page===1} onClick={()=>setPage(page-1)}>Previous</Button>
+        <span aria-live="polite">Page {page}</span>
+        <Button variant="outline" disabled={loading || !hasNext} onClick={()=>setPage(page+1)}>Next</Button>
+      </div>}
       {/* Feed Content */}
       {loading ? (
         <LoadingState label="Loading discussions…" />

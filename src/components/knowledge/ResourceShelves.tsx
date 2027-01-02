@@ -22,6 +22,7 @@ export function ResourceCover({ item }: { item: KnowledgeCatalogItem | Knowledge
 }
 
 interface ShelfProps {
+  ordered?: boolean;
   resources: KnowledgeCatalogItem[];
   listView: boolean;
   busyId: number | null;
@@ -29,12 +30,12 @@ interface ShelfProps {
   onOpen: (id: number, trigger: HTMLButtonElement) => void;
 }
 
-export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpen }: ShelfProps) {
+export function ResourceShelves({ ordered, resources, listView, busyId, onBookmark, onOpen }: ShelfProps) {
   const shelves = new Map<number, KnowledgeCatalogItem[]>();
   for (const item of resources) {
-    const shelf = shelves.get(item.resourceTypeId);
+    const shelf = shelves.get(ordered ? 0 : item.resourceTypeId);
     if (shelf) shelf.push(item);
-    else shelves.set(item.resourceTypeId, [item]);
+    else shelves.set(ordered ? 0 : item.resourceTypeId, [item]);
   }
 
   return (
@@ -43,7 +44,7 @@ export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpe
         <section key={id} aria-labelledby={`shelf-${id}`}>
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
             <h3 id={`shelf-${id}`} className="font-display text-xl font-bold text-primary">
-              {items[0].resourceTypeName || 'Other resources'}
+              {ordered ? 'Results' : items[0].resourceTypeName || 'Other resources'}
             </h3>
             <span className="text-sm text-muted-foreground">{items.length} {items.length === 1 ? 'resource' : 'resources'}</span>
           </div>
@@ -55,7 +56,7 @@ export function ResourceShelves({ resources, listView, busyId, onBookmark, onOpe
                 {!listView && <ResourceCover item={item} />}
                 <div className={cn('min-w-0 space-y-1', listView ? 'pr-12 sm:pr-0' : 'flex-1')}>
                   <p className="text-xs font-medium text-muted-foreground">
-                    {item.categoryName} · {item.authorSource}
+                    {ordered && item.resourceTypeName+' · '}{item.categoryName} · {item.authorSource}
                   </p>
                   <h4 className="font-display text-base font-bold leading-snug text-foreground [overflow-wrap:anywhere]">
                     {item.title}

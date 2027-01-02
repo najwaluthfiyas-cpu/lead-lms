@@ -1,6 +1,8 @@
+import { visibleKnowledge } from './visible-knowledge.ts';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
+  auditLogs,
   communityComments,
   communityPosts,
   communityReactions,
@@ -16,7 +18,7 @@ import {
   moduleProgress,
   users,
 } from './schema.ts';
-import { recordAuditLog } from './repository.ts';
+
 import type {
   AdminCommunityReportItem,
   CommunityCommentItem,
@@ -72,7 +74,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(knowledgeUsageEvents)
       .innerJoin(knowledgeResources, eq(knowledgeUsageEvents.resourceId, knowledgeResources.id))
-      .where(eq(knowledgeUsageEvents.userId, userId))
+      .where(and(eq(knowledgeUsageEvents.userId, userId), visibleKnowledge))
       .limit(200),
     db
       .select({
@@ -81,7 +83,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(knowledgeBookmarks)
       .innerJoin(knowledgeResources, eq(knowledgeBookmarks.resourceId, knowledgeResources.id))
-      .where(eq(knowledgeBookmarks.userId, userId)),
+      .where(and(eq(knowledgeBookmarks.userId, userId), visibleKnowledge)),
     db
       .select({
         moduleId: moduleProgress.moduleId,
@@ -89,7 +91,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(moduleProgress)
       .innerJoin(learningModules, eq(moduleProgress.moduleId, learningModules.id))
-      .where(eq(moduleProgress.userId, userId)),
+      .where(and(eq(moduleProgress.userId, userId), eq(learningModules.status, 'published'))),
     db
       .select({
         moduleId: completionRecords.moduleId,
@@ -97,7 +99,7 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
       })
       .from(completionRecords)
       .innerJoin(learningModules, eq(completionRecords.moduleId, learningModules.id))
-      .where(eq(completionRecords.userId, userId)),
+      .where(and(eq(completionRecords.userId, userId), eq(learningModules.status, 'published'))),
   ]);
 
   const resourceIds = new Set<number>();
@@ -124,25 +126,12 @@ async function getUserRelevanceProfile(userId: number): Promise<UserRelevancePro
   return { resourceIds, moduleIds, categoryIds };
 }
 
-function computeRelevanceScore(
-  post: {
-    sharedResourceId: number | null;
-    sharedModuleId: number | null;
-    categoryId: number | null;
-  },
-  profile: UserRelevanceProfile,
-): number {
-  let score = 0;
-  if (post.sharedResourceId !== null && profile.resourceIds.has(post.sharedResourceId)) {
-    score += 3;
-  }
-  if (post.sharedModuleId !== null && profile.moduleIds.has(post.sharedModuleId)) {
-    score += 3;
-  }
-  if (post.categoryId !== null && profile.categoryIds.has(post.categoryId)) {
-    score += 2;
-  }
-  return score;
+function relevanceScore(profile: UserRelevanceProfile) {
+  return sql<number>`
+    CASE WHEN ${inArray(communityPosts.sharedResourceId, [...profile.resourceIds])} THEN 3 ELSE 0 END +
+    CASE WHEN ${inArray(communityPosts.sharedModuleId, [...profile.moduleIds])} THEN 3 ELSE 0 END +
+    CASE WHEN ${inArray(communityPosts.categoryId, [...profile.categoryIds])} THEN 2 ELSE 0 END
+  `.as('relevance_score');
 }
 
 async function hydratePostItems(
@@ -164,8 +153,8 @@ async function hydratePostItems(
     shareCount: number;
     createdAt: Date;
     updatedAt: Date;
+    relevanceScore?: number;
   }>,
-  relevanceProfile?: UserRelevanceProfile,
 ): Promise<CommunityPostItem[]> {
   if (rows.length === 0) return [];
 
@@ -229,7 +218,7 @@ async function hydratePostItems(
           .where(
             and(
               inArray(knowledgeResources.id, resourceIds),
-              eq(knowledgeResources.status, 'published'),
+              visibleKnowledge,
             ),
           )
       : Promise.resolve([]),
@@ -311,16 +300,7 @@ async function hydratePostItems(
     shareCount: row.shareCount,
     likedByMe: likedSet.has(row.id),
     savedByMe: savedSet.has(row.id),
-    relevanceScore: relevanceProfile
-      ? computeRelevanceScore(
-          {
-            sharedResourceId: row.sharedResourceId,
-            sharedModuleId: row.sharedModuleId,
-            categoryId: row.categoryId,
-          },
-          relevanceProfile,
-        )
-      : 0,
+    relevanceScore: row.relevanceScore ?? 0,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }));
@@ -328,12 +308,16 @@ async function hydratePostItems(
 
 export async function listCommunityPosts(
   userId: number,
-  options: { feed?: CommunityFeedMode; savedOnly?: boolean } = {},
-): Promise<CommunityPostItem[]> {
+  options: { feed?: CommunityFeedMode; savedOnly?: boolean; page?:number; search?:string } = {},
+) {
   const feed: CommunityFeedMode = options.feed === 'for_you' ? 'for_you' : 'latest';
   const savedOnly = options.savedOnly === true;
 
+  const score = !savedOnly && feed === 'for_you'
+    ? relevanceScore(await getUserRelevanceProfile(userId))
+    : undefined;
   const baseSelect = {
+    ...(score ? { relevanceScore: score } : {}),
     id: communityPosts.id,
     postType: communityPosts.postType,
     title: communityPosts.title,
@@ -352,6 +336,9 @@ export async function listCommunityPosts(
     updatedAt: communityPosts.updatedAt,
   };
 
+  const active = and(eq(communityPosts.status,'active'),options.search ?
+    sql`strpos(lower(concat_ws(' ',${communityPosts.title},${communityPosts.body})),lower(${options.search}))>0` : undefined);
+  const offset = ((options.page ?? 1)-1)*20;
   const rows = savedOnly
     ? await db
         .select(baseSelect)
@@ -359,35 +346,24 @@ export async function listCommunityPosts(
         .innerJoin(communityPosts, eq(communitySavedPosts.postId, communityPosts.id))
         .innerJoin(users, eq(communityPosts.authorUserId, users.id))
         .leftJoin(moduleCategories, eq(communityPosts.categoryId, moduleCategories.id))
-        .where(and(eq(communitySavedPosts.userId, userId), eq(communityPosts.status, 'active')))
+        .where(and(eq(communitySavedPosts.userId, userId), active))
         .orderBy(desc(communitySavedPosts.createdAt), desc(communityPosts.id))
-        .limit(100)
+        .offset(offset).limit(21)
     : await db
         .select(baseSelect)
         .from(communityPosts)
         .innerJoin(users, eq(communityPosts.authorUserId, users.id))
         .leftJoin(moduleCategories, eq(communityPosts.categoryId, moduleCategories.id))
-        .where(eq(communityPosts.status, 'active'))
-        .orderBy(desc(communityPosts.createdAt), desc(communityPosts.id))
-        .limit(100);
+        .where(active)
+        .orderBy(
+          ...(score ? [desc(score)] : []),
+          desc(communityPosts.createdAt),
+          desc(communityPosts.id),
+        )
+        .offset(offset).limit(21);
 
-  const relevanceProfile =
-    !savedOnly && feed === 'for_you' ? await getUserRelevanceProfile(userId) : undefined;
-
-  const items = await hydratePostItems(userId, rows, relevanceProfile);
-
-  if (!savedOnly && feed === 'for_you') {
-    items.sort((a, b) => {
-      if (b.relevanceScore !== a.relevanceScore) {
-        return b.relevanceScore - a.relevanceScore;
-      }
-      const timeDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      if (timeDiff !== 0) return timeDiff;
-      return b.id - a.id;
-    });
-  }
-
-  return items;
+  const items = await hydratePostItems(userId, rows.slice(0,20));
+  return {posts:items,hasNext:rows.length>20};
 }
 
 export async function getCommunityPostDetail(
@@ -503,7 +479,7 @@ export async function createCommunityPost(
         categoryId: knowledgeResources.categoryId,
       })
       .from(knowledgeResources)
-      .where(eq(knowledgeResources.id, input.sharedResourceId))
+      .where(and(eq(knowledgeResources.id, input.sharedResourceId), visibleKnowledge))
       .limit(1);
 
     if (!resRow || resRow.status !== 'published') {
@@ -587,12 +563,28 @@ export async function createCommunityPost(
   return detail;
 }
 
-async function assertActivePostExists(postId: number): Promise<void> {
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function amendCommunity(actor:number,id:number,reply:boolean,body?:string) {
+  return db.transaction(async tx=>{
+    const table = reply ? communityComments : communityPosts;
+    const parent = reply ? sql`exists(select from community_posts p where p.id=${communityComments.postId} and p.status='active')` : undefined;
+    const [row] = await tx.update(table).set({updatedAt:new Date(),...(body ? {body} : {status:'removed'})})
+      .where(and(eq(table.id,id),eq(table.authorUserId,actor),eq(table.status,'active'),parent))
+      .returning({id:table.id});
+    if (!row) throw new CommunityError('POST_NOT_FOUND','Writing unavailable.');
+    await tx.insert(auditLogs).values({actorUserId:actor,resourceId:String(id),
+      resourceType:reply?'community_comments':'community_posts',action:body?'community.edited':'community.withdrawn'});
+    return row;
+  });
+}
+
+async function assertActivePostExists(db:Tx,postId: number): Promise<void> {
   const [row] = await db
     .select({ id: communityPosts.id })
     .from(communityPosts)
     .where(and(eq(communityPosts.id, postId), eq(communityPosts.status, 'active')))
-    .limit(1);
+    .limit(1).for('update');
   if (!row) {
     throw new CommunityError('POST_NOT_FOUND', 'Community post not found or no longer active.');
   }
@@ -603,120 +595,130 @@ export async function createCommunityComment(
   postId: number,
   body: string,
 ): Promise<CommunityCommentItem> {
-  const trimmedBody = body.trim();
-  if (!trimmedBody) {
-    throw new CommunityError('VALIDATION_ERROR', 'Comment cannot be empty.');
-  }
-  await assertActivePostExists(postId);
+  return db.transaction(async db=>{
+    const trimmedBody = body.trim();
+    if (!trimmedBody) {
+      throw new CommunityError('VALIDATION_ERROR', 'Comment cannot be empty.');
+    }
+    await assertActivePostExists(db,postId);
 
-  const [inserted] = await db
-    .insert(communityComments)
-    .values({
-      postId,
-      authorUserId,
-      body: trimmedBody,
-      status: 'active',
-    })
-    .returning({
-      id: communityComments.id,
-      postId: communityComments.postId,
-      body: communityComments.body,
-      createdAt: communityComments.createdAt,
-      updatedAt: communityComments.updatedAt,
-    });
+    const [inserted] = await db
+      .insert(communityComments)
+      .values({
+        postId,
+        authorUserId,
+        body: trimmedBody,
+        status: 'active',
+      })
+      .returning({
+        id: communityComments.id,
+        postId: communityComments.postId,
+        body: communityComments.body,
+        createdAt: communityComments.createdAt,
+        updatedAt: communityComments.updatedAt,
+      });
 
-  const [author] = await db
-    .select({
-      id: users.id,
-      fullName: users.fullName,
-      avatarUrl: users.avatarUrl,
-      jobTitle: users.jobTitle,
-      department: users.department,
-    })
-    .from(users)
-    .where(eq(users.id, authorUserId))
-    .limit(1);
+    const [author] = await db
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        avatarUrl: users.avatarUrl,
+        jobTitle: users.jobTitle,
+        department: users.department,
+      })
+      .from(users)
+      .where(eq(users.id, authorUserId))
+      .limit(1);
 
-  return {
-    id: inserted.id,
-    postId: inserted.postId,
-    body: inserted.body,
-    author: {
-      id: author.id,
-      fullName: author.fullName,
-      avatarUrl: author.avatarUrl ?? null,
-      jobTitle: author.jobTitle ?? null,
-      department: author.department ?? null,
-    },
-    createdAt: inserted.createdAt.toISOString(),
-    updatedAt: inserted.updatedAt.toISOString(),
-  };
+    return {
+      id: inserted.id,
+      postId: inserted.postId,
+      body: inserted.body,
+      author: {
+        id: author.id,
+        fullName: author.fullName,
+        avatarUrl: author.avatarUrl ?? null,
+        jobTitle: author.jobTitle ?? null,
+        department: author.department ?? null,
+      },
+      createdAt: inserted.createdAt.toISOString(),
+      updatedAt: inserted.updatedAt.toISOString(),
+    };
+  });
 }
 
 export async function likeCommunityPost(
   userId: number,
   postId: number,
 ): Promise<{ liked: boolean; likeCount: number }> {
-  await assertActivePostExists(postId);
+  return db.transaction(async db=>{
+    await assertActivePostExists(db,postId);
 
-  await db
-    .insert(communityReactions)
-    .values({ postId, userId, reactionType: 'like' })
-    .onConflictDoNothing({
-      target: [communityReactions.postId, communityReactions.userId],
-    });
+    await db
+      .insert(communityReactions)
+      .values({ postId, userId, reactionType: 'like' })
+      .onConflictDoNothing({
+        target: [communityReactions.postId, communityReactions.userId],
+      });
 
-  const [countRow] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(communityReactions)
-    .where(eq(communityReactions.postId, postId));
+    const [countRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(communityReactions)
+      .where(eq(communityReactions.postId, postId));
 
-  return { liked: true, likeCount: Number(countRow?.count ?? 0) };
+    return { liked: true, likeCount: Number(countRow?.count ?? 0) };
+  });
 }
 
 export async function unlikeCommunityPost(
   userId: number,
   postId: number,
 ): Promise<{ liked: boolean; likeCount: number }> {
-  await assertActivePostExists(postId);
-  await db
-    .delete(communityReactions)
-    .where(and(eq(communityReactions.postId, postId), eq(communityReactions.userId, userId)));
+  return db.transaction(async db=>{
+    await assertActivePostExists(db,postId);
+    await db
+      .delete(communityReactions)
+      .where(and(eq(communityReactions.postId, postId), eq(communityReactions.userId, userId)));
 
-  const [countRow] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(communityReactions)
-    .where(eq(communityReactions.postId, postId));
+    const [countRow] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(communityReactions)
+      .where(eq(communityReactions.postId, postId));
 
-  return { liked: false, likeCount: Number(countRow?.count ?? 0) };
+    return { liked: false, likeCount: Number(countRow?.count ?? 0) };
+  });
 }
 
 export async function saveCommunityPost(
   userId: number,
   postId: number,
 ): Promise<{ saved: boolean }> {
-  await assertActivePostExists(postId);
+  return db.transaction(async db=>{
+    await assertActivePostExists(db,postId);
 
-  await db
-    .insert(communitySavedPosts)
-    .values({ postId, userId })
-    .onConflictDoNothing({
-      target: [communitySavedPosts.postId, communitySavedPosts.userId],
-    });
+    await db
+      .insert(communitySavedPosts)
+      .values({ postId, userId })
+      .onConflictDoNothing({
+        target: [communitySavedPosts.postId, communitySavedPosts.userId],
+      });
 
-  return { saved: true };
+    return { saved: true };
+  });
 }
 
 export async function unsaveCommunityPost(
   userId: number,
   postId: number,
 ): Promise<{ saved: boolean }> {
-  await assertActivePostExists(postId);
-  await db
-    .delete(communitySavedPosts)
-    .where(and(eq(communitySavedPosts.postId, postId), eq(communitySavedPosts.userId, userId)));
+  return db.transaction(async db=>{
+    await assertActivePostExists(db,postId);
+    await db
+      .delete(communitySavedPosts)
+      .where(and(eq(communitySavedPosts.postId, postId), eq(communitySavedPosts.userId, userId)));
 
-  return { saved: false };
+    return { saved: false };
+  });
 }
 
 export async function recordCommunityShare(
@@ -752,19 +754,73 @@ export async function createCommunityReport(
     details?: string | null;
   },
 ): Promise<{ id: number; status: CommunityReportStatus; targetType: CommunityReportTargetType }> {
-  const trimmedReason = input.reason.trim();
-  if (!trimmedReason) {
-    throw new CommunityError('VALIDATION_ERROR', 'Report reason is required.');
-  }
+  return db.transaction(async db=>{
+    const trimmedReason = input.reason.trim();
+    if (!trimmedReason) {
+      throw new CommunityError('VALIDATION_ERROR', 'Report reason is required.');
+    }
 
-  if (input.targetType === 'post') {
-    const [postRow] = await db
-      .select({ id: communityPosts.id })
-      .from(communityPosts)
-      .where(and(eq(communityPosts.id, input.targetId), eq(communityPosts.status, 'active')))
-      .limit(1);
-    if (!postRow) {
-      throw new CommunityError('POST_NOT_FOUND', 'Reported post not found or already moderated.');
+    if (input.targetType === 'post') {
+      const [postRow] = await db
+        .select({ id: communityPosts.id })
+        .from(communityPosts)
+        .where(and(eq(communityPosts.id, input.targetId), eq(communityPosts.status, 'active')))
+        .limit(1).for('update');
+      if (!postRow) {
+        throw new CommunityError('POST_NOT_FOUND', 'Reported post not found or already moderated.');
+      }
+
+      const [dup] = await db
+        .select({ id: communityReports.id })
+        .from(communityReports)
+        .where(
+          and(
+            eq(communityReports.reporterUserId, reporterUserId),
+            eq(communityReports.targetType, 'post'),
+            eq(communityReports.postId, input.targetId),
+            eq(communityReports.status, 'open'),
+          ),
+        )
+        .limit(1).for('update');
+      if (dup) {
+        throw new CommunityError(
+          'DUPLICATE_REPORT',
+          'You already have an open report for this post.',
+        );
+      }
+
+      const [inserted] = await db
+        .insert(communityReports)
+        .values({
+          reporterUserId,
+          targetType: 'post',
+          postId: input.targetId,
+          commentId: null,
+          reason: trimmedReason,
+          details: input.details?.trim() || null,
+          status: 'open',
+        })
+        .returning({ id: communityReports.id, status: communityReports.status });
+
+      return {
+        id: inserted.id,
+        status: inserted.status as CommunityReportStatus,
+        targetType: 'post',
+      };
+    }
+
+    const [commentRow] = await db
+      .select({ id: communityComments.id })
+      .from(communityComments)
+      .innerJoin(communityPosts, eq(communityPosts.id, communityComments.postId))
+      .where(and(eq(communityComments.id, input.targetId), eq(communityComments.status, 'active'),
+        eq(communityPosts.status, 'active')))
+      .limit(1).for('update');
+    if (!commentRow) {
+      throw new CommunityError(
+        'COMMENT_NOT_FOUND',
+        'Reported comment not found or already moderated.',
+      );
     }
 
     const [dup] = await db
@@ -773,16 +829,16 @@ export async function createCommunityReport(
       .where(
         and(
           eq(communityReports.reporterUserId, reporterUserId),
-          eq(communityReports.targetType, 'post'),
-          eq(communityReports.postId, input.targetId),
+          eq(communityReports.targetType, 'comment'),
+          eq(communityReports.commentId, input.targetId),
           eq(communityReports.status, 'open'),
         ),
       )
-      .limit(1);
+      .limit(1).for('update');
     if (dup) {
       throw new CommunityError(
         'DUPLICATE_REPORT',
-        'You already have an open report for this post.',
+        'You already have an open report for this comment.',
       );
     }
 
@@ -790,9 +846,9 @@ export async function createCommunityReport(
       .insert(communityReports)
       .values({
         reporterUserId,
-        targetType: 'post',
-        postId: input.targetId,
-        commentId: null,
+        targetType: 'comment',
+        postId: null,
+        commentId: input.targetId,
         reason: trimmedReason,
         details: input.details?.trim() || null,
         status: 'open',
@@ -802,61 +858,9 @@ export async function createCommunityReport(
     return {
       id: inserted.id,
       status: inserted.status as CommunityReportStatus,
-      targetType: 'post',
-    };
-  }
-
-  const [commentRow] = await db
-    .select({ id: communityComments.id })
-    .from(communityComments)
-    .innerJoin(communityPosts, eq(communityPosts.id, communityComments.postId))
-    .where(and(eq(communityComments.id, input.targetId), eq(communityComments.status, 'active'),
-      eq(communityPosts.status, 'active')))
-    .limit(1);
-  if (!commentRow) {
-    throw new CommunityError(
-      'COMMENT_NOT_FOUND',
-      'Reported comment not found or already moderated.',
-    );
-  }
-
-  const [dup] = await db
-    .select({ id: communityReports.id })
-    .from(communityReports)
-    .where(
-      and(
-        eq(communityReports.reporterUserId, reporterUserId),
-        eq(communityReports.targetType, 'comment'),
-        eq(communityReports.commentId, input.targetId),
-        eq(communityReports.status, 'open'),
-      ),
-    )
-    .limit(1);
-  if (dup) {
-    throw new CommunityError(
-      'DUPLICATE_REPORT',
-      'You already have an open report for this comment.',
-    );
-  }
-
-  const [inserted] = await db
-    .insert(communityReports)
-    .values({
-      reporterUserId,
       targetType: 'comment',
-      postId: null,
-      commentId: input.targetId,
-      reason: trimmedReason,
-      details: input.details?.trim() || null,
-      status: 'open',
-    })
-    .returning({ id: communityReports.id, status: communityReports.status });
-
-  return {
-    id: inserted.id,
-    status: inserted.status as CommunityReportStatus,
-    targetType: 'comment',
-  };
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -906,7 +910,7 @@ export async function listAdminCommunityReports(
   const userRows =
     userIds.size > 0
       ? await db
-          .select({ id: users.id, fullName: users.fullName, email: users.email })
+          .select({ id: users.id, fullName: users.fullName, email: sql<string>`''` })
           .from(users)
           .where(inArray(users.id, Array.from(userIds)))
       : [];
@@ -942,7 +946,7 @@ export async function listAdminCommunityReports(
       reviewer: reviewer
         ? { id: reviewer.id, fullName: reviewer.fullName, email: reviewer.email }
         : null,
-      targetPost: post
+      targetPost: post && (post.status!=='removed' || post.moderatedBy)
         ? {
             id: post.id,
             postType: post.postType as CommunityPostType,
@@ -956,7 +960,7 @@ export async function listAdminCommunityReports(
             createdAt: post.createdAt.toISOString(),
           }
         : null,
-      targetComment: comment
+      targetComment: comment && (comment.status!=='removed' || comment.moderatedBy)
         ? {
             id: comment.id,
             postId: comment.postId,
@@ -984,55 +988,64 @@ export async function moderateCommunityPost(
   moderationReason: string | null;
   moderatedAt: string;
 }> {
-  const [existing] = await db
-    .select({
-      id: communityPosts.id,
-      status: communityPosts.status,
-      moderationReason: communityPosts.moderationReason,
-    })
-    .from(communityPosts)
-    .where(eq(communityPosts.id, postId))
-    .limit(1);
+  return db.transaction(async db=>{
+    const [existing] = await db
+      .select({
+        id: communityPosts.id,
+        creator: communityPosts.authorUserId,
+        moderator: communityPosts.moderatedBy,
+        status: communityPosts.status,
+        moderationReason: communityPosts.moderationReason,
+      })
+      .from(communityPosts)
+      .where(eq(communityPosts.id, postId))
+      .limit(1).for('update');
 
-  if (!existing) {
-    throw new CommunityError('POST_NOT_FOUND', 'Community post not found.');
-  }
+    if (!existing) {
+      throw new CommunityError('POST_NOT_FOUND', 'Community post not found.');
+    }
 
-  const now = new Date();
-  const normalizedReason = reason?.trim() || null;
+    if (!reason?.trim() || existing.status===newStatus ||
+        (existing.status==='removed' && !existing.moderator) ||
+        (newStatus!=='active' && existing.status!=='active')) {
+      throw new CommunityError('VALIDATION_ERROR','Review current status and supply a reason.');
+    }
+    const now = new Date();
+    const normalizedReason = reason?.trim() || null;
 
-  const [updated] = await db
-    .update(communityPosts)
-    .set({
-      status: newStatus,
-      moderatedBy: actorUserId,
-      moderatedAt: now,
-      moderationReason: normalizedReason,
-      updatedAt: now,
-    })
-    .where(eq(communityPosts.id, postId))
-    .returning({
-      id: communityPosts.id,
-      status: communityPosts.status,
-      moderationReason: communityPosts.moderationReason,
-      moderatedAt: communityPosts.moderatedAt,
+    const [updated] = await db
+      .update(communityPosts)
+      .set({
+        status: newStatus,
+        moderatedBy: actorUserId,
+        moderatedAt: now,
+        moderationReason: normalizedReason,
+        updatedAt: now,
+      })
+      .where(eq(communityPosts.id, postId))
+      .returning({
+        id: communityPosts.id,
+        status: communityPosts.status,
+        moderationReason: communityPosts.moderationReason,
+        moderatedAt: communityPosts.moderatedAt,
+      });
+
+    await db.insert(auditLogs).values({
+      actorUserId,
+      action: `community_post.${newStatus === 'active' ? 'restored' : newStatus}`,
+      resourceType: 'community_posts',
+      resourceId: String(postId),
+      beforeState: { status: existing.status },
+      afterState: { status: updated.status, creator:existing.creator },
     });
 
-  await recordAuditLog({
-    actorUserId,
-    action: `community_post.${newStatus === 'active' ? 'restored' : newStatus}`,
-    resourceType: 'community_posts',
-    resourceId: String(postId),
-    beforeState: { status: existing.status },
-    afterState: { status: updated.status },
+    return {
+      id: updated.id,
+      status: updated.status as CommunityModerationStatus,
+      moderationReason: updated.moderationReason ?? null,
+      moderatedAt: (updated.moderatedAt ?? now).toISOString(),
+    };
   });
-
-  return {
-    id: updated.id,
-    status: updated.status as CommunityModerationStatus,
-    moderationReason: updated.moderationReason ?? null,
-    moderatedAt: (updated.moderatedAt ?? now).toISOString(),
-  };
 }
 
 export async function moderateCommunityComment(
@@ -1047,58 +1060,67 @@ export async function moderateCommunityComment(
   moderationReason: string | null;
   moderatedAt: string;
 }> {
-  const [existing] = await db
-    .select({
-      id: communityComments.id,
-      postId: communityComments.postId,
-      status: communityComments.status,
-      moderationReason: communityComments.moderationReason,
-    })
-    .from(communityComments)
-    .where(eq(communityComments.id, commentId))
-    .limit(1);
+  return db.transaction(async db=>{
+    const [existing] = await db
+      .select({
+        id: communityComments.id,
+        postId: communityComments.postId,
+        creator: communityComments.authorUserId,
+        moderator: communityComments.moderatedBy,
+        status: communityComments.status,
+        moderationReason: communityComments.moderationReason,
+      })
+      .from(communityComments)
+      .where(eq(communityComments.id, commentId))
+      .limit(1).for('update');
 
-  if (!existing) {
-    throw new CommunityError('COMMENT_NOT_FOUND', 'Community comment not found.');
-  }
+    if (!existing) {
+      throw new CommunityError('COMMENT_NOT_FOUND', 'Community comment not found.');
+    }
 
-  const now = new Date();
-  const normalizedReason = reason?.trim() || null;
+    if (!reason?.trim() || existing.status===newStatus ||
+        (existing.status==='removed' && !existing.moderator) ||
+        (newStatus!=='active' && existing.status!=='active')) {
+      throw new CommunityError('VALIDATION_ERROR','Review current status and supply a reason.');
+    }
+    const now = new Date();
+    const normalizedReason = reason?.trim() || null;
 
-  const [updated] = await db
-    .update(communityComments)
-    .set({
-      status: newStatus,
-      moderatedBy: actorUserId,
-      moderatedAt: now,
-      moderationReason: normalizedReason,
-      updatedAt: now,
-    })
-    .where(eq(communityComments.id, commentId))
-    .returning({
-      id: communityComments.id,
-      postId: communityComments.postId,
-      status: communityComments.status,
-      moderationReason: communityComments.moderationReason,
-      moderatedAt: communityComments.moderatedAt,
+    const [updated] = await db
+      .update(communityComments)
+      .set({
+        status: newStatus,
+        moderatedBy: actorUserId,
+        moderatedAt: now,
+        moderationReason: normalizedReason,
+        updatedAt: now,
+      })
+      .where(eq(communityComments.id, commentId))
+      .returning({
+        id: communityComments.id,
+        postId: communityComments.postId,
+        status: communityComments.status,
+        moderationReason: communityComments.moderationReason,
+        moderatedAt: communityComments.moderatedAt,
+      });
+
+    await db.insert(auditLogs).values({
+      actorUserId,
+      action: `community_comment.${newStatus === 'active' ? 'restored' : newStatus}`,
+      resourceType: 'community_comments',
+      resourceId: String(commentId),
+      beforeState: { status: existing.status },
+      afterState: { status: updated.status, creator:existing.creator },
     });
 
-  await recordAuditLog({
-    actorUserId,
-    action: `community_comment.${newStatus === 'active' ? 'restored' : newStatus}`,
-    resourceType: 'community_comments',
-    resourceId: String(commentId),
-    beforeState: { status: existing.status },
-    afterState: { status: updated.status },
+    return {
+      id: updated.id,
+      postId: updated.postId,
+      status: updated.status as CommunityModerationStatus,
+      moderationReason: updated.moderationReason ?? null,
+      moderatedAt: (updated.moderatedAt ?? now).toISOString(),
+    };
   });
-
-  return {
-    id: updated.id,
-    postId: updated.postId,
-    status: updated.status as CommunityModerationStatus,
-    moderationReason: updated.moderationReason ?? null,
-    moderatedAt: (updated.moderatedAt ?? now).toISOString(),
-  };
 }
 
 export async function resolveCommunityReport(
@@ -1112,55 +1134,67 @@ export async function resolveCommunityReport(
   resolutionNote: string | null;
   reviewedAt: string;
 }> {
-  const [existing] = await db
-    .select({
-      id: communityReports.id,
-      targetType: communityReports.targetType,
-      postId: communityReports.postId,
-      commentId: communityReports.commentId,
-      status: communityReports.status,
-      resolutionNote: communityReports.resolutionNote,
-    })
-    .from(communityReports)
-    .where(eq(communityReports.id, reportId))
-    .limit(1);
+  return db.transaction(async db=>{
+    const [existing] = await db
+      .select({
+        id: communityReports.id,
+        targetType: communityReports.targetType,
+        postId: communityReports.postId,
+        commentId: communityReports.commentId,
+        status: communityReports.status,
+        resolutionNote: communityReports.resolutionNote,
+      })
+      .from(communityReports)
+      .where(eq(communityReports.id, reportId))
+      .limit(1).for('update');
 
-  if (!existing) {
-    throw new CommunityError('REPORT_NOT_FOUND', 'Community report not found.');
-  }
+    if (!existing) {
+      throw new CommunityError('REPORT_NOT_FOUND', 'Community report not found.');
+    }
 
-  const now = new Date();
-  const normalizedNote = resolutionNote?.trim() || null;
+    if (existing.status!=='open' || !resolutionNote?.trim()) {
+      throw new CommunityError('VALIDATION_ERROR','Open report and reason required.');
+    }
+    const target = existing.targetType==='post' ? communityPosts : communityComments;
+    const targetId = existing.postId ?? existing.commentId!;
+    const [row] = await db.select({status:target.status,creator:target.authorUserId,moderator:target.moderatedBy})
+      .from(target).where(eq(target.id,targetId)).for('update');
+    if (!row || (resolutionStatus==='action_taken' && (row.status==='active' || !row.moderator))) {
+      throw new CommunityError('VALIDATION_ERROR','Moderate the content before recording an action.');
+    }
+    const now = new Date();
+    const normalizedNote = resolutionNote?.trim() || null;
 
-  const [updated] = await db
-    .update(communityReports)
-    .set({
-      status: resolutionStatus,
-      reviewedBy: actorUserId,
-      reviewedAt: now,
-      resolutionNote: normalizedNote,
-    })
-    .where(eq(communityReports.id, reportId))
-    .returning({
-      id: communityReports.id,
-      status: communityReports.status,
-      resolutionNote: communityReports.resolutionNote,
-      reviewedAt: communityReports.reviewedAt,
+    const [updated] = await db
+      .update(communityReports)
+      .set({
+        status: resolutionStatus,
+        reviewedBy: actorUserId,
+        reviewedAt: now,
+        resolutionNote: normalizedNote,
+      })
+      .where(eq(communityReports.id, reportId))
+      .returning({
+        id: communityReports.id,
+        status: communityReports.status,
+        resolutionNote: communityReports.resolutionNote,
+        reviewedAt: communityReports.reviewedAt,
+      });
+
+    await db.insert(auditLogs).values({
+      actorUserId,
+      action: `community_report.${resolutionStatus}`,
+      resourceType: 'community_reports',
+      resourceId: String(reportId),
+      beforeState: { status: existing.status },
+      afterState: { status: updated.status, creator:row.creator,targetId,targetType:existing.targetType },
     });
 
-  await recordAuditLog({
-    actorUserId,
-    action: `community_report.${resolutionStatus}`,
-    resourceType: 'community_reports',
-    resourceId: String(reportId),
-    beforeState: { status: existing.status },
-    afterState: { status: updated.status },
+    return {
+      id: updated.id,
+      status: updated.status as CommunityReportStatus,
+      resolutionNote: updated.resolutionNote ?? null,
+      reviewedAt: (updated.reviewedAt ?? now).toISOString(),
+    };
   });
-
-  return {
-    id: updated.id,
-    status: updated.status as CommunityReportStatus,
-    resolutionNote: updated.resolutionNote ?? null,
-    reviewedAt: (updated.reviewedAt ?? now).toISOString(),
-  };
 }

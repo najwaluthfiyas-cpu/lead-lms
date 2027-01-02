@@ -223,3 +223,5 @@ Periksa konfigurasi produksi sebelum memuat database dan SDK. [Tes urutan startu
 - Jalankan [percobaan lokal](PORTABILITAS.md#s27--percobaan-di-satu-komputer) terpisah dari regresi. Tunggu PostgreSQL lewat TCP dan uji koneksi sebelum menjalankan tes. Pertahankan batas startup lima detik.
 - [RoomDraft](../src/lib/roomDraft.ts) hanya di memori. Uji 401 dengan pemilik yang sama dan berbeda. Bandingkan penerimaan ulang dengan transaksi di server memakai [kontrak bersama](../tests/learning-contract.mjs).
 - Periksa graf dan keluaran produksi dengan `node tests/production.mjs`. Nama potongan hasil build dapat berubah.
+
+S28 · Jalankan build biasa sebelum uji produksi. Pertahankan sidik jari skema lama saat membuat fixture db:push kosong. Pisahkan jendela pengujian konten setelah matriks akses pada database Sample saja.

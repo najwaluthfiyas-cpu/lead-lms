@@ -103,7 +103,7 @@ test('two isolated databases match db:push, preserve records and seed reproducib
     const before = await records(pushed);
     expect(counts(before)).toEqual([2, 1, 1, 1]);
     expect((await empty.query("SELECT * FROM pg_tables WHERE schemaname = 'public'")).rows).toHaveLength(0);
-    expect(run(fresh, 'db:migrate')).toContain('Migrations applied: 14');
+    expect(run(fresh, 'db:migrate')).toContain('Migrations applied: 15');
     const blank = await records(empty);
     expect(counts(blank)).toEqual([0, 0, 0, 0]);
     const { catalog } = await import('../src/db/catalog.ts');
@@ -115,13 +115,13 @@ test('two isolated databases match db:push, preserve records and seed reproducib
     expect(await records(pushed)).toEqual(before);
     await pushed.query('ALTER TABLE users ALTER COLUMN is_active SET DEFAULT true');
     for (const [name, client, fixture] of [[fresh, empty, blank], [legacy, pushed, before]]) {
-      if (name === legacy) expect(run(name, 'db:migrate')).toContain('Migrations applied: 14');
+      if (name === legacy) expect(run(name, 'db:migrate')).toContain('Migrations applied: 15');
       expect(await catalog(client)).toEqual(reference);
       const first = await records(client);
       expect(first).toEqual(fixture);
       const applied = await history(client);
       expect(applied.map(row => row.filename)).toEqual(readdirSync('drizzle').filter(f => f.endsWith('.sql')).sort());
-      expect(applied).toHaveLength(14);
+      expect(applied).toHaveLength(15);
       expect(run(name, 'db:migrate')).toContain('Migrations applied: 0');
       expect(await history(client)).toEqual(applied);
       expect(await catalog(client)).toEqual(reference);
@@ -139,7 +139,7 @@ test('two isolated databases match db:push, preserve records and seed reproducib
             (SELECT count(*)::int FROM module_categories) AS categories,
             (SELECT count(*)::int FROM knowledge_resource_types) AS types,
             (SELECT array_agg(xp_amount ORDER BY xp_amount) FROM xp_rules) AS xp`);
-        expect(rows[0]).toEqual({ roles: 3, events: 9, categories: 2, types: 7, xp: [50, 100, 150] });
+        expect(rows[0]).toEqual({ roles: 3, events: 9, categories: 2, types: 8, xp: [50, 100, 150] });
         expect(await records(client)).toEqual(fixture);
       }
     }
@@ -180,6 +180,9 @@ test('S20, S21, S22, S23 and S24 db:push and recorded migrations both upgrade wi
         }
         // Restore both historical CHECKs on pre-P-02 push fixtures.
         if (!tracked) await client.query(`
+          -- Strip S28 additions from the empty push fixture before checking historical fingerprints.
+          DROP INDEX idx_community_page, idx_knowledge_page, idx_knowledge_title;
+          ALTER TABLE knowledge_resources DROP COLUMN revision, DROP COLUMN edition, DROP COLUMN pending_edit;
           ALTER TABLE learning_modules ADD CONSTRAINT chk_feedback_never_mandatory CHECK (feedback_is_mandatory = false);
           ALTER TABLE learning_stages ADD CONSTRAINT chk_learning_stages_feedback_optional
             CHECK (stage_type <> 'feedback' OR is_required = false);`);
@@ -220,9 +223,9 @@ test('S20, S21, S22, S23 and S24 db:push and recorded migrations both upgrade wi
         };
         const saved = is24 ? await previous() : [];
         const before = await records(client);
-        expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (14 - recorded.length));
+        expect(run(name, 'db:migrate')).toContain('Migrations applied: ' + (15 - recorded.length));
         const applied = await history(client);
-        expect(applied).toHaveLength(14);
+        expect(applied).toHaveLength(15);
         expect(applied.slice(0, recorded.length)).toEqual(recorded);
         expect(await records(client)).toEqual(before);
         expect(await catalog(client)).toEqual(await catalog(reference));

@@ -72,6 +72,11 @@
 | POST | `/api/admin/knowledge/resources` | A | 400 |
 | PATCH | `/api/admin/knowledge/resources/:resourceId` | A | 400 |
 | POST | `/api/admin/knowledge/resources/:resourceId/status` | A | 400 |
+| POST | `/api/learning/modules/:moduleId/stages/:stageKey/material` | E | 400 |
+| PATCH | `/api/community/posts/:postId` | E | 400 |
+| DELETE | `/api/community/posts/:postId` | E | 400 |
+| PATCH | `/api/community/comments/:commentId` | E | 400 |
+| DELETE | `/api/community/comments/:commentId` | E | 400 |
 | GET | `/api/community/posts` | E | 200 |
 | GET | `/api/community/posts/:postId` | E | 400 |
 | POST | `/api/community/posts` | E | 400 |

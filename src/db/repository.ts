@@ -1,3 +1,4 @@
+import { visibleKnowledge } from './visible-knowledge.ts';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, pool } from './index.ts';
 import { configuredLevels, eligibleBaseRules, learningTotals, readStreak, requiredStageCounts } from './metrics.ts';
@@ -720,7 +721,7 @@ export async function getEmployeeHomeDashboardData(
           knowledgeResourceTypes,
           eq(knowledgeResources.resourceTypeId, knowledgeResourceTypes.id),
         )
-        .where(eq(knowledgeResources.status, 'published'))
+        .where(visibleKnowledge)
         .orderBy(desc(knowledgeResources.publishDate), desc(knowledgeResources.id))
         .limit(40),
       db

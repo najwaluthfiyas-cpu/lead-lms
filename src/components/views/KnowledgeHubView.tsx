@@ -203,6 +203,12 @@ export function KnowledgeHubView({
     }
   }, []);
 
+  const [sort,setSort] = useState('recent');
+  const [hasNext,setHasNext] = useState(false);
+  const [cursor,setCursor] = useState({key:'',page:1});
+  const key = JSON.stringify([sort,search,categoryFilter,formatFilter,topicFilter,tab,resourceTypeFilter]);
+  const page = cursor.key===key ? cursor.page : 1;
+  useEffect(()=>{ setCursor({key,page:1}); },[key]);
   const latestList = useRef(0);
   const loadResources = useCallback(async () => {
     const request = ++latestList.current;
@@ -216,17 +222,22 @@ export function KnowledgeHubView({
       if (topicFilter !== 'all') params.set('topic', topicFilter);
       if (tab === 'saved') params.set('bookmarked', 'true');
 
+      if (!isDemo) {
+        params.set('page',String(page));
+        params.set('sort',sort);
+      }
       const qs = params.toString();
       const res = await authFetch(`/api/knowledge/resources${qs ? `?${qs}` : ''}`);
       if (!res.ok) throw new Error('Catalog request failed');
       const json = await res.json();
       if (request !== latestList.current) return;
+      setHasNext(json.hasNext===true);
       setResources((json.resources ?? []) as KnowledgeCatalogItem[]);
       setListStatus('ready');
     } catch {
       if (request === latestList.current) setListStatus('error');
     }
-  }, [categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
+  }, [page, sort, categoryFilter, formatFilter, resourceTypeFilter, search, tab, topicFilter]);
 
   useEffect(() => {
     void loadReferenceData();
@@ -313,7 +324,7 @@ export function KnowledgeHubView({
   const handleDownload = async (resourceId: number) => {
     try {
       const res = await authFetch(`/api/knowledge/resources/${resourceId}/download`, {
-        method: 'POST',
+        method: 'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify({edition:detail?.edition}),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -470,6 +481,7 @@ export function KnowledgeHubView({
                 </div>
 
                 <ResourceMedia key={detail.id} item={detail} />
+                {!isDemo && !detail.allowDownload && <p className="text-sm text-muted-foreground">Preview only. Download is off for this edition.</p>}
                 {isDemo && !detail.allowDownload && (
                   <p className="text-sm text-muted-foreground">Preview only. Downloads are unavailable in this demo.</p>
                 )}
@@ -670,7 +682,7 @@ export function KnowledgeHubView({
       </div>
       <Card className="space-y-3 p-4 [&_button]:px-2">
         <Input ref={searchInput} value={search} onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search Knowledge Hub" placeholder="Search titles, topics or sources" className="h-11 min-w-0" />
+          maxLength={200} aria-label="Search Knowledge Hub" placeholder="Search titles, topics or sources" className="h-11 min-w-0" />
         <Button className="sm:hidden" variant="outline" aria-expanded={filtersOpen}
           aria-controls="knowledge-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? 'Close filters' : 'Show filters'}
@@ -729,6 +741,14 @@ export function KnowledgeHubView({
         )}
       </Card>
 
+      {!isDemo && <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label>Sort <select className="rounded border p-2" value={sort} onChange={e=>setSort(e.target.value)}>
+          <option value="recent">Newest</option><option value="title">Title</option>
+        </select></label>
+        <Button variant="outline" disabled={page===1 || loading} onClick={()=>setCursor({key,page:page-1})}>Previous</Button>
+        <span aria-live="polite">Page {page}</span>
+        <Button variant="outline" disabled={!hasNext || loading} onClick={()=>setCursor({key,page:page+1})}>Next</Button>
+      </div>}
       {loading ? (
         <Card>
           <LoadingState label="Loading content…" rows={4} />
@@ -764,7 +784,7 @@ export function KnowledgeHubView({
           }
         />
       ) : (
-        <ResourceShelves resources={resources} listView={listView} busyId={bookmarkBusyId}
+        <ResourceShelves ordered={!isDemo} resources={resources} listView={listView} busyId={bookmarkBusyId}
           onBookmark={handleToggleBookmark}
           onOpen={(id, trigger) => {
             opener.current = trigger;

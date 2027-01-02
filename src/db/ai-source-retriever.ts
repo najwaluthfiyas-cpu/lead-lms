@@ -1,3 +1,4 @@
+import { visibleKnowledge } from './visible-knowledge.ts';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -413,7 +414,7 @@ export async function loadPublishedKnowledgeResourceContext(
       knowledgeResourceTypes,
       eq(knowledgeResources.resourceTypeId, knowledgeResourceTypes.id),
     )
-    .where(and(eq(knowledgeResources.id, resourceId), eq(knowledgeResources.status, 'published')))
+    .where(and(eq(knowledgeResources.id, resourceId), visibleKnowledge))
     .limit(1);
 
   if (!row) return [];
@@ -506,7 +507,7 @@ export async function searchPublishedLmsSources(
         knowledgeResourceTypes,
         eq(knowledgeResources.resourceTypeId, knowledgeResourceTypes.id),
       )
-      .where(eq(knowledgeResources.status, 'published'))
+      .where(visibleKnowledge)
       .orderBy(desc(knowledgeResources.publishDate), desc(knowledgeResources.id))
       .limit(100),
   ]);
@@ -707,7 +708,7 @@ export async function listAllPublishedCatalogForAdvisor(): Promise<{
         knowledgeResourceTypes,
         eq(knowledgeResources.resourceTypeId, knowledgeResourceTypes.id),
       )
-      .where(eq(knowledgeResources.status, 'published'))
+      .where(visibleKnowledge)
       .orderBy(desc(knowledgeResources.publishDate), desc(knowledgeResources.id)),
   ]);
 

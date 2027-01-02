@@ -1,3 +1,4 @@
+import { visibleKnowledge } from './visible-knowledge.ts';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
@@ -99,7 +100,7 @@ async function loadLearningInterestOptions(): Promise<{
       })
       .from(knowledgeResources)
       .leftJoin(moduleCategories, eq(knowledgeResources.categoryId, moduleCategories.id))
-      .where(eq(knowledgeResources.status, 'published')),
+      .where(visibleKnowledge),
   ]);
 
   const catById = new Map(categoryRows.map((c) => [c.id, c]));
@@ -570,7 +571,7 @@ async function hydrateConversationSummaries(
           })
           .from(knowledgeResources)
           .where(
-            and(inArray(knowledgeResources.id, resIds), eq(knowledgeResources.status, 'published')),
+            and(inArray(knowledgeResources.id, resIds), visibleKnowledge),
           )
       : Promise.resolve([]),
   ]);
@@ -744,7 +745,7 @@ export async function createOrReuseUserAiConversation(
     const [res] = await db
       .select({ id: knowledgeResources.id, title: knowledgeResources.title })
       .from(knowledgeResources)
-      .where(and(eq(knowledgeResources.id, resId), eq(knowledgeResources.status, 'published')))
+      .where(and(eq(knowledgeResources.id, resId), visibleKnowledge))
       .limit(1);
     if (!res) {
       throw new AiCompanionError(

@@ -475,7 +475,7 @@ export default function App() {
           );
         case 'community':
           return (
-            <LearningCommunityView
+            <LearningCommunityView userId={profile.id}
               initialPostId={detailId}
               onSelectPost={id => navigate('#/community/' + id)}
               onClearInitialPost={closeDetail}

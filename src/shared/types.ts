@@ -415,6 +415,7 @@ export interface CatalogModuleItem {
 }
 
 export interface LearningStagePublic {
+  material?: {edition:number;download:boolean};
   id: number;
   stageKey: string;
   sortOrder: number;
@@ -831,6 +832,7 @@ export interface KnowledgeRelatedModuleSummary {
 }
 
 export interface KnowledgeResourceDetail {
+  edition?: number;
   practiceVideo?: { url: string; question: string; answer: string };
   id: number;
   title: string;
@@ -861,6 +863,8 @@ export interface KnowledgeUsageCounts {
 }
 
 export interface AdminKnowledgeResourceRow {
+  hasDraft?: boolean;
+  revision?: number;
   id: number;
   title: string;
   description: string;

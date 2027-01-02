@@ -1,3 +1,4 @@
+import {checkContent} from "./content.mjs";
 import { expect } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fork } from 'node:child_process';
@@ -83,9 +84,9 @@ export async function checkPolicy(app, client, database) {
       }
     }
     console.log('API rows, HTTP probes including HEAD:', routes.length,seen.size);
-    expect(anonymous).toBe(123);
-    expect(seen.size).toBe(615);
-    expect(await query('SELECT hits FROM request_windows WHERE bucket=$1',[bucket])).toEqual([{hits:43}]);
+    expect(anonymous).toBe(128);
+    expect(seen.size).toBe(640);
+    expect(await query('SELECT hits FROM request_windows WHERE bucket=$1',[bucket])).toEqual([{hits:48}]);
     expect(mismatches).toEqual([]);
     for (const role of ['','E','A','S','T']) {
       for (const [verb,tail] of [['GET',''],['GET','/1'],['POST',''],['PATCH','/1'],['DELETE','/1']]) {
@@ -101,6 +102,9 @@ export async function checkPolicy(app, client, database) {
     expect((await call('S','/api/admin/accounts')).text).not.toMatch(/totalXp|completedModules|inProgressModules/);
     expect(await query('SELECT id FROM xp_transactions')).toEqual([]);
     await checkOwnership({call, query, ids});
+    // Begin the independent content scenario in a fresh Sample rate window.
+    await query("UPDATE request_windows SET expires_at=now()-interval '1 second'");
+    await checkContent({call,query,ids});
     expect(await query('SELECT id FROM xp_transactions')).toEqual([]);
     expect((await call('S','/api/admin/audit-logs')).text).not.toMatch(/example.invalid|Sample Private|sample23/);
     expect(JSON.stringify(await query('SELECT * FROM audit_logs'))).not.toMatch(/example.invalid|Sample Private|sample23/);

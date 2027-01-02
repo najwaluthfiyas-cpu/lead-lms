@@ -708,6 +708,24 @@ export function ModulePlayerView({
                 ) : (
                   <>
                     <LessonBlocks stage={activeStage} />
+                    {activeStage.material && (activeStage.material.download ?
+                      <Button variant="outline" onClick={async ()=>{
+                        try {
+                          const res = await authFetch(`/api/learning/modules/${moduleId}/stages/${activeStage.stageKey}/material`,{
+                            method:'POST',headers:{'Content-Type':'application/json'},
+                            body:JSON.stringify({edition:activeStage.material?.edition,action:'download'}),
+                          });
+                          if (!res.ok) throw Error();
+                          const file = await res.json();
+                          const anchor = document.createElement('a');
+                          anchor.href = URL.createObjectURL(new Blob([file.contentBody],{type:'text/plain'}));
+                          anchor.download = file.filename;
+                          anchor.click();
+                          setTimeout(()=>URL.revokeObjectURL(anchor.href),1000);
+                        } catch {
+                          notify({title:'Download unavailable',description:'Reopen this lesson and try again.',tone:'error'});
+                        }
+                      }}>Download Sample text</Button> : <p className="text-sm">Preview only</p>)}
 
                     {/* Overview / Content Stages */}
                     {(activeStage.stageType === 'overview' || activeStage.stageType === 'content') && (

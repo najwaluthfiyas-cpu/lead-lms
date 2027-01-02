@@ -159,6 +159,7 @@ export function KnowledgeManagementView() {
 
   const [editingId, setEditingId] = useState<number | 'new' | null>(null);
   const [editingStatus, setEditingStatus] = useState<KnowledgeResourceStatus>('draft');
+  const [revision,setRevision] = useState<number>();
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
   const [statusBusyId, setStatusBusyId] = useState<number | null>(null);
@@ -235,8 +236,15 @@ export function KnowledgeManagementView() {
       }
       const detail = json.resource as AdminKnowledgeResourceDetail;
       setEditingId(detail.id);
+      setRevision(detail.revision);
       setEditingStatus(detail.status);
-      setForm(detailToForm(detail));
+      const initial = detailToForm(detail);
+      // A new revision starts with download off and requires a fresh review.
+      if (!detail.hasDraft) {
+        initial.allowDownload = false;
+        initial.publicationChecklist = {...EMPTY_KNOWLEDGE_CHECKLIST};
+      }
+      setForm(initial);
     } catch (err) {
       notify({
         title: 'Unable to open editor',
@@ -283,7 +291,7 @@ export function KnowledgeManagementView() {
         {
           method: isNew ? 'POST' : 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({...payload, revision:isNew ? undefined : revision}),
         },
       );
       const json = await res.json();
@@ -293,6 +301,7 @@ export function KnowledgeManagementView() {
 
       const saved = json.resource as AdminKnowledgeResourceDetail;
       setEditingId(saved.id);
+      setRevision(saved.revision);
       setEditingStatus(saved.status);
       setForm(detailToForm(saved));
 
@@ -300,14 +309,17 @@ export function KnowledgeManagementView() {
         const pubRes = await authFetch(`/api/admin/knowledge/resources/${saved.id}/status`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'published' }),
+          body: JSON.stringify({ status: 'published',revision:saved.revision }),
         });
         const pubJson = await pubRes.json();
         if (!pubRes.ok) {
           throw new Error(pubJson.error || 'Saved as draft, but could not publish yet.');
         }
         const published = pubJson.resource as AdminKnowledgeResourceDetail;
+        setRevision(published.revision);
         setEditingStatus(published.status);
+        setForm(null);
+        setEditingId(null);
         notify({
           title: 'Resource published',
           description: 'This resource is now available in Knowledge Hub.',
@@ -316,7 +328,7 @@ export function KnowledgeManagementView() {
       } else {
         notify({
           title: isNew ? 'Draft created' : 'Resource updated',
-          description: 'All changes have been saved to PostgreSQL.',
+          description: 'Draft saved. Publish to make these changes visible.',
           tone: 'success',
         });
       }
@@ -339,7 +351,7 @@ export function KnowledgeManagementView() {
       const res = await authFetch(`/api/admin/knowledge/resources/${resourceId}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status,revision:resources.find(r=>r.id===resourceId)?.revision }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -355,7 +367,7 @@ export function KnowledgeManagementView() {
         description:
           status === 'published'
             ? 'Employees can now access it in Knowledge Hub.'
-            : 'Updated in PostgreSQL and recorded in audit logs.',
+            : 'Change recorded in the audit log.',
         tone: 'success',
       });
       await loadAll();
@@ -401,7 +413,7 @@ export function KnowledgeManagementView() {
             {editingId === 'new' ? 'Create Knowledge Resource' : 'Edit Knowledge Resource'}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Follow Draft LMS 5.1–5.8 metadata and Publication Readiness Checklist before publishing
+            Check the source, usage rights and Sample text before publishing
             to Knowledge Hub.
           </p>
         </div>
@@ -411,7 +423,7 @@ export function KnowledgeManagementView() {
             <Card>
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-base">Public Metadata (Displayed to Employees)</CardTitle>
-                <CardDescription>Shown on Knowledge Hub catalogue & detail pages (5.5).</CardDescription>
+                <CardDescription>Shown on Knowledge Hub catalog & detail pages.</CardDescription>
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-1.5">
@@ -438,7 +450,7 @@ export function KnowledgeManagementView() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="kh-category">Category (5.5) *</Label>
+                    <Label htmlFor="kh-category">Category *</Label>
                     <select
                       id="kh-category"
                       value={form.categoryId}
@@ -454,7 +466,7 @@ export function KnowledgeManagementView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="kh-type">Resource Type (5.1) *</Label>
+                    <Label htmlFor="kh-type">Resource Type *</Label>
                     <select
                       id="kh-type"
                       value={form.resourceTypeId}
@@ -470,7 +482,7 @@ export function KnowledgeManagementView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="kh-format">Content Format (5.5) *</Label>
+                    <Label htmlFor="kh-format">Content Format *</Label>
                     <select
                       id="kh-format"
                       value={form.contentFormat}
@@ -503,7 +515,7 @@ export function KnowledgeManagementView() {
                     <Input
                       id="kh-author"
                       value={form.authorSource}
-                      onChange={(e) => setForm({ ...form, authorSource: e.target.value })}
+                      onChange={(e) => setForm({ ...form, allowDownload:false, authorSource: e.target.value })}
                       placeholder="Author, team, organization, or external source"
                     />
                   </div>
@@ -630,27 +642,27 @@ export function KnowledgeManagementView() {
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-base">Content & Download Permissions</CardTitle>
                 <CardDescription>
-                  MVP supports structured text content and external http(s) URLs.
+                  Publish Sample text only. Optional HTTPS references on example.invalid are never fetched.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="kh-url">External Resource URL</Label>
+                  <Label htmlFor="kh-url">Sample reference URL (optional)</Label>
                   <Input
                     id="kh-url"
                     value={form.resourceUrl}
-                    onChange={(e) => setForm({ ...form, resourceUrl: e.target.value })}
-                    placeholder="https://..."
+                    onChange={(e) => setForm({ ...form, allowDownload:false, resourceUrl: e.target.value })}
+                    placeholder="https://example.invalid/sample.pdf"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="kh-body">Structured Text Content (optional if URL set)</Label>
+                  <Label htmlFor="kh-body">Sample text (required to publish)</Label>
                   <textarea
                     id="kh-body"
                     rows={7}
                     value={form.contentBody}
-                    onChange={(e) => setForm({ ...form, contentBody: e.target.value })}
+                    onChange={(e) => setForm({ ...form, allowDownload:false, contentBody: e.target.value })}
                     placeholder="Use headings (#, ##), bullet points (- item), or numbered steps (1. step)."
                     className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
                   />
@@ -669,13 +681,13 @@ export function KnowledgeManagementView() {
                   {form.allowDownload && (
                     <div className="space-y-1.5">
                       <Label htmlFor="kh-dl-url">
-                        Authorized Download URL (optional — defaults to structured text download)
+                        Sample reference only. Downloads contain the reviewed text.
                       </Label>
                       <Input
                         id="kh-dl-url"
                         value={form.downloadUrl}
                         onChange={(e) => setForm({ ...form, downloadUrl: e.target.value })}
-                        placeholder="https://..."
+                        placeholder="https://example.invalid/sample.pdf"
                       />
                     </div>
                   )}
@@ -685,7 +697,7 @@ export function KnowledgeManagementView() {
 
             <Card>
               <CardHeader className="border-b border-border pb-4">
-                <CardTitle className="text-base">Related Resources & Modules (5.5)</CardTitle>
+                <CardTitle className="text-base">Related Resources & Modules</CardTitle>
                 <CardDescription>
                   Optional cross-links shown on the Knowledge Hub resource detail page.
                 </CardDescription>
@@ -771,7 +783,7 @@ export function KnowledgeManagementView() {
             <Card>
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-base">Internal Metadata (Not Shown to Employees)</CardTitle>
-                <CardDescription>Stored for Learning Academy governance (5.5).</CardDescription>
+                <CardDescription>Stored for Learning Academy governance.</CardDescription>
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
                 <div className="space-y-1.5">
@@ -792,12 +804,12 @@ export function KnowledgeManagementView() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="kh-rights">Access Rights</Label>
+                  <Label htmlFor="kh-rights">Usage rights (required to publish)</Label>
                   <Input
                     id="kh-rights"
                     value={form.accessRights}
-                    onChange={(e) => setForm({ ...form, accessRights: e.target.value })}
-                    placeholder="e.g., Internal employees only"
+                    onChange={(e) => setForm({ ...form, allowDownload:false, accessRights: e.target.value })}
+                    placeholder="e.g., Original Sample work, internal use permitted"
                   />
                 </div>
 
@@ -827,7 +839,7 @@ export function KnowledgeManagementView() {
             <Card>
               <CardHeader className="border-b border-border pb-4">
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Checklist Kesiapan Publikasi (5.8)</CardTitle>
+                  <CardTitle className="text-base">Publication checklist</CardTitle>
                   <Badge variant={allChecked ? 'lime' : 'orange'} className="tabular-nums">
                     {checkedCount}/8
                   </Badge>
@@ -848,6 +860,7 @@ export function KnowledgeManagementView() {
                       onChange={(e) =>
                         setForm({
                           ...form,
+                          ...(item.key==='clearUsageRights' && !e.target.checked && {allowDownload:false}),
                           publicationChecklist: {
                             ...form.publicationChecklist,
                             [item.key]: e.target.checked,
@@ -871,11 +884,11 @@ export function KnowledgeManagementView() {
                   >
                     {saving ? 'Saving...' : editingId === 'new' ? 'Save Draft' : 'Save Changes'}
                   </Button>
-                  {editingStatus !== 'published' && (
+                  {(
                     <Button
                       variant="default"
                       className="w-full"
-                      disabled={saving || !allChecked || !form.contentOwnerId}
+                      disabled={saving || !allChecked || form.authorSource.trim().length<2 || !form.contentOwnerId || !form.accessRights.trim() || !form.contentBody.trim()}
                       onClick={() => void handleSave(true)}
                     >
                       <Send className="h-3.5 w-3.5" />
@@ -902,7 +915,7 @@ export function KnowledgeManagementView() {
             Learning Content Management
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Curate, review with Checklist 5.8, publish, update, archive, and monitor usage summary
+            Curate, review with the checklist, publish, update, archive, and monitor usage summary
             for Knowledge Hub resources.
           </p>
         </div>
@@ -1008,7 +1021,7 @@ export function KnowledgeManagementView() {
               <EmptyState
                 icon={Library}
                 title="No knowledge resources yet"
-                description="Create your first Knowledge Hub resource, complete the 8-point Publication Readiness Checklist (5.8), and publish it for employees."
+                description="Create your first Knowledge Hub resource, complete the 8-point Publication Readiness Checklist, and publish it for employees."
                 action={
                   <Button variant="default" size="sm" onClick={openCreateForm}>
                     <Plus className="h-3.5 w-3.5" />
@@ -1071,18 +1084,9 @@ export function KnowledgeManagementView() {
                         <div className="flex items-center justify-end gap-1.5">
                           <Button variant="outline" size="sm" onClick={() => void openEditForm(r.id)}>
                             <Pencil className="h-3.5 w-3.5" />
-                            <span>Edit</span>
+                            <span>{r.hasDraft ? 'Review draft' : 'Edit'}</span>
                           </Button>
-                          {r.status !== 'published' ? (
-                            <Button
-                              variant="default"
-                              size="sm"
-                              disabled={statusBusyId === r.id}
-                              onClick={() => void handleStatusChange(r.id, 'published')}
-                            >
-                              Publish
-                            </Button>
-                          ) : (
+                          {r.status === 'published' && (
                             <Button
                               variant="outline"
                               size="sm"

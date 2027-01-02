@@ -1,3 +1,5 @@
+import { Client } from 'pg';
+import { readFileSync } from 'node:fs';
 import { checkLearningFlow } from './learning-flow.mjs';
 import { checkAuthoring } from './authoring.mjs';
 import { checkBonus } from './bonus.mjs';
@@ -9,10 +11,23 @@ import { expect } from 'bun:test';
 
 export async function checkLimits(client, database) {
   const { PATH, SQL_HOST, SQL_PORT, SQL_ADMIN_USER, SQL_ADMIN_PASSWORD } = process.env;
+  const start = performance.now();
+  let previous = start;
   const workers = [0,1].map(() => fork('tests/instance.mjs', [], {
     execPath:'node', execArgv:['--import','tsx'], silent:true, serialization:'json',
     env:{ PATH, SQL_HOST, SQL_PORT, SQL_USER:SQL_ADMIN_USER, SQL_PASSWORD:SQL_ADMIN_PASSWORD, SQL_DB_NAME:database },
   }));
+  function elapsed(phase) {
+    const now = performance.now();
+    const cpu = workers.map(worker=>{
+      try {
+        const fields = readFileSync('/proc/'+worker.pid+'/stat','utf8').split(' ');
+        return Number(fields[13])+Number(fields[14]);
+      } catch { return null; }
+    });
+    console.log(phase,'ms',Math.round(now-previous),'total',Math.round(now-start),'worker CPU ticks',cpu);
+    previous = now;
+  }
   let output = '';
   for (const worker of workers) {
     for (const stream of [worker.stdout,worker.stderr]) stream.on('data', data => { output += data; });
@@ -20,6 +35,7 @@ export async function checkLimits(client, database) {
   try {
     const origins = await Promise.all(workers.map(async worker =>
       'http://127.0.0.1:' + (await once(worker,'message'))[0]));
+    elapsed('fork and listen');
     expect(workers[0].pid).not.toBe(workers[1].pid);
     await client.query(`INSERT INTO users(uid,email,full_name) VALUES
       ('sample23a','sample23a@example.invalid','Sample A'), ('sample23b','sample23b@example.invalid','Sample B');
@@ -51,6 +67,7 @@ export async function checkLimits(client, database) {
     await client.query("UPDATE request_windows SET expires_at=now()-interval '1 second'");
     expect(await send(0,'/api/auth/me')).toBe(401);
     expect(await send(1,'/api/profile','sample23a')).toBe(403);
+    elapsed('authenticated and anonymous limits');
     // The anonymous audit budget must cover all protected routes, across
     // workers, missing headers and invalid credentials. Keep the earlier history.
     const denials = async () => (await client.query(
@@ -76,15 +93,41 @@ export async function checkLimits(client, database) {
       }
       expect(await denials()).toEqual(after);
     }
-    await checkResponses(client, origins);
-    await checkScores(client, origins);
-    await checkBonus(client, origins);
-    await checkAuthoring(client, origins);
+    elapsed('audit limits');
+    // Disjoint users and module IDs. Keep both rollback triggers scoped to
+    // their own module, and finish the global no-bonus check before any bonus.
+    const peer = new Client({host:SQL_HOST,port:Number(SQL_PORT),user:SQL_ADMIN_USER,
+      password:SQL_ADMIN_PASSWORD,database});
+    async function timed(check,connection,servers) {
+      const since = performance.now();
+      await check(connection,servers);
+      console.log(check.name,'ms',Math.round(performance.now()-since));
+    }
+    async function pair(first,second) {
+      const results = await Promise.allSettled([
+        timed(first,client,origins), timed(second,peer,[origins[1],origins[0]]),
+      ]);
+      for (const result of results) if (result.status==='rejected') throw result.reason;
+    }
+    await peer.connect();
+    try {
+      await pair(checkResponses,checkScores);
+      elapsed('responses and scores');
+      await pair(checkBonus,checkAuthoring);
+      elapsed('bonus and authoring');
+    } finally { await peer.end(); }
     await client.query("UPDATE request_windows SET expires_at=now()-interval '1 second'");
     await checkLearningFlow(client, origins);
+    elapsed('learning flow');
     expect(output).toContain('requestId');
     expect(output).not.toMatch(/sample23|Bearer|example.invalid|192\.0\.2|Sample Private/);
   } finally {
-    for (const worker of workers) if (worker.connected) worker.disconnect();
+    await Promise.all(workers.map(async worker=>{
+      if (worker.exitCode!==null || worker.signalCode!==null) return;
+      const closed = once(worker,'close');
+      if (worker.connected) worker.disconnect();
+      await closed;
+    }));
+    console.log('workers closed ms',Math.round(performance.now()-previous));
   }
 }

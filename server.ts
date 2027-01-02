@@ -98,6 +98,7 @@ const {
 } = await import('./src/db/knowledge-repository.ts');
 const {
   CommunityError,
+  amendCommunity,
   createCommunityComment,
   createCommunityPost,
   createCommunityReport,
@@ -443,6 +444,30 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       }
     },
   );
+
+  app.post('/api/learning/modules/:moduleId/stages/:stageKey/material',requireAuth,requireRole('employee'),
+    async (req:AuthRequest,res:Response)=>{
+      const id = Number(req.params.moduleId);
+      const parsed = z.strictObject({edition:z.int().positive(),action:z.enum(['preview','download'])}).safeParse(req.body);
+      if (!parsed.success || !Number.isSafeInteger(id) || id<=0) {
+        res.status(400).json({error:'Invalid material request.'});
+        return;
+      }
+      try {
+        const detail = await getPublishedModuleDetailForUser(req.currentUser!.id,id);
+        const stage = detail?.stages.find(s=>s.stageKey===req.params.stageKey);
+        if (!stage?.material || stage.material.edition!==parsed.data.edition) {
+          res.status(404).json({error:'Reopen the enrolled lesson.'});
+          return;
+        }
+        const download = parsed.data.action==='download';
+        if (download && !stage.material.download) {
+          res.status(403).json({error:'Preview only.'});
+          return;
+        }
+        res.json({contentBody:stage.contentBody,...(download && {filename:'sample-'+stage.id+'.txt'})});
+      } catch(error) { handleLearningError(res,error,'Could not open material.'); }
+    });
 
   app.post(
     '/api/learning/modules/:moduleId/enroll',
@@ -913,6 +938,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   });
 
   const knowledgeStatusSchema = z.object({
+    revision:z.int().nonnegative(),
     status: z.enum(['draft', 'published', 'archived']),
   });
 
@@ -953,40 +979,25 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
     requireAuth,
     requireRole('employee'),
     async (req: AuthRequest, res: Response) => {
-      const search = typeof req.query['search'] === 'string' ? req.query['search'] : undefined;
-      const categorySlug =
-        typeof req.query['category'] === 'string' && req.query['category'] !== 'all'
-          ? req.query['category']
-          : undefined;
-      const resourceTypeSlug =
-        typeof req.query['resourceType'] === 'string' && req.query['resourceType'] !== 'all'
-          ? req.query['resourceType']
-          : undefined;
-      const rawFormat = typeof req.query['format'] === 'string' ? req.query['format'] : '';
-      const contentFormat = (
-        rawFormat === 'article' ||
-        rawFormat === 'video' ||
-        rawFormat === 'pdf' ||
-        rawFormat === 'presentation'
-          ? rawFormat
-          : undefined
-      ) as KnowledgeContentFormat | undefined;
-      const topic =
-        typeof req.query['topic'] === 'string' && req.query['topic'] !== 'all'
-          ? req.query['topic']
-          : undefined;
-      const bookmarkedOnly = req.query['bookmarked'] === 'true';
-
+      const token = z.string().trim().min(1).max(100).optional();
+      const parsed = z.strictObject({
+        search:z.string().trim().max(200).optional(), category:token, resourceType:token, topic:token,
+        format:z.enum(['article','video','pdf','presentation']).optional(),
+        bookmarked:z.enum(['true','false']).optional(),
+        page:z.string().regex(/^[1-9][0-9]{0,4}$/).default('1'),
+        sort:z.enum(['recent','title']).default('recent'),
+      }).safeParse(req.query);
+      if (!parsed.success) {
+        res.status(400).json({error:'Check search filters and page.'});
+        return;
+      }
+      const q = parsed.data;
       try {
-        const resources = await listPublishedKnowledgeResources(req.currentUser!.id, {
-          search,
-          categorySlug,
-          resourceTypeSlug,
-          contentFormat,
-          topic,
-          bookmarkedOnly,
+        const rows = await listPublishedKnowledgeResources(req.currentUser!.id, {
+          search:q.search,categorySlug:q.category,resourceTypeSlug:q.resourceType,contentFormat:q.format,
+          topic:q.topic,bookmarkedOnly:q.bookmarked==='true',page:Number(q.page),sort:q.sort,
         });
-        res.json({ resources });
+        res.json({resources:rows.slice(0,20),hasNext:rows.length>20});
       } catch (error) {
         handleKnowledgeError(res, error, 'Failed to load Knowledge Hub resources.');
       }
@@ -1071,7 +1082,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         return;
       }
       try {
-        const payload = await recordKnowledgeDownload(req.currentUser!.id, resourceId);
+        const payload = await recordKnowledgeDownload(req.currentUser!.id, resourceId, z.int().positive().safeParse(req.body?.edition).data ?? 0);
         res.json(payload);
       } catch (error) {
         handleKnowledgeError(res, error, 'Failed to prepare resource download.');
@@ -1227,6 +1238,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
             version: parsed.data.version ?? null,
             reviewDate: parsed.data.reviewDate ?? null,
           },
+          z.int().nonnegative().safeParse(req.body.revision).data,
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1254,7 +1266,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         const updated = await setAdminKnowledgeResourceStatus(
           req.currentUser!.id,
           resourceId,
-          parsed.data.status as KnowledgeResourceStatus,
+          parsed.data.status as KnowledgeResourceStatus, parsed.data.revision,
         );
         res.json({ resource: updated });
       } catch (error) {
@@ -1307,13 +1319,30 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
 
   const moderateContentSchema = z.object({
     status: z.enum(['active', 'hidden', 'removed']),
-    reason: z.string().trim().max(500).nullable().optional(),
+    reason: z.string().trim().min(2).max(500),
   });
 
   const resolveReportSchema = z.object({
     status: z.enum(['action_taken', 'dismissed']),
-    resolutionNote: z.string().trim().max(1000).nullable().optional(),
+    resolutionNote: z.string().trim().min(2).max(1000),
   });
+
+  for (const reply of [false,true]) {
+    const path = reply ? '/api/community/comments/:commentId' : '/api/community/posts/:postId';
+    for (const method of ['patch','delete'] as const) {
+      app[method](path,requireAuth,requireRole('employee'),async (req:AuthRequest,res:Response)=>{
+        const id = Number(req.params[reply?'commentId':'postId']);
+        const parsed = z.strictObject({body:z.string().trim().min(reply?1:3).max(reply?2000:5000)}).safeParse(req.body);
+        if (!Number.isSafeInteger(id) || id<=0 || (method==='patch' && !parsed.success)) {
+          res.status(400).json({error:'Check your writing.'});
+          return;
+        }
+        try {
+          res.json(await amendCommunity(req.currentUser!.id,id,reply,method==='patch'?parsed.data!.body:undefined));
+        } catch(error) { handleCommunityError(res,error,'Unable to change writing.'); }
+      });
+    }
+  }
 
   app.get(
     '/api/community/posts',
@@ -1325,8 +1354,17 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
       const savedOnly = req.query['saved'] === 'true';
 
       try {
-        const posts = await listCommunityPosts(req.currentUser!.id, { feed, savedOnly });
-        res.json({ posts, feed, savedOnly });
+        const query = z.object({search:z.string().trim().max(200).optional(),
+          page:z.string().regex(/^[1-9][0-9]{0,4}$/).default('1'),feed:z.enum(['latest','for_you']).optional(),
+          saved:z.enum(['true','false']).optional()}).safeParse(req.query);
+        if (!query.success) {
+          res.status(400).json({error:'Check filters.'});
+          return;
+        }
+        const result = await listCommunityPosts(req.currentUser!.id, {
+          feed,savedOnly,search:query.data.search,page:Number(query.data.page),
+        });
+        res.json({ ...result, feed, savedOnly });
       } catch (error) {
         handleCommunityError(res, error, 'Failed to load community feed.');
       }

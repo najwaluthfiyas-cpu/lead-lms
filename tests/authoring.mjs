@@ -135,6 +135,13 @@ export async function checkAuthoring(client, origins) {
     return learn(user,'/evaluation/attempt',{answers:{q0:1,q1:1,q2:1,q3:1,q4:1}});
   };
   await learn(e,'/enroll',{});
+  const material = publicPath+'/stages/key-0/material';
+  const firstEdition = (await request(e,publicPath)).detail.stages[0].material.edition;
+  const file = (user,edition,expected,action='download')=>request(user,material,'POST',{edition,action},expected);
+  await file(f,firstEdition,404);
+  await file(sys,firstEdition,403);
+  await file(e,firstEdition,403);
+  expect((await file(e,firstEdition,200,'preview')).contentBody).toContain('Sample');
   expect((await activity(e)).granted.bonusXp).toBe(7);
   expect((await sheet(e)).granted.bonusXp).toBe(11);
   expect((await finish(e)).granted.baseXp).toBe(0);
@@ -166,6 +173,8 @@ export async function checkAuthoring(client, origins) {
   await status(next.revision,'published');
   expect(await history()).toEqual(before);
   const updated = (await request(e,publicPath)).detail;
+  await file(e,firstEdition,404);
+  expect((await file(e,updated.stages.find(s=>s.stageKey==="key-0").material.edition,200)).filename).toMatch(/txt$/);
   expect(updated.progress).toEqual(completed.progress);
   expect(updated.bestEvaluationScore).toBe(100);
   expect(updated.module.feedbackIsMandatory).toBe(false);
@@ -233,5 +242,8 @@ export async function checkAuthoring(client, origins) {
   await learn(g,'/feedback',{rating:4},'PUT');
   const legacyPath='learning/modules/'+oldId;
   await request(g,legacyPath+'/enroll','POST',{});
+  for (const action of ['preview','download']) {
+    await request(g,legacyPath+'/stages/old/material','POST',{action,edition:1},404);
+  }
   await request(g,legacyPath+'/feedback','PUT',{rating:4},400);
 }

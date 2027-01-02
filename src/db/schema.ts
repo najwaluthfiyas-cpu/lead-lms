@@ -578,7 +578,7 @@ export const knowledgeResources = pgTable(
     categoryId: integer('category_id')
       .notNull()
       .references(() => moduleCategories.id, { onDelete: 'restrict' }),
-    // Resource Type per 5.1 uses the exact 7 official types in knowledge_resource_types
+    // Resource Type per 5.1 uses the seeded types in knowledge_resource_types
     resourceTypeId: integer('resource_type_id')
       .notNull()
       .references(() => knowledgeResourceTypes.id, { onDelete: 'restrict' }),
@@ -587,6 +587,9 @@ export const knowledgeResources = pgTable(
     // Topic multi-tags per 5.5
     topics: jsonb('topics').$type<string[]>().notNull().default([]),
     authorSource: text('author_source').notNull(),
+    revision: integer('revision').notNull().default(0),
+    edition: integer('edition'),
+    pendingEdit: jsonb('pending_edit').$type<import('../shared/types.ts').AdminKnowledgeUpsertInput>(),
     // MVP delivery: structured text content and/or validated external URLs (no object storage)
     contentBody: text('content_body'),
     resourceUrl: text('resource_url'),
@@ -623,6 +626,8 @@ export const knowledgeResources = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('idx_knowledge_page').on(table.status, table.updatedAt, table.id),
+    index('idx_knowledge_title').on(table.status, table.title, table.id),
     index('idx_knowledge_resources_status_cat').on(table.status, table.categoryId),
     index('idx_knowledge_resources_status_type').on(table.status, table.resourceTypeId),
     index('idx_knowledge_resources_status_format').on(table.status, table.contentFormat),
@@ -810,6 +815,7 @@ export const communityPosts = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('idx_community_page').on(table.status, table.createdAt, table.id),
     index('idx_community_posts_status_created').on(table.status, table.createdAt),
     index('idx_community_posts_author_created').on(table.authorUserId, table.createdAt),
     index('idx_community_posts_category_status').on(table.categoryId, table.status),
