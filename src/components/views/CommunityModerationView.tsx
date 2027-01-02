@@ -360,8 +360,7 @@ export function CommunityModerationView() {
                     <div className="rounded-xl border border-border bg-background p-4 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                         <span>
-                          Author: <strong className="text-foreground">{report.targetPost.authorName}</strong>{' '}
-
+                          Author: <strong className="text-foreground">{report.targetPost.authorName}</strong>
                         </span>
                         <Badge variant="neutral">
                           {COMMUNITY_POST_TYPE_LABELS[report.targetPost.postType]}
@@ -391,8 +390,7 @@ export function CommunityModerationView() {
                           Comment by{' '}
                           <strong className="text-foreground">
                             {report.targetComment.authorName}
-                          </strong>{' '}
-
+                          </strong>
                         </span>
                         <span className="font-mono">Post #{report.targetComment.postId}</span>
                       </div>
@@ -499,8 +497,8 @@ export function CommunityModerationView() {
                         <Button
                           type="button"
                           size="sm"
+                          disabled={!isDemo && (!targetStatus || targetStatus==='active')}
                           onClick={() =>
-
                             setResolveDialog({ reportId: report.id, nextStatus: 'action_taken' })
                           }
                         >

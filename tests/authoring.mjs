@@ -242,5 +242,8 @@ export async function checkAuthoring(client, origins) {
   await learn(g,'/feedback',{rating:4},'PUT');
   const legacyPath='learning/modules/'+oldId;
   await request(g,legacyPath+'/enroll','POST',{});
+  for (const action of ['preview','download']) {
+    await request(g,legacyPath+'/stages/old/material','POST',{action,edition:1},404);
+  }
   await request(g,legacyPath+'/feedback','PUT',{rating:4},400);
 }

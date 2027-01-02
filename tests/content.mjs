@@ -16,6 +16,18 @@ export async function checkContent({call, query, ids}) {
       clearLanguage:true,completeMetadata:true,clearUsageRights:true,accessAndDownloadConfigured:true,academyReviewedApproved:true}};
   await send('A',admin,'POST',{...form,resourceUrl:'https://example.invalid.evil/guide.pdf'},400);
   await send('A',admin,'POST',{...form,allowDownload:true},400);
+  await send('A',admin,'POST',{...form,authorSource:' ',accessRights:'Sample'},400);
+  await send('A',admin,'POST',{...form,downloadUrl:'http://example.invalid/book.pdf'},400);
+  const [{id:legacy}]=await query(`INSERT INTO knowledge_resources(title,description,category_id,resource_type_id,
+    content_format,author_source,content_body,allow_download,status,resource_url,download_url,publication_checklist,
+    content_owner_id,access_rights) VALUES ('Sample legacy','Sample legend',$1,$2,'article','Sample',
+    'Sample hidden text',true,'published','https://example.invalid/book.pdf','https://example.invalid/book.pdf',
+    $3,$4,'Sample historical') RETURNING id`,[categoryId,resourceTypeId,form.publicationChecklist,ids.A]);
+  await send('A',admin+'/'+legacy+'/status','POST',{revision:0,status:'published'},400);
+  await send('E',base+'/'+legacy,'GET',{},404);
+  await send('E',base+'/'+legacy+'/download','POST',{edition:1},404);
+  await send('E',base+'/'+legacy+'/bookmark','POST',{},404);
+  expect((await send('E',base+'?search=legend')).resources).toHaveLength(0);
   const {resource} = await send('A',admin,'POST',form,201);
   const path=base+'/'+resource.id;
   const edit=admin+'/'+resource.id;
@@ -35,6 +47,14 @@ export async function checkContent({call, query, ids}) {
   await download(2,403);
   await publish(3);
   await download(2,404);
+  await send('E',path+'/download','POST',{},400);
+  await send('E',path+'/download','POST',{edition:[4]},400);
+  for (const role of ['S','A']) {
+    await send(role,path,'GET',{},403);
+    await send(role,path+'/download','POST',{edition:4},403);
+  }
+  await send('T',edit+'/status','POST',{revision:4,status:'archived'},403);
+  await send('A',edit,'PATCH',{...form,revision:2},400);
   expect((await download(4)).contentBody).toContain('Sample new edition');
   const personal=async()=> (await send('E','/api/employee/knowledge-personal')).knowledgePersonal;
   expect((await personal()).accessHistory.some(x=>x.resourceId===resource.id)).toBe(true);
@@ -91,7 +111,8 @@ export async function checkContent({call, query, ids}) {
   const second=await report('post',post.id);
   const hide='/api/admin/community/posts/'+post.id+'/moderate';
   await send('A',hide,'POST',{status:'hidden'},400);
-  await send('A',hide,'POST',{status:'hidden',reason:'Sample reviewed'});
+  const hideResults=await Promise.all([1,2].map(()=>call('A',hide,'POST',{status:'hidden',reason:'Sample reviewed'})));
+  expect(hideResults.map(r=>r.status).sort()).toEqual([200,400]);
   expect((await Promise.all([1,2].map(()=>resolve(second,'action_taken')))).map(r=>r.status).sort()).toEqual([200,400]);
   for (const suffix of ['','?saved=true','?search=changed','?feed=for_you']) {
     expect(JSON.stringify(await send('T',posts+suffix))).not.toContain('Sample changed');
@@ -101,6 +122,8 @@ export async function checkContent({call, query, ids}) {
   await send('E',posts+'/'+own.id,'DELETE');
   await send('E',posts+'/'+own.id,'GET',{},404);
   expect(await query('SELECT status,body FROM community_posts WHERE id=$1',[own.id])).toEqual([{status:'removed',body:'Sample withdraw'}]);
+  await send('A','/api/admin/community/posts/'+own.id+'/moderate','POST',{status:'active',reason:'Sample restore'},400);
+  expect(await query("SELECT count(*)::int AS n FROM community_saved_posts WHERE post_id=$1 AND user_id=$2",[post.id,ids.T])).toEqual([{n:1}]);
   const [audit]=await query("SELECT * FROM audit_logs WHERE action='community_report.action_taken' AND resource_id=$1",[String(second)]);
   expect([audit.actor_user_id,audit.after_state.creator,audit.after_state.targetId]).toEqual([ids.A,ids.E,post.id]);
 }

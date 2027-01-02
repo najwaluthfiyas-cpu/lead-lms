@@ -13,7 +13,6 @@ import {
   moduleCategories,
   users,
 } from './schema.ts';
-import { recordAuditLog } from './repository.ts';
 import {
   EMPTY_KNOWLEDGE_CHECKLIST,
   KNOWLEDGE_PUBLICATION_CHECKLIST_ITEMS,
@@ -574,6 +573,9 @@ export async function recordKnowledgeDownload(
   filename: string | null;
   contentBody: string | null;
 }> {
+  if (!Number.isSafeInteger(edition) || edition<=0) {
+    throw new KnowledgeError('VALIDATION_ERROR','Open the current edition first.');
+  }
   const [row] = await db
     .select({
       id: knowledgeResources.id,
@@ -589,7 +591,7 @@ export async function recordKnowledgeDownload(
   if (!row) {
     throw new KnowledgeError('RESOURCE_NOT_FOUND', 'Published knowledge resource not found.');
   }
-  if (!row.allowDownload) {
+  if (row.allowDownload!==true) {
     throw new KnowledgeError(
       'DOWNLOAD_NOT_ALLOWED',
       'Downloading is not permitted for this resource based on its usage rights.',
@@ -802,7 +804,7 @@ export async function listAdminKnowledgeResources(): Promise<{
         version: knowledgeResources.version,
         allowDownload: knowledgeResources.allowDownload,
         revision: knowledgeResources.revision,
-        pendingEdit: knowledgeResources.pendingEdit,
+        hasDraft: sql<boolean>`${knowledgeResources.pendingEdit} is not null`,
         status: knowledgeResources.status,
         publishDate: knowledgeResources.publishDate,
         reviewDate: knowledgeResources.reviewDate,
@@ -848,6 +850,7 @@ export async function listAdminKnowledgeResources(): Promise<{
 
       return {
         revision: r.revision,
+        hasDraft: r.hasDraft,
         id: r.id,
         title: r.title,
         description: r.description,
@@ -949,7 +952,7 @@ export async function getAdminKnowledgeResourceDetail(
       getUsageCountsByResourceIds([row.id]),
     ]);
 
-    const checklist = normalizeChecklist(row.publicationChecklist);
+    const checklist = normalizeChecklist(row.pendingEdit?.publicationChecklist ?? row.publicationChecklist);
 
     return {
       id: row.id,
@@ -991,6 +994,7 @@ export async function getAdminKnowledgeResourceDetail(
         .filter((id): id is number => id !== null),
       createdAt: row.createdAt.toISOString(),
       ...row.pendingEdit,
+      hasDraft: row.pendingEdit!==null,
       revision: row.revision,
       updatedAt: row.updatedAt.toISOString(),
     };
@@ -1080,6 +1084,7 @@ export async function createAdminKnowledgeResource(
         version: input.version?.trim() || null,
         reviewDate,
         status: 'draft',
+        pendingEdit: input,
         publicationChecklist: checklist,
         createdBy: actorUserId,
         updatedBy: actorUserId,
@@ -1113,15 +1118,9 @@ export async function createAdminKnowledgeResource(
       );
     }
 
+    await tx.insert(auditLogs).values({actorUserId,action:'knowledge_resource.created',
+      resourceType:'knowledge_resources',resourceId:String(newId),afterState:{status:'draft',revision:0}});
     return newId;
-  });
-
-  await recordAuditLog({
-    actorUserId,
-    action: 'knowledge_resource.created',
-    resourceType: 'knowledge_resources',
-    resourceId: String(createdId),
-    afterState: { status: 'draft' },
   });
 
   return (await getAdminKnowledgeResourceDetail(createdId))!;
@@ -1158,7 +1157,9 @@ export async function updateAdminKnowledgeResource(actorUserId:number, resourceI
     await tx.insert(auditLogs).values({actorUserId,resourceType:'knowledge_resources',
       resourceId:String(resourceId),action:'knowledge_resource.updated',afterState:{revision:revision+1}});
   });
-  return (await getAdminKnowledgeResourceDetail(resourceId))!;
+  const saved = await getAdminKnowledgeResourceDetail(resourceId);
+  if (!saved || saved.revision!==revision+1) conflict();
+  return saved;
 }
 
 export async function setAdminKnowledgeResourceStatus(actorUserId:number,resourceId:number,
@@ -1169,7 +1170,7 @@ export async function setAdminKnowledgeResourceStatus(actorUserId:number,resourc
   if (publish) {
     validateSafeHttpUrl(input.resourceUrl,'Resource URL');
     validateSafeHttpUrl(input.downloadUrl,'Download URL');
-    if (!input.contentOwnerId || !input.authorSource.trim() || !input.accessRights?.trim() ||
+    if (!input.hasDraft || !input.contentOwnerId || !input.authorSource.trim() || !input.accessRights?.trim() ||
         !input.contentBody?.trim() || !isChecklistComplete(input.publicationChecklist)) {
       throw new KnowledgeError('METADATA_INCOMPLETE','Review all items and supply an owner, source, rights and Sample text.');
     }

@@ -238,7 +238,13 @@ export function KnowledgeManagementView() {
       setEditingId(detail.id);
       setRevision(detail.revision);
       setEditingStatus(detail.status);
-      setForm(detailToForm(detail));
+      const initial = detailToForm(detail);
+      // A new revision starts with download off and requires a fresh review.
+      if (!detail.hasDraft) {
+        initial.allowDownload = false;
+        initial.publicationChecklist = {...EMPTY_KNOWLEDGE_CHECKLIST};
+      }
+      setForm(initial);
     } catch (err) {
       notify({
         title: 'Unable to open editor',
@@ -312,6 +318,8 @@ export function KnowledgeManagementView() {
         const published = pubJson.resource as AdminKnowledgeResourceDetail;
         setRevision(published.revision);
         setEditingStatus(published.status);
+        setForm(null);
+        setEditingId(null);
         notify({
           title: 'Resource published',
           description: 'This resource is now available in Knowledge Hub.',
@@ -634,7 +642,7 @@ export function KnowledgeManagementView() {
               <CardHeader className="border-b border-border pb-4">
                 <CardTitle className="text-base">Content & Download Permissions</CardTitle>
                 <CardDescription>
-                  MVP supports structured text content and external http(s) URLs.
+                  Publish Sample text only. Optional HTTPS references on example.invalid are never fetched.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-5 space-y-4">
@@ -643,7 +651,7 @@ export function KnowledgeManagementView() {
                   <Input
                     id="kh-url"
                     value={form.resourceUrl}
-                    onChange={(e) => setForm({ ...form, resourceUrl: e.target.value })}
+                    onChange={(e) => setForm({ ...form, allowDownload:false, resourceUrl: e.target.value })}
                     placeholder="https://example.invalid/sample.pdf"
                   />
                 </div>
@@ -654,7 +662,7 @@ export function KnowledgeManagementView() {
                     id="kh-body"
                     rows={7}
                     value={form.contentBody}
-                    onChange={(e) => setForm({ ...form, contentBody: e.target.value })}
+                    onChange={(e) => setForm({ ...form, allowDownload:false, contentBody: e.target.value })}
                     placeholder="Use headings (#, ##), bullet points (- item), or numbered steps (1. step)."
                     className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
                   />
@@ -852,6 +860,7 @@ export function KnowledgeManagementView() {
                       onChange={(e) =>
                         setForm({
                           ...form,
+                          ...(item.key==='clearUsageRights' && !e.target.checked && {allowDownload:false}),
                           publicationChecklist: {
                             ...form.publicationChecklist,
                             [item.key]: e.target.checked,
@@ -879,7 +888,7 @@ export function KnowledgeManagementView() {
                     <Button
                       variant="default"
                       className="w-full"
-                      disabled={saving || !allChecked || !form.contentOwnerId || !form.accessRights.trim() || !form.contentBody.trim()}
+                      disabled={saving || !allChecked || form.authorSource.trim().length<2 || !form.contentOwnerId || !form.accessRights.trim() || !form.contentBody.trim()}
                       onClick={() => void handleSave(true)}
                     >
                       <Send className="h-3.5 w-3.5" />
@@ -1075,18 +1084,9 @@ export function KnowledgeManagementView() {
                         <div className="flex items-center justify-end gap-1.5">
                           <Button variant="outline" size="sm" onClick={() => void openEditForm(r.id)}>
                             <Pencil className="h-3.5 w-3.5" />
-                            <span>Edit</span>
+                            <span>{r.hasDraft ? 'Review draft' : 'Edit'}</span>
                           </Button>
-                          {r.status !== 'published' ? (
-                            <Button
-                              variant="default"
-                              size="sm"
-                              disabled={statusBusyId === r.id}
-                              onClick={() => void handleStatusChange(r.id, 'published')}
-                            >
-                              Publish
-                            </Button>
-                          ) : (
+                          {r.status === 'published' && (
                             <Button
                               variant="outline"
                               size="sm"

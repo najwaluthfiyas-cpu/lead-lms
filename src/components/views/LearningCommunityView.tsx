@@ -387,7 +387,9 @@ export function LearningCommunityView({
       });
       setComposerOpen(false);
       resetComposer();
-      if (activeTab === 'saved' || (isDemo && activeTab === 'for_you')) {
+      if (activeTab !== 'latest' || search || page!==1) {
+        setPage(1);
+        setSearch('');
         setActiveTab('latest');
       } else {
         await loadFeed(activeTab);

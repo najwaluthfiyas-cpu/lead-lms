@@ -1,3 +1,4 @@
+import { blocksOf, safeMedia } from '../shared/lesson.ts';
 import { moduleEditions, moduleEdits } from './edit-schema.ts';
 import { blocksSchema } from './authoring-validation.ts';
 import type { LessonBlock } from '../shared/types.ts';
@@ -676,7 +677,8 @@ export async function listPublishedCatalogModules(
           requiresWorksheet: learningModules.requiresWorksheet,
           requiresMandatoryEvaluation: learningModules.requiresMandatoryEvaluation,
           estimatedMinutes: learningModules.estimatedMinutes,
-          imageUrl: learningModules.imageUrl,
+          // Catalog cards never expose a legacy or external media location.
+          imageUrl: sql<null>`null`,
           publishedAt: learningModules.publishedAt,
           createdAt: learningModules.createdAt,
         })
@@ -869,6 +871,10 @@ async function readDetail(
         completedKeys,
         mod.requiresMandatoryEvaluation,
       );
+      const original = approved && Array.isArray(edition.snapshot.stages)
+        ? edition.snapshot.stages.find(item=>item.stageKey===stage.stageKey) : undefined;
+      const matched = original && original.stageType===stage.stageType &&
+        blocksOf(original).map(block=>block.text).join('\n').slice(0,25000)===stage.contentBody;
       const receipt = stage.stageType === 'activity' && !lock.isLocked ? byKey.get(stage.stageKey) : null;
       const isStageCompleted =
         stage.stageType === 'worksheet'
@@ -887,8 +893,12 @@ async function readDetail(
         stageType: stage.stageType as StageType,
         isRequired: isEvaluationStageRequired(stage, mod.requiresMandatoryEvaluation),
         contentBody: stage.contentBody,
-        blocks: readBlocks(stage).filter(block=>!('url' in block) || Boolean(approved && !lock.isLocked)),
-        ...(approved && prog && !lock.isLocked && ['content','overview'].includes(stage.stageType) &&
+        blocks: readBlocks(stage).filter((block,index)=>{
+          if (!('url' in block)) return true;
+          const reviewed = matched && !lock.isLocked && original.blocks?.[index];
+          return reviewed && 'url' in reviewed && reviewed.type===block.type && reviewed.url===block.url;
+        }),
+        ...(matched && prog && !lock.isLocked && ['content','overview'].includes(stage.stageType) &&
           stage.contentBody.trim() && {material:{edition:edition.revision,download:rights?.download===true}}),
         estimatedMinutes: stage.estimatedMinutes,
         activityConfig: stripEvaluationAnswers(stage.activityConfig),
@@ -938,7 +948,8 @@ async function readDetail(
         feedbackIsMandatory: mod.feedbackIsMandatory,
         estimatedMinutes: mod.estimatedMinutes,
         baseXp: xpMap.get(tier)?.xpAmount ?? 0,
-        imageUrl: approved ? mod.imageUrl : null,
+        imageUrl: approved && mod.imageUrl && edition.snapshot.imageUrl===mod.imageUrl &&
+          safeMedia('image',mod.imageUrl) ? mod.imageUrl : null,
         publishedAt: mod.publishedAt ? mod.publishedAt.toISOString() : mod.createdAt.toISOString(),
       },
       stages: stagesPublic,

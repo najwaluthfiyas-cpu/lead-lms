@@ -863,6 +863,7 @@ export interface KnowledgeUsageCounts {
 }
 
 export interface AdminKnowledgeResourceRow {
+  hasDraft?: boolean;
   revision?: number;
   id: number;
   title: string;

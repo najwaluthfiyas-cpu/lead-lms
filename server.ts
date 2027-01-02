@@ -1082,7 +1082,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
         return;
       }
       try {
-        const payload = await recordKnowledgeDownload(req.currentUser!.id, resourceId, Number(req.body?.edition));
+        const payload = await recordKnowledgeDownload(req.currentUser!.id, resourceId, z.int().positive().safeParse(req.body?.edition).data ?? 0);
         res.json(payload);
       } catch (error) {
         handleKnowledgeError(res, error, 'Failed to prepare resource download.');

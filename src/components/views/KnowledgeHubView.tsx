@@ -481,6 +481,7 @@ export function KnowledgeHubView({
                 </div>
 
                 <ResourceMedia key={detail.id} item={detail} />
+                {!isDemo && !detail.allowDownload && <p className="text-sm text-muted-foreground">Preview only. Download is off for this edition.</p>}
                 {isDemo && !detail.allowDownload && (
                   <p className="text-sm text-muted-foreground">Preview only. Downloads are unavailable in this demo.</p>
                 )}
@@ -783,7 +784,7 @@ export function KnowledgeHubView({
           }
         />
       ) : (
-        <ResourceShelves resources={resources} listView={listView} busyId={bookmarkBusyId}
+        <ResourceShelves ordered={!isDemo} resources={resources} listView={listView} busyId={bookmarkBusyId}
           onBookmark={handleToggleBookmark}
           onOpen={(id, trigger) => {
             opener.current = trigger;
