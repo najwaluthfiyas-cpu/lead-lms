@@ -28,6 +28,19 @@ export function Reports({ route, cohorts }: { route: ReportRoute; cohorts: Recor
       </label>
     </div>
     {rows.length ? <>
+      <ModuleResults {...{rows,measure,base,period}}
+        note={'Learning Academy sample only. Each learner counts once per module in the selected month.' +
+          (route === 'learning-evaluation' ? ' A later attempt does not cancel a pass. N/A means no assessments.' : '')} />
+    </> : <EmptyState icon={BarChart3} title="No results" description="Choose another month."
+      action={<Button onClick={() => setPeriod(latest)}>Show latest month</Button>} />}
+  </>;
+}
+
+
+export function ModuleResults({rows,measure,base,period,note}: {
+  rows:ReturnType<typeof reportRows>; measure:string; base:string; period:string; note:string;
+}) {
+  return <>
       <Card className="space-y-5 p-5" aria-hidden="true">
         <p className="text-muted-foreground">{period} · {measure} / {base.toLowerCase()}</p>
         {rows.map(row => <div key={row.module}>
@@ -52,10 +65,7 @@ export function Reports({ route, cohorts }: { route: ReportRoute; cohorts: Recor
             <td>{row.count}</td><td>{row.total}</td><td>{row.rate === null ? 'N/A' : row.rate + '%'}</td>
           </tr>)}</tbody>
         </table>
-        <p className="mt-3 text-muted-foreground">Learning Academy sample only. Each learner counts once per module in the selected month.
-          {route === 'learning-evaluation' && ' A later attempt does not cancel a pass. N/A means no assessments.'}</p>
+        <p className="mt-3 text-muted-foreground">{note}</p>
       </Card>
-    </> : <EmptyState icon={BarChart3} title="No results" description="Choose another month."
-      action={<Button onClick={() => setPeriod(latest)}>Show latest month</Button>} />}
   </>;
 }

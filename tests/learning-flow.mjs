@@ -1,3 +1,4 @@
+import { reportChecks } from "./reports.mjs";
 import { expect } from 'bun:test';
 import { contracts, receipts } from './learning-contract.mjs';
 import { publishSamples } from './local/modules.mjs';
@@ -14,6 +15,7 @@ export async function checkLearningFlow(client,origins) {
   }
   const author = await create('a','learning_academy');
   const user = await create('e','employee');
+  const reports = reportChecks({rows,origin:origins[1],author,user,create});
   const [{id}] = await rows('SELECT id FROM module_categories ORDER BY id LIMIT 1');
   await publishSamples(origins[0],author.uid,id);
   async function call(path,schema,method='GET',body,worker=0) {
@@ -55,6 +57,7 @@ export async function checkLearningFlow(client,origins) {
     const ledger = ()=>rows('SELECT xp_delta FROM xp_transactions WHERE user_id=$1 AND module_id=$2 ORDER BY id',[user.id,mod.id]);
     expect((await ledger()).map(t=>t.xp_delta)).toEqual(required?[7,11]:[50]);
     if (required) {
+      await reports.pending(mod.id);
       const feedback = await pair('feedback',{rating:4},'PUT');
       expect(feedback.map(r=>r.granted.baseXp).sort()).toEqual([0,100]);
       expect((await ledger()).map(t=>t.xp_delta)).toEqual([7,11,100]);
@@ -73,4 +76,5 @@ export async function checkLearningFlow(client,origins) {
   expect([dashboard.gamification.totalXp,dashboard.snapshot.completedTotal,summary.totalXp,summary.level.current.title])
     .toEqual([168,2,168,'Explorer']);
   expect(dashboard.gamification.streak).toEqual(summary.streak);
+  await reports.finished(found.modules.find(m=>m.code==="S27-A").id);
 }

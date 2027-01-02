@@ -147,14 +147,32 @@ function loadTeam(_id: number, signal: AbortSignal) {
   return readEmployee<{ members: TeamMember[] }>('team', signal);
 }
 
+function loadProgress(id: number, signal: AbortSignal) {
+  return readEmployee<{modules: Pick<import('../../shared/reports').ProgressRow,'moduleId'|'title'|'status'>[]}>(
+    'team/' + id + '/report',signal);
+}
+
+function TeamProgress({id}: {id:number}) {
+  const {data,failed,retry} = useEmployeeData(id,loadProgress);
+  if (failed) return <ErrorState message="Check your team access and try again." onRetry={retry} />;
+  if (!data) return <LoadingState label="Loading module status…" />;
+  return data.modules.length ? <ul>{data.modules.map(m=>
+    <li key={m.moduleId}>{m.title} · {m.status.replaceAll('_',' ')}</li>)}</ul> : <p>No published Sample modules.</p>;
+}
+
 function AssignedTeam({ userId }: { userId: number }) {
+  const [selected,setSelected] = useState<number>();
   const { data, failed, retry } = useEmployeeData(userId, loadTeam);
   if (failed) return <ErrorState message="Could not load your team. Check your access and try again." onRetry={retry} />;
   if (!data) return <LoadingState label="Loading assigned team…" />;
   return <Card className="space-y-3 p-5">
     <h2 className="text-lg font-bold text-primary">Assigned team</h2>
     <ul className="divide-y text-sm">{data.members.map(member =>
-      <li className="py-2" key={member.id}>{member.fullName} · {member.employeeCode || 'ID not provided'}</li>)}</ul>
+      <li className="py-2" key={member.id}>{member.fullName} · {member.employeeCode || 'ID not provided'}
+        <Button className="ml-2" variant="outline" aria-expanded={selected===member.id}
+          onClick={()=>setSelected(selected===member.id ? undefined : member.id)}>Module status</Button>
+        {selected===member.id && <TeamProgress id={member.id} />}
+      </li>)}</ul>
   </Card>;
 }
 
