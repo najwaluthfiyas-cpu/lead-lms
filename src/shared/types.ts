@@ -148,7 +148,7 @@ export interface UserLearningSummary {
     reason: string;
     awardedAt: string;
   }>;
-  dataSource: 'postgresql';
+  dataSource: 'postgresql' | 'demo';
 }
 
 export const EMPLOYEE_WORKSPACE_ROUTES = [
@@ -279,6 +279,7 @@ export interface HomeRecommendedResourceItem {
 export interface EmployeeHomeDashboardData {
   userId: number;
   snapshot: {
+    allPublishedCompleted: boolean;
     activeModules: number;
     completedThisQuarter: number;
     completedTotal: number;

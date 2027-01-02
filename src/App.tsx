@@ -435,7 +435,7 @@ export default function App() {
       switch (activeRoute) {
         case 'home':
           return (
-            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
+            <EmployeeHomeView key={learner}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}
@@ -487,7 +487,7 @@ export default function App() {
           return <AiCompanionView open={openResource} />;
         default:
           return (
-            <EmployeeHomeView key={learner} allDone={isDemo && learner === 'finished'}
+            <EmployeeHomeView key={learner}
               user={profile}
               onNavigate={handleRouteChange}
               onOpenModule={openModule}

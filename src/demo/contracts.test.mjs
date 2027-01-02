@@ -29,6 +29,9 @@ test('shared employee contracts, restricted role and stale quiz receipt in demo'
   assert.equal(result.granted.baseXp,100);
   await read(path+'/evaluation/attempt',receipts.error,'POST',body,409);
   for (const [route,schema] of Object.entries(contracts)) await read(route,schema);
+  selectDemoLearner('finished');
+  const home = 'employee/home-dashboard';
+  assert.equal((await read(home,contracts[home])).dashboard.snapshot.allPublishedCompleted,true);
   detail.stages.at(-1).activityConfig.questions[0].correctIndex=0;
   assert.equal(receipts.detail.safeParse({detail}).success,false);
 });

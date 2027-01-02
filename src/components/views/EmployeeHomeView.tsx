@@ -13,7 +13,6 @@ import type { AuthUserProfile, EmployeeHomeDashboardData, EmployeeKnowledgePerso
 
 interface HomeProps {
   user: AuthUserProfile;
-  allDone: boolean;
   onNavigate: (route: AppRoute) => void;
   onOpenModule: (id: number) => void;
   onOpenKnowledgeResource: (id: number) => void;
@@ -78,21 +77,21 @@ function RecentResources({ userId, open }: { userId: number; open: (id: number) 
   );
 }
 
-function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeResource, user }: HomeProps & {
+function HomeContent({ data, onNavigate, onOpenModule, onOpenKnowledgeResource, user }: HomeProps & {
   data: EmployeeHomeDashboardData;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const { continueLearning, recommendedLearning, recommendedResources, newLearningContent, gamification } = data;
   const [active, ...others] = continueLearning;
-  const finished = allDone && data.snapshot.completedTotal > 0;
+  const finished = data.snapshot.allPublishedCompleted && !active;
   const featured = active ?? recommendedLearning[0];
   const choices = recommendedLearning.filter(item => item.moduleId !== featured?.moduleId);
   const empty = !featured && !newLearningContent.length && !recommendedResources.length;
   const name = user.fullName.trim().split(/\s+/)[0];
-  const action = finished ? 'Explore Knowledge Hub' : active ? 'Continue learning'
+  const action = finished ? 'Review completed modules' : active ? 'Continue learning'
     : featured ? 'Start learning' : 'Choose a module';
   const open = () => {
-    if (finished) onNavigate('knowledge-hub');
+    if (finished) onNavigate('my-learning');
     else if (featured) onOpenModule(featured.moduleId);
     else onNavigate('explore');
   };
@@ -115,7 +114,7 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
             <div className="flex min-w-0 flex-col justify-center gap-4 p-5 @[36rem]:p-7">
               <div>
                 <p className="mb-2 text-sm font-semibold text-brand-blue">
-                  {finished ? 'All modules complete' : active ? 'Active module' : 'Featured module'}
+                  {finished ? 'All modules complete' : active ? 'Active module' : featured ? 'Featured module' : 'Explore learning'}
                 </p>
                 <h3 className="text-section font-bold leading-tight text-primary @[36rem]:text-title">
                   {finished ? `${data.snapshot.completedTotal} modules complete` : featured ? coverTitle(featured.title) : 'Find your next module'}
@@ -130,7 +129,7 @@ function HomeContent({ data, allDone, onNavigate, onOpenModule, onOpenKnowledgeR
                 </div>
               ) : (
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  {finished ? 'Find reading and guides to put your learning into practice.'
+                  {finished ? 'Review your results and revisit a completed module.'
                     : recommendedLearning[0]?.reason || 'Choose a topic in Explore Learning.'}
                 </p>
               )}

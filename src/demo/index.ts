@@ -29,6 +29,7 @@ export function learningRecord() {
   const dashboard: Omit<EmployeeHomeDashboardData, 'dataSource'> & { dataSource: 'demo' } = {
     userId: user.id, dataSource: 'demo', fetchedAt: now,
     snapshot: {
+      allPublishedCompleted: completed.length === modules.length && modules.length > 0,
       activeModules: active.length, completedThisQuarter: completed.length,
       completedTotal: completed.length, unreadNotifications: unreadCount,
       averageProgressPercent: active.length
