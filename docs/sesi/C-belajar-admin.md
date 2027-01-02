@@ -62,6 +62,7 @@ Aturan umum sesi server ada di [B-akun-data.md](B-akun-data.md).
 - **Lulus bila:** alur 1 di `PRODUK.md` berjalan dengan database, bertahan setelah server dinyalakan ulang, dan versi produksi tidak memuat berkas `src/demo/` atau pintu percobaan.
 
 ## S28
+- Penajaman S28 · Pisahkan revisi draf dari hak terbit, uji pencarian literal lintas halaman dengan urutan unik, dan kunci target saat moderasi serta penghapusan sendiri.
 - Tegakkan izin lihat dan unduh di server termasuk alamat langsung. Tanpa sumber, hak jelas dan izin unduh aktif Academy pada versi terbit, tolak unduhan termasuk materi lama. Lihat [keputusan S26](../KEPUTUSAN.md).
 **Knowledge Hub dan Community sungguhan.** Cabang `s28-sambung-isi`.
 1. Sambungkan Knowledge Hub, Knowledge Management, Community, dan moderasi ke server asli.
