@@ -157,8 +157,8 @@ export function changeAccount(actor: number, id: number, change: Change) {
   });
 }
 
-export async function assignedTeam(id: number) {
-  const result = await pool.query(`SELECT u.id,u.employee_code AS "employeeCode",u.full_name AS "fullName"
+export async function assignedTeam(id: number, connection: PoolClient | typeof pool = pool) {
+  const result = await connection.query(`SELECT u.id,u.employee_code AS "employeeCode",u.full_name AS "fullName"
     FROM supervisor_members s JOIN users u ON u.id=s.member_id JOIN users a ON a.id=s.supervisor_id
     WHERE s.supervisor_id=$1 AND s.active AND u.is_active AND a.is_active
       AND (SELECT array_agg(code) FROM roles JOIN user_roles ON roles.id=role_id WHERE user_id=u.id)=ARRAY['employee']

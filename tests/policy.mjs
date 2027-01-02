@@ -84,9 +84,9 @@ export async function checkPolicy(app, client, database) {
       }
     }
     console.log('API rows, HTTP probes including HEAD:', routes.length,seen.size);
-    expect(anonymous).toBe(128);
-    expect(seen.size).toBe(640);
-    expect(await query('SELECT hits FROM request_windows WHERE bucket=$1',[bucket])).toEqual([{hits:48}]);
+    expect(anonymous).toBe(133);
+    expect(seen.size).toBe(665);
+    expect(await query('SELECT hits FROM request_windows WHERE bucket=$1',[bucket])).toEqual([{hits:53}]);
     expect(mismatches).toEqual([]);
     for (const role of ['','E','A','S','T']) {
       for (const [verb,tail] of [['GET',''],['GET','/1'],['POST',''],['PATCH','/1'],['DELETE','/1']]) {

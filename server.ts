@@ -45,6 +45,7 @@ const { z } = await import('zod');
 const { pool } = await import('./src/db/index.ts');
 const { assignedTeam } = await import('./src/db/accounts.ts');
 const { peopleRoutes } = await import('./src/middleware/people.ts');
+const { reportRoutes } = await import('./src/middleware/reports.ts');
 const { configuredLevels: listLevels } = await import('./src/db/metrics.ts');
 const { loginLimit } = await import('./src/middleware/limits.ts');
 const {
@@ -728,6 +729,7 @@ export function createApp(verifyToken?: VerifyToken, options: AccessOptions = {}
   );
 
   peopleRoutes(app, requireAuth, options);
+  reportRoutes(app, requireAuth);
 
   app.get(
     '/api/admin/users/:userId/learning-summary',

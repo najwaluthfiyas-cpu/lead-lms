@@ -26,8 +26,8 @@ import {
   type AuthUserProfile,
   type AccessCode,
 } from '@/src/shared/types';
-import { EmptyState, ErrorState } from './components/ui/feedback';
-import { BarChart3 } from 'lucide-react';
+import { ErrorState } from './components/ui/feedback';
+
 import { Button } from './components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from './components/ui/dialog';
 
@@ -49,6 +49,7 @@ const CommunityModerationView = lazy(() => import('@/src/components/views/Commun
 const AiCompanionView = lazy(() => import('@/src/components/views/AiCompanionView').then(m => ({ default: m.AiCompanionView })));
 const ProfileView = lazy(() => import('@/src/components/views/ProfileView').then(m => ({ default: m.ProfileView })));
 
+const LearningReports = lazy(() => import('./components/admin/LearningReports'));
 const SampleAdmin = import.meta.env.MODE === 'demo'
   ? lazy(() => import('./components/admin/SampleAdmin')) : null;
 
@@ -411,9 +412,7 @@ export default function App() {
         case 'learning-evaluation':
         case 'activity-monitoring':
         case 'learning-analytics':
-          return <EmptyState icon={BarChart3} title="No learning report connected"
-            description="Open the admin dashboard to check the available account and configuration totals."
-            action={<Button onClick={() => handleRouteChange('admin-dashboard')}>Open dashboard</Button>} />;
+          return <LearningReports key={profile.id + activeRoute} route={activeRoute as import('./lib/demoAdmin').ReportRoute} />;
         default:
           return <AdminDashboardView currentUser={profile} onNavigate={handleRouteChange} />;
       }
